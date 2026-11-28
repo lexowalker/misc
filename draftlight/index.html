@@ -96,6 +96,15 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .own-caret #ed,.own-caret #title{caret-color:transparent}
 #ed>*{position:relative}
 #ed p{margin:0 0 14px}
+#ed p,#ed li{text-align:justify;hyphens:manual}
+#ed li{list-style:none;margin:0 0 6px;padding-left:26px}
+#ed li::before{content:"•";position:absolute;left:8px;top:0;color:var(--mut);pointer-events:none;user-select:none;-webkit-user-select:none}
+#ed li[data-ind="1"]{padding-left:54px}#ed li[data-ind="1"]::before{left:36px;content:"◦"}
+#ed li[data-ind="2"]{padding-left:82px}#ed li[data-ind="2"]::before{left:64px}
+#ed li[data-ind="3"]{padding-left:110px}#ed li[data-ind="3"]::before{left:92px;content:"◦"}
+#ed li[data-ind="4"]{padding-left:138px}#ed li[data-ind="4"]::before{left:120px}
+#ed li+p,#ed li+h1,#ed li+h2{margin-top:14px}
+#ed p+li,#ed h1+li,#ed h2+li{margin-top:0}
 #ed h1{font-size:20px;font-weight:700;line-height:30px;margin:34px 0 12px;color:var(--tx)}
 #ed h2{font-size:16px;font-weight:600;line-height:26px;margin:26px 0 10px;color:var(--h2)}
 #ed>:first-child{margin-top:0}
@@ -140,7 +149,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @keyframes gapin{from{width:0}to{width:16px}}
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:50;opacity:.62;font:400 15px/1.8 var(--mono);color:var(--tx);white-space:pre-wrap;overflow:hidden;filter:drop-shadow(0 14px 30px rgba(0,0,0,0.45))}
 .ghost.blk{max-height:240px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-.ghost.blk p{margin:0 0 14px}.ghost.blk h1{font-size:20px;line-height:30px;margin:0 0 12px}.ghost.blk h2{font-size:16px;line-height:26px;margin:0 0 10px;color:var(--h2)}
+.ghost.blk p{margin:0 0 14px}.ghost.blk li{list-style:none;margin:0 0 6px;padding-left:26px}.ghost.blk h1{font-size:20px;line-height:30px;margin:0 0 12px}.ghost.blk h2{font-size:16px;line-height:26px;margin:0 0 10px;color:var(--h2)}
 .ghost.blk a,.ghost.sent a{color:var(--acc)}
 .ghost.blk sup,.ghost.sent sup{font:600 10px/1 var(--ui);color:var(--acc)}
 .ghost.sent{max-width:440px;padding:4px 10px;border-radius:8px;background:var(--acc-t2)}
@@ -355,7 +364,8 @@ function prettyUrl(u, max = 64) {
 /* ================================================================
    Inline-run model: a block is {id, t:'p'|'h1'|'h2', ind, r:[{x, b, i, h}]}
    ================================================================ */
-const newBlock = (t = 'p', r = [], ind = 0) => ({ id: bid(), t, ind: t === 'p' ? ind : 0, r });
+const INDENTABLE = t => t === 'p' || t === 'li';
+const newBlock = (t = 'p', r = [], ind = 0) => ({ id: bid(), t, ind: INDENTABLE(t) ? ind : 0, r });
 const sameMarks = (a, b) => !!a.b === !!b.b && !!a.i === !!b.i && (a.h || '') === (b.h || '');
 function cleanRun(x) { const o = { x: x.x }; if (x.b) o.b = 1; if (x.i) o.i = 1; if (x.h) o.h = x.h; return o; }
 function mergeRuns(r) {
@@ -415,9 +425,9 @@ function runsHTML(r) {
 }
 const blockInner = b => runsHTML(b.r) || '<br>';
 function blockEl(b) {
-  const el = document.createElement(b.t === 'h1' ? 'h1' : b.t === 'h2' ? 'h2' : 'p');
+  const el = document.createElement(b.t === 'h1' ? 'h1' : b.t === 'h2' ? 'h2' : b.t === 'li' ? 'li' : 'p');
   el.dataset.id = b.id;
-  if (b.t === 'p' && b.ind) el.dataset.ind = String(b.ind);
+  if (INDENTABLE(b.t) && b.ind) el.dataset.ind = String(b.ind);
   el.innerHTML = blockInner(b);
   return el;
 }
@@ -449,9 +459,10 @@ function parseBlockEl(el) {
   })(el, {});
   return mergeRuns(out);
 }
-const tagType = el => el.tagName === 'H1' ? 'h1' : el.tagName === 'H2' ? 'h2' : 'p';
+const tagType = el => el.tagName === 'H1' ? 'h1' : el.tagName === 'H2' ? 'h2' : el.tagName === 'LI' ? 'li' : 'p';
+const isBodyEl = el => el && (el.tagName === 'P' || el.tagName === 'LI');
 function parseAll() {
-  return Array.from(ed.children).map(el => ({ id: el.dataset.id || bid(), t: tagType(el), ind: el.tagName === 'P' ? (+el.dataset.ind || 0) : 0, r: parseBlockEl(el) }));
+  return Array.from(ed.children).map(el => ({ id: el.dataset.id || bid(), t: tagType(el), ind: isBodyEl(el) ? (+el.dataset.ind || 0) : 0, r: parseBlockEl(el) }));
 }
 
 /* ================================================================
@@ -574,7 +585,7 @@ function essayData(e) {
 }
 function hydrate(d) {
   if (!d || !d.id) return null;
-  const blocks = Array.isArray(d.blocks) && d.blocks.length ? d.blocks.map(b => ({ id: b.id || bid(), t: b.t === 'h1' || b.t === 'h2' ? b.t : 'p', ind: b.t === 'p' || !b.t ? Math.max(0, Math.min(4, +b.ind || 0)) : 0, r: mergeRuns(Array.isArray(b.r) ? b.r.filter(x => x && typeof x.x === 'string') : []) })) : [newBlock()];
+  const blocks = Array.isArray(d.blocks) && d.blocks.length ? d.blocks.map(b => ({ id: b.id || bid(), t: b.t === 'h1' || b.t === 'h2' || b.t === 'li' ? b.t : 'p', ind: b.t === 'p' || b.t === 'li' || !b.t ? Math.max(0, Math.min(4, +b.ind || 0)) : 0, r: mergeRuns(Array.isArray(b.r) ? b.r.filter(x => x && typeof x.x === 'string') : []) })) : [newBlock()];
   return { id: String(d.id), title: String(d.title || ''), blocks, notes: Array.isArray(d.notes) ? d.notes.filter(n => n && n.id) : [], src: d.src && typeof d.src === 'object' ? d.src : {}, createdAt: +d.createdAt || now(), updatedAt: +d.updatedAt || now(), words: +d.words || 0, dirty: false, cloudDirty: !!d.cloudDirty, synced: !!d.synced };
 }
 function lsWriteEssay(e) { return LS.set('e:' + e.id, Object.assign(essayData(e), { synced: !!e.synced, cloudDirty: !!e.cloudDirty })); }
@@ -739,7 +750,7 @@ function reconcile(blocks) {
   for (const el of Array.from(ed.children)) if (el.dataset && el.dataset.id) existing.set(el.dataset.id, el);
   const els = blocks.map(b => {
     const el = existing.get(b.id);
-    if (el && tagType(el) === b.t && (el.tagName !== 'P' || (+el.dataset.ind || 0) === (b.ind || 0))) {
+    if (el && tagType(el) === b.t && (!isBodyEl(el) || (+el.dataset.ind || 0) === (b.ind || 0))) {
       const cur = parseBlockEl(el);
       existing.delete(b.id);
       if (sameRuns(cur, b.r) && isCanonical(el, b.r)) return el;
@@ -784,10 +795,10 @@ function normalizeTop() {
   let node = ed.firstChild;
   while (node) {
     let next = node.nextSibling;
-    if (node.nodeType === 1 && /^(P|H1|H2)$/.test(node.tagName)) {
+    if (node.nodeType === 1 && /^(P|H1|H2|LI)$/.test(node.tagName)) {
       if (!node.dataset.id || seen.has(node.dataset.id)) { node.dataset.id = bid(); }
       seen.add(node.dataset.id);
-      if (node.tagName !== 'P' && node.dataset.ind) delete node.dataset.ind;
+      if (!isBodyEl(node) && node.dataset.ind) delete node.dataset.ind;
       if (node.hasAttribute('style')) node.removeAttribute('style');
       if (node.hasAttribute('class')) node.removeAttribute('class');
     } else if (node.nodeType === 1 && BLOCKISH.test(node.tagName)) {
@@ -843,14 +854,17 @@ function opSplit() {
   const pos = sel.collapsed ? sel.s : deleteRange(blocks, sel.s, sel.e);
   const b = blocks[pos.b], L = runsLen(b.r);
   let caret;
-  if (pos.o === 0 && L > 0) {
-    blocks.splice(pos.b, 0, newBlock('p', [], b.t === 'p' ? b.ind : 0));
+  if (b.t === 'li' && L === 0) {           // Return on an empty bullet ends the list (or steps out one level)
+    if (b.ind > 0) b.ind--; else { b.t = 'p'; b.ind = 0; }
+    caret = pos;
+  } else if (pos.o === 0 && L > 0) {
+    blocks.splice(pos.b, 0, newBlock(b.t === 'li' ? 'li' : 'p', [], INDENTABLE(b.t) ? b.ind : 0));
     caret = { b: pos.b + 1, o: 0 };
   } else {
     const right = sliceRuns(b.r, pos.o, Infinity);
     b.r = mergeRuns(sliceRuns(b.r, 0, pos.o));
-    const t = pos.o >= L && b.t !== 'p' ? 'p' : b.t;
-    blocks.splice(pos.b + 1, 0, newBlock(t, mergeRuns(right), b.t === 'p' ? b.ind : 0));
+    const t = pos.o >= L && (b.t === 'h1' || b.t === 'h2') ? 'p' : b.t;
+    blocks.splice(pos.b + 1, 0, newBlock(t, mergeRuns(right), INDENTABLE(b.t) ? b.ind : 0));
     caret = { b: pos.b + 1, o: 0 };
   }
   commit(blocks, { s: caret, e: caret });
@@ -865,6 +879,7 @@ function opBackspaceAtStart(pos) {
   const blocks = parseAll(), b = blocks[pos.b];
   if (pos.b === 0 && !b.ind && b.t === 'p') return;
   checkpoint('delete');
+  if (b.t === 'li') { b.t = 'p'; b.ind = 0; commit(blocks, { s: pos, e: pos }); return; }   // remove the bullet
   if (b.ind > 0) { b.ind--; commit(blocks, { s: pos, e: pos }); return; }
   if (b.t !== 'p') { b.t = 'p'; commit(blocks, { s: pos, e: pos }); return; }
   const p = blocks[pos.b - 1], L = runsLen(p.r);
@@ -913,6 +928,7 @@ function insertFragment(sel, frag) {
     cur.r = mergeRuns([...left, ...first.r]);
     if (!runsLen(left) && first.t !== 'p') { cur.t = first.t; cur.ind = 0; }
     const mids = frag.slice(1, -1).map(f => newBlock(f.t, mergeRuns(f.r), f.ind || 0));
+    if (!runsLen(left) && first.t === 'li') cur.ind = first.ind || 0;
     const lastB = newBlock(last.t, mergeRuns([...last.r, ...right]), last.ind || 0);
     blocks.splice(pos.b + 1, 0, ...mids, lastB);
     caret = { b: pos.b + frag.length - 1, o: runsLen(last.r) };
@@ -968,7 +984,8 @@ function opHeading(dir) {
   let changed = false;
   for (let bi = sel.s.b; bi <= sel.e.b; bi++) {
     const b = blocks[bi];
-    const i = Math.max(0, Math.min(2, order.indexOf(b.t) + dir));
+    if (b.t === 'li' && dir < 0) continue;
+    const i = Math.max(0, Math.min(2, Math.max(0, order.indexOf(b.t)) + dir));
     if (order[i] !== b.t) changed = true;
     b.t = order[i]; if (i > 0) b.ind = 0;
   }
@@ -981,7 +998,7 @@ function opIndent(dir) {
   const blocks = parseAll();
   let changed = false;
   for (let bi = sel.s.b; bi <= sel.e.b; bi++) {
-    const b = blocks[bi]; if (b.t !== 'p') continue;
+    const b = blocks[bi]; if (!INDENTABLE(b.t)) continue;
     const n = Math.max(0, Math.min(4, b.ind + dir)); if (n !== b.ind) { b.ind = n; changed = true; }
   }
   if (!changed) return;
@@ -1039,10 +1056,11 @@ function fragFromText(text) {
     if (/^\s*\[\^\d+\]:/.test(line)) continue;
     let t = 'p', ind = 0, m;
     if ((m = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/))) { t = m[1].length <= 2 ? 'h1' : 'h2'; line = m[2]; }
+    else if ((m = line.match(/^(\s*)[-*+•]\s+(.*)$/))) { t = 'li'; ind = Math.min(4, Math.floor(m[1].replace(/\t/g, '  ').length / 2)); line = m[2]; }
     else if ((m = line.match(/^((?:\s*>)+)\s?(.*)$/))) { ind = Math.min(4, (m[1].match(/>/g) || []).length); line = m[2]; }
     const r = trimRuns(parseInlineMd(line));
     if (!runsLen(r)) continue;
-    out.push({ t, ind, r: t === 'p' ? r : r.map(x => { const y = Object.assign({}, x); delete y.b; return y; }) });
+    out.push({ t, ind, r: INDENTABLE(t) ? r : r.map(x => { const y = Object.assign({}, x); delete y.b; return y; }) });
   }
   return out;
 }
@@ -1072,10 +1090,10 @@ function fragFromHTML(html) {
         if (tag === 'A') { const u = asUrl(c.getAttribute('href')); if (u) mm.h = u; }
         if (BLK.test(tag)) {
           flush();
-          const ht = tag === 'H1' || tag === 'H2' ? 'h1' : /^H[3-6]$/.test(tag) ? 'h2' : null;
+          const ht = tag === 'H1' || tag === 'H2' ? 'h1' : /^H[3-6]$/.test(tag) ? 'h2' : tag === 'LI' && c.parentNode && c.parentNode.tagName === 'UL' ? 'li' : null;
           if (ht) delete mm.b;
           const ml = st.match(/(?:margin|padding)-left\s*:\s*([\d.]+)em/);
-          const nind = tag === 'BLOCKQUOTE' ? Math.min(4, ind + 1) : ml ? Math.min(4, ind + Math.max(1, Math.round(+ml[1] / 2))) : ind;
+          const nind = tag === 'BLOCKQUOTE' ? Math.min(4, ind + 1) : (tag === 'UL' || tag === 'OL') && c.parentNode && c.parentNode.closest && c.parentNode.closest('li') ? Math.min(4, ind + 1) : ml ? Math.min(4, ind + Math.max(1, Math.round(+ml[1] / 2))) : ind;
           walk(c, mm, ht || bt, nind);
           flush();
         } else walk(c, mm, bt, ind);
@@ -1083,7 +1101,7 @@ function fragFromHTML(html) {
     }
   })(doc.body || doc, {}, null, 0);
   flush();
-  return blocks.map(b => ({ t: b.t, ind: b.t === 'p' ? b.ind : 0, r: b.r }));
+  return blocks.map(b => ({ t: b.t, ind: INDENTABLE(b.t) ? b.ind : 0, r: b.r }));
 }
 function fragFromData(dt) {
   const html = dt.getData('text/html'), text = dt.getData('text/plain');
@@ -1111,6 +1129,18 @@ ed.addEventListener('beforeinput', e => {
   if (type === 'insertParagraph' || type === 'insertLineBreak') { e.preventDefault(); opSplit(); return; }
   if (type === 'insertText' || type === 'insertReplacementText') {
     const text = (e.data != null ? e.data : (e.dataTransfer && e.dataTransfer.getData('text/plain')) || '').replace(/[\r\n]+/g, ' ');
+    if (type === 'insertText' && text === ' ' && sel.collapsed && sel.s.o === 1) {
+      const el = ed.children[sel.s.b], first = el && blockLen(el) >= 1 ? runsText(parseBlockEl(el))[0] : '';
+      if (el && el.tagName === 'P' && (first === '-' || first === '*' || first === '•')) {
+        e.preventDefault();
+        checkpoint('list');
+        const blocks = parseAll(), b = blocks[sel.s.b];
+        b.t = 'li'; b.r = sliceRuns(b.r, 1, Infinity);
+        commit(blocks, { s: { b: sel.s.b, o: 0 }, e: { b: sel.s.b, o: 0 } });
+        hist().brk = true;
+        return;
+      }
+    }
     const multi = sel.s.b !== sel.e.b || sel.spans;
     const usePending = pending && sel.collapsed && pending.at.b === sel.s.b && pending.at.o === sel.s.o;
     if (type === 'insertText' && (multi || usePending || (sel.collapsed && caretAtLinkEnd()))) {
@@ -1516,7 +1546,7 @@ function hitSentence(x, y) {
   const pt = caretFromPoint(x, y);
   if (!pt || !ed.contains(pt[0])) return null;
   const el = topBlock(pt[0]);
-  if (!el || el.tagName !== 'P') return null;
+  if (!isBodyEl(el)) return null;
   const o = pointToOffset(el, pt[0], pt[1]);
   const hit = sentences(runsText(parseBlockEl(el))).find(sg => sg.s === o);
   if (!hit) return null;
@@ -1571,7 +1601,7 @@ window.addEventListener('blur', () => { if (drag) endDrag(true); press = null; }
 
 function sectionEnd(i) {
   const k = ed.children, t = k[i].tagName;
-  if (t === 'P') return i;
+  if (t === 'P' || t === 'LI') return i;
   let j = i + 1;
   while (j < k.length) { const tj = k[j].tagName; if (tj === 'H1' || (t === 'H2' && tj === 'H2')) break; j++; }
   return j - 1;
@@ -1608,7 +1638,7 @@ function startSentDrag(p, e) {
   const pr = page.getBoundingClientRect();
   const targets = [];
   kids.forEach((el, bi) => {
-    if (el.tagName !== 'P') return;
+    if (!isBodyEl(el)) return;
     const text = runsText(parseBlockEl(el)), L = text.length;
     const ss = sentences(text);
     for (const sg of ss) {
@@ -1771,7 +1801,7 @@ function moveSentence(sb, s, e, t) {
   // capitalise the moved sentence when it starts a block or follows a full stop
   let finalBlocks = blocks;
   let selB = tb;
-  if (!runsLen(A.r) && A.t === 'p' && blocks.length > 1) { finalBlocks = blocks.filter((_, i) => i !== sb); if (tb > sb) selB = tb - 1; }
+  if (!runsLen(A.r) && INDENTABLE(A.t) && blocks.length > 1) { finalBlocks = blocks.filter((_, i) => i !== sb); if (tb > sb) selB = tb - 1; }
   commit(finalBlocks, { s: { b: selB, o: selStart }, e: { b: selB, o: selStart + sent.length } }, { noScroll: true });
   hist().brk = true;
 }
@@ -2210,6 +2240,11 @@ function toMarkdown(doc) {
   for (const b of doc.blocks) {
     if (!runsText(b.r).trim()) continue;
     const body = runsToMd(b.r, cnt).trim();
+    if (b.t === 'li') {   // list items sit on consecutive lines
+      if (lines[lines.length - 1] === '' && /^\s*- /.test(lines[lines.length - 2] || '')) lines.pop();
+      lines.push('  '.repeat(b.ind || 0) + '- ' + body, '');
+      continue;
+    }
     const hb = body.replace(/(^|\s)(#+)\s*$/, '$1\\$2');
     if (b.t === 'h1') lines.push('## ' + hb);
     else if (b.t === 'h2') lines.push('### ' + hb);
@@ -2239,12 +2274,20 @@ function toHTML(doc, o = {}) {
   };
   const parts = [];
   if (!o.fragment) parts.push('<h1>' + esc(doc.title) + '</h1>');
+  let inList = false;
   for (const b of doc.blocks) {
     if (!runsText(b.r).trim() && !o.fragment) continue;
+    if (b.t === 'li') {
+      if (!inList) { parts.push('<ul>'); inList = true; }
+      parts.push('<li' + (b.ind ? ' style="margin-left:' + (b.ind * 1.5) + 'em"' : '') + '>' + inline(b.r) + '</li>');
+      continue;
+    }
+    if (inList) { parts.push('</ul>'); inList = false; }
     if (b.t === 'h1') parts.push('<h2>' + inline(b.r) + '</h2>');
     else if (b.t === 'h2') parts.push('<h3>' + inline(b.r) + '</h3>');
     else parts.push('<p' + (b.ind ? ' style="margin-left:' + (b.ind * 2) + 'em"' : '') + '>' + inline(b.r) + '</p>');
   }
+  if (inList) parts.push('</ul>');
   if (!o.fragment) {
     const src = sourcesOf(doc);
     if (src.length) {
@@ -2258,7 +2301,11 @@ function toPlain(doc) {
   let n = 0;
   const inline = r => { let t = '', i = 0; while (i < r.length) { const h = r[i].h; if (h) { while (i < r.length && r[i].h === h) { t += r[i].x; i++; } t += ' [' + (++n) + ']'; } else { t += r[i].x; i++; } } return t; };
   const out = [doc.title, ''];
-  for (const b of doc.blocks) { const t = inline(b.r).trim(); if (!t) continue; out.push((b.t === 'p' && b.ind ? '    '.repeat(b.ind) : '') + t, ''); }
+  for (const b of doc.blocks) {
+    const t = inline(b.r).trim(); if (!t) continue;
+    if (b.t === 'li') { if (out[out.length - 1] === '' && /^\s*• /.test(out[out.length - 2] || '')) out.pop(); out.push('  '.repeat(b.ind || 0) + '• ' + t, ''); continue; }
+    out.push((b.t === 'p' && b.ind ? '    '.repeat(b.ind) : '') + t, '');
+  }
   const src = sourcesOf(doc);
   if (src.length) { out.push('Sources', ''); for (const s of src) out.push(s.n + '. ' + srcLabel(s) + ' — ' + s.url); }
   return out.join('\n').trim() + '\n';
@@ -2373,7 +2420,7 @@ function buildDocx(doc) {
     const pr = (extra || '') + (x.b ? '<w:b/><w:bCs/>' : '') + (x.i ? '<w:i/><w:iCs/>' : '');
     return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xesc(x.x) + '</w:t></w:r>';
   };
-  const para = (style, r, ind) => {
+  const para = (style, r, ind, list) => {
     let body = '', i = 0;
     while (i < r.length) {
       const h = r[i].h;
@@ -2385,13 +2432,13 @@ function buildDocx(doc) {
         body += '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="' + n + '"/></w:r>';
       } else { body += run(r[i]); i++; }
     }
-    const ppr = '<w:pPr><w:pStyle w:val="' + style + '"/>' + (ind ? '<w:ind w:left="' + (ind * 720) + '"/>' : '') + '</w:pPr>';
+    const ppr = '<w:pPr><w:pStyle w:val="' + style + '"/>' + (list ? '<w:numPr><w:ilvl w:val="' + Math.min(4, ind || 0) + '"/><w:numId w:val="1"/></w:numPr>' : ind ? '<w:ind w:left="' + (ind * 720) + '"/>' : '') + '</w:pPr>';
     return '<w:p>' + ppr + body + '</w:p>';
   };
   let body = para('Title', [{ x: doc.title }], 0);
   for (const b of doc.blocks) {
     if (!runsText(b.r).trim()) continue;
-    body += para(b.t === 'h1' ? 'Heading1' : b.t === 'h2' ? 'Heading2' : 'Normal', b.r, b.t === 'p' ? b.ind : 0);
+    body += para(b.t === 'h1' ? 'Heading1' : b.t === 'h2' ? 'Heading2' : b.t === 'li' ? 'ListParagraph' : 'Normal', b.r, INDENTABLE(b.t) ? b.ind : 0, b.t === 'li');
   }
   const document_ = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ' + W + '><w:body>' + body +
     '<w:sectPr><w:footnotePr><w:numFmt w:val="decimal"/></w:footnotePr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -2409,11 +2456,16 @@ function buildDocx(doc) {
   const docRels = relXml(rels,
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
-    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>');
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>' +
+    '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>');
+  let lvls = '';
+  for (let i = 0; i < 5; i++) lvls += '<w:lvl w:ilvl="' + i + '"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="' + (i % 2 ? '◦' : '•') + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + (720 * (i + 1)) + '" w:hanging="360"/></w:pPr></w:lvl>';
+  const numbering = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:numbering ' + W + '><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>' + lvls + '</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
   const font = '<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:eastAsia="Georgia" w:cs="Georgia"/>';
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles ' + W + '>' +
     '<w:docDefaults><w:rPrDefault><w:rPr>' + font + '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="324" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
-    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="80"/><w:contextualSpacing/></w:pPr></w:style>' +
     '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="320"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="48"/><w:szCs w:val="48"/></w:rPr></w:style>' +
     '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="34"/><w:szCs w:val="34"/></w:rPr></w:style>' +
     '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
@@ -2430,6 +2482,7 @@ function buildDocx(doc) {
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
     '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
     '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' +
+    '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' +
     '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
   const pkgRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
   return zip([
@@ -2440,6 +2493,7 @@ function buildDocx(doc) {
     { name: 'word/styles.xml', data: styles },
     { name: 'word/settings.xml', data: settings },
     { name: 'word/footnotes.xml', data: fnXml },
+    { name: 'word/numbering.xml', data: numbering },
     { name: 'word/_rels/document.xml.rels', data: docRels },
     { name: 'word/_rels/footnotes.xml.rels', data: relXml(fnRels) }
   ]);
