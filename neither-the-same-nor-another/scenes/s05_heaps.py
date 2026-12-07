@@ -59,13 +59,13 @@ HEAP_CUES = [('body', 8.5), ('feeling', 12.0), ('perception', 17.0), ('intention
 IMAGE_CUES = [('foam', 56.0), ('bubble', 60.0), ('mirage', 63.5), ('trunk', 67.0), ('trick', 76.0)]
 
 # ---- layout
-SLOT_DX = 1.08                  # world units between neighbours (324 px when the row is open)
+SLOT_DX = 1.07                  # world units between neighbours (321 px when the row is open)
 SLOTS = np.array([[(g - 2) * SLOT_DX, 0.0, 0.0] for g in range(5)])
 FOV = 26.0
 DIST_ONE = 5.5                  # camera distance for the single figure
 DIST_ROW = 7.8                  # ... and for the row: 300 px per world unit
 PITCH = 0.17
-LABEL_DY = 62                   # heap label, design px below the ground point of its slot
+LABEL_DY = 66                   # heap label, design px below the ground point of its slot
 IMAGE_DY = 44                   # image label, below the heap label
 TRACK = common.LABEL * 0.16     # a little tighter than usual: CONSCIOUSNESS must fit its slot
 QUOTE_Y = 812
@@ -144,7 +144,7 @@ def _make_bubble(n, rng):
     return dict(d=d, still=still, site=site, per=rng.uniform(2.1, 3.3, BUB_SITES), ph=rng.random(BUB_SITES),
                 ra=rng.random((BUB_SITES, n_ring)) * _TAU, du=rng.random((BUB_SITES, n_drop)),
                 tw=0.5 + rng.random(n) ** 2, n_b=len(d), n_s=n_s, n_ring=n_ring, n_drop=n_drop,
-                wob=rng.random(3) * _TAU)
+                wob=rng.random(3) * _TAU, fly=rng.random(len(d)), drop=rng.random(len(d)))
 
 
 MIR_YH = 0.46       # the horizon
@@ -291,7 +291,7 @@ def _camera(t, c, T):
     lift = float(pulse(t, c['notmine'] - 4.5, c['quote_end'] + 3.5, 4.5, 4.5))    # room for the quotation
     ty = mix(0.545, ROW_Y - QUOTE_LIFT * lift, row)
     tgt = np.array([0.0, ty, 0.0])
-    yaw = -0.045 + 0.09 * t / max(T, 1.0)
+    yaw = -0.04 + 0.08 * t / max(T, 1.0)                     # a slow drift of four or five degrees
     return Camera(pos=orbit(tgt, mix(DIST_ONE, DIST_ROW, row), yaw, PITCH), target=tgt, fov=FOV, aperture=0.012)
 
 
@@ -421,25 +421,26 @@ def _bubble(t, c, G, L, cam):
     cyc = math.floor((t - c['burst']) / BUB_PER)
     tau = (t - c['burst']) - cyc * BUB_PER
     x_old, x_new = 0.07 * math.sin(2.4 * cyc), 0.07 * math.sin(2.4 * (cyc + 1))
-    v = min(tau / 0.9, 1.0)
+    # (the film tears open from the top, and every mote of it flies its own way and falls)
+    v = np.clip((tau - 0.10 * (1.0 - d[:, 1])) / 0.6, 0.0, 1.0)
     ctr = np.array([x_old, BUB_Y0 + 0.6 * BUB_R, 0.0])
-    Pb = ctr + d * (BUB_R * (1.0 + 0.28 * (1.0 - (1.0 - v) ** 2)))
-    Pb[:, 1] -= 0.45 * v * v
-    eb = (1.0 - v) ** 1.6 + 0.05
+    Pb = ctr + d * (BUB_R * (1.0 + (0.06 + 0.42 * k['fly']) * (1.0 - (1.0 - v) ** 3)))[:, None]
+    Pb[:, 1] -= (0.25 + 0.75 * k['drop']) * v * v
+    eb = (1.0 - v) ** 1.3 * (1.0 + 1.6 * np.exp(-((v - 0.12) / 0.10) ** 2)) + 0.07
     w = (tau - 0.7) / (BUB_PER - 0.7)
     if w > 0:
         r = 0.05 + (BUB_R - 0.05) * (1.0 - (1.0 - w) ** 2.2)
         wob = k['wob']
         rr = r * (1.0 + 0.022 * (np.sin(3.0 * d[:, 1] + 2.1 * t + wob[0]) + np.sin(4.0 * d[:, 0] - 1.7 * t + wob[1])))
         c_new = np.array([x_new, BUB_Y0 + 0.6 * r, 0.0])
-        s = float(smooth((tau - 0.55) / 0.9))
+        s = float(smooth((tau - 0.75) / 0.9))
         Pb = Pb + (c_new + d * rr[:, None] - Pb) * s
         ctr = ctr + (c_new - ctr) * s
         eb = eb * (1.0 - s) + s
-    below = Pb[:, 1] < BUB_Y0
-    Pb[:, 1] = np.maximum(Pb[:, 1], BUB_Y0 - 0.03)
+    Pb[:, 1] = np.maximum(Pb[:, 1], BUB_Y0 - 0.02)
     E[:n_b] = Pb
-    e[:n_b] = 0.36 * eb * np.where(below, 0.12, 1.0) * _film(d, ctr + SLOTS[1], cam, 0.22, 1.7, 2.5)
+    wet = np.where(d[:, 1] < -0.6, 0.12, 1.0)                 # the part of the film that is under the water
+    e[:n_b] = 0.36 * eb * wet * _film(d, ctr + SLOTS[1], cam, 0.22, 1.7, 2.5)
     # still water, dimpled by rain: a drop falls, a ring spreads
     E[n_b:n_b + n_s] = k['still'] + np.array([0.0, BUB_Y0, 0.0])
     e[n_b:n_b + n_s] = 0.10
@@ -533,13 +534,13 @@ def _trunk(t, c, G, L, cam):
     y = (R + off) * np.sin(th)
     # ... and comes apart from the tip down, to lie as faint dust round an empty middle
     q = smooth((p - 0.46 - 0.16 * (1.0 - s) - 0.08 * k['u']) / 0.30)
-    rf = 0.16 + 0.30 * k['v']
-    af = phi + 0.5 * k['zn']
-    xf = side * rf * (0.6 + 0.4 * np.abs(np.cos(af)))
-    zf = 0.6 * rf * np.sin(af)
+    rf = 0.13 + 0.37 * k['v'] ** 0.7
+    af = phi + 0.6 * k['zn']
+    xf = rf * np.cos(af)
+    zf = 0.75 * rf * np.sin(af)
     yf = 0.006 + 0.02 * k['u']
     E = np.stack([x + (xf - x) * q, y + (yf - y) * q ** 1.5, z + (zf - z) * q], 1)
-    e = 0.17 * (1.0 + 0.5 * (s > 0.98)) * (1.0 - 0.88 * q) * k['tw']
+    e = 0.17 * (1.0 + 0.5 * (s > 0.98)) * (1.0 - 0.94 * q) * k['tw']
     return E, e, None
 
 
@@ -623,13 +624,15 @@ _ABOVE = SLOTS[3] + np.array([0.0, 1.32, 0.25])
 _PASS_A = _HOLLOW
 _PASS_B = SLOTS[4] + np.array([0.52, 0.66, 0.12])
 _HEART = np.array([0.0, 0.76, 0.22])
+_STRAND_A = np.array([0.0, 0.42, 0.0])      # a strand leaves the middle of its image ...
+_STRAND_B = np.array([0.0, 0.56, 0.0])      # ... and arrives in the middle of the figure
 
 
 def _seeker(c):
     def seek(tt):
         u = float(smoother((tt - c['seek_in']) / (c['seek_at'] - c['seek_in'])))
         q = _ABOVE + (_HOLLOW - _ABOVE) * u
-        q = q + 0.03 * u * np.array([math.sin(1.3 * tt), math.sin(1.7 * tt + 1.0), 0.0])
+        q = q + 0.012 * u * np.array([math.sin(0.9 * tt), math.sin(1.3 * tt + 1.0), 0.0])
         u = float(smoother((tt - c['pass0']) / (c['pass1'] - c['pass0'])))
         q = q + (_PASS_B - q) * u
         u = float(smoother((tt - c['end']) / (c['braid1'] - c['end'])))
@@ -702,7 +705,7 @@ def render(fr, t, T, ctx):
                 # ---- it lets go and regathers, in place, as its image
                 E, eE, cE = IMAGE_FN[g](t, c, G, L, cam)
                 k = smoother((t - m0 - G['d_morph'] * md * 0.4) / (md * 0.6))
-                loose = np.sin(math.pi * k)
+                loose = np.maximum(np.sin(math.pi * k), 0.0)
                 turb = flow(P * 1.3 + 2.0 * g, t, freq=0.9, speed=0.3, octaves=2, seed=20.0 + g)
                 W = W + (E + SLOTS[g] - W) * k[:, None] + (turb * 0.16 + np.array([0.0, 0.05, 0.0])) * loose[:, None]
                 e = (e + (eE * _image_level(t, c, g) - e) * k) * (1.0 - 0.4 * loose)
@@ -719,15 +722,18 @@ def render(fr, t, T, ctx):
         if t > c['end']:
             # ---- five streams braid back into the one figure
             k = smoother((t - c['end'] - G['d_braid'] * bd * 0.45) / (bd * 0.55))
-            loose = np.sin(math.pi * k)
+            loose = np.maximum(np.sin(math.pi * k), 0.0)
+            strand = (SLOTS[g] + _STRAND_A) + (_STRAND_B - SLOTS[g] - _STRAND_A) * k[:, None]
             psi = _TAU * 1.15 * k + _TAU * g / 5.0
-            rad = 0.22 * loose ** 1.2
-            twist = np.zeros_like(W)
+            rad = 0.20 * loose ** 1.2
             if g == 2:
-                twist[:, 0], twist[:, 2] = 0.8 * rad * np.cos(psi), 0.8 * rad * np.sin(psi)
+                strand[:, 0] += 0.8 * rad * np.cos(psi)
             else:
-                twist[:, 1], twist[:, 2] = rad * np.cos(psi), rad * np.sin(psi)
-            W = W + (Fc - W) * k[:, None] + twist + G['J'] * (0.03 * loose)[:, None]
+                strand[:, 1] += rad * np.cos(psi)
+            strand[:, 2] += rad * np.sin(psi)
+            W = W + (Fc - W) * k[:, None]
+            W = strand + (W - strand) * (1.0 - 0.86 * loose ** 0.8)[:, None] + G['J'] * (0.018 * loose)[:, None]
+            e = e * (1.0 - 0.45 * loose)
             ec = FIG_E * tw * shapes.lit(N, cam.pos, Fc)
             if rebanded > 0:
                 ec = ec * (1.0 - rebanded + rebanded * _bands(g, P, t))
@@ -755,7 +761,7 @@ def render(fr, t, T, ctx):
 
     # ---- names
     t_off = c['end'] + 0.9
-    sx, sy, _, _ = cam.project(SLOTS + np.array([0.0, 0.0, 0.2]))
+    sx, sy, _, _ = cam.project(SLOTS + np.array([0.0, 0.0, 0.1]))
     for g in range(5):
         shown = float(ramp(t, img[g] + 1.0, img[g] + 2.5))
         gain = (1.0 - 0.5 * dimq) * (1.0 - 0.35 * shown)

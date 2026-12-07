@@ -186,6 +186,10 @@ def compose(tl):
             S.tone(t, FIVE[i], amp=0.2, dur=10.0, tau=3.6, p=(i - 2) * 0.32, seed=500 + i)
         for i, nm in enumerate(SIMILES):
             S.tone(c('he.' + nm), FIVE[i], amp=0.13, dur=6.0, tau=2.0, p=(i - 2) * 0.32, seed=520 + i, warm=0.2)
+        # "Tell the next sound not to be heard": the sound comes anyway
+        ts = c('he.try_silence')
+        if ts is not None:
+            S.bowl(ts + 2.3, 'A4', amp=0.22, seed=545, dur=12.0)
         # together
         for i in range(5):
             S.tone(end, FIVE[i], amp=0.15, dur=12.0, tau=4.5, p=(i - 2) * 0.32, seed=540 + i)
@@ -266,6 +270,10 @@ def compose(tl):
         S.swell(c('lo.sensation'), 'D3', dur=5.0, amp=0.16, seed=96)
         S.pluck(c('lo.thought'), 'G4', amp=0.14, p=0.2, seed=97)
         S.bowl(ttl, 'D4', amp=0.26, seed=98, dur=24.0)
+        # "Now take them back": the three things return, as they left
+        for i, nm in enumerate(('name', 'face', 'history')):
+            S.tone(c('lo.' + nm), ('D4', 'F#4', 'A4')[i], amp=0.12, dur=8.0, tau=3.0, p=(i - 1) * 0.4, seed=960 + i)
+        S.swell(c('lo.weight'), 'D3', dur=6.0, amp=0.14, seed=965)
         cr = c('lo.credits')
         if cr is not None:
             for i in range(5):

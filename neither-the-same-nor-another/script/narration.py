@@ -77,11 +77,12 @@ SCENES = [
           {'se.found': S}, para=True),
         C('But whatever you found, you found as something noticed. It is one more thing in view.', 2.0,
           {'se.seen': 'whatever you found', 'se.onemore': 'It is one more'}, para=True),
-        C('And the noticing itself? Does it stay, or does it come and go with what it notices?', 3.0,
+        C('An eye cannot see itself, you may say.', 1.0, {'se.eye': S}),
+        C('Then look at the noticing. Does it stay, or does it come and go with what it notices?', 3.0,
           {'se.noticing': S}, para=True),
     ]),
     dict(id='s03_bundle', name='3. The bundle and the theatre', lead=2.0, tail=2.5, items=[
-        C('Setting a few philosophers aside, Hume ventured that the rest of mankind are '
+        C('Hume ventured that the rest of mankind are '
           '“nothing but a bundle or collection of different perceptions, which succeed each other with an '
           'inconceivable rapidity, and are in a perpetual flux and movement.”', 2.2,
           {'bu.conclusion': S, 'bu.bundle': 'nothing but a bundle', 'bu.rapidity': 'inconceivable rapidity',
@@ -115,7 +116,7 @@ SCENES = [
         C('The king sees it. Because of the pole, the axle, the wheels, the word “chariot” comes into use.', 1.0,
           {'ch.word': 'Because of'}),
         C('Just so, says Nāgasena, with my name.', 1.8, para=True),
-        C('He quotes a nun, Vajirā.', 0.7),
+        C('He quotes a nun, Vajirā. Her word for the parts of a person means “heaps”.', 0.9),
         C('Just as, when the parts come together, the word “chariot” is used, so, when the heaps are there, '
           'we speak, by convention, of “a being”.', 3.5, {'ch.verse': S}, para=True),
         C('Notice what is not being said. The chariot is not an illusion. It still carries the king home.', 0.9,
@@ -133,9 +134,12 @@ SCENES = [
           {'he.perception': S, 'he.face': 'a face', 'he.bell': 'a bell'}, para=True),
         C('The intentions, that lean toward one thing and away from another.', 1.2, {'he.intentions': S}, para=True),
         C('And the knowing itself: of a sight, a sound, a thought, as each comes.', 1.8, {'he.knowing': S}, para=True),
-        C('Notice that the knowing is on the list.', 2.4, {'he.onlist': S}, para=True),
+        C('Notice that even the knowing is on the list.', 2.4, {'he.onlist': S}, para=True),
         C('Of each one he asked: does it last? Can it satisfy? Does it obey you?', 1.2,
           {'he.questions': S, 'he.last': 'does it last', 'he.satisfy': 'Can it satisfy', 'he.obey': 'Does it obey'}),
+        C('If it were truly you, he reasoned, you could tell it how to be.', 1.4, {'he.reason': S}),
+        C('Try it. Tell the next sound not to be heard.', 0.0, {'he.try': S}, para=True),
+        M('he.try_silence'), W(6.0), M('he.try_end'),
         C('And of each he said: “This is not mine. This I am not. This is not my self.”', 3.5,
           {'he.notmine': 'This is not mine', 'he.iamnot': 'This I am not', 'he.notself': 'This is not my self'}, para=True),
         C('He gave each a picture.', 0.9, {'he.notmine_end': S, 'he.images': S}),
@@ -153,11 +157,11 @@ SCENES = [
           {'fl.why': S, 'fl.childhood': 'childhood'}, para=True),
         C('Hume’s answer: each memory resembles the moment it recalls, and each moment gives rise to the next.', 0.9,
           {'fl.answer': S, 'fl.resembles': 'resembles', 'fl.gives': 'gives rise'}),
-        C('Memory shows us the chain, and the mind glides along it so smoothly that it takes a succession for a '
+        C('Memory shows us the chain, and the mind glides along it so smoothly that it takes the many links for a '
           'single thing.', 2.4, {'fl.memory': S, 'fl.glides': 'glides', 'fl.single': 'a single thing'}, para=True),
         C('King Milinda asks whether one who is born stays the same, or becomes another.', 1.0, {'fl.milinda': S}),
         C('Nāgasena points to a lamp, burning all night.', 1.2, {'fl.lamp': 'a lamp', 'fl.allnight': 'all night'}),
-        C('Is the flame of the last watch the same as the flame of the first? It is not.', 1.0,
+        C('Is the flame near dawn the same as the flame at dusk? It is not.', 1.0,
           {'fl.same': S, 'fl.notsame': 'It is not'}),
         C('Then were there two lamps? No. One lamp, alight all night through.', 2.0, {'fl.notanother': S}, para=True),
         C('“Neither the same nor another.”', 3.5, {'fl.neither': S}, para=True),
@@ -173,14 +177,14 @@ SCENES = [
         C('But he confessed that he could not explain what binds the passing perceptions into one mind.', 1.1),
         C('“I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my '
           'former opinions, nor how to render them consistent.”', 3.5, {'ho.labyrinth': S}, para=True),
-        C('A wanderer, Vacchagotta, once asked the Buddha outright: Is there a self?', 1.3,
+        C('A wandering ascetic, Vacchagotta, once asked the Buddha outright: Is there a self?', 1.3,
           {'ho.labyrinth_end': S, 'ho.wanderer': S, 'ho.q1': 'Is there a self'}),
         C('The Buddha was silent.', 2.0, {'ho.silent1': S}),
         C('Then is there no self?', 1.3, {'ho.q2': S}),
         C('Silent again.', 0.0, {'ho.silent2': S}, para=True),
         W(4.0),
-        C('When the man had gone, he explained. To say yes would have gone against the knowledge that all things are '
-          'not self.', 0.8, {'ho.explained': S}),
+        C('When the man had gone, he explained. To say yes would have gone against what he knew: of all things, '
+          'not one is self.', 0.8, {'ho.explained': S}),
         C('To say no would have left a confused man thinking he once had a self, and had lost it.', 2.0, para=True),
         C('What he did say, he said of each thing in turn: this is not self.', 1.2, {'ho.taught': S}),
         C('It is meant to be seen, not only believed.', 0.9, {'ho.notbelief': S}),
@@ -197,16 +201,12 @@ SCENES = [
         C('The effort of defending a self. The effort of staying the same tomorrow as yesterday.', 1.4,
           {'wc.defended': S, 'wc.same': 'The effort of staying'}),
         C('The Buddha called the five heaps, held as me and mine, a burden. Craving picks it up, he said. '
-          'And it can be laid down.', 2.6, {'wc.burden': 'a burden', 'wc.laid': 'And it can be'}, para=True),
+          'And when craving ends, it is laid down.', 2.6, {'wc.burden': 'a burden', 'wc.laid': 'it is laid down'}, para=True),
         C('Hume claimed no such release. His doubts about reason itself had left him low, and what rescued him was '
           'not more reasoning, but dinner.', 0.9, {'wc.hume': S}),
-        C('“I dine, I play a game of backgammon, I converse, and am merry with my friends”.', 3.2,
+        C('“I dine, I play a game of backgammon, I converse, and am merry with my friends”.', 0.0,
           {'wc.backgammon': S}, para=True),
-        C('And the line you draw around yourself may be a line of convenience.', 1.2,
-          {'wc.backgammon_end': S, 'wc.line': S, 'wc.convenience': 'a line of convenience'}),
-        C('The breath in your chest was, a moment ago, the air of the room.', 1.2, {'wc.breath': S}),
-        C('Your words were given to you by others.', 1.2, {'wc.words': S}),
-        C('This moment of you leans on everything that is not you.', 3.0, {'wc.leans': S}, para=True),
+        W(5.0), M('wc.backgammon_end'),
     ]),
     dict(id='s09_look', name='9. Look again', lead=2.5, tail=3.5, items=[
         C('So look once more. Not for an answer.', 1.0, {'lo.once': S, 'lo.answer': 'Not for an answer'}),

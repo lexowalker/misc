@@ -43,6 +43,9 @@ Q2 = '“Then is there no self?”'
 # ---- where they sit (design px)
 SLOGAN_XY = (960, 480)
 SLOGAN_SIZE = 132
+SLOGAN_E = 0.5                  # brightness of the motes that make the words
+WIND = (150.0, -34.0)           # what carries them off, design px per second^1.6
+WIND_FAN = 46.0                 # and how much they fan out
 HUME_Y = 794                    # centre of the four lines: the lower third
 Q1_XY = (760, 392)              # beside the head of the one who asks
 Q2_XY = (820, 392)
@@ -64,7 +67,7 @@ LAB_ZT = 2.0                    # the camera looks at the ground this far in fro
 LAB_YAW0, LAB_SWEEP = -0.09, 0.18
 
 # ---- the two who sit
-N_FIG = 60000
+N_ASKS, N_ASKED = 60000, 90000  # motes in the one who asks, and in the one who is asked (seen closer at the end)
 FIG_X = 2.0                     # each sits this far from the middle
 FIG_SCALE = 1.2
 FIG_TURN = 0.30                 # turned this much toward the viewer (radians) from pure profile
@@ -72,7 +75,8 @@ FIG_TGT = np.array([0.0, 0.62, 0.0])
 FIG_DIST, FIG_PITCH = 6.3, 0.06
 END_TGT = np.array([1.02, 0.70, 0.0])       # the last framing: the one who stayed, and the mote
 END_DIST = 5.1
-BREATH = 7.0
+BREATH = 6.0                    # seconds for one breath of the one who is asked
+BREATH_DEPTH = 0.02             # how far the chest moves, in figure units
 
 _C = {}
 
@@ -182,7 +186,7 @@ def _init():
     _C['wake_u'] = (np.arange(N_WAKE) + rng.random(N_WAKE)) / N_WAKE
     _C['wake_j'] = rng.standard_normal((N_WAKE, 3)) * np.array([0.012, 0.004, 0.012])
     _C['wake_tw'] = 0.4 + 1.2 * rng.random(N_WAKE) ** 2
-    _C['slogan'] = ui.MoteText(SLOGAN, n=26000, style='title', size=SLOGAN_SIZE, cx=SLOGAN_XY[0], cy=SLOGAN_XY[1],
+    _C['slogan'] = ui.MoteText(SLOGAN, n=24000, style='title', size=SLOGAN_SIZE, cx=SLOGAN_XY[0], cy=SLOGAN_XY[1],
                                seed=17)
     return _C
 
@@ -220,9 +224,12 @@ def _times(ctx, T):
     c['s_in'] = min(c['easy'] - 0.5, c['slogan'] - 3.0)
     c['s_formed'] = c['slogan'] + 0.5
     c['s_rel'] = max(c['neither'] + 0.2, c['s_formed'] + 0.6)
-    c['s_gone'] = c['s_rel'] + float(np.clip(c['hume'] + 1.0 - c['s_rel'], 3.2, 5.5))
-    # the labyrinth
-    c['l_in'] = max(c['hume'] - 1.2, c['s_rel'] + 0.8)
+    c['s_gone'] = c['s_rel'] + float(np.clip(c['hume'] + 2.5 - c['s_rel'], 3.6, 6.5))
+    c['s_loose'] = min(1.0, 0.25 * (c['s_gone'] - c['s_rel']))     # a mote trembles this long before it goes
+    c['s_life'] = min(2.6, 0.45 * (c['s_gone'] - c['s_rel']))      # and is seen this long once it has let go
+    c['s_swept'] = c['s_gone'] - c['s_life']                       # the last letter has let go
+    # the labyrinth (its lines must not brighten under words that are still standing)
+    c['l_in'] = max(c['hume'] - 1.2, c['s_rel'] + 0.8, c['s_swept'] - 1.3)
     c['l_formed'] = max(c['l_in'] + 3.0, min(c['hume'] + 4.0, c['labyrinth'] - 1.0))
     c['l_rel'] = max(c['labyrinth_end'] + 0.4, c['l_formed'] + 2.0)
     c['l_gone'] = c['l_rel'] + float(np.clip(c['wanderer'] + 2.5 - c['l_rel'], 3.2, 5.0))
@@ -314,27 +321,63 @@ def _labyrinth(fr, cam, t, c):
 
 def _figure(fr, cam, t, c, side):
     """side -1: the one who asks (ember, left). side +1: the one who is asked (gold, right, breathing)."""
-    P, N, tw = common.figure_cloud(N_FIG)
+    n = N_ASKS if side < 0 else N_ASKED
+    P, N, tw = common.figure_cloud(n)
     glow = 1.0
     if side > 0:
-        b = motion.breathe(t, period=BREATH)
-        chest = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
-        P = P + N * (chest * 0.012 * b)[:, None]
-        P = P * np.array([1.0, 1.0 + 0.006 * b, 1.0])
-        glow = 1.0 + 0.10 * b
+        b = motion.breathe(t - c['silent1'], period=BREATH)      # a breath begins as the silence does
+        chest = np.exp(-((P[:, 1] - 0.56) / 0.24) ** 2)
+        P = P + N * (chest * BREATH_DEPTH * b)[:, None]
+        P = P * np.array([1.0, 1.0 + 0.6 * BREATH_DEPTH * b, 1.0])
+        glow = 1.0 + 0.16 * b
     ang = -side * (math.pi / 2 - FIG_TURN)
     Pr = core.rot_y(P, ang) * FIG_SCALE + np.array([side * FIG_X, 0.0, 0.0])
     Nr = core.rot_y(N, ang)
     if side < 0:
         Q, k, e = motion.gather(Pr, t, c['f_in'], c['f_formed'], c['w_rel'], c['w_gone'], seed=43, spread=1.6,
-                                lift=(-1.3, 0.3, 0.2))
+                                lift=(-0.9, 0.4, 0.15))
         col = Pal.ember
     else:
         Q, k, e = motion.gather(Pr, t, c['f_in'], c['f_formed'], c['b_rel'], c['b_gone'], seed=44, spread=1.6,
                                 lift=(0.3, 0.6, 0.0))
-        col = Pal.gold
+        col = Pal.gold * 1.12
     L = shapes.lit(Nr, cam.pos, Pr, key=(-0.3 * side, 0.8, 0.7))
-    fr.points(cam, Q, col, energy=0.15 * (common.FIG_N / N_FIG) * tw * L * e * glow, px=0.55)
+    fr.points(cam, Q, col, energy=0.15 * (common.FIG_N / n) * tw * L * e * glow, px=0.55)
+
+
+def _slogan(fr, t, c):
+    """The words gather out of warm dust, stand firm and white, and then will
+    not hold: they loosen from the left and the wind takes them."""
+    mt = _C['slogan']
+    if t < c['s_in'] or t > c['s_gone']:
+        return
+    firm = 1.0 + 0.45 * float(pulse(t, c['slogan'] - 0.4, c['s_rel'] + 0.6, 0.9, 1.2))
+    E = SLOGAN_E * firm
+    if t <= c['s_rel']:
+        white = float(ramp(t, c['s_formed'] - 2.2, c['s_formed'] - 0.2))
+        mt.draw(fr, t, c['s_in'], c['s_formed'], c['s_gone'] + 1.0, c['s_gone'] + 2.0,
+                color=mix(Pal.gold * 0.85, Pal.bone, white), energy=E)
+        return
+    # the same motes, let go one by one. MoteText's own release is a puff in all directions; here
+    # they have to be carried off, so its motes (tx, ty, tw, delay) are moved by hand from the
+    # moment it would have released them. At t = s_rel this draws exactly what MoteText.draw drew.
+    n = mt.n
+    loose, life = c['s_loose'], c['s_life']
+    x0, x1 = float(mt.tx.min()), float(mt.tx.max())
+    u = (mt.tx - x0) / max(x1 - x0, 1.0)
+    start = c['s_rel'] + loose + (c['s_swept'] - c['s_rel'] - loose) * (0.78 * u + 0.22 * mt.delay)
+    a = np.maximum(t - start, 0.0)                    # seconds since each mote let go
+    jx, jy, jz = rand(n, 171), rand(n, 172, 'n'), rand(n, 173)
+    P = np.stack([mt.tx / 110.0, mt.ty / 110.0, 2.3 + 2.5 * jz], 1)
+    w = flow(P, t, freq=1.0, speed=0.5, octaves=2, seed=17.0)
+    shake = smooth((t - (start - loose)) / loose) * 4.0 + 34.0 * a
+    g = a ** 1.6
+    x = mt.tx + w[:, 0] * shake + WIND[0] * g * (0.25 + 1.5 * jx)
+    y = mt.ty + w[:, 1] * shake + (WIND[1] + WIND_FAN * jy) * g
+    gone = smooth((a - 0.15 * life) / (0.85 * life))
+    warm = smooth(a / 0.7)[:, None]
+    col = Pal.bone[None, :] + (Pal.gold - Pal.bone)[None, :] * warm
+    fr.points2d(x, y, col, energy=E * mt.tw * (1.0 - gone) ** 1.5, px=0.6)
 
 
 def render(fr, t, T, ctx):
@@ -343,9 +386,7 @@ def render(fr, t, T, ctx):
     cam = _camera(t, c)
 
     # ---- the slogan: firm for a moment, then it will not hold
-    firm = 1.0 + 0.45 * float(pulse(t, c['slogan'] - 0.4, c['s_rel'] + 0.6, 0.9, 1.2))
-    C['slogan'].draw(fr, t, c['s_in'], c['s_formed'], c['s_rel'], c['s_gone'], color=Pal.bone, energy=0.5 * firm,
-                     drift=2.6)
+    _slogan(fr, t, c)
 
     # ---- the labyrinth, the mote walking it, and Hume's confession underneath
     if c['l_in'] < t < c['l_gone'] + 0.5:

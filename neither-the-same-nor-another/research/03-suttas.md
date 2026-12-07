@@ -1206,3 +1206,268 @@ The structured summary returned to the workflow carries these quotations as exac
 | `j-alldhammas-pali` | Dhammapada 279 (Pali) | Dhp 279 | ancient text | “Sabbe dhammā anattā”ti, |
 | `j-alldhammas-sujato` | Dhammapada 279, tr. Bhikkhu Sujato, 'Sayings of the Dhamma' | Dhp 279 | CC0 | All things are not-self— |
 | `j-mn109-sujato` | Mahāpuṇṇama Sutta, MN 109, tr. Bhikkhu Sujato | MN 109:14.2–14.3 | CC0 | “So it seems, worthy sir, that form, feeling, perception, choices, ... |
+
+## Independent verification
+
+Added 2026-12-07 by a second agent (Claude) working as fact-checker. Nothing above was taken on trust and none of the first agent's downloads were reused. Every source file was fetched again, every quotation was compared with the fetched text by program, and the Bodhi and Rhys Davids files were then read by eye.
+
+The three verdicts mean:
+
+- **confirmed**: the words were seen on a file fetched in this pass.
+- **corrected**: the dossier was wrong or incomplete, and the body has been changed, with a dated note at the place.
+- **unverifiable**: no source could be reached. It does not mean the claim is false. It means the film should not state it as fact on the strength of this dossier.
+
+### Result
+
+- **Every quotation set out for display matched its source exactly.** That covers all the Pali, all of Sujato's and Kelly's English, all of Bodhi's comparison passages, both passages of T. W. Rhys Davids, the Sanskrit of Śāntideva 8.97–8.99 and 8.101–8.102, and Nāgārjuna 24.8–10. No quotation in the body had to be changed.
+- **Eight statements of reference or fact were wrong or incomplete** and are corrected in place (changes 1 to 7 and 11 below). The one that matters most for a script: the Kaṭha Upaniṣad does not make the Self the charioteer.
+- **Nine things the dossier held "from memory" are now confirmed** on fetched files: Selā as the speaker in the Chinese parallels, Prajñākaramati's mapping of the row and the army, and seven PTS page references.
+- **27 items remain unverifiable.** They are chiefly the three published translations of Śāntideva, everything about secondary scholarship, and the historical claims in rows 1, 15 and 16 of the facts table.
+
+Counts over the 127 rows of the tables below: 92 confirmed, 8 corrected, 27 unverifiable.
+
+### What could be reached
+
+Only `raw.githubusercontent.com` answered. suttacentral.net, bodhicitta.tsadra.org, www.sacred-texts.com, iep.utm.edu, accesstoinsight.org, dhammatalks.org, archive.org, Wikisource, plato.stanford.edu, gutenberg.org, Wikipedia and gretil.sub.uni-goettingen.de could not be reached from this session: the fetch tool could not resolve them and direct requests got no connection. Web search could not be used at all: each call was refused because the search budget shared by this run was already spent, so no search was performed in this pass. To settle the unverifiable items, those hosts would have to be allowed in the session's network settings, or a person would have to open the printed books.
+
+Sources read, all under `https://raw.githubusercontent.com/`:
+
+- `suttacentral/bilara-data`, branch `published`: the Pali root files, the Sujato and Kelly translation files, Sujato's comment files, the `reference/pli/ms/sutta/...` files that carry PTS page markers, `_publication.json` and `_author.json`. The `unpublished` branch was read as well, to see what is about to change.
+- `suttacentral/sc-data`, branch `main`: the Bodhi and T. W. Rhys Davids HTML files, `relationship/parallels.json`, the Chinese texts of SA 1202 and SA-2 218 with Marcus Bingenheimer's English of SA-2 218, and the site-build copy of the Sujato files (`sc_bilara_data/...`).
+- `INDOLOGY/GRETIL-mirror`, branch `main`: *Bodhicaryāvatāra*, Prajñākaramati's *Bodhicaryāvatārapañjikā*, *Mūlamadhyamakakārikā*, and the Kaṭha Upaniṣad (`.../gretil/1_sanskr/1_veda/4_upa/kathop_u.htm`).
+- `OliverHellwig/sanskrit` (Digital Corpus of Sanskrit): *Bodhicaryāvatāra* chapter 8.
+
+### Changes made to the body
+
+Each change is marked at its place with a bracketed note dated 2026-12-07.
+
+| # | Where | Was | Now | Seen on |
+|---|---|---|---|---|
+| 1 | (a) Reference | "PTS SN i 135–136" | SN i 135 in the first edition, the opening words at the foot of i 134; i 296–297 in the 1998 second edition | Bodhi file: the marker for page 135 sits inside the opening narrative and the marker for page 136 comes after the sutta's last line. Reference file: `sn5.10:1.1` carries first-edition 135 and second-edition 296, `sn5.10:4.1` second-edition 297, and `sn6.1:1.1` first-edition 136. |
+| 2 | Section 1, Sujato row | "first edition 2018" for SN, MN, AN and Dhp; DN not listed | 2018 for SN, MN, AN and DN; 2021 for Dhp; *Long Discourses* (DN) added | `_publication.json`, entries scpub2, scpub3, scpub4, scpub5, scpub7 |
+| 3 | Section 1, Kelly row | CC0, with the AI request mentioned for Sujato only | Kelly's statement carries the same request | `_publication.json`, entry scpub92: the licence statement is word for word Sujato's |
+| 4 | (c) Reference | "at Ayojjhā" | Ayujjhā in the Pali; "near Ayodhya" in Sujato; the location itself is doubted in Sujato's note | `SN 22.95:1.1` Pali *ayujjhāyaṁ*; Sujato `1.1`; Sujato's note on `1.1`; Bodhi file "Ayojjha" |
+| 5 | (a) Notes | Sujato "notes that the Upaniṣads make the Self the charioteer and the body the chariot" | Sujato's sentence quoted exactly ("the Self or the mind is the charioteer"); the Kaṭha verse itself makes the Self the rider, the intellect the charioteer and the mind the reins | Comment file, `sn5.10:5.4`; GRETIL Kaṭha Upaniṣad, `KaU_3.3` |
+| 6 | (f) The pattern | "runs five times in the sutta" | Five times in the Pali and in Sujato; four in Bodhi's translation as carried on SuttaCentral. Table Pali is sandhi-resolved, not letter for letter | Pali `SN 12.12:2.2, 3.1, 4.1, 5.1, 6.1`; Bodhi file (no "who clings?" exchange) |
+| 7 | (j) Milindapañha 3.1.1 | "PTS Mil 27–28" | Mil 28 for the sentence quoted; the whole question is Mil 25–28. A caution on numbering is added | Reference file `mil3.1.1`: page 25 at `1.1`, 26 at `3.1`, 27 at `4.1`, 28 at `7.1`. Rhys Davids file: headings "Book 2 ... Chapter 1" and "Chapter 2"; footer says the structure "has been adapted to agree with the Mahāsaṅgīti Pali text" |
+| 8 | (e) after Sujato's definitions | no remark | Caution: `4.2` reads "craving no residue left behind" in the published file, and is quoted exactly, but the phrase is under revision | `sn22.22` published and `unpublished` (identical); `sn12.61:5.7` and `sn12.46:3.7` change from "ceases no residue left behind" to "ceases without residue" on `unpublished` |
+| 9 | (a) Notes, Selā | "from memory, not verified" | The first half is confirmed; the remark about Anālayo is not | `parallels.json` (SN 5.10 with SA 1202 and SA-2 218); SA 1202 text; SA-2 218 text and Bingenheimer's English |
+| 10 | (i) Notes, Prajñākaramati | "from memory" | Confirmed, with his own examples: a line of ants, and an army of elephants, horses and foot-soldiers | GRETIL *Bodhicaryāvatārapañjikā*, on 8.101, at the page marker "Bcp 159" |
+| 11 | Appendix C, `g-monkey-sujato` | "PTS SN ii 94–95" | ii 95 for the passage; ii 94–95 for the sutta | Reference file `sn12.61`: page 94 at `1.1`, page 95 at `3.1` |
+| 12 | References in (b), (c), (d), (e), (g) and (j); "What I could not check" items 5, 7 and 8 | starting pages "from memory" | Confirmed; pointer notes added | Reference files of each sutta and of the sutta before it |
+
+### Verdicts, item by item
+
+Locations are SuttaCentral segment numbers. "Bodhi file" and "Rhys Davids file" are the `sc-data` HTML files. IDs in code type are the Appendix C quotation IDs.
+
+**Sources, licences and file lists**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Sujato's CC0 statement (blockquote in section 1) | confirmed | Word for word in `_publication.json`, entries scpub2 (DN), scpub3 (MN), scpub4 (SN), scpub5 (AN), scpub7 (Dhp). |
+| Sujato's titles, "first edition 2018", status | corrected | Titles and the status "Completed, revision is ongoing." are confirmed. Edition 1 is dated 2018 for SN, MN, AN and DN, and 2021 for Dhp. Change 2. |
+| Kelly: *Milinda's Questions*, SuttaCentral, 2023, "Incomplete.", CC0 | corrected | All confirmed in entry scpub92 (title "Milinda’s Questions", subtitle "Great Chapter"). Added: the same AI request applies. Change 3. |
+| Bodhi's licence line (blockquote) and copyright | confirmed | Exact in the footer of every SN file, under "© Bhikkhu Bodhi, The Connected Discourses of the Buddha (Wisdom Publications, 2000)". The MN 38 file has the same sentence with the other book's title, under "© Bhikkhu Bodhi, The Middle Length Discourses of the Buddha (Wisdom Publications, 2009)". |
+| T. W. Rhys Davids: SBE 35, Oxford, Clarendon Press, 1890; public domain | confirmed | Footer: "Part 1 (to section 5.4.10) was originally published as Volume xxxv of “The Sacred Books of the East”, Oxford, The Clarendon Press, 1890." and "This text is in the public domain. You are free to do whatever you wish with it." The footer adds that the edition was prepared from the Internet Sacred Text Archive text with "minor editorial changes". The 1890 print itself was not seen. |
+| The Pali is the Mahāsaṅgīti edition | confirmed | `_author.json`: "Mahāsaṅgīti Tipiṭaka Buddhavasse 2500"; `_publication.json`: "Primary source was the digital Mahāsaṅgīti edition of the Pali Tipiṭaka". |
+| GRETIL *Bodhicaryāvatāra*: input by Richard Mahoney; CC BY-NC-SA 4.0 | confirmed | File header. |
+| GRETIL *Mūlamadhyamakakārikā*: licence "as above" | confirmed | Header: the same licence; "Input by Douglas Bachman", "Revised by Richard Mahoney". |
+| Section 0, item 1: which chariot wording is Sujato's and which Bodhi's | confirmed | Sujato `SN 5.10:4.1, 4.3, 5.1–5.2`; Bodhi file. Sujato's chariot sentence is two verse lines: «When the parts are assembled» and «we use the word ‘chariot’.» |
+| Section 0, item 2: "does the self survive?" is Sujato; "Is there a self?" is Bodhi | confirmed | Sujato `SN 44.10:1.3, 1.5`; Bodhi file. |
+| Section 0, item 3: *saṅkhārā* is "choices" and "conditions" in Sujato, "volitional formations" and "formations" in Bodhi | confirmed | SN 22.59 and SN 5.10 in both translators. |
+| The SuttaCentral files of Bodhi drop diacritics | confirmed | "Mara", "Vajira", "Savatthi", "Ayojjha" in the files. What the printed book has was not seen. |
+| URL pattern for segment anchors | confirmed | Sujato's notes link in this form, for example `https://suttacentral.net/sn2.18/en/sujato#1.2`. No live page was fetched. |
+| Appendix A: every file path | confirmed | Each path was fetched again and returned the file. |
+| Appendix B: 32 SHA-256 prefixes | confirmed | All 32 equal the hashes of the files fetched in this pass. |
+| Appendix C: 33 rows of opening words and segment ranges | confirmed | Every opening equals the start of the segment named, and every range ends on an existing segment. |
+| Appendix C: page reference in `g-monkey-sujato` | corrected | ii 95, not ii 94–95. Change 11. |
+| Appendix C: the other page references (`a-pali` i 135; `b-argument-sujato` iii 66; `c-verse-sujato` iii 142; `d-exchange-sujato` iv 400; `e-definitions-sujato` iii 25–26; `f-whofeels-sujato` ii 13; `g-sati-sujato` i 256; `g-fire-sujato` i 259–260; `j-milinda-pali` Mil 40) | confirmed | Reference files. One caveat: for `g-sati-sujato` the Bodhi file puts the turn to page 257 after Sāti's view, the reference file at the sutta's first segment; "MN i 256–257" is the cautious form. |
+
+**(a) SN 5.10, the chariot**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference: PTS pages | corrected | SN i 135 (first edition), i 296–297 (1998 edition). Change 1. |
+| Setting, and Sujato's note on 1.2 | confirmed | `SN 5.10:1.5`: «Then Māra the Wicked, wanting to make the nun Vajirā feel fear, terror, and goosebumps, wanting to make her fall away from immersion, went up to her and addressed her in verse:». Note exact. Sujato's title: "With Vajirā". |
+| Māra's question, Pali and Sujato (`a-mara-sujato`), 2.1–2.4 | confirmed | Exact. |
+| Vajirā's reply, Pali 4.1–6.4 (`a-pali`) | confirmed | Exact. |
+| Vajirā's reply, Sujato 4.1–6.4 (`a-sujato`, `a-sujato-suffering`) | confirmed | Exact, including «naught but suffering ceases.”» |
+| Bodhi's verses | confirmed | Exact in the Bodhi file, which prints "Mara". |
+| T. W. Rhys Davids's chariot stanza in the Milinda | confirmed | Exact in the Rhys Davids file, nested quotation marks included; SBE 35 p. 45, PTS Mil 28 by the file's page markers. |
+| Kelly, `mil3.1.1:8.1–8.4` | confirmed | Exact. |
+| Sujato's note on 5.4, first sentence | confirmed | Exact. |
+| "The Upaniṣads make the Self the charioteer" | corrected | See change 5. Kaṭha 1.3.3 as fetched: *ātmānaṃ rathinaṃ viddhi śarīraṃ ratham eva tu / buddhiṃ tu sārathiṃ viddhi manaḥ pragraham eva ca*. |
+| Chinese parallels give the verses to Selā | confirmed | Held from memory in the dossier; now seen. SA 1202 (Taishō 99, headed 石室): the speaker is 尸羅比丘尼 and the verse is 如和合眾材，世名之為車，諸陰因緣合，假名為眾生. SA-2 218 (Taishō 100): 石室比丘尼; Bingenheimer's English is titled "Selā" and has "converge and yield the use of a ‘chariot’". |
+| "Anālayo has written on this" | unverifiable | No source reachable. |
+| C. A. F. Rhys Davids, *Kindred Sayings* wording | unverifiable | No scan reachable (archive.org and Wikisource could not be reached). Do not quote. |
+
+**(b) SN 22.59, the characteristic of not-self**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference PTS SN iii 66–68; setting; "second discourse" note | confirmed | Page 66 begins at `sn22.58:3.1`, 67 at `sn22.59:3.1`, 68 at `6.1`. `1.1–1.2`: Varanasi, the deer park at Isipatana, the group of five. Note exact. Sujato's title: "The Characteristic of Not-Self". |
+| Step 1: Pali and Sujato 2.1–2.5 (`b-argument-sujato`); Bodhi | confirmed | Exact. |
+| Step 2: Pali and Sujato 6.1–6.8 (`b-questions-sujato`, `b-question-pali`); Bodhi | confirmed | Exact. |
+| Step 3: Pali and Sujato 7.1 (`b-formula-pali`, `b-formula-sujato`); Bodhi | confirmed | Exact. The source marks *all* with emphasis tags, shown here as italics. |
+| The outcome: Sujato 11.1–11.2, Pali 11.2, and 12.3 | confirmed | Exact. `12.3`: «And while this discourse was being spoken, the minds of the group of five mendicants were freed from defilements by not grasping.» |
+| Sujato's note on 6.8 | confirmed | Exact. |
+| The commentaries map "mine, I, my self" to craving, conceit and view | unverifiable | A guess at the commentary's path in the VRI repository on GitHub returned nothing. |
+
+**(c) SN 22.95, foam**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference PTS SN iii 140–143 | confirmed | Page 140 begins at `sn22.94:6.1`, 141 at `sn22.95:2.1`, 142 at `5.1`, 143 at `11.1`. |
+| Place: "at Ayojjhā" | corrected | Ayujjhā in the Pali, "near Ayodhya" in Sujato, location doubted. Change 4. |
+| Table of the five similes, Pali, Sujato and Bodhi | confirmed | Every cell exact. |
+| Sujato's prose 2.1, 3.1, 4.1, 5.1, 6.1 (`c-foam-sujato`) and the Pali of 2.1 | confirmed | Exact. |
+| The verses: Pali 9.1–10.4 and 13.1–13.4; Sujato 9.1–15.4 (`c-verse-pali`, `c-verse-sujato`, `c-continuum-sujato`); Bodhi's stanzas | confirmed | Exact. |
+| Sujato's notes on 1.2, 5.1, 6.1 and 13.1; the "sapwood, much less heartwood" line; the "examining it carefully ... what substance" inconsistency at 4.2 | confirmed | All exact. The note on 1.2 is quoted with an honest ellipsis; the sentence left out says the aggregates "do, in fact, exist as impermanent and conditioned phenomena". |
+
+**(d) SN 44.10, the silence**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference PTS SN iv 400–401; Bodhi's heading | confirmed | Page 400 begins at `sn44.9:6.1`, 401 at `sn44.10:2.1`. Heading "44.10. Ānanda Is There a Self?" exact (the words "Is There a Self?" are marked in the file as an editorial addition). Sujato's title: "With Ānanda". |
+| The exchange: Pali and Sujato 1.3–1.7 (`d-exchange-pali`, `d-exchange-sujato`); Bodhi | confirmed | Exact. |
+| The explanation: Pali and Sujato 2.2–2.9 (`d-explanation-sujato` is 2.3–2.9); Bodhi | confirmed | Exact. The Bodhi paragraph matched once the page marker embedded in the file was set aside. |
+| Sujato's notes on 1.3 and 2.2, including the Kaṭha Upaniṣad 1.20 comparison | confirmed | Exact as his words. The Upaniṣad passage he cites was not itself read. |
+| MN 2:8.2–8.3 and 8.9, Pali and Sujato | confirmed | Exact. |
+| Thanissaro has "Is there a self?"; his "No-self or Not-self?" (1996); Bodhi's note rejecting the strategy reading | unverifiable | accesstoinsight.org and dhammatalks.org could not be reached; the printed *Connected Discourses* not available. |
+
+**(e) SN 22.22, the burden**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference PTS SN iii 25–26; Sāvatthī; titles | confirmed | Page 25 begins at `sn22.21:1.1`, 26 at `sn22.22:3.1`. Sujato "The Burden of Responsibility"; Bodhi "The Burden". |
+| The definitions: Pali selection and Sujato 1.2–4.3 (`e-definitions-sujato`); Bodhi | confirmed | Exact, including the odd line at 4.2. See change 8 for the caution. The Pali block leaves out segments without showing ellipses; its location line says which. |
+| The verses: Pali and Sujato 6.1–7.4 (`e-verse-pali`, `e-verse-sujato`); Bodhi | confirmed | Exact. |
+| Sujato's note on 1.1 (Pudgalavādins) | confirmed | Exact, with an honest ellipsis. |
+| *Upādāna* also means "fuel" | confirmed | Sujato's note in the MN 38 comment file: "Both terms have dual senses, on the one hand denoting fuel or sustenance, and on the other grasping and attachment." |
+
+**(f) SN 12.12, "Who feels?"**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Reference PTS SN ii 13–14; title | confirmed | Page 13 at `sn12.12:1.1`, 14 at `5.1`; the passage quoted (4.1–4.10) is on ii 13. Sujato's title: "Phagguna of the Top-Knot". |
+| Pali and Sujato 4.1–4.10 (`f-whofeels-pali`, `f-whofeels-sujato`); Bodhi's passage | confirmed | Exact. |
+| "The same exchange runs five times" | corrected | Five in the Pali and Sujato, four in the SuttaCentral Bodhi. Change 6. |
+| Table: Sujato's five questions and five replacements | confirmed | Exact at 2.2 and 2.9, 3.1 and 3.8, 4.1 and 4.8, 5.1 and 5.8, 6.1 and 6.8. The Pali column is sandhi-resolved (the file has *āhāretī”ti?* and so on). |
+| "That’s not a cogent question." (Sujato); "Not a valid question." (Bodhi) | confirmed | Exact. |
+| Sujato's note on 2.2 | confirmed | Exact, but the quotation starts mid-sentence. The sentence begins: "Evoking the mysterious Creator *ka* (“who?”) of Rig Veda 121, Phagguna assumes an agent who acts". |
+| SN 12.35:1.6–1.7 | confirmed | Exact. |
+
+**(g) MN 38 and SN 12.61**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| MN 38 reference, PTS MN i 256–271 | confirmed | Page 256 begins at `mn37:15.5`; the reference file marks 257 to 271 inside MN 38; 260 is at `8.8`. See the caveat on page 257 under Appendix C above. |
+| Sāti's view: Pali and Sujato 2.2 (`g-sati-sujato`); the rebuke, 5.11 and 5.13 | confirmed | Exact. |
+| The fire simile: Pali 8.1–8.2, 8.7–8.9, 8.14–8.15; Sujato 8.1–8.15 (`g-fire-pali`, `g-fire-sujato`); Bodhi's two passages | confirmed | Exact. The Pali block is a selection without ellipses; its location line says so. |
+| Sujato's note on 2.2 | confirmed | Exact. The bracketed summary inside the quotation is the dossier's and is a fair one: the note lists transmigration, consciousness as its locus, and the sameness of that consciousness. |
+| SN 12.61 reference, PTS SN ii 94–95; titles | confirmed | Page 94 at `sn12.61:1.1`, 95 at `3.1`. Sujato "Unlearned"; Bodhi "Uninstructed (1)". |
+| The monkey: Pali 3.1, 4.1–4.3; Sujato 3.1–4.3 (`g-monkey-pali`, `g-monkey-sujato`); Bodhi | confirmed | Exact. |
+| SN 12.61:2.3–2.4 and 5.2–5.3, Pali and Sujato | confirmed | Exact. |
+| Sujato's notes on 2.1, 4.1 and 4.2 | confirmed | Exact. |
+
+**(h) The five aggregates**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| SN 22.79 definitions, Pali and Sujato | confirmed | Exact at 2.2, 3.2, 3.4, 4.2, 4.4, 5.2, 6.2, 6.4. Sujato's title for the sutta: "Bitable". |
+| SN 22.56 definitions (Sujato), and the Pali *Chayime, bhikkhave, cetanākāyā* | confirmed | Exact at 3.2, 6.2–6.3, 9.2–9.3, 10.2–10.3, 13.2–13.3. |
+| MN 109:8.2; Dhp 160; SN 23.2:1.5; MN 43:9.5 and 9.7 | confirmed | Exact. |
+| Sujato's notes on SN 22.79:2.5 and 5.2; Bodhi's "‘It is deformed,’ bhikkhus, therefore it is called form." | confirmed | Exact. |
+| Gethin 1986: bibliographic details and the two quotations | unverifiable | The journal was not reachable and search was unavailable. Do not quote. |
+| Hamilton 1996, Boisvert 1995, Collins 1982, Bodhi's general introduction | unverifiable | Not reachable. |
+
+**(i) Śāntideva**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Sanskrit of 8.101–8.102, GRETIL | confirmed | Exact at `Bca_8.101` and `Bca_8.102`. |
+| Cross-check against the Digital Corpus of Sanskrit | confirmed | Same readings. Its sentence counters are not verse numbers, so cite by GRETIL's numbering. |
+| Sanskrit of 8.97–8.99, GRETIL | confirmed | Exact. |
+| Row is the continuum, army is the collection (Prajñākaramati) | confirmed | Held from memory in the dossier; now seen: *paṅkivat saṃtānaḥ, senādivat samudāyaḥ / ādiśabdān mālāvanādayo gṛhyante*. His gloss of the question in 8.101: *ataḥ kasya tad duḥkhaṃ svātmīyaṃ bhaviṣyati? naiva kasyacid ity arthaḥ*, "so whose own will that suffering be? No one's at all, is the meaning". (Both are word-divided here; the e-text runs some words together, and prints *paṅkivat* for *paṅktivat*.) Change 10. |
+| Śāntideva: monk of Nālandā, late 7th to mid 8th century; IEP entry title | unverifiable | iep.utm.edu could not be reached; search unavailable. |
+| Crosby and Skilton (1995), wording and details | unverifiable | No copy reachable. Do not display. |
+| Wallace and Wallace (1997), wording and details | unverifiable | No copy reachable. Do not display. |
+| Padmakara (1997, revised 2006), wording, details and verse numbering | unverifiable | No copy reachable. Do not display. |
+| Barnett, *The Path of Light* (1909), and whether it has 8.101–8.102 | unverifiable | archive.org could not be reached. |
+| The tsadra collation page | unverifiable | bodhicitta.tsadra.org could not be reached. |
+| The Tibetan reads "rosary" or "garland" for *paṅkti* | unverifiable | The Tibetan was not seen. The Sanskrit commentary does name a garland (*mālā*) among the things "and so on" covers, which may be where the Tibetan image comes from; that is a guess. |
+| Williams, *Altruism and Reality* (1998); the Cowherds, *Moonpaths* (2015) | unverifiable | Not reachable. |
+
+**(j) Bonus passages**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Mil 3.2.1: Pali 1.2–1.4 and 3.10 (`j-milinda-pali`); PTS Mil 40 | confirmed | Exact. Page 40 at `mil3.2.1:1.1`; the refrain recurs at `4.4`, where page 41 has begun. |
+| "‘Neither the same nor another.’" (T. W. Rhys Davids) | confirmed | Exact in the Rhys Davids file; SBE 35 p. 63 by the file's page marker. |
+| Kelly, `mil3.2.1:1.2–1.4` (`j-milinda-kelly`) and 3.10 | confirmed | Exact. |
+| SN 12.46: Pali and Sujato 2.1–3.3 (`j-extremes-sujato`); PTS SN ii 75–76 | confirmed | Exact. Page 75 begins at `sn12.45:5.1`, 76 at `sn12.46:3.1`. Sujato's title: "A Certain Brahmin". |
+| SN 12.46 as "the canonical root" of the Milinda phrase | unverifiable | The dossier's own link. SuttaCentral's parallels table does not connect the two (it links Mil 3.2.1 only with the Chinese Nāgasena text, T 1670B). Present it as a comparison. |
+| Mil 3.1.1:7.2, Pali and Kelly | confirmed | Exact. |
+| Mil 3.1.1: "PTS Mil 27–28" | corrected | Mil 28. Change 7. |
+| SN 1.25:2.3–2.6 (`j-arahant-sujato`) | confirmed | Exact, Pali and Sujato. Sujato's title: "A Perfected One". |
+| DN 9:53.5 | confirmed | Exact, Pali and Sujato. |
+| SN 12.37:1.2; MN 22:41.2–41.3 and 41.13 | confirmed | Exact, Pali and Sujato. |
+| MN 109:14.2–14.3 (`j-mn109-sujato`) | confirmed | Exact, Pali and Sujato. |
+| Dhp 277–279 (`j-alldhammas-pali`, `j-alldhammas-sujato`) | confirmed | Exact. |
+| AN 3.136:1.11–1.12; SN 23.2:1.5 and 2.1–2.3 | confirmed | Exact. |
+| Nāgārjuna, MMK 24.8–10, Sanskrit | confirmed | Exact in the GRETIL file. |
+| The misquotation: MN 22:37.5, Pali and Sujato | confirmed | Exact. There is no word for "only" in the Pali. |
+| Bodhi's essay on that misquotation | unverifiable | Not reachable. |
+
+**Facts for the script**
+
+| Row | Verdict | Seen, or corrected text |
+|---|---|---|
+| 1. The Buddha's dates; Bechert, Cousins, Gombrich | unverifiable | Nothing reachable. "Fifth century BCE" is the dossier's own cautious form; keep to it. |
+| 2. *Sabbe dhammā anattā* | confirmed | Dhp 279; AN 3.136:1.12; SN 44.10:2.6; MN 35:4.5; SN 22.90:2.13. |
+| 3. The triad shifts from *saṅkhārā* to *dhammā* | confirmed | Dhp 277–279; AN 3.136. |
+| 3. Tradition reads *dhammā* as taking in nibbāna | unverifiable | No commentary reachable. |
+| 4. AN 3.136, "whether Realized Ones arise or not" | confirmed | `AN 3.136:1.11`. |
+| 4. The label *tilakkhaṇa* is later | unverifiable | No source reachable. |
+| 5. MN 2 and SN 44.10 | confirmed | See (d). |
+| 6. The texts (SN 5.10:5.4; SN 1.25:2.5–2.6; DN 9:53.5; Mil 3.1.1:7.2; MMK 24.8–10) | confirmed | See (a) and (j). |
+| 6. Two truths as a later systematisation; Nāgārjuna about the 2nd century CE | unverifiable | No source reachable. |
+| 7. The second discourse, the five, all freed | confirmed | `SN 22.59:1.1–1.2, 12.3`; Sujato's note. |
+| 8. The verse is Vajirā's; Nāgasena quotes it | confirmed | `mil3.1.1:7.3`: *Bhāsitampetaṁ, mahārāja, vajirāya bhikkhuniyā bhagavato sammukhā*; Kelly: «And this too was said, your majesty, by Sister Vajirā in the presence of the Blessed One:» |
+| 9. The five aggregates; the fourth as six classes of volition | confirmed | SN 22.56; SN 22.79. |
+| 10. Mind changes by day and night; momentariness is later | confirmed | `SN 12.61:4.1`; the historical remark is Sujato's note, seen as his: "momentariness, which is not found in the Suttas". |
+| 11. MN 38 | confirmed | See (g). |
+| 12. The Pudgalavādin position and its rejection | confirmed | As Sujato's note on `SN 22.22:1.1` states it. The note says the discourse is "much-quoted in later texts"; it does not call it "the proof-text". |
+| 12. The Bhāra Sutta as "the proof-text" of the Pudgalavāda | unverifiable | No source reachable beyond Sujato's note. Say "much quoted in that debate". |
+| 13. "Neither the same nor another" | confirmed | See (j). |
+| 14. Śāntideva 8.101 | confirmed | Sanskrit and Prajñākaramati's commentary. |
+| 15. Śāntideva of Nālandā, early 8th century | unverifiable | Nothing reachable. |
+| 16. The Milindapañha: Menander, date, canonical only in Burma | unverifiable | Nothing reachable. SuttaCentral files the text under the Khuddaka Nikāya (`kn/mil`), which shows only how SuttaCentral shelves it. |
+
+**Other**
+
+| Item | Verdict | Seen, or corrected text |
+|---|---|---|
+| Pronunciation table | unverifiable | Not checkable against a source in this pass. One point for whoever directs the narration, from the checker's general knowledge and itself unverified: the table stresses the final long vowel in *anattā*, *attā* and *Vajirā*, and the first syllable of *Ānanda* and *Śāntideva*. The convention most English-speaking teachers follow puts the stress on the second-last syllable when it is heavy (a-NAT-taa, AT-taa, aa-NAN-da, shaan-ti-DAY-va) and otherwise one syllable further back (VA-ji-raa). Settle it by ear against a recorded chant before the narration is generated. |
+| The dossier's own literal glosses, plain renderings and Sanskrit translations | unverifiable | They are not quotations, so there is no source to match. Each was read against the Pali or Sanskrit in this pass and no error was found, and the translation of 8.101 agrees with Prajñākaramati's gloss. That is one more reader, not a specialist's review. |
+| Rendered pages on suttacentral.net | unverifiable | suttacentral.net could not be reached. The site-build copy of the Sujato files in `sc-data` is identical to the `published` branch for every file used here, which is the nearest thing to the live site that could be reached. |
+| The 1890 print of SBE 35 | unverifiable | Not reachable. The SuttaCentral edition modernises diacritics ("Nāgasena", "Vajirā") and applies the translator's corrigenda. |
+
+### For the script: what to act on
+
+1. Do not say the Upaniṣads make the Self the charioteer. In the Kaṭha the Self rides in the chariot and the intellect drives.
+2. Do not name the town where the foam discourse was given. Say "on the bank of the Ganges".
+3. If SN 22.22:4.2 is to be shown, re-check the live wording first: its odd phrase is one Sujato is revising in other suttas. No quoted line differs on the `unpublished` branch as fetched today, markup aside.
+4. Kelly's translation carries the same request about AI use as Sujato's. The user's decision on that request covers both.
+5. Credit T. W. Rhys Davids by book and year, with PTS or SBE page if a location is wanted. "3.2.1" is SuttaCentral's numbering, not his.
+6. Do not say "five times" over a Bodhi quotation of SN 12.12, and do not call SN 12.46 the documented source of the Milinda phrase.
+7. Treat every item marked unverifiable as not yet usable on screen or in narration.
+8. Sujato revises continuously. Re-check any displayed line against suttacentral.net just before picture lock.
+
+### Method
+
+- All 409 blockquote lines and « » strings in the dossier were compared by program with the fetched files, after Unicode normalisation and collapsing of white space, with the two markup changes the dossier declares (`<j>` removed, emphasis tags shown as italics). 386 matched outright. The other 23 are the dossier's own translations and word-divisions, which are not quotations; the licence statement, matched separately against `_publication.json`; and one Bodhi paragraph that matched once an embedded page marker was set aside.
+- A second, stricter pass required each continuous Sujato, Kelly and Pali passage to equal a run of whole consecutive segments, and recorded the segment numbers: 78 runs, and every location given in the body agreed. Blocks that skip segments were checked line by line in the first pass.
+- Quotations inside running text, including the note quotations abridged with ellipses, were checked piece by piece against the comment files.
+- Page references were checked against SuttaCentral's reference files for each sutta and for the sutta before it, and against the page markers embedded in the Bodhi and Rhys Davids files.
+- The Sujato and Kelly files on the `unpublished` branch were compared with `published`. They differ only in markup and in one stock phrase outside the quoted lines.

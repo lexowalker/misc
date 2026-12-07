@@ -146,6 +146,8 @@ def _init():
     C['dl2'] = rng.random(N)                         # when it lets go of it
     d = np.linalg.norm((F - C['I'])[:, :2], axis=1)
     C['far'] = np.clip(d / 3.2, 0.0, 1.0)            # far motes take longer to arrive
+    # the letter is a gathering, not a solid: a few of its motes never quite settle
+    C['rest'] = np.where(rng.random(N) < 0.09, 0.03 + 0.12 * rng.random(N) ** 2, 0.0)
 
     # sound: rings of motes, and the point they leave from
     rng = np.random.default_rng(902)
@@ -294,11 +296,12 @@ def _dust(fr, cam, C, c, t):
     I = C['I']
     loosen = float(ramp(t, c['rel'] - 1.5, c['rel'] + 2.5))
     Pi = I + flow(I * 5.0, t, speed=0.35, octaves=2, seed=9.0) * (0.004 + 0.022 * loosen)
+    Pi = Pi + flow(I * 0.5 + F * 2.5, t, freq=1.0, speed=0.45, octaves=2, seed=12.0) * C['rest'][:, None]
     Q = Fp + (Pi - Fp) * form[:, None]
     # no mote goes straight: each is turned a little by the air on its way in and on its way out
     Q = Q + flow(I * 0.9 + F * 0.2, t, freq=0.8, speed=0.2, octaves=2, seed=5.0) * (1.8 * form * (1.0 - form))[:, None]
     a = form ** 2
-    breath = 1.0 + 0.06 * math.sin(0.9 * (t - c['formed']))
+    breath = 1.0 + 0.16 * np.sin(2.4 * I[:, 1] - 1.1 * t)       # a slow light climbs the letter
     e = ef * (1.0 - a) + E_I * breath * C['tw'] * motion.shimmer(N, t, seed=43, rate=1.1, depth=0.45) * a
     col = C['fcol'] * (1.0 - a)[:, None] + I_COL[None, :] * a[:, None]
     fr.points(cam, Q, col, energy=e, px=0.6 + (C['fpx'] - 0.6) * (1.0 - a), kind=1, max_px=28.0)
