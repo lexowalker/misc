@@ -88,7 +88,7 @@ HAZE_H = 0.30                 # how high above the hollow the weight can be felt
 FLOOR_W = 1.40                # half width of the floor line the cushion lies on
 PERIOD = 4.0                  # how often each kind of appearance recurs in the field
 LENGTHS = (3.4, 4.0, 4.0, 2.6)        # sound, light, pressure, thought: seconds on screen (at most PERIOD)
-FIELD_AT = (-0.6, -1.8, -2.8, 0.15)   # when one of each begins, relative to "Experience is occurring":
+FIELD_AT = (-0.6, -1.2, -1.4, 0.15)   # when one of each begins, relative to "Experience is occurring":
                                       # the fourth joins on those words, and for a second all four are there
 FIG_SPREAD = 1.4              # how far off (world units) the figure's dust begins
 FIG_IN = 0.6                  # and how soon after "someone" begins that dust is at its strength
@@ -290,7 +290,7 @@ def _sound(fr, cam, C, t, u, gain):
         fr.points(cam, P, SOUND_COL, energy=e * gain * C['ring_tw'][j], px=0.6)
         # the point it comes from, struck each time a ring leaves
         fr.points(cam, SOUND_AT + C['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
-                  energy=1.9 * gain * float(ramp(w, 0.0, 0.05)) * math.exp(-w / 0.09), px=0.6)
+                  energy=2.4 * gain * float(ramp(w, 0.0, 0.085)) * math.exp(-w / 0.09), px=0.6)
 
 
 def _light(fr, cam, C, t, u, gain):
@@ -367,7 +367,7 @@ def _thought(fr, cam, C, t, u, gain):
     P = C['th_P']
     loose = smooth((age - 0.18) / 0.40)
     Q = P + (flow(P * 3.0, t, speed=0.5, octaves=2, seed=8.0) * 0.07 + np.array([0.02, 0.07, 0.0])) * (loose ** 2)[:, None]
-    e = (0.55 + 1.5 * np.exp(-age / 0.035)) * fade * live
+    e = (0.55 + 1.5 * np.exp(-age / 0.035)) * fade * live * float(smooth(u / 0.04))     # the pen comes down softly
     fr.points(cam, Q, THOUGHT_COL, energy=e * gain * C['th_tw'], px=0.6)
 
 
@@ -426,8 +426,7 @@ def render(fr, t, T, ctx):
             fn(fr, cam, C, t, (t - a) / (b - a), 1.0)
     # ... then recurring together, gently: a field of happenings
     #     (they thin out, and the streams with them, as "That self is what we are going to look for" is said)
-    gB = float(ramp(t, c['doubted'] + 0.2, max(c['occurring'] + 0.3, c['doubted'] + 1.2))
-               * (1.0 - ramp(t, c['lookfor'], c['lookfor'] + 2.4)))
+    gB = float(ramp(t, c['doubted'] + 0.1, c['doubted'] + 2.4) * (1.0 - ramp(t, c['lookfor'], c['lookfor'] + 2.4)))
     if gB > 0:
         for i, fn in enumerate(KINDS):
             u = float(_field(c, i, t))
@@ -442,10 +441,9 @@ def render(fr, t, T, ctx):
     if t_in < t < c['gone']:
         # its dust starts near and shows at once (the gather brightens over 1.5 s; here over FIG_IN)
         quick = float(ramp(t, t_in, t_in + FIG_IN)) / max(float(ramp(t, t_in, t_in + 1.5)), 1e-6)
-        k = 2.0 / FIG_SPREAD                    # letting go, it drifts as far as it would from a spread of 2
+        # at the end it only loosens, rising a little: scene 2 opens on this same view and regathers it where it sits
         common.draw_figure(fr, cam, t, t_in, t_formed, c['release'], c['gone'], energy=(1.0 - 0.78 * ghost) * quick,
-                           spread=FIG_SPREAD,
-                           lift=(-0.45 * k, 0.3 * k, 0.2 * k))      # toward where scene 2 regathers it
+                           spread=FIG_SPREAD, lift=(0.1, 0.45, 0.0))
     gS = float(ramp(t, c['self'] + 0.1, c['self'] + 2.4) * (1.0 - ramp(t, c['lookfor'] + 0.2, c['lookfor'] + 2.6)))
     if gS > 0:
         _streams(fr, cam, C, c, t, gS)

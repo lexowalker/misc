@@ -1,33 +1,34 @@
 """9. Look again.
 
 Near darkness, as at the very start, and the single mote at the centre. Three
-fainter lights come to stand by it, one for each voice whose word is not to be
-taken (Hume's, the Buddha's, the narrator's), and withdraw again: the looking
-has to be done alone, with nothing decided beforehand.
+fainter lights come to stand by it, one for each voice whose word is not to
+be taken (Hume's, the Buddha's, the narrator's), and withdraw again: the
+looking is to be done alone, with nothing decided beforehand.
 
 Three things are pointed to, one at a time: a sound (ripples, left), a
 sensation (a warm bloom, low), and a thought: the faint dust of the whole
 frame gathers into a loose cloud and, on the word, into a capital I. The mote
 steps aside and regards it. While the questions are asked the sound and the
-sensation come once more and pass. There are no words on screen.
+sensation come once more and pass. No words are shown.
 
 Then the long silence. Nothing is added. The I loosens and its motes go back
 out to where they came from, so that the dark fills with one slow, living
 field. The mote circles once where the I stood, slows, is carried off by the
 same current as everything else and dims until it is one more mote.
 
-Then everything set aside in scene 1 is taken back. The field stands back at
-the centre; the dust of three words returns and each gathers on its cue, drawn
-exactly as scene 1 drew them: name, face, history. This time they do not blow
-away. They stay, one under the other, and at "feel your weight" a warm pool
-spreads on the ground beneath them, the seated figure of scenes 1, 2 and 8
-gathers there out of the field, and the words' motes go into it. The person
-is back, whole and warm, sitting on the ground. Under the figure: the title,
-set as in scene 1, then the sources. The figure and the field stay to the
-film's last fade.
+Then what scene 1 set aside is taken back. The field stands back at the
+centre, the dust of three words returns, and each word gathers on its cue,
+set exactly as scene 1 sets them, one under the other: name, face, history.
+Here they do not blow away. At "feel your weight" a warm pool spreads on the
+ground under them, the seated figure of scenes 1, 2 and 8 gathers there, and
+the words' motes go into it: the first to the head and shoulders, the second
+to the trunk, the third to the legs. The person is back, whole and warm,
+sitting on the ground. The figure moves up as in scene 1 and the title
+gathers under it, set as scene 1 sets it; then the sources take the title's
+place. The figure and the field stay to the film's last fade.
 
 The dust, the I and the field are one population of motes from the first
-frame to the last.
+frame to the last. The figure is drawn by common.draw_figure, as elsewhere.
 
 Cues (scene-local defaults in brackets, taken from the recording):
   lo.once [2.5]         "So look once more."            (the mote brightens a little)
@@ -38,7 +39,7 @@ Cues (scene-local defaults in brackets, taken from the recording):
   lo.sound [16.1]       "Here is a sound."              (ripples)
   lo.sensation [19.0]   "Here is a sensation."          (the warm bloom)
   lo.thought [22.2]     "Here is a thought,"            (the dust gathers into a loose cloud)
-  lo.I [23.3]           "saying 'I'."                   (the cloud draws into the letter)
+  lo.I [23.3]           "saying 'I'."                   (the cloud draws into the letter, there as "I" is said)
   lo.whom [26.9]        "Does any of it last? Does any of it obey you? Look."
                                                         (the sound and the sensation come again, and pass)
   lo.silence [32.2]     the silence begins              (the I loosens)
@@ -50,12 +51,14 @@ Cues (scene-local defaults in brackets, taken from the recording):
   lo.weight [53.9]      "And feel your weight, where you are sitting."
                                                         (the ground warms; the figure gathers; the words go into it)
   lo.title [59.9]       the title gathers under the figure
-  lo.credits [66.9]     the title lets go, the sources take its place
+  lo.credits [66.9]     the sources, in the place of the title
   lo.end [77.9]         the sources have gone (never later than 3.6 s before T)
 A cue the timeline does not give keeps its default distance from the cue
 before it. Everything that happens inside the silence (the loosening, the
 circle, the dimming of the mote) is placed by fractions of lo.silence ..
-lo.silence_end.
+lo.silence_end. Moments inside a sentence that has only one cue (the second
+and third light, "Look.") are placed by fractions of the gap to the next cue,
+measured from the recording.
 """
 import math
 import numpy as np
@@ -83,14 +86,17 @@ SAFE_X = (140.0, 1780.0)
 SAFE_Y = (80.0, 1000.0)
 LETTER_SIZE = 680                    # Cormorant capital I, about 420 px tall
 LETTER_AT = (960.0, 496.0)
-# the three words: scene 1's look (its WORD_SIZE, 7000 motes each, seeds 21.., energy 0.40)
+# the three words, exactly as scene 1 shows them: the same size, places, 7000 motes each, seeds 21.., energy
+# 0.40 (scene 1's own WORD_SIZE, WORD_X, WORD_YS and WORD_IN are used when that scene can be read: see _scene1)
 WORD_SIZE = 132
+WORD_X = 960.0                       # the three words stand one under the other,
+WORD_YS = (318.0, 464.0, 610.0)      # where the figure will sit
+WORD_IN = 0.7                        # a word is whole and at full strength this long after its cue
+WORD_HOLD = 2.8                      # and stays so at least this long (2.5 s + 0.3 s a word)
 WORD_N = 7000
 WORD_SEED = 21
 WORD_E = 0.40
-WORD_X = 960.0
-WORD_YS = (318.0, 464.0, 610.0)      # one under the other, where the figure will sit
-# the title: scene 1's title (its sizes, tracking, mote count and seed), under the figure as there
+# the title, as scene 1 sets it: its sizes, tracking, mote count, seed and energy, under the figure as there
 TITLE_SIZES = (118, 110, 102, common.TITLE, 90, 84)     # the first that fits the safe area is used
 TITLE_TRACK = 0.02                                      # tracking, as a fraction of the size
 TITLE_AT = (960.0, 742.0)
@@ -100,7 +106,7 @@ CREDIT_TRACKS = (0.16, 0.14, 0.12, 0.10)   # tracking tried, as fractions of the
 CREDIT_W = 1600.0                    # the longest line is no wider than this
 CREDIT_GAP = 66.0                    # line spacing
 CREDIT_APART = 24.0                  # extra room under the heading and above the closing line
-CREDIT_Y = 794.0                     # centre of the block
+CREDIT_Y = 808.0                     # centre of the block
 
 # ---- the stage. The I stands in the plane z = 0, which the camera looks at from DIST.
 FOV = 35.0
@@ -109,7 +115,7 @@ APERTURE = 0.035
 FIG_APERTURE = 0.012                 # the figure is seen through scene 1's lens, so that its dust is fine
 K0 = (core.DH / 2) / math.tan(math.radians(FOV) / 2) / DIST          # design px per world unit at z = 0
 PULL = 0.85                          # how far the camera draws back from the questions to the end
-RISE = 0.48                          # how far (world units at the figure) the camera tilts down to lift the
+RISE = 0.50                          # how far (world units at the figure) the camera tilts down to lift the
                                      # figure clear of the title
 
 
@@ -141,17 +147,19 @@ CLOUD = 0.40                         # how far toward the letter's light a mote 
 FLOW_AMP = 0.55                      # how far the slow current carries a mote from its home (world units)
 DRIFT = np.array([0.012, 0.005, 0.0])    # and the whole field leans the way the film's ambient dust drifts
 FIG_SPREAD = 2.0                     # how far out in the field the figure's motes come from
+FIG_NUM = 100000                     # motes in the figure (fewer than common.FIG_N, to keep the gathering quick)
 GROUND_R = 1.05                      # the warm pool on the ground (world units)
 
 # the three who looked before: (where it stands, from HOME; where it comes from; colour)
 OTHERS = (
     (np.array([-0.60, 0.16, 0.0]), np.array([-2.5, 0.62, -1.2]), mix(Pal.ice, Pal.bone, 0.45)),
     (np.array([0.60, 0.20, 0.0]), np.array([2.5, 0.75, -1.2]), Pal.gold),
-    (np.array([0.03, -0.52, 0.2]), np.array([0.3, -1.9, 1.7]), mix(Pal.ember, Pal.gold, 0.45)),
+    (np.array([0.03, -0.52, 0.15]), np.array([0.25, -1.8, 0.55]), mix(Pal.ember, Pal.gold, 0.45)),
 )
 OTHERS_AT = (0.0, 0.40, 0.60)        # when each sets out, as fractions of lo.word .. lo.advance: at the start of
                                      # the sentence, on "or the Buddha's", on "or mine"
-OTHER_E = 13.0
+OTHER_E = (10.0, 13.0, 13.0)        # each clearly less than the mote itself (25 and more); the pale one
+                                     # looks brighter than its energy, so it is given less
 
 # the mote's one circle around the place where the I stood: a level ring seen from a little above
 ORBIT_R = 0.95
@@ -184,20 +192,21 @@ def _fit_credits():
     return common.LABEL, common.LABEL * CREDIT_TRACKS[-1]
 
 
-def _title_like_scene1():
-    """Scene 1's title text, sizes and tracking, read from that scene so the two cards cannot drift apart;
-    this file's own copies if that scene cannot be read."""
+def _scene1(name, own):
+    """A setting of scene 1, whose title and three words are shown again here. It is read from that scene
+    so that the two cannot drift apart; this file's own copy is used if scene 1 cannot be read."""
     try:
         from . import s01_nothing as s01
-        return (str(s01.TITLE), str(s01.TITLE_TWO_LINES), tuple(s01.TITLE_SIZES), float(s01.TITLE_TRACK))
+        return type(own)(getattr(s01, name))
     except Exception:
-        return TITLE, TITLE_TWO_LINES, TITLE_SIZES, TITLE_TRACK
+        return own
 
 
 def _fit_title():
     """The title on one line at the largest size that stays inside the safe area; failing that, on two
     lines (the first where the single line would have been). The same rule, mote count and seed as scene 1."""
-    one, two, sizes, track = _title_like_scene1()
+    one, two = _scene1('TITLE', TITLE), _scene1('TITLE_TWO_LINES', TITLE_TWO_LINES)
+    sizes, track = _scene1('TITLE_SIZES', TITLE_SIZES), _scene1('TITLE_TRACK', TITLE_TRACK)
     for text, lines in ((one, 1), (two, 2)):
         for s in sizes:
             mt = ui.MoteText(text, n=30000, style='title', size=s, tracking=s * track, cx=TITLE_AT[0],
@@ -276,11 +285,15 @@ def _init():
     C['og'], C['oth'] = g, np.interp(E, arc, th)       # time 0..1 -> angle
 
     # the three words, built exactly as scene 1 builds them, one under the other
-    C['words'] = [ui.MoteText(w, n=WORD_N, style='title', size=WORD_SIZE, cx=WORD_X, cy=WORD_YS[i],
-                              seed=WORD_SEED + i) for i, w in enumerate(WORDS)]
+    size, wx, wys = _scene1('WORD_SIZE', WORD_SIZE), _scene1('WORD_X', WORD_X), _scene1('WORD_YS', WORD_YS)
+    if len(wys) != len(WORDS):
+        wys = WORD_YS
+    C['words'] = [ui.MoteText(w, n=WORD_N, style='title', size=size, cx=wx, cy=wys[i], seed=WORD_SEED + i)
+                  for i, w in enumerate(WORDS)]
+    C['word_in'] = float(np.clip(_scene1('WORD_IN', WORD_IN), 0.3, 1.5))
     # where each word's motes go when the figure takes them in: the first word to the head and shoulders,
     # the second to the trunk, the third to the legs, each mote to a place on its own side
-    P = common.figure_cloud()[0]
+    P = common.figure_cloud(FIG_NUM)[0]
     rng = np.random.default_rng(904)
     y = P[:, 1]
     bands = (y > 0.74, (y > 0.36) & (y <= 0.74), y <= 0.36)
@@ -311,7 +324,7 @@ def _init():
 # --------------------------------------------------------------------------
 # cues and camera
 # --------------------------------------------------------------------------
-def _cues(ctx, T):
+def _cues(ctx, T, C):
     c = {}
     at = 0.0
     for name, gap in CUES:
@@ -326,7 +339,7 @@ def _cues(ctx, T):
     c['sens'] = (a, max(a + 2.0, min(a + 5.4, c['thought'] + 0.6)))
     # the I: a cloud from "a thought", the letter from "saying I", loosening, gone back to dust
     c['in'] = c['thought']
-    c['cloud'] = max(c['I'] - c['in'], 0.8) + 0.5          # how long the cloud takes to gather
+    c['cloud'] = max(c['I'] - c['in'], 0.8) + 0.3          # how long the cloud takes to gather
     c['formed'] = c['I'] + 1.1
     c['rel'] = max(c['silence'] + 0.5, c['formed'] + 1.0)
     D = max(c['silence_end'] - c['rel'], 6.0)
@@ -346,10 +359,9 @@ def _cues(ctx, T):
     c['d1'] = c['d0'] + min(0.33 * D, 7.5)
     # taken back: each word gathers on its cue and has formed before the next begins; all three stay
     # until the figure takes them in
-    wc = [c['name'], c['face'], c['history'], c['weight']]
-    c['w_in'] = wc[:3]
-    c['w_formed'] = [wc[i] + float(np.clip(0.85 * (wc[i + 1] - wc[i]), 0.6, 0.9)) for i in range(3)]
-    c['w_rel'] = max(c['weight'] + 0.9, c['w_formed'][2] + 2.8)      # the last word has had time to be read
+    c['w_in'] = [c['name'], c['face'], c['history']]
+    c['w_formed'] = [w + C['word_in'] for w in c['w_in']]
+    c['w_rel'] = max(c['weight'] + 0.9, c['w_formed'][2] + WORD_HOLD)      # the last word has had time to be read
     c['w_gone'] = c['w_rel'] + 2.0
     c['fig_in'] = c['weight'] + 0.3
     c['fig_formed'] = max(c['fig_in'] + 3.2, c['w_gone'] + 0.2)
@@ -480,7 +492,7 @@ def _dust(fr, cam, C, c, t, quiet):
     Q = Fp + (Pi - Fp) * form[:, None]
     # no mote goes straight: each is turned a little by the air on its way in and on its way out
     Q = Q + flow(I * 0.9 + F * 0.2, t, freq=0.8, speed=0.2, octaves=2, seed=5.0) * (1.8 * form * (1.0 - form))[:, None]
-    a = ((CLOUD * ka + (1.0 - CLOUD) * kb) * (1.0 - rr)) ** 2
+    a = ((CLOUD * np.sqrt(ka) + (1.0 - CLOUD) * kb) * (1.0 - rr)) ** 2      # a mote lights as it sets out
     breath = 1.0 + 0.16 * np.sin(2.4 * I[:, 1] - 1.1 * t)       # a slow light climbs the letter
     e = ef * (1.0 - a) + E_I * breath * C['tw'] * motion.shimmer(N, t, seed=43, rate=1.1, depth=0.45) * a
     col = C['fcol'] * (1.0 - a)[:, None] + I_COL[None, :] * a[:, None]
@@ -495,17 +507,17 @@ def _others(fr, cam, c, t):
     for i, (stand, frm, col) in enumerate(OTHERS):
         t0 = c['others'][i]
         t1 = c['advance'] + 0.35 * i
-        g = float(ramp(t, t0, t0 + 0.9) * (1.0 - ramp(t, t1 + 0.3, t1 + 3.3)))
+        g = float(ramp(t, t0, t0 + 0.9) * (1.0 - ramp(t, t1, t1 + 3.2)))
         if g <= 0:
             continue
 
         def path(tt, stand=stand, frm=frm, t0=t0, t1=t1, i=i):
             u = float(smoother((tt - t0) / 2.3))
-            out = float(smooth((tt - t1) / 3.6))
-            q = HOME + frm + (stand - frm) * u + (frm - stand) * (0.42 * out * out)
+            out = float(smooth((tt - t1) / 3.4))
+            q = HOME + frm + (stand - frm) * u + (frm - stand) * (0.42 * out)
             return q + 0.02 * np.array([math.sin(0.9 * tt + i), math.sin(1.3 * tt + 2.0 * i), 0.0])
         alive = 1.0 + 0.12 * math.sin(t * 1.7 + 2.1 * i)
-        motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E * alive, px=1.9, trail=0.7, n=50, gain=g)
+        motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E[i] * alive, px=1.9, trail=0.7, n=50, gain=g)
 
 
 def _seeker(fr, cam, C, c, t, quiet):
@@ -578,7 +590,7 @@ def _word(fr, cam, mt, to, t, t_dust, t_in, t_formed, t_rel, t_gone):
         w2 = flow(P2, t, freq=1.1, speed=0.3, octaves=2, seed=mt.seed + 4)
         turn = (60.0 * rs * (1.0 - rs))
         x = x + (np.nan_to_num(fx, nan=WORD_X) - x) * rs + w2[:, 0] * turn
-        y = y + (np.nan_to_num(fy, nan=540.0) - y) * rs + w2[:, 1] * turn
+        y = y + (np.nan_to_num(fy, nan=WORD_YS[1]) - y) * rs + w2[:, 1] * turn
         e = e * (1.0 - smooth((r - 0.3) / 0.7))
         col = Pal.bone[None, :] * (1.0 - rs)[:, None] + FIG_COL[None, :] * rs[:, None]
     fr.points2d(x, y, col, energy=e, px=0.6)
@@ -609,7 +621,7 @@ def _ground(fr, cam, C, c, t, lev):
 # --------------------------------------------------------------------------
 def render(fr, t, T, ctx):
     C = _C if _C else _init()
-    c = _cues(ctx, T)
+    c = _cues(ctx, T, C)
     cam = _camera(t, T, c)
 
     quiet = 1.0 - 0.30 * float(ramp(t, c['back'], c['back'] + 2.5))        # the field is quieter once things return
@@ -634,10 +646,10 @@ def render(fr, t, T, ctx):
     _ground(fr, camf, C, c, t, lev)
     if t > c['fig_in']:
         if t < c['fig_formed']:
-            common.draw_figure(fr, camf, t, c['fig_in'], c['fig_formed'], color=FIG_COL, energy=lev,
+            common.draw_figure(fr, camf, t, c['fig_in'], c['fig_formed'], n=FIG_NUM, color=FIG_COL, energy=lev,
                                offset=FIG_AT, spread=FIG_SPREAD)
         else:                                   # formed: the same motes, without the cost of the gathering
-            common.draw_figure(fr, camf, t, color=FIG_COL, energy=lev, offset=FIG_AT)
+            common.draw_figure(fr, camf, t, n=FIG_NUM, color=FIG_COL, energy=lev, offset=FIG_AT)
     for i, mt in enumerate(C['words']):
         _word(fr, cam, mt, C['w_to'][i], t, c['back'], c['w_in'][i], c['w_formed'][i], c['w_rel'], c['w_gone'])
 

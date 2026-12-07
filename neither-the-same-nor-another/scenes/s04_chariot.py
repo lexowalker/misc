@@ -42,7 +42,7 @@ with my name" and the two sentences after the verse hang on ch.word and ch.deeds
 import math
 import numpy as np
 from engine import core, shapes, ui, motion
-from engine.core import Camera, Pal, flow, orbit, rand, ramp, pulse, smooth, smoother, mix
+from engine.core import Camera, Pal, flow, orbit, rand, rand3, ramp, pulse, smooth, smoother, mix
 from . import common
 
 # ---- the words on screen
@@ -91,7 +91,7 @@ def _scr(dx, dy, dz=0.0):
 # ---- the chariot in pieces: how far each part is lifted away (screen right, up), where its
 # label is pinned (a point on the part, chariot coordinates) and where the label sits (px)
 APART = dict(
-    pole=dict(d=(0.30, -0.75), at=(0.0, 0.07, 1.25), lab=(44, 58)),
+    pole=dict(d=(0.42, -0.82), at=(0.0, 0.07, 1.25), lab=(44, 58)),
     axle=dict(d=(-0.62, -1.28), at=(0.9, 0.0, 0.0), lab=(44, 44)),
     wheels=dict(d=(-0.80, -0.50), d_far=(-0.45, -0.50), at=(-0.8, 0.0, -0.55), lab=(-44, 26)),
     body=dict(d=(0.0, 1.0), at=(-0.52, 0.86, -0.36), lab=(26, -50)),
@@ -100,25 +100,29 @@ APART = dict(
     reins=dict(d=(1.0, 0.8, -1.2), at=(0.34, 0.6, 2.0), lab=(40, 50)),
     goad=dict(d=(0.60, 0.30), at=(0.66, 1.62, -0.22), lab=(48, -30)),
 )
+HOT = dict(wheels=0.8, spokes=0.8, body=0.9)    # the dense parts need less to stand out when named
 LIFT = 2.0                      # seconds a part takes to be lifted away
 HOME = 1.7                      # and to come home
-RETURN = dict(pole=0.5, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
+RETURN = dict(pole=0.46, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
+STIR = 0.10                     # "Because of ...": all the parts start for home by this much, at once
 SQUEEZE = 0.15                  # "all of them together": how far the parts lean in
 MID = _scr(0.10, 0.50)          # the empty middle, where the chariot stood
 AWAY = _scr(3.30, -0.85)        # a place apart from all of them
-START = np.array([0.5, 1.25, 2.3])      # where the mote comes in
 
 # ---- framings (target, distance)
 CH_TGT = _scr(0.82, 0.50)       # the whole chariot
 CH_DIST = 7.5
 EX_TGT = _scr(0.50, 0.36)       # the chariot in pieces
 EX_DIST = 8.4
-PAIR_TGT = _scr(0.0, 0.55)    # the monk and the chariot, side by side
+PAIR_TGT = _scr(0.0, 0.40)    # the monk and the chariot, side by side
 PAIR_DIST = 8.1
 VERSE_TGT = _scr(0.02, -0.26)  # the same two, in the upper half, above the verse
 VERSE_DIST = 10.9
-END_TGT = _scr(0.75, 0.52)      # the chariot rolling on
-END_DIST = 8.6
+LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from as far off, as the chariot pulls away
+LEAVE_DIST = 10.9
+TRACK = 0.50                    # the camera goes with it only this much at first, so the monk stays in view
+END_TGT = _scr(0.95, 0.50)      # then it catches the chariot up: the chariot rolling on
+END_DIST = 8.8
 TALK_C = _scr(0.60, GROUND)     # the two sit either side of this point on the ground
 TALK_DIST = (6.1, 5.6)          # a slow move in while they talk
 TALK_UP = 0.74                  # the camera looks this far above the ground
@@ -131,11 +135,14 @@ FIG_TURN = 0.38                 # turned this much toward the viewer from pure p
 MONK_AT = _scr(-2.25, GROUND)   # where the monk sits when he comes back, beside the chariot
 SEAT = np.array([0.0, 0.26, -0.03])     # where the king sits in the chariot
 SEAT_SCALE = 0.98
+EARLY = 1.6                     # how much brighter than usual the gathering dust is
+N_SPEECH = 260                  # motes in what one says to the other
+SPEECH_FLIGHT = 3.2             # seconds they take to cross
 
 # ---- the road
 N_GROUND = 9000
-BACK_V = 1.3                    # "go back": the road streams forward at this pace, slowing to rest
-ROLL_V = 0.46                   # the chariot rolls at a walk, world units per second
+BACK_V = 1.5                    # "go back": the road streams forward at this pace, slowing to rest
+ROLL_V = 0.42                   # the chariot rolls at a walk, world units per second
 ROLL_EASE = 2.0                 # seconds to come up to that pace
 N_TRACK = 1400                  # motes in each wheel track
 N_KICK = 500                    # dust lifted behind each wheel
@@ -193,15 +200,15 @@ def _times(ctx):
     c['k_in'] = c['king']                       # the king gathers on "In an old Buddhist dialogue, a Greek king"
     c['k_formed'] = c['king'] + 3.2
     c['m_formed'] = max(c['name'] - 0.8, c['king'] + 4.5)
-    c['m_in'] = min(c['king'] + 3.3, c['m_formed'] - 2.6)        # the monk on "asks a monk"
+    c['m_in'] = min(c['king'] + 3.9, c['m_formed'] - 2.2)        # the monk on "a monk"
     c['k_label'] = c['king'] + 2.85             # "... named Milinda"
     c['m_says'] = c['name'] - 0.65              # "I am called"
     c['n_rel'] = c['onlyname'] + 2.2            # the name loosens after "No person is found"
     c['look'] = c['onlyname'] + 1.15            # "No person is found here": the mote looks him over
     c['protest'] = c['onlyname'] + 4.7          # "The king protests."
     c['answers'] = c['howcome'] - 2.4           # "Nagasena answers with a question."
-    c['f_rel'] = c['howcome']                   # the two let go as the chariot gathers
-    c['f_gone'] = c['howcome'] + 4.2
+    c['f_rel'] = c['howcome'] + 0.9             # the two let go as the chariot gathers
+    c['f_gone'] = c['howcome'] + 5.0
 
     # ---- the chariot and its parts
     c['c_in'] = c['howcome']
@@ -218,6 +225,7 @@ def _times(ctx):
     c['spread'] = tp['reins'] + 1.5             # the camera has widened by now
     c['home'] = {k: c['word'] + RETURN['wheels' if k == 'spokes' else k] for k in ORDER}
     c['whole'] = c['word'] + 3.2                # "the word 'chariot'": everything is home, or nearly
+    c['sees'] = c['word'] - 1.45                # "The king sees it."
 
     # ---- the word, and the monk beside it
     c['mb_in'] = c['word'] + 6.05               # "Just so, says Nagasena, with my name."
@@ -234,6 +242,7 @@ def _times(ctx):
     c['ride'] = c['carries']                    # the king gathers in the chariot
     c['ride_formed'] = c['carries'] + 2.6
     c['works'] = c['deeds'] + 4.3               # "The name still works."
+    c['catch'] = c['deeds'] + 2.6               # the camera begins to catch the chariot up
     return c
 
 
@@ -243,7 +252,8 @@ def _times(ctx):
 def _out(tt, c, name):
     """0 = the part is in its place, 1 = lifted away."""
     tp = c['part'][name]
-    return float(ramp(tt, tp, tp + LIFT) * (1.0 - ramp(tt, c['home'][name], c['home'][name] + HOME)))
+    return float(ramp(tt, tp, tp + LIFT) * (1.0 - ramp(tt, c['home'][name], c['home'][name] + HOME))
+                 * (1.0 - STIR * ramp(tt, c['word'], c['word'] + 0.7)))
 
 
 def _lean(tt, c):
@@ -272,15 +282,18 @@ def _came_back(t, c):
 def _camera(t, T, c):
     yaw = EX_YAW - YAW_DRIFT * (t - c['together']) - ROLL_YAW * float(smoother((t - c['verse_end']) / 15.0))
     k_ex = float(ramp(t, c['first'], c['spread']) * (1.0 - ramp(t, c['word'] + 0.2, c['word'] + 3.8)))
-    k_pair = float(ramp(t, c['mb_in'] - 0.6, c['mb_in'] + 3.2) * (1.0 - ramp(t, c['verse_end'] + 0.6, c['verse_end'] + 8.0)))
-    k_verse = float(smoother((t - c['cam_verse']) / 4.4) * (1.0 - smoother((t - c['verse_end'] - 0.1) / 3.8)))
-    k_end = float(ramp(t, c['verse_end'] + 1.0, c['verse_end'] + 12.0))
+    k_pair = float(ramp(t, c['mb_in'] - 0.6, c['mb_in'] + 3.2))
+    k_wide = float(smoother((t - c['cam_verse']) / 4.4))
+    k_leave = float(smoother((t - c['verse_end'] - 0.1) / 4.0))
+    k_end = float(ramp(t, c['catch'], c['catch'] + 6.5))
     k_talk = 1.0 - float(smoother((t - c['howcome']) / 4.6))
     tgt, dist = CH_TGT, CH_DIST
     tgt, dist = mix(tgt, EX_TGT, k_ex), mix(dist, EX_DIST, k_ex)
-    tgt, dist = mix(tgt, END_TGT, k_end), mix(dist, END_DIST, k_end)
     tgt, dist = mix(tgt, PAIR_TGT, k_pair), mix(dist, PAIR_DIST, k_pair)
-    tgt, dist = mix(tgt, VERSE_TGT, k_verse), mix(dist, VERSE_DIST, k_verse)
+    if k_wide > 0:
+        behind = LEAVE_TGT - np.array([0.0, 0.0, (1.0 - TRACK) * _rolled(t, c)[0]])
+        tgt, dist = mix(tgt, mix(VERSE_TGT, behind, k_leave), k_wide), mix(dist, mix(VERSE_DIST, LEAVE_DIST, k_leave), k_wide)
+        tgt, dist = mix(tgt, END_TGT, k_end), mix(dist, END_DIST, k_end)
     if k_talk > 0:
         d_talk = mix(TALK_DIST[0], TALK_DIST[1], float(smooth(t / max(c['howcome'], 1.0))))
         tgt, dist = mix(tgt, TALK_C + UP * TALK_UP, k_talk), mix(dist, d_talk, k_talk)
@@ -301,8 +314,16 @@ def _person(fr, cam, t, at, face, scale, col, t_in, t_formed, t_rel=None, t_gone
     Pr = core.rot_y(P, ang) * scale + at
     Nr = core.rot_y(N, ang)
     Q, k, e = motion.gather(Pr, t, t_in, t_formed, t_rel, t_gone, seed=seed, spread=1.6, lift=lift)
+    e = e * (1.0 + EARLY * (1.0 - k))           # the dust it gathers from can be seen from the start
     L = shapes.lit(Nr, cam.pos, Pr, key=(-0.4, 0.8, 0.6))
     fr.points(cam, Q, col, energy=0.15 * (common.FIG_N / N_FIG) * tw * L * e * glow, px=0.55)
+
+
+def _feet(at, face, scale, r_now):
+    """The two ends of the ground a seated figure covers, as the camera sees it (its lap
+    reaches forward of where it sits)."""
+    mid = np.asarray(at) + np.asarray(face) * (0.12 * scale)
+    return [mid - r_now * (0.43 * scale), mid + r_now * (0.43 * scale)]
 
 
 def _named(fr, cam, t, word, pts, t0, t1, fade=1.0, gain=1.0, foot=None):
@@ -339,7 +360,7 @@ def _road(fr, cam, t, c, slid, pace, apartness, verse):
     edge = np.clip((9.0 - np.abs(g[:, 2])) / 1.5, 0.0, 1.0)            # no popping where the road wraps
     fall = np.exp(-(g[:, 0] ** 2 + (g[:, 2] - 0.8) ** 2) / 24.0)
     travelling = float(1.0 - ramp(t, c['king'] - 1.0, c['king'] + 2.5))
-    gk = k_in * (1.0 + 0.8 * travelling) * (1.0 - 0.7 * apartness) * (1.0 - 0.45 * verse)
+    gk = k_in * (1.0 + 1.3 * travelling) * (1.0 - 0.7 * apartness) * (1.0 - 0.45 * verse)
     fr.points(cam, g, mix(Pal.ember, Pal.gold, 0.3), energy=1.15 * gk * fall * edge * C['ground_tw'], px=0.7)
     s = slid if t > c['roll'] else 0.0
     if s <= 0:
@@ -365,6 +386,37 @@ def _road(fr, cam, t, c, slid, pace, apartness, verse):
                       GROUND + 0.02 + (0.16 + 0.07 * d[:, 1]) * a - 0.07 * a * a,
                       -0.12 - ROLL_V * a * (0.82 + 0.1 * d[:, 2])], 1)
         fr.points(cam, P, mix(Pal.ember, Pal.gold, 0.6), energy=0.9 * e, px=0.6)
+
+
+def _speech(fr, cam, t, a, b, t0, t1, col, seed, gain=1.0):
+    """What one says to the other: a thin stream of motes from a to b, sent between t0 and t1."""
+    if t < t0 or t > t1 + SPEECH_FLIGHT or gain <= 0:
+        return
+    s = ((t - t0) / SPEECH_FLIGHT + rand(N_SPEECH, seed)) % 1.0
+    sent = t - s * SPEECH_FLIGHT
+    on = (sent >= t0) & (sent <= t1)
+    if not on.any():
+        return
+    s = s[on]
+    bow = np.sin(np.pi * s)
+    P = a[None, :] + (b - a)[None, :] * s[:, None] + UP[None, :] * (0.16 * bow)[:, None] \
+        + rand3(N_SPEECH, seed + 1)[on] * (0.015 + 0.045 * bow)[:, None]
+    P = P + flow(P * 2.0, t, speed=0.4, octaves=2, seed=float(seed)) * 0.03
+    e = bow ** 1.2 * (0.35 + rand(N_SPEECH, seed + 2)[on])
+    fr.points(cam, P, col, energy=2.4 * gain * e, px=0.75)
+
+
+def _seek_back(t, c):
+    """"Go back": the single mote flies back over the road, and its trail is left on the road
+    that streams away behind it. It slows as the road slows, and rises out of the way."""
+    home = TALK_C + UP * 1.0
+    here = _came_back(t, c)
+    t_up = c['king'] + 0.4
+
+    def seek(tt):
+        return home + np.array([0.0, 0.0, here - _came_back(tt, c)]) + UP * (0.45 * float(smooth((tt - t_up) / 3.0))) \
+            + 0.012 * np.sin(tt * np.array([0.7, 0.93, 1.16]) + np.array([1.0, 3.1, 5.2]))
+    return seek
 
 
 def _seek_person(c, monk_at, face, toward):
@@ -395,15 +447,15 @@ def _seek_chariot(c):
     """The mote goes to each part as it is named and rides it out; then the middle, then a
     place apart, then the empty middle again."""
     ch = _C['ch']
-    stops = [(c['parts'] - 1.2, None, START)]
+    stops = [(c['parts'], None, ch['pole']['at'] + UP * 0.5 + F0 * 0.25)]      # it comes in over the pole
     for k in SPOKEN:
         stops.append((c['part'][k] + 0.15, k, None))
     stops.append((c['together'] + 1.0, None, MID + UP * 0.05))
-    stops.append((c['apart'] + 1.2, None, AWAY))
+    stops.append((c['apart'] + 1.35, None, AWAY))
     stops.append((c['nochariot'] + 1.4, None, MID))
     stops.sort(key=lambda s: s[0])
     ts = np.array([s[0] for s in stops])
-    t_away, t_mid = c['apart'] + 1.2, c['nochariot'] + 1.4
+    t_away, t_mid = c['apart'] + 1.35, c['nochariot'] + 1.4
 
     def at(i, tt):
         _, k, p = stops[i]
@@ -451,6 +503,11 @@ def render(fr, t, T, ctx):
 
     _road(fr, cam, t, c, slid, pace, apartness, verse)
 
+    # ---- "Go back": the single mote leads the way
+    sg = float(pulse(t, c['back'], c['king'] + 3.0, 0.6, 1.8))
+    if sg > 0:
+        motion.draw_seeker(fr, cam, _seek_back(t, c), t, common.SEEK_COL, energy=70.0, px=2.6, gain=sg)
+
     # ---- the two who are talking: the monk on the left, the king on the right
     r_t, f_t = _basis(EX_YAW + YAW_DRIFT * c['together'] * 0.6)
     monk_at = TALK_C - r_t * FIG_X
@@ -466,17 +523,23 @@ def render(fr, t, T, ctx):
         if t > c['k_in']:
             _person(fr, cam, t, king_at, king_face, FIG_SCALE, Pal.ember, c['k_in'], c['k_formed'],
                     c['f_rel'], c['f_gone'], seed=3, glow=0.88 + 0.34 * says_k, lift=(-0.5, 0.3, 0.3))
-        w = 0.50 * FIG_SCALE
-        _named(fr, cam, t, KING, [king_at - r_now * w, king_at + r_now * w], c['k_label'], c['f_rel'] + 1.0)
-        _named(fr, cam, t, NAME, [monk_at - r_now * w, monk_at + r_now * w], c['onlyname'] + 0.1, c['f_rel'] + 1.0)
+        _named(fr, cam, t, KING, _feet(king_at, king_face, FIG_SCALE, r_now), c['k_label'], c['f_rel'] + 1.0)
+        _named(fr, cam, t, NAME, _feet(monk_at, monk_face, FIG_SCALE, r_now), c['onlyname'] + 0.1, c['f_rel'] + 1.0)
         # the name, in the air above him
         if c['name'] <= t <= c['n_rel'] + 5.2:
             if C['name'] is None:
-                cam_n, _ = _camera(c['name'] + 2.0, T, c)
+                cam_n, _ = _camera(c['name'] + 1.7, T, c)
                 sx, sy, _, _ = cam_n.project((monk_at + UP * (1.09 * FIG_SCALE))[None, :])
                 C['name'] = ui.MoteText(NAME, n=16000, style='title', size=NAME_SIZE,
                                         cx=float(np.clip(sx[0] + 30, 420, 1500)), cy=float(sy[0]) - NAME_RISE, seed=8)
-            C['name'].draw(fr, t, c['name'], c['name'] + 2.0, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone, energy=0.5)
+            C['name'].draw(fr, t, c['name'], c['name'] + 1.7, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone, energy=0.5)
+        # what they say to each other
+        h = FIG_SCALE
+        mouth_m, chest_m = monk_at + UP * (0.95 * h) + monk_face * 0.14, monk_at + UP * (0.72 * h) + monk_face * 0.12
+        mouth_k, chest_k = king_at + UP * (0.95 * h) + king_face * 0.14, king_at + UP * (0.72 * h) + king_face * 0.12
+        sk = 1.0 - float(ramp(t, c['f_rel'] + 0.2, c['f_rel'] + 2.2))
+        _speech(fr, cam, t, mouth_k, chest_m, c['protest'] + 0.1, c['protest'] + 5.4, mix(Pal.ember, Pal.bone, 0.35), 51, sk)
+        _speech(fr, cam, t, mouth_m, chest_k, c['answers'], c['f_rel'], mix(Pal.gold, Pal.bone, 0.35), 54, sk)
         # "No person is found here": the single mote looks him over
         sg = float(pulse(t, c['look'], c['look'] + 4.6, 0.5, 1.3))
         if sg > 0:
@@ -485,7 +548,7 @@ def render(fr, t, T, ctx):
 
     # ---- the chariot
     if t > c['c_in']:
-        all_hot = 0.55 * float(pulse(t, c['together'] + 0.3, c['together'] + 2.5, 0.5, 1.2))
+        all_hot = 0.55 * float(pulse(t, c['together'] + 0.05, c['together'] + 2.5, 0.6, 1.2))
         named_hot = 0.35 * float(pulse(t, c['whole'], c['whole'] + 2.6, 0.5, 1.6))
         said = 0.30 * float(pulse(t, c['verse'] + 1.2, c['verse2'] + 0.4, 0.8, 1.2))      # "the word 'chariot' is used"
         real = 0.30 * float(ramp(t, c['verse_end'], c['verse_end'] + 2.0))                 # "is not an illusion"
@@ -513,6 +576,8 @@ def render(fr, t, T, ctx):
                 P[on, 2] = P[on, 2] + dx[on] * math.sin(phi) + 0.035 * pace * u[on] * np.sin(8.0 * u[on] - 5.0 * t)
                 P[on, 1] = P[on, 1] + 0.012 * pace * u[on] * np.sin(6.0 * u[on] - 4.0 * t + 1.0)
             Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=2.0)
+            if t < c['c_formed']:
+                e = e * (1.0 + EARLY * (1.0 - k))
             o = _out(t, c, name) * lean
             if o > 0:
                 if 'd_far' in p:
@@ -522,7 +587,7 @@ def render(fr, t, T, ctx):
             Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.006
             hot = max(hots[name], all_hot)
             others = top[-1] if hots[name] < top[-1] else top[-2]
-            level = 0.52 * (1.0 + 1.5 * hot + named_hot + said + real) * (1.0 - 0.4 * others * (1.0 - hot))
+            level = 0.52 * (1.0 + HOT.get(name, 1.5) * hot + named_hot + said + real) * (1.0 - 0.4 * others * (1.0 - hot))
             level *= (1.0 - 0.25 * verse * (1.0 - said / 0.30)) * tail
             col = mix(Pal.gold, Pal.bone, 0.6 * hot)
             fr.points(cam, Q, col, energy=level * p['tw'] * e, px=0.55)
@@ -533,9 +598,10 @@ def render(fr, t, T, ctx):
                            offset=APART[name]['lab'], size=PART_SIZE, fade=0.8)
 
         # ---- the single mote goes looking
-        sg = float(pulse(t, c['parts'] - 1.2, c['word'] + 2.4, 1.0, 2.0))
+        sg = float(pulse(t, c['parts'], c['word'] + 2.4, 0.5, 2.0))
         if sg > 0:
-            motion.draw_seeker(fr, cam, _seek_chariot(c), t, common.SEEK_COL, energy=70.0, px=2.6, gain=sg)
+            sees = 1.0 + 0.9 * float(pulse(t, c['sees'], c['sees'] + 1.7, 0.35, 1.2))
+            motion.draw_seeker(fr, cam, _seek_chariot(c), t, common.SEEK_COL, energy=70.0 * sees, px=2.6, gain=sg)
 
         # ---- one word for the whole
         ends = [(-0.8, 0.0, -0.55), (-0.8, 0.0, 0.55), (0.8, 0.0, -0.55), (0.8, 0.0, 0.55),
@@ -549,14 +615,14 @@ def render(fr, t, T, ctx):
         at = MONK_AT - np.array([0.0, 0.0, rolled])                 # he stays where he sat
         face = R0 * math.cos(0.55) + F0 * math.sin(0.55)
         being = 0.30 * float(pulse(t, c['verse2'] + 1.6, c['verse_end'], 0.9, 1.5))    # "we say 'a being'"
-        kept = 0.30 * float(pulse(t, c['deeds'], c['deeds'] + 4.0, 0.7, 1.5))           # "the vows are still kept"
+        kept = 0.40 * float(pulse(t, c['deeds'], c['deeds'] + 3.6, 0.6, 1.5))           # "the vows are still kept"
         _person(fr, cam, t, at, face, FIG_SCALE, Pal.gold * 1.1, c['mb_in'], c['mb_formed'], seed=5,
                 glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / 0.30)), phase=2.0)
-        w = 0.50 * FIG_SCALE
-        _named(fr, cam, t, NAME, [at - r_now * w, at + r_now * w], c['mb_label'], c['w_off'], fade=1.0)
+        _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['mb_label'], c['w_off'], fade=1.0)
     if t > c['ride']:
+        alive = 0.40 * float(pulse(t, c['deeds'] + 1.5, c['deeds'] + 4.6, 0.6, 1.5))    # "a killing is still a murder"
         _person(fr, cam, t, SEAT, np.array([0.0, 0.0, 1.0]), SEAT_SCALE, Pal.ember, c['ride'], c['ride_formed'],
-                seed=6, glow=1.0 * tail)
+                seed=6, glow=(1.0 + alive) * tail)
 
     # ---- the verse
     ui.label(fr, t, VERSE_BY, 960, VERSE_Y + 1.5 * common.QUOTE_SMALL * 1.3 + 62 + common.QUOTE_SMALL * 0.35,

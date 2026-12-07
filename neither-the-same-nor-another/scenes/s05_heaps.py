@@ -11,7 +11,8 @@ the knowing is on the list"). Then the three questions, one picture each:
 "does it last?" (a loosening passes along the row), "Can it satisfy?" (a
 warmth fills all five and drains away again), "Does it obey you?" (each turns
 aside, its own way). Under "you could tell it how to be" the five go on by
-themselves, more strongly. At "Try it" they hold still. In the silence the
+themselves, more strongly. At "Try it" they hold still and their names step
+back, so that there are no words on screen while the viewer listens. In the silence the
 score strikes a bowl, and at that moment one wide ring of sound comes in from
 the left and passes through all five; each lights as it is reached, unasked,
 and takes up again what it was doing. The five dim under "This is not mine".
@@ -43,9 +44,9 @@ previewed alone; every other time is derived from these):
   he.satisfy            "Can it satisfy?"                     (the warmth that drains away)
   he.obey               "Does it obey you?"                   (each turns its own way)
   he.reason [45.1]      "If it were truly you ... you could tell it how to be."   (they go on by themselves)
-  he.try [50.4]         "Try it. Tell the next sound not to be heard."   (the five hold still)
+  he.try [50.4]         "Try it. Tell the next sound not to be heard."   (the five hold still; their names step back)
   he.try_silence [53.6] six seconds without voice; the bowl is struck BOWL_AFTER seconds in (audio/score.py)
-  he.try_end [59.6]     "And of each he said:"                (the row rises and dims for the words)
+  he.try_end [59.6]     "And of each he said:"                (the names return; the row rises and dims for the words)
   he.notmine [61.0]     "This is not mine."                   (the three sentences, each on its cue)
   he.iamnot he.notself  "This is not what I am." "This is not my self."
   he.images [69.5]      "He gave each a picture."             (the words leave; the five come back)
@@ -900,9 +901,12 @@ def render(fr, t, T, ctx):
     # ---- names
     t_off = c['end'] + LEAD + 0.8
     sx, sy, _, _ = cam.project(SLOTS + np.array([0.0, 0.0, 0.1]))
+    # "Try it": while the viewer listens there are no words on screen. The names step back as the five
+    # hold still, and return on "And of each he said".
+    listen = float(pulse(t, c['tryit'] + LEAD, c['say'] + LEAD + 1.2, 1.4, 1.2))
     for g in range(5):
         shown = float(ramp(t, c['word'][g], c['word'][g] + 1.5))
-        gain = (1.0 - 0.5 * dimq) * (1.0 - 0.35 * shown)
+        gain = (1.0 - 0.5 * dimq) * (1.0 - 0.35 * shown) * (1.0 - listen)
         # "even the knowing is on the list": the five names are read off, and the fifth stays lit a little longer
         tl0 = c['onlist'] + LEAD + 0.22 * g
         gain *= 1.0 + 0.9 * float(pulse(t, tl0, tl0 + (2.4 if g == 4 else 1.0), 0.3, 0.7))
@@ -918,7 +922,7 @@ def render(fr, t, T, ctx):
              times=c['says'], fade_in=1.1, fade_out=1.4)
     # where it comes from, in with the third sentence and a little faster, so that it can be read before the words leave
     a, _ = text.sprite(NOT_MINE_BY, style='label', size=common.LABEL, S=fr.S, tracking=common.LABEL * 0.24, upper=True)
-    k = float(ramp(t, c['says'][2] - 0.1, c['says'][2] + 0.6) * (1.0 - ramp(t, c['quote_end'] - 1.4, c['quote_end'])))
+    k = float(ramp(t, c['says'][2], c['says'][2] + 0.6) * (1.0 - ramp(t, c['quote_end'] - 1.4, c['quote_end'])))
     fr.sprite(a, 960.0, QUOTE_Y + (len(NOT_MINE) - 1) / 2.0 * common.QUOTE * 1.3 + 62 + common.QUOTE * 0.35,
               color=ui.ATTR_COL, opacity=k, dim=0.33)
     return dict(dust=1.0)

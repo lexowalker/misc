@@ -78,8 +78,8 @@ TGT = np.array([0.0, 0.62, 0.0])
 # ---- camera. Until Hume: a slow drift round the figure, from YAW0 to YAW_H,
 # level with its chest. Things placed "screen left" or "screen right" in that
 # part are set out in camera space (right, up, toward the camera). From
-# wc.hume it rises and eases back to the table view, which it reaches just
-# before the quotation.
+# wc.hume it rises and eases back to the table view, and comes to rest there
+# as the quotation begins.
 YAW0, YAW_H, YAW1 = -0.52, -0.40, -0.22
 DIST0 = 4.6
 PITCH0 = 0.07
@@ -268,9 +268,10 @@ def _build_mass():
     seeds = np.array([0.5 * v + a * e1 + np.array([0.0, b, 0.0]) for a, b in at])
     seeds /= np.linalg.norm(seeds, axis=1, keepdims=True)
     warp = 0.10 * np.sin(5.0 * d[:, [1, 2, 0]] + 1.0) + 0.03 * rng.standard_normal((n, 3))
-    score = np.sort((d + warp) @ seeds.T, axis=1)
-    heap = np.argmax((d + warp) @ seeds.T, axis=1)
-    seam = 0.25 + 0.75 * smooth((score[:, -1] - score[:, -2]) / 0.09)
+    score = (d + warp) @ seeds.T
+    heap = np.argmax(score, axis=1)
+    top = np.sort(score, axis=1)
+    seam = 0.25 + 0.75 * smooth((top[:, -1] - top[:, -2]) / 0.09)
     part = rng.choice(3, n, p=MASS_SHARE)
     return dict(P=q * depth[:, None] * MASS_R, N=N, sel=[np.nonzero(part == i)[0] for i in range(3)],
                 tw=0.55 + 0.9 * rng.random(n) ** 2, five=Pal.five[heap] * 0.8, seam=seam)
@@ -407,8 +408,8 @@ def _far(cam, at):
 def _press(t, c):
     """How hard the weight bears down, 0..1: it arrives, is added to twice, and is named.
     Carrying it is work: the back gives a little and recovers, over and over."""
-    p = float(0.5 * ramp(t, c['weight'] + 0.8, c['weight'] + 3.0) + 0.25 * ramp(t, c['defended'] + 0.4, c['defended'] + 2.2)
-              + 0.25 * ramp(t, c['same'] + 0.4, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6))
+    p = float(0.5 * ramp(t, c['weight'] + 0.8, c['weight'] + 3.0) + 0.25 * ramp(t, c['defended'] + 0.15, c['defended'] + 2.2)
+              + 0.25 * ramp(t, c['same'] + 0.15, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6))
     return p * (1.0 + STRAIN * math.sin(6.2832 * (t - c['weight']) / STRAIN_PERIOD))
 
 
@@ -649,7 +650,7 @@ def _weight(fr, cam, t, c):
     lam = np.clip(M['N'] @ (key / np.linalg.norm(key)), 0.0, 1.0)
     L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
     # "a burden": the five heaps show in it
-    named = float(ramp(t, c['burden'], c['burden'] + 1.8))
+    named = float(ramp(t, c['burden'], c['burden'] + 1.5))
     five = FIVE_MIX * named
     col = COL_WEIGHT[None, :] * (1.0 - five) + M['five'] * five
     L = L * (1.0 - named * (1.0 - M['seam']))
@@ -674,9 +675,9 @@ def _board(fr, cam, t, c):
     def place(P):
         return P * BS + BOARD_AT
 
-    def arrive(P, seed):
-        return motion.gather(P, t, c['bg'], c['b_formed'], c['bg_end'], c['b_gone'], seed=seed, spread=1.5,
-                             lift=(0.1, 0.7, 0.0))
+    def arrive(P, seed):    # it gathers from all round the table; it lets go gently, and does not drift far
+        return motion.gather(P, t, c['bg'], c['b_formed'], c['bg_end'], c['b_gone'], seed=seed,
+                             spread=1.5 if t < c['bg_end'] else 0.8, lift=(0.05, 0.6, 0.1))
 
     Q, k, e = arrive(place(B['P']), 31)
     Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.004
