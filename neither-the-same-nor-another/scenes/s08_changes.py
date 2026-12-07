@@ -13,28 +13,34 @@ glow, and the thread to a steady low light that is kept through the weight and
 its release; it goes with the turn to Hume. They stay where they are, seated
 and breathing, to the end.
 
-Then a weight: a dense, dark mass gathers on the shoulders and the figure
-bows under it, the head and neck bent forward in front of the shoulders; more
-is added, twice, and the camera eases back. On "the same" it tries to
-straighten, and the weight presses it down again, three times, less each
-time. At "the five heaps" the five colours of scene 5 come into it in bands
-and it settles into a small cairn of five flat stones, body at the top and
-knowing at the foot, whole by "a burden". From "Craving picks it up" the strain
-builds: the stones sink, the shoulders with them, the figure dims. At "laid
-down" it is lifted off, carried over and set on the ground beyond the one at
-the right, where it comes undone in the silence.
-The figure straightens and turns toward gold. It is whole throughout: what
-goes is the weight.
+Then a weight: on "a weight" a small cairn of five flat stones appears whole
+above the head, in the dull cool grey of the stone in scene 6, narrower than the
+shoulders, and comes down onto the crown in one short eased descent; the head
+dips a little as it lands, and the camera eases back. The strain is carried in
+the body: the shoulders are drawn down, the trunk settles a little, the upper
+back rounds and the head nods a little, but the head is never pushed down into
+the shoulders. It bears down harder at "defending" and at "the same"; on "the
+same" the figure tries to straighten, and the weight presses it down again,
+three times, less each time. At "the five heaps" each stone takes its own
+heap's colour where it lies, scene 5's colours from body at the top to knowing
+at the foot, whole by "a burden". From "Craving picks it up" the strain builds:
+the shoulders sink, the figure dims. At "laid down" the cairn is lifted up off
+the crown and out to the side, clear of the head, then carried down past the
+shoulder and arm (never through or over anyone's head) and set on the ground
+beside the figure, just outside its left knee, with a short settle; it rests
+there, dims slowly and fades with the thread as Hume is named. The figure straightens
+and turns toward gold. It is whole throughout: what goes is the weight.
 
-Hume: the gold goes out of the figure ("no such release"), the camera rises
-slowly until it looks down on the three as on a table, and at "left him low"
-they dim and sink a little. At "what rescued him" the two come round to sit
-at either end of where the board will be; at "but dinner" the three warm
-again, a candle gathers between them and cups stand at the far side. With
-the quotation the board grows out from the candle's place in front of the
-three; the dice turn and two checkers slide to make a point, and Hume's
-sentence sits under it. At the end the board lets go, the words fade, and the
-light goes down on three people still sitting together.
+Hume: the gold goes out of the figure ("no such release"); the framing holds,
+and at "left him low" the three dim and sink a little. At "what rescued him"
+the camera rises and draws back until it looks down on the three as on a
+table, and the two come round to sit at either end of where the board will
+be; at "but dinner" the three warm again, a candle gathers between them and
+cups stand at the far side. With the quotation the board grows out from the
+candle's place in front of the three; the dice turn and two checkers slide to
+make a point, and Hume's sentence sits under it. At the end the board lets go,
+the words fade, and the light goes down on three people still sitting
+together.
 
 Cues (scene-local defaults in brackets; a missing cue follows the one before
 it at the default spacing):
@@ -53,9 +59,9 @@ it at the default spacing):
   wc.backgammon [55.3]     the quotation, spoken and on screen
   wc.backgammon_end [65.6] five seconds after the quotation: the board lets go
 Moments with no cue of their own are placed from the cue before them by the
-measured time of the word (LOVE_W, PROMISE_W, BIND_W, LOW_W, DINNER_W), or as
-fractions of the cue interval they fall in (FIVE_AT, FRIENDS_AT, LINE2_AT,
-MERRY_AT).
+measured time of the word (LOVE_W, PROMISE_W, BIND_W, WEIGHT_W, CRAVE_W, LOW_W,
+RESCUE_W, DINNER_W), or as fractions of the cue interval they fall in (FIVE_AT,
+FRIENDS_AT, LINE2_AT, MERRY_AT).
 """
 import math
 import numpy as np
@@ -80,6 +86,7 @@ LOVE_W = 0.63           # "love"             (after wc.love)
 PROMISE_W = 2.85        # "promises"         (after wc.name)
 BIND_W = 3.85           # "bind"
 LOW_W = 4.48            # "left him low"     (after wc.hume)
+RESCUE_W = 5.73         # "what rescued him"
 DINNER_W = 8.07         # "but dinner"
 CRAVE_W = 1.45          # "Craving picks it up" (after wc.burden; the word is at 1.21): the strain begins to build
 
@@ -116,12 +123,13 @@ TGT = np.array([0.0, 0.62, 0.0])
 # ---- camera. Until Hume: in front of the figure, as in scenes 1, 2, 3 and 5,
 # level with its chest, drifting very slowly from YAW0 to YAW_H. Things placed
 # "screen left" or "screen right" in that part are set out in camera space
-# (right, up, toward the camera). From wc.hume it rises and eases back to the
-# table view, and comes to rest there as the quotation begins. The table view
-# keeps the board and the three above the quotation card.
+# (right, up, toward the camera). It holds while Hume is low; from "what rescued
+# him" it rises and eases back to the table view, and comes to rest there early in
+# the quotation's first line. The table view keeps the board and the three above
+# the quotation card.
 YAW0, YAW_H, YAW1 = 0.05, -0.04, -0.22
 DIST0 = 4.6
-PULL = 1.15             # while the weight is carried the camera eases back this far: room to set it down
+PULL = 1.15             # while the weight is carried the camera eases back this far
 PITCH0 = 0.07
 TABLE_PITCH = 0.50
 TABLE_DIST = 7.85
@@ -130,43 +138,66 @@ APERTURE0, TABLE_APERTURE = 0.012, 0.004
 
 # ---- the figure: it gathers from FORM_IN and is whole by "And if you look"
 FORM_IN = 0.14          # (scene 7 is dark by then: the two scenes' people never share the frame)
-# the stoop: the head and neck bend forward from the base of the neck, the
-# shoulders round, the upper back curves a little. The head stays in front of
-# the shoulder line, and what is behind it is hidden by it.
-NECK_BOW = 0.75         # radians, at full weight
-BACK_BOW = 0.22
-ROUND = 0.08            # how far the shoulders come forward
-HIDE = 0.82             # how much of what lies behind the bowed head it hides
+# the strain is carried in the body, not by pushing the head down into it: the
+# head nods a little and the neck leans a little forward; the shoulders are
+# drawn down and forward, the upper back rounds a little and the trunk settles
+# (a small squash). The head never sinks into the shoulders: its drop against
+# the shoulder line is capped, and any of the body that is behind the head
+# inside its outline is hidden by it.
+NOD = 0.15              # radians the head nods forward at full weight, about the top of the neck
+NECK_LEAN = 0.15        # radians the neck leans forward from its base
+BACK_BOW = 0.12         # radians the upper back rounds, about the middle of the back
+ROUND = 0.05            # how far the shoulders come forward
+SHOULDER_DOWN = 0.035   # how far the shoulders are drawn down (the upper arms follow, the hands stay)
+HEAD_FOLLOW = 0.6       # and how much of that the head and neck go down with them
+SQUASH = 0.050          # the trunk settles: its height above the hips shrinks by this fraction
+HEAD_CAP = 0.012        # the most the head may sink against the shoulder line (world units)
+HIDE = 1.0              # how much of what lies behind the head, inside its outline, it hides
 
-# ---- the weight: a boulder of packed motes, lit as a solid thing. It arrives
-# with "a weight" and is added to at "defending" and at "the same".
-MASS_R = np.array([0.50, 0.38, 0.42])
-MASS_GROW = (0.80, 0.12, 0.12)      # its size at first, and what each addition adds
-MASS_SHARE = (0.5, 0.25, 0.25)      # how many of its motes come with each
-MASS_BASE = 0.26                    # centre to underside, at full size
-MASS_ON = np.array([0.0, 0.83, -0.12])   # where it rests: the top of the back, between the shoulders
-MASS_BACK = 0.10                    # and its centre is this far behind that
+# ---- the weight: a small cairn of five flat stones, one for each heap, in scene 5's
+# order from the top down (body, tone, recognition, intentions, knowing), the widest
+# at the foot, narrower than the shoulders. It is a load from its first frame: it
+# appears whole above the head on "a weight", in the dull cool grey of the stone in
+# scene 6, comes down onto the crown in one short eased descent and is held there.
+# On "the five heaps" each stone takes its own heap's colour where it lies.
+WEIGHT_W = 1.36                     # "a weight" (after wc.weight): it appears
+DROP_WAIT, DROP_LEN = 0.12, 0.70    # it hangs whole for a moment, then comes down onto the head in this long
+DROP_H = 0.25                       # from this far above the crown
+APPEAR = 0.30                       # it comes up to full light, its motes drawn in, in this long
+CAIRN_H, CAIRN_GAP = 0.060, 0.013   # each stone's thickness, and the dark gap between two
+CAIRN_W = (0.225, 0.205, 0.188, 0.167, 0.147)   # half-widths across, from the foot up (the foot about 3/4 of the shoulders)
+CAIRN_D = 0.72                      # depth against width
+CAIRN_N = 14000                     # motes in it, spread evenly over its five stones
+CAIRN_E = 0.37                      # light per mote, coloured (the same light per area as it was first drawn)
+CAIRN_LUM = (1.08, 1.23, 0.80, 0.88, 1.15)   # light per heap (body .. knowing): five colours read as equally strong
+STONE_COL = mix(Pal.dusk, Pal.bone, 0.42) * 0.8   # scene 6's stone (duplicated here, not imported)
+STONE_LEVEL = 0.72                  # the grey stone's light against the coloured stones'
+HEAD_TOP = 0.106                    # the head's centre to where the cairn rests on it (the crown, less the
+                                    # foot stone's dark lower edge, so that it is seen to rest on the head)
 STRAIN, STRAIN_PERIOD = 0.07, 4.4    # the effort of carrying it: how far the back gives, and how often
+SETTLE = 0.10                       # as it lands the head dips a little past where it then rests
 # "staying the same": from wc.same it tries to straighten, and the weight presses it down again
 EFFORT_EVERY = 2.75                 # seconds between tries
 EFFORT_UP, EFFORT_DOWN = 0.8, 1.2   # how long it lifts, how long it is pressed down
 EFFORT_LIFT = (0.45, 0.32, 0.20)    # how much of the bow each try takes back: less each time
-EFFORT_RAISE = 0.10                 # how far the weight goes up with a try (world units, at a whole bow taken back)
-FIVE_AT = 0.65                      # "the five heaps": fraction of wc.same .. wc.burden; its five parts begin to show
-MASS_REST = 2.05                    # where it is set down: this far to screen right, beyond the one who sits there
-# "the five heaps, held as me and mine": the one stone settles into a small cairn of five flat
-# stones, one for each heap, in scene 5's order and colours from the top down (body, tone,
-# recognition, intentions, knowing), each about as thick as the others, the widest at the foot.
-# Its flat base rests on the bowed head; its top is flat.
-CAIRN_H, CAIRN_GAP = 0.118, 0.022   # each stone's thickness, and the dark gap between two
-CAIRN_W = (0.54, 0.49, 0.45, 0.40, 0.35)     # half-widths across, from the foot up
-CAIRN_D = 0.72                      # depth against width
-CAIRN_RAISE = 0.05                  # how far it rises as it settles, so that its base sits on the head as seen
-CAIRN_LUM = (1.08, 1.23, 0.80, 0.88, 1.15)   # light per heap (body .. knowing): five colours read as equally strong
+FIVE_AT = 0.65                      # "the five heaps": fraction of wc.same .. wc.burden; the colours begin
+FIVE_STEP, FIVE_LEN = 0.30, 0.70    # each stone in turn from the top, and how long each takes
+# "it is laid down": lifted up off the crown and out to the side, clear of the head, and only then
+# carried down past the shoulder and arm (never through or over anyone's head) and set on the ground
+# beside the one who sits, just outside its left knee, with a short settle; it rests there, dims
+# slowly, and fades with the thread as Hume is named
+REST_AT = np.array([-0.65, 0.0, 0.90])   # where it is set down (world; its foot on the ground): beside the
+                                    # one who sits, outside its left knee, on the ground in front of the
+                                    # one at the left; clear of both knees as the camera sees it
+LIFT_UP, LIFT_SIDE = 0.08, -0.42    # it is first lifted this far off the crown and taken this far to screen
+                                    # left (more than the foot stone's half-width and the head's) ...
+LIFT_FRAC, DOWN_FROM = 0.35, 0.25   # ... over this part of the carry; it starts down only after DOWN_FROM
+LAY_CARRY = 2.5                     # seconds from "it is laid" until it is on the ground
+REST_DIM = 0.30                     # how far it dims while it rests
+SETTLE_DOWN = 0.006                 # the stones settle onto each other as it lands (world units, at the top stone)
 # "Craving picks it up ... and when craving ends": the strain builds until "it is laid down"
-CRAVE_SINK = 0.052                  # the weight sinks this far (world units)
-CRAVE_DROP = 0.011                  # and the shoulders and head with it
-CRAVE_BOW = 0.06                    # the head bows a little further
+CRAVE_DROP = 0.016                  # the shoulders, and the head with them, sink this far (the cairn rides on the head)
+CRAVE_BOW = 0.06                    # the figure bows a little further
 CRAVE_DIM = 0.12                    # the figure dims a little further
 CRAVE_GLOW = 0.30                   # and the five colours glow a little more
 
@@ -308,98 +339,43 @@ def _build_board():
     return out
 
 
-def _mass_rho(d):
-    """Radius of the boulder in direction d (unit vectors): lumps, and a flatter underside."""
-    x, y, z = d[:, 0], d[:, 1], d[:, 2]
-    lump = (0.16 * np.sin(2.6 * x + 1.3) * np.cos(2.1 * y - 0.4) + 0.12 * np.sin(3.4 * z + 1.8 * x + 0.7)
-            + 0.08 * np.cos(4.6 * y + 2.7 * z) + 0.05 * np.sin(7.0 * x - 4.0 * z + 1.0) * np.cos(5.0 * y))
-    return (1.0 + lump) * (1.0 - 0.32 * smooth(-y / 0.7))
-
-
-def _build_mass():
-    """The boulder's skin, with true normals of the lumpy surface so that the
-    side turned away from the camera can be left dark: it must not look hollow.
-    Each mote also belongs to one of five heaps, packed side by side as the
-    camera sees them; they show their colours when the burden is named."""
+def _build_cairn():
+    """The cairn, in its own frame (the underside of the foot stone at y = 0, centred
+    over the origin): five flat stones from the foot up (knowing at the foot, body at
+    the top), each an uneven six-sided slab with chamfered edges, so that its outline
+    is a few straight facets, laid not quite level. The motes are spread evenly over
+    the stones' surfaces; each knows its stone (its heap), the normal there, and the
+    light its heap's colour needs to read as strong as the others'."""
     rng = np.random.default_rng(823)
-    n = 46000
-    d = rng.standard_normal((n, 3))
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    q = d * _mass_rho(d)[:, None]
-
-    def f(p):
-        r = np.linalg.norm(p, axis=1)
-        return r - _mass_rho(p / r[:, None])
-    N = np.empty_like(q)
-    for a in range(3):
-        h = np.zeros(3)
-        h[a] = 0.01
-        N[:, a] = f(q + h) - f(q - h)
-    N /= MASS_R
-    N /= np.linalg.norm(N, axis=1, keepdims=True)
-    depth = 1.0 - 0.1 * rng.random(n) ** 2
-    # five uneven lumps on the side that faces the camera, with a dark seam where two meet
-    e1 = np.array([math.cos(YAW_H), 0.0, -math.sin(YAW_H)])
-    v = np.array([math.sin(YAW_H), 0.0, math.cos(YAW_H)])
-    at = ((-0.72, 0.30), (-0.08, 0.20), (0.58, 0.56), (0.66, -0.36), (-0.26, -0.66))
-    seeds = np.array([0.5 * v + a * e1 + np.array([0.0, b, 0.0]) for a, b in at])
-    seeds /= np.linalg.norm(seeds, axis=1, keepdims=True)
-    warp = 0.10 * np.sin(5.0 * d[:, [1, 2, 0]] + 1.0) + 0.03 * rng.standard_normal((n, 3))
-    score = (d + warp) @ seeds.T
-    heap = np.argmax(score, axis=1)
-    top = np.sort(score, axis=1)
-    gap = top[:, -1] - top[:, -2]
-    seam = 0.25 + 0.75 * smooth(gap / 0.09)
-    seam0 = 0.08 + 0.92 * smooth(gap / 0.22)      # before the colours come the seams alone must tell the parts apart
-    part = rng.choice(3, n, p=MASS_SHARE)
-    P = q * depth[:, None] * MASS_R
-    out = dict(P=P, N=N, sel=[np.nonzero(part == i)[0] for i in range(3)],
-               tw=0.55 + 0.9 * rng.random(n) ** 2, seam=seam, seam0=seam0)
-    out.update(_build_cairn(P, rng))
-    return out
-
-
-def _build_cairn(P, rng):
-    """Where each mote of the boulder goes when it settles into the cairn, with the
-    normal there, its heap and its light. The boulder is cut into five horizontal
-    bands of equal count (body at the top, knowing at the foot); each band becomes
-    one flat stone: an uneven six-sided slab with chamfered edges, so that its
-    outline is a few straight facets. Within a band motes keep their bearing round
-    the middle, so the change is a settling, not a scramble."""
-    n = len(P)
-    key = P[:, 1] + 0.012 * rng.standard_normal(n)
-    order = np.argsort(-key)                      # from the top down
-    heap = np.empty(n, dtype=np.int64)
-    heap[order] = np.minimum(np.arange(n) * 5 // n, 4)
-    Pc = np.empty_like(P)
-    Nc = np.empty_like(P)
-    lum = np.empty(n)
     K = 6
-    c = 0.032                                     # chamfer height
-    ins = 0.085                                   # how far the faces are inset at the chamfer
-    areas = []
     stones = []
-    yb = -MASS_BASE
+    yb = 0.0
     for j in range(5):                            # j = 0 is the foot
         g = 4 - j                                 # its heap
-        h = CAIRN_H * (1.0 + 0.07 * rng.uniform(-1, 1))
+        h = CAIRN_H * (1.0 + 0.13 * rng.uniform(-1, 1))
         yt = yb + h
         wx = CAIRN_W[j]
         wz = wx * CAIRN_D
-        a = 2 * math.pi * (np.arange(K) + 0.28 * rng.uniform(-1, 1, K)) / K + rng.uniform(0, 2 * math.pi)
-        r = 1.0 + 0.13 * rng.uniform(-1, 1, K)
-        o = np.array([(0.05 if j else 0.02) * rng.uniform(-1, 1), 0.03 * rng.uniform(-1, 1)])
+        a = 2 * math.pi * (np.arange(K) + 0.30 * rng.uniform(-1, 1, K)) / K + rng.uniform(0, 2 * math.pi)
+        r = 1.0 + 0.15 * rng.uniform(-1, 1, K)
+        o = np.array([(0.026 if j else 0.006) * rng.uniform(-1, 1), 0.012 * rng.uniform(-1, 1)])
         V = np.stack([wx * r * np.cos(a), wz * r * np.sin(a)], 1) + o
         E = np.roll(V, -1, axis=0) - V
         Ln = np.linalg.norm(E, axis=1)
-        areas.append(Ln.sum() * h)
-        tilt = (0.0, 0.0) if j == 0 else tuple(0.035 * rng.uniform(-1, 1, 2))     # the foot lies flat on the head
-        stones.append((g, yb, yt, V, E, Ln, o, tilt))
+        A = V - o
+        B = np.roll(V, -1, axis=0) - o
+        face = 0.5 * np.abs(A[:, 0] * B[:, 1] - A[:, 1] * B[:, 0]).sum()
+        tilt = (0.0, 0.0) if j == 0 else tuple(0.055 * rng.uniform(-1, 1, 2))     # the foot lies flat
+        stones.append(dict(g=g, yb=yb, yt=yt, V=V, E=E, Ln=Ln, o=o, tilt=tilt, side=Ln.sum() * h, area=Ln.sum() * h + 2 * face))
         yb = yt + CAIRN_GAP
-    areas = np.array(areas)
-    for g, yb, yt, V, E, Ln, o, tilt in stones:
-        idx = np.nonzero(heap == g)[0]
-        m = len(idx)
+    area = np.array([s['area'] for s in stones])
+    side = np.array([s['side'] for s in stones])
+    count = np.round(CAIRN_N * area / area.sum()).astype(int)
+    P, N, heap, lum, lift = [], [], [], [], []
+    for s, m, A_, S_ in zip(stones, count, area, side):
+        g, yb, yt, V, E, Ln, o, tilt = s['g'], s['yb'], s['yt'], s['V'], s['E'], s['Ln'], s['o'], s['tilt']
+        c = 0.27 * (yt - yb)                      # chamfer height
+        ins = 0.085                               # how far the faces are inset at the chamfer
         ms, mt = int(0.64 * m), int(0.25 * m)
         mb = m - ms - mt
         # the sides: an edge by its length, a place along it and a height
@@ -407,8 +383,8 @@ def _build_cairn(P, rng):
         u = rng.random(ms)
         y = yb + (yt - yb) * rng.random(ms)
         lo, hi = (c - (y - yb)) / c, (c - (yt - y)) / c
-        s = 1.0 - ins * np.clip(np.maximum(lo, hi), 0.0, 1.0)
-        xz = o + ((V[e] + E[e] * u[:, None]) - o) * s[:, None]
+        sc = 1.0 - ins * np.clip(np.maximum(lo, hi), 0.0, 1.0)
+        xz = o + ((V[e] + E[e] * u[:, None]) - o) * sc[:, None]
         ne = np.stack([E[e][:, 1], -E[e][:, 0]], 1) / Ln[e][:, None]
         ne *= np.sign(((V[e] + 0.5 * E[e] - o) * ne).sum(1))[:, None]     # outward
         apo = np.abs(((V[e] - o) * ne).sum(1))
@@ -431,18 +407,23 @@ def _build_cairn(P, rng):
         Pb, Nb = face(mb, yb, -1.0)
         Pk = np.vstack([Ps, Pt, Pb])
         Nk = np.vstack([Ns, Nt, Nb])
-        Pk = Pk - Nk * (0.010 * rng.random(m) ** 2)[:, None]       # a little depth under the skin
+        Pk = Pk - Nk * (0.004 * rng.random(m) ** 2)[:, None]        # a little depth under the skin
         if tilt[0] or tilt[1]:                    # laid by hand: not quite level
             ctr = np.array([o[0], 0.5 * (yb + yt), o[1]])
             Pk = core.rot_x(core.rot_z(Pk - ctr, tilt[0]), tilt[1]) + ctr
             Nk = core.rot_x(core.rot_z(Nk, tilt[0]), tilt[1])
-        # keep each mote's bearing round the middle: pair the band's motes and the stone's by angle
-        src = idx[np.argsort(np.arctan2(P[idx, 2], P[idx, 0]))]
-        dst = np.argsort(np.arctan2(Pk[:, 2] - o[1], Pk[:, 0] - o[0]))
-        Pc[src] = Pk[dst]
-        Nc[src] = Nk[dst]
-        lum[idx] = CAIRN_LUM[g] * (areas[4 - g] / areas.mean()) ** 0.6
-    return dict(heap=heap, Pc=Pc, Nc=Nc, five=Pal.five[heap], lum=lum, stag=rng.random(n))
+        P.append(Pk)
+        N.append(Nk)
+        heap.append(np.full(m, g))
+        # equal light per area for every stone, then the heap's own balance (as the cairn was first lit)
+        lum.append(np.full(m, CAIRN_LUM[g] * (S_ / side.mean()) ** 0.6 * (area.mean() / A_)))
+        lift.append(np.full(m, (4 - g) / 4.0))     # 0 at the foot, 1 at the top: how far it settles as it lands
+    P, N, heap = np.vstack(P), np.vstack(N), np.concatenate(heap)
+    lum = np.concatenate(lum)
+    lum /= lum.mean()
+    return dict(P=P, N=N, heap=heap, five=Pal.five[heap], lum=lum, level=np.concatenate(lift),
+                idx=[np.nonzero(heap == g)[0] for g in range(5)],
+                tw=0.55 + 0.9 * rng.random(len(P)) ** 2, jit=rng.standard_normal((len(P), 3)))
 
 
 def _build_window():
@@ -513,9 +494,14 @@ def _build_dinner():
 def _init():
     P, N, tw = common.figure_cloud()
     _C['chest'] = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
-    _C['headw'] = smooth((P[:, 1] - 0.845) / 0.04)      # 1 on the head, 0 below the jaw
+    # 1 on the head's own motes (the cranium and the jaw), 0 on the neck and the rest of the body
+    hy = HEAD[1]
+    d_head = np.minimum(shapes.sd_ellipsoid(P, (0, hy, 0.01), (0.097, 0.118, 0.11)),
+                        shapes.sd_ellipsoid(P, (0, hy - 0.062, 0.042), (0.072, 0.075, 0.076)))
+    d_neck = shapes.sd_capsule2(P, (0, 0.78, -0.012), (0, 0.885, 0.004), 0.058, 0.05)
+    _C['headw'] = smooth((d_neck - d_head) / 0.02 + 0.5) * smooth((P[:, 1] - 0.80) / 0.03)
     _C['board'] = _build_board()
-    _C['mass'] = _build_mass()
+    _C['cairn'] = _build_cairn()
     _C['window'] = _build_window()
     _C['rings'] = _build_rings()
     _C['dinner'] = _build_dinner()
@@ -558,23 +544,32 @@ def _cues(ctx, T):
     c['lv_low'] = max(c['weight'] - 0.4, c['lv_rel'] + 1.5)
     c['promise'] = c['name'] + PROMISE_W
     c['bind'] = c['name'] + BIND_W
+    # the weight: it appears whole above the head on "a weight", hangs for a moment and comes
+    # down onto the crown; the head dips a little as it lands
+    c['w_app'] = c['weight'] + WEIGHT_W
+    c['w_drop'] = c['w_app'] + DROP_WAIT
+    c['w_land'] = c['w_drop'] + DROP_LEN
     # "staying the same": it tries to straighten from wc.same, every EFFORT_EVERY seconds,
     # each try over before "a burden"
     c['efforts'] = [c['same'] + i * EFFORT_EVERY for i in range(len(EFFORT_LIFT))
                     if c['same'] + i * EFFORT_EVERY + EFFORT_UP + EFFORT_DOWN <= c['burden'] + 0.3]
-    # the weight: lifted from "it is laid down", set down, and come undone inside the
-    # silence before Hume is named: it is gone before "Hume claimed no such release"
+    # "the five heaps": each stone takes its colour in turn, from the top
+    c['five'] = c['same'] + FIVE_AT * (c['burden'] - c['same'])
+    # the weight: lifted from "it is laid down" and set on the ground; it rests there and
+    # fades with the thread as Hume is named
     c['crave0'] = c['burden'] + CRAVE_W
     c['crave1'] = max(c['laid'] - 0.1, c['crave0'] + 1.0)
     c['lay'] = min(2.0, max(1.5, 0.5 * (c['hume'] - c['laid'])))
-    c['m_rel'] = c['laid'] + c['lay'] + 0.1
-    c['m_gone'] = max(min(c['m_rel'] + 3.2, c['hume'] - 0.15), c['m_rel'] + 1.0)
+    c['w_rest'] = c['laid'] + min(LAY_CARRY, max(c['lay'], c['hume'] - c['laid'] - 1.2))     # it is on the ground
+    c['out0'] = c['hume'] + 0.05            # the thread and the stones go together
+    c['out1'] = c['hume'] + 0.95
     # Hume: "left him low", and "but dinner"
     c['low'] = c['hume'] + LOW_W
     c['dinner'] = c['hume'] + DINNER_W
-    # the camera rises through Hume's sentence and comes to rest as the quotation begins
-    c['cr0'] = c['hume']
-    c['cr1'] = max(c['hume'] + 4.0, c['bg'] + 1.0)
+    # the camera holds while he is low; from "what rescued him" it rises and draws back to make
+    # room for the board, and comes to rest early in the quotation's first line
+    c['cr0'] = c['hume'] + RESCUE_W
+    c['cr1'] = max(c['cr0'] + 4.0, c['bg'] + 2.2)
     # the friends: from "what rescued him" the two come round to the table, seated before the quotation
     c['fr_in'] = c['hume'] + FRIENDS_AT * (c['bg'] - c['hume'])
     c['fr_formed'] = min(c['fr_in'] + 3.6, max(c['bg'] - 0.3, c['fr_in'] + 2.0))
@@ -646,12 +641,15 @@ def _far(cam, at):
 
 
 def _press(t, c):
-    """How hard the weight bears down, 0..1: it arrives, is added to twice, and is named.
+    """How hard the weight bears down, 0..1: it lands (the head dips a little past where it
+    then rests), it bears down harder at "defending" and at "the same", and is named.
     Carrying it is work: the back gives a little and recovers, over and over."""
-    p = float(0.5 * ramp(t, c['weight'] + 0.8, c['weight'] + 3.0) + 0.25 * ramp(t, c['defended'] + 0.15, c['defended'] + 2.2)
+    u = (t - c['w_land'] + 0.05) / 0.7
+    dip = SETTLE * math.sin(math.pi * u) if 0.0 < u < 1.0 else 0.0
+    p = float(0.5 * smooth((t - c['w_land'] + 0.05) / 0.9) + dip + 0.25 * ramp(t, c['defended'] + 0.15, c['defended'] + 2.2)
               + 0.25 * ramp(t, c['same'] + 0.15, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6)
               + 0.06 * ramp(t, c['burden'] + 1.15, c['burden'] + 2.2))     # ("Craving picks it up": it settles deeper)
-    return p * (1.0 + STRAIN * math.sin(6.2832 * (t - c['weight']) / STRAIN_PERIOD))
+    return p * (1.0 + STRAIN * math.sin(6.2832 * (t - c['w_land']) / STRAIN_PERIOD))
 
 
 def _effort(t, c):
@@ -703,33 +701,67 @@ def _merry(t, c):
 # --------------------------------------------------------------------------
 # the figure, and the people round it
 # --------------------------------------------------------------------------
-def _bowed(P, N, amt, drop=0.0):
-    """Bowed under a weight. The head and neck bend forward from the base of the
-    neck, the shoulders round forward and in, and the upper back curves a little
-    from the middle of the back: the head comes down in front of the shoulder
-    line, never into it. The hands stay on the knees."""
-    x, y = P[:, 0], P[:, 1]
-    w2 = smooth((y - 0.76) / 0.10)               # the head and neck
-    a2 = NECK_BOW * amt * w2
+def _bow_core(P, amt, drop, lift):
+    """The posture of _bowed for the points P: (Q, total turn about x per point).
+    `lift` raises the head and neck (world units), for the cap."""
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    wh = smooth((y - 0.845) / 0.05)              # the head
+    # the head and neck (the slope of the shoulders beside the neck is not neck: it goes with the shoulders)
+    w2 = np.maximum(wh, smooth((y - 0.76) / 0.10) * (1.0 - smooth((np.abs(x) - 0.065) / 0.04)))
+    # the head nods a little, about the top of the neck
+    an = NOD * amt * wh
+    ca, sa = np.cos(an), np.sin(an)
+    yy, zz = y - 0.875, z
+    y1 = 0.875 + yy * ca - zz * sa
+    z1 = yy * sa + zz * ca
+    # the neck leans a little forward from its base
+    a2 = NECK_LEAN * amt * w2
     c2, s2 = np.cos(a2), np.sin(a2)
-    yy, zz = y - 0.78, P[:, 2] + 0.02
+    yy, zz = y1 - 0.78, z1 + 0.02
     y1 = 0.78 + yy * c2 - zz * s2
     z1 = -0.02 + yy * s2 + zz * c2
-    sh = smooth((y - 0.48) / 0.24) * (1.0 - w2) * smooth((np.abs(x) - 0.06) / 0.16)     # the shoulders
-    x1 = x * (1.0 - 0.07 * amt * sh)
-    z1 = z1 + ROUND * amt * sh
-    y1 = y1 - 0.02 * amt * sh
-    w = smooth((y - 0.38) / 0.40)                # the upper back, about the middle of the back
+    # the shoulders are drawn down and a little forward; the upper arms follow along their
+    # length (no crease), the hands stay on the knees, the head and neck do not go with them
+    sh = smooth((y - 0.40) / 0.38) * (1.0 - w2)
+    y1 = y1 - SHOULDER_DOWN * amt * (sh + HEAD_FOLLOW * w2)
+    z1 = z1 + ROUND * amt * sh * smooth((np.abs(x) - 0.05) / 0.15)
+    y1 = y1 + lift * w2
+    # the upper back rounds a little, about the middle of the back
+    w = smooth((y - 0.38) / 0.40)
     a1 = BACK_BOW * amt * w
     c1, s1 = np.cos(a1), np.sin(a1)
     yy, zz = y1 - 0.38, z1 + 0.03
     Q = np.empty_like(P)
-    Q[:, 0] = x1
-    Q[:, 1] = 0.38 + yy * c1 - zz * s1 - 0.03 * amt * w
+    Q[:, 0] = x
+    Q[:, 1] = 0.38 + yy * c1 - zz * s1
     Q[:, 2] = -0.03 + yy * s1 + zz * c1
+    # the trunk settles: a small squash above the hips
+    Q[:, 1] -= SQUASH * amt * np.maximum(Q[:, 1] - 0.25, 0.0)
     if drop:                                     # the shoulders, and the head on them, sink under the strain
         Q[:, 1] -= drop * smooth((y - 0.45) / 0.25)
-    a = a1 + a2
+    return Q, a1 + a2 + an
+
+
+# where the head's lower outline and the shoulder line are measured, for the cap
+_CAP_HEAD = np.array([[0.0, 0.848, 0.052],       # the underside of the jaw
+                      [0.0, 0.870, 0.110],       # the point of the chin
+                      [0.0, 0.870, -0.010]])     # the back of the jaw
+_CAP_SHOULDER = np.array([[0.12, 0.836, -0.02]])   # the top of the shoulder's slope, beside the neck
+_CAP_REF = np.vstack([_CAP_HEAD, _CAP_SHOULDER])
+
+
+def _bowed(P, N, amt, drop=0.0):
+    """Bowed under a weight, the weight carried in the body: the head nods a little
+    and the neck leans a little forward, the shoulders are drawn down and forward,
+    the upper back rounds a little and the trunk settles. The head is never pushed
+    down into the shoulders: if its lower outline would sink against the shoulder
+    line by more than HEAD_CAP, the head and neck are held up by the difference.
+    The hands stay on the knees."""
+    R, _ = _bow_core(_CAP_REF, amt, drop, 0.0)
+    nh = len(_CAP_HEAD)
+    sink = (_CAP_HEAD[:, 1].min() - R[:nh, 1].min()) - (_CAP_SHOULDER[0, 1] - R[nh, 1])
+    lift = max(0.0, sink - HEAD_CAP)
+    Q, a = _bow_core(P, amt, drop, lift)
     ca, sa = np.cos(a), np.sin(a)
     M = np.empty_like(N)
     M[:, 0] = N[:, 0]
@@ -745,32 +777,34 @@ def _bow_pt(p, amt, drop=0.0):
 
 
 def _hider(cam, amt, drop=0.0):
-    """The bowed head as the camera sees it, to hide what lies behind it:
-    (x, y, depth, half width px, half height px, strength), or None."""
-    k = HIDE * min(1.0, amt / 0.3)
+    """The bowed head's outline as the camera sees it (the cranium and the jaw under
+    it, as one ellipse), to hide what lies behind it: (x, y, depth, half width px,
+    half height px, strength), or None."""
+    k = HIDE * min(1.0, amt / 0.25)
     if k <= 0.01:
         return None
-    H = _bow_pt(HEAD, amt, drop)
+    H = _bow_pt(HEAD + np.array([0.0, -0.0095, 0.0]), amt, drop)
     sx, sy, z, kk = cam.project(H[None, :])
     if not np.isfinite(sx[0]):
         return None
-    return float(sx[0]), float(sy[0]), float(z[0]), 0.100 * float(kk[0]), 0.118 * float(kk[0]), k
+    return float(sx[0]), float(sy[0]), float(z[0]), 0.098 * float(kk[0]), 0.128 * float(kk[0]), k
 
 
 def _hidden(cam, Q, hd, own=None):
-    """Light factor for the motes Q: those behind the bowed head are hidden by it
+    """Light factor for the motes Q: those behind the front of the head and inside its
+    outline are hidden by it, so that no line of the neck or shoulders crosses the face
     (own: 0..1 per mote, 1 for the head's own motes, which are never hidden)."""
     sx, sy, z, _ = cam.project(Q)
     d = np.hypot((sx - hd[0]) / hd[3], (sy - hd[1]) / hd[4])
-    inside = 1.0 - smooth((d - 0.82) / 0.3)
-    behind = smooth((z - hd[2] + 0.02) / 0.06)
+    inside = 1.0 - smooth((d - 0.86) / 0.12)
+    behind = smooth((z - hd[2] + 0.07) / 0.04)
     h = np.nan_to_num(inside * behind) * hd[5]
     if own is not None:
         h = h * (1.0 - own)
     return 1.0 - h
 
 
-def _figure(fr, cam, t, c, cr, fin):
+def _figure(fr, cam, t, c, cr, fin, occ=None):
     """The one who sits: the figure of scenes 1, 2, 3 and 5, seen from the front.
     It gathers as the scene opens and is whole from then on: under the weight,
     with the weight down, and at the table."""
@@ -815,6 +849,8 @@ def _figure(fr, cam, t, c, cr, fin):
     hd = _hider(cam, bow, drop) if t > c['f_formed'] else None
     if hd is not None:
         en = en * _hidden(cam, Q, hd, _C['headw'])
+    if occ is not None:
+        en = en * _behind_cairn(cam, Q, occ)
     en, keep = _thin(en, float(ramp(cr, 0.35, 0.85)))    # seen from far off
     fr.points(cam, Q[keep], col, energy=en[keep], px=0.55)
 
@@ -849,7 +885,7 @@ def _friend_at(side):
     return np.array([side * FRIEND_X, 0.0, FRIEND_Z])
 
 
-def _loved(fr, cam, t, c, fin):
+def _loved(fr, cam, t, c, fin, occ=None):
     """Two other people, close on either side, turned toward the one in the middle:
     the people you love, and Hume's friends. They do not leave. While the weight
     is carried the light on them is low; at "what rescued him" it comes back and
@@ -887,7 +923,10 @@ def _loved(fr, cam, t, c, fin):
         L = _lit(Nr, cam.pos, Pr, key=(-0.5 * side, 0.8, 0.6))
         level = 0.15 * (common.FIG_N / len(P)) * LOVED_E * (1.0 + 0.25 * merry) * (1.0 - LOW_DIM * low) \
             * _far(cam, at) * fin * _soon(t, c['love'], span, boost=0.3)
-        en, keep = _thin(tw * L * e * light * level, thin)
+        en = tw * L * e * light * level
+        if occ is not None:
+            en = en * _behind_cairn(cam, Q, occ)
+        en, keep = _thin(en, thin)
         fr.points(cam, Q[keep], col, energy=en[keep], px=0.55)
 
 
@@ -1036,7 +1075,7 @@ def _thread(fr, cam, t, c):
     middle to the hand of the near one. It runs out on "promises", draws up on "bind" and
     brightens once; then it eases to a steady low light and is held, through the weight and
     its release (the promise is not what falls away), and goes with the turn to Hume."""
-    t_out = c['hume'] + 0.95
+    t_out = c['out1']
     if t < c['promise'] or t > t_out:
         return
     a = np.array([0.40, 0.215, 0.30])                       # the hand on the knee, screen right
@@ -1053,7 +1092,7 @@ def _thread(fr, cam, t, c):
     bend = (4.0 * s * (1.0 - s))[:, None]                    # (the ends stay in the hands)
     P = curve(s) + bend * sway + rand3(THREAD_N, 870) * 0.0042
     glow = 1.0 + 0.9 * float(pulse(t, c['bind'], c['bind'] + 1.6, 0.25, 1.2))      # once, on "bind"
-    k = float(ramp(t, c['promise'], c['promise'] + 0.3)) * (1.0 - float(ramp(t, c['hume'] + 0.05, t_out))) \
+    k = float(ramp(t, c['promise'], c['promise'] + 0.3)) * (1.0 - float(ramp(t, c['out0'], t_out))) \
         * (1.0 - (1.0 - THREAD_LOW) * float(ramp(t, c['bind'] + 1.4, c['bind'] + 2.8)))
     if k <= 0.0:
         return
@@ -1066,69 +1105,121 @@ def _thread(fr, cam, t, c):
     fr.points(cam, H, mix(COL_THREAD, Pal.gold, 0.4), energy=0.55 * k * glow * np.ones(THREAD_HALO), px=3.6, kind=0)
 
 
-def _weight(fr, cam, t, c):
-    """The weight: gathered on the shoulders, named, and at wc.laid set down."""
-    if t < c['weight'] or t > c['m_gone']:
-        return
-    M = _C['mass']
+def _cairn_seat(t, c):
+    """Where the foot of the cairn sits while it is carried: on the crown of the head."""
     carry = _carry(t, c)
-    crave = _crave(t, c)
-    drop = CRAVE_DROP * crave
-    arrive = 1.0 - float(ramp(t, c['weight'], c['weight'] + 2.6))
-    size = MASS_GROW[0] + MASS_GROW[1] * float(ramp(t, c['defended'], c['defended'] + 2.0)) \
-        + MASS_GROW[2] * float(ramp(t, c['same'], c['same'] + 2.0))
-    # "the five heaps": the five colours come into it in bands, top to bottom, and it settles into
-    # a cairn of five flat stones, whole by "a burden"
-    t5 = c['same'] + FIVE_AT * (c['burden'] - c['same'])
-    tint = float(ramp(t, t5, t5 + 1.6))
-    s0 = t5
-    settle = float(smoother((t - s0) / max(c['burden'] - 0.3 - s0, 1.2)))
-    # on the shoulders, behind the bowed head; it goes down with the back, and up with it when it tries
-    # (it goes down a moment before the figure does: it is what presses it down). While craving holds
-    # it, it sinks.
-    p0 = _bow_pt(MASS_ON, carry, drop) + np.array([0.0, MASS_BASE * size + 0.3 * arrive + EFFORT_RAISE * _effort(t + 0.15, c)
-                                                   + CAIRN_RAISE * settle - CRAVE_SINK * crave, -MASS_BACK])
-    # laid down: up off the shoulders, over the head of the one at the right, and slowly to the ground beyond
-    rest = _camera(c['laid'], c)[0].right * MASS_REST + np.array([0.0, MASS_BASE * size, 0.05])
-    m = _laid(t, c)
-    p1, p2 = 0.4 * rest + np.array([0.0, 1.64, 0.0]), rest + np.array([0.0, 1.25, 0.0])
-    C = ((1 - m) ** 3) * p0 + 3 * ((1 - m) ** 2) * m * p1 + 3 * (1 - m) * m * m * p2 + (m ** 3) * rest
-    if settle > 0.0:
-        sh = smooth(settle * 1.35 - 0.35 * M['stag'])[:, None]
-        P0 = M['P'] + (M['Pc'] - M['P']) * sh
-        Nm = M['N'] + (M['Nc'] - M['N']) * sh
-        Nm /= np.maximum(np.linalg.norm(Nm, axis=1, keepdims=True), 1e-6)
+    H = _bow_pt(HEAD, carry, CRAVE_DROP * _crave(t, c))
+    return np.array([H[0], H[1] + HEAD_TOP, H[2] - 0.01])
+
+
+def _cairn_state(t, c):
+    """Where the cairn is now (its motes, world), and how much of it is there:
+    a dict, or None when it is not in the frame."""
+    if t < c['w_app'] or t > c['out1']:
+        return None
+    M = _C['cairn']
+    # on the crown, after one short eased descent from just above it
+    seat = _cairn_seat(t, c)
+    fall = 1.0 - float(smooth((t - c['w_drop']) / DROP_LEN))
+    p0 = seat + np.array([0.0, DROP_H * fall, 0.0])
+    # laid down: first lifted off the crown and taken out to screen left, clear of the head
+    # (it follows the head as it straightens, and does not start down until it is clear of
+    # it); only then down past the shoulder and arm to the ground beside the one who sits
+    s = (t - c['laid']) / (c['w_rest'] - c['laid'])
+    if s > 0.0:
+        up = float(smooth(s / 0.30))                            # up off the crown
+        e1 = float(smoother(s / LIFT_FRAC))                     # out to the side
+        e2 = float(smoother((s - 0.42) / 0.58))                 # (down beside the arm first) then out to where it is set down
+        ey = float(smoother((s - DOWN_FROM) / (1.0 - DOWN_FROM)))   # down
+        ez = float(smoother((s - 0.15) / 0.85))                 # and toward the camera
+        C = np.array([p0[0] + LIFT_SIDE * e1 + (REST_AT[0] - p0[0] - LIFT_SIDE) * e2,
+                      (p0[1] + LIFT_UP * up) * (1.0 - ey) + REST_AT[1] * ey,
+                      p0[2] + (REST_AT[2] - p0[2]) * ez])
     else:
-        P0, Nm = M['P'], M['N']
-    # a mote shows its heap's colour only as it comes into its stone (no striped dome on the head)
-    tm = tint * (sh[:, 0] if settle > 0.0 else np.zeros(len(M['P'])))
-    P = P0 * size + C
-    P = P + flow(P * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.006
-    # lit from above and in front; the far side dark
+        C = p0
+    P = M['P'] + C
+    # as it reaches the ground the stones settle onto each other, a little
+    v = (t - c['w_rest'] + 0.15) / 0.45
+    if 0.0 < v < 1.0:
+        P[:, 1] -= SETTLE_DOWN * math.sin(math.pi * v) * M['level']
+    # it appears whole: its motes drawn in, in a moment
+    k_in = float(smooth((t - c['w_app']) / APPEAR))
+    if k_in < 1.0:
+        P = P + M['jit'] * (0.035 * (1.0 - k_in) ** 2)
+    # set down, it rests, dims slowly, and goes with the thread
+    rest = float(smooth((t - c['w_rest']) / max(c['out0'] - c['w_rest'], 0.5)))
+    out = 1.0 - float(ramp(t, c['out0'], c['out1']))
+    vis = float(ramp(t, c['w_app'], c['w_app'] + 0.6 * APPEAR)) * out
+    if vis <= 0.0:
+        return None
+    return dict(P=P, C=C, vis=vis, k=vis * (1.0 - REST_DIM * rest))
+
+
+def _occluder(cam, st):
+    """The cairn's five stones as the camera sees them, to hide what is behind them:
+    a list of (x0, x1, y0, y1, depth of the front, strength), or None."""
+    if st is None:
+        return None
+    M = _C['cairn']
+    sx, sy, z, _ = cam.project(st['P'])
+    out = []
+    for g in range(5):
+        i = M['idx'][g]
+        out.append((float(sx[i].min()), float(sx[i].max()), float(sy[i].min()), float(sy[i].max()),
+                    float(np.percentile(z[i], 8)), st['vis']))
+    return out
+
+
+def _behind_cairn(cam, Q, occ, sx=None, sy=None, z=None):
+    """Light factor for the motes Q: those behind one of the cairn's stones are hidden by it."""
+    if occ is None:
+        return 1.0
+    if sx is None:
+        sx, sy, z, _ = cam.project(Q)
+    x0 = min(o[0] for o in occ)
+    x1 = max(o[1] for o in occ)
+    y0 = min(o[2] for o in occ)
+    y1 = max(o[3] for o in occ)
+    near = np.nonzero((sx > x0 - 4) & (sx < x1 + 4) & (sy > y0 - 4) & (sy < y1 + 4))[0]
+    f = np.ones(len(Q))
+    if len(near) == 0:
+        return f
+    px, py, pz = sx[near], sy[near], z[near]
+    h = np.zeros(len(near))
+    for a0, a1, b0, b1, zf, k in occ:
+        inside = smooth((px - a0) / 3.0) * smooth((a1 - px) / 3.0) * smooth((py - b0) / 3.0) * smooth((b1 - py) / 3.0)
+        h = np.maximum(h, np.nan_to_num(inside * smooth((pz - zf) / 0.03)) * k)
+    f[near] = 1.0 - 0.95 * h
+    return f
+
+
+def _weight(fr, cam, t, c, st):
+    """The weight: a small grey cairn that comes down onto the head, takes the five
+    colours when the heaps are named, and at wc.laid is set down on the ground."""
+    if st is None:
+        return
+    M = _C['cairn']
+    crave = _crave(t, c)
+    P = st['P'] + flow(st['P'] * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.0015
+    # lit from above and in front, the side turned away dim (enough light left on it that it still
+    # reads as stone where it hides what is behind it): a solid thing with crisp edges
+    Nm = M['N']
     V = cam.pos - P
     V /= np.linalg.norm(V, axis=1, keepdims=True)
     nv = (Nm * V).sum(1)
     key = np.array([-0.45, 0.8, 0.4])
     lam = np.clip(Nm @ (key / np.linalg.norm(key)), 0.0, 1.0)
-    L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
-    col = COL_WEIGHT[None, :] * (1.0 - tm[:, None]) + M['five'] * tm[:, None]
+    L = smooth(nv / 0.35 + 0.15) * (0.16 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
+    # "the five heaps": each stone takes its own heap's colour where it lies, from the top down
+    if t > c['five']:
+        tm = smooth((t - c['five'] - (M['heap'] * FIVE_STEP)) / FIVE_LEN)
+    else:
+        tm = np.zeros(len(P))
+    col = STONE_COL[None, :] * (1.0 - tm[:, None]) + M['five'] * tm[:, None]
     glow = (1.0 + 0.35 * tm + CRAVE_GLOW * crave * tm) * (1.0 + (M['lum'] - 1.0) * tm)
-    # set down, it comes undone in the silence before Hume is named
-    g = c['m_gone'] - c['m_rel']
-    thin = float(ramp(t, c['m_rel'] + 0.1 * g, c['m_rel'] + 0.45 * g))
-    hd = _hider(cam, carry, drop) if m < 0.3 else None
-    for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # more of it arrives each time it is named
-        if t < t_in:
-            continue
-        sel = M['sel'][i]
-        Q, k, e = motion.gather(P[sel], t, t_in, t_in + 2.6, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.0,
-                                lift=(0.2, 1.6, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.8)
-        lit = L[sel] * k + 0.6 * (1.0 - k)          # loose dust is not shaded
-        en = 0.62 * _far(cam, C) * _soon(t, t_in, 2.6) * M['tw'][sel] * lit * e * glow[sel]
-        if hd is not None:                          # the bowed head is in front of it
-            en = en * _hidden(cam, Q, hd)
-        en, keep = _thin(en, thin)
-        fr.points(cam, Q[keep], col[sel][keep], energy=en[keep], px=(0.55 + 0.5 * k)[keep], kind=0)
+    level = STONE_LEVEL + (glow - STONE_LEVEL) * tm
+    en = CAIRN_E * _far(cam, st['C']) * st['k'] * M['tw'] * L * level
+    fr.points(cam, P, col, energy=en, px=1.0, kind=0)
 
 
 # ---- Hume's dinner: a candle, and two cups and a plate at the far side of the board
@@ -1234,14 +1325,17 @@ def render(fr, t, T, ctx):
     cam, cr = _camera(t, c)
     fin = 1.0 - float(ramp(t, c['dim0'], c['dim1']))
 
-    _figure(fr, cam, t, c, cr, fin)
+    st = _cairn_state(t, c)         # the weight, first: what is behind it is hidden by it
+    occ = _occluder(cam, st)
+
+    _figure(fr, cam, t, c, cr, fin, occ)
     _look(fr, cam, t, c)
     _seeing(fr, cam, t, c)
     _hearing(fr, cam, t, c)
-    _loved(fr, cam, t, c, fin)
+    _loved(fr, cam, t, c, fin, occ)
     _name(fr, cam, t, c)
     _thread(fr, cam, t, c)
-    _weight(fr, cam, t, c)
+    _weight(fr, cam, t, c, st)
     _dinner(fr, cam, t, c, fin)
     _board(fr, cam, t, c)
     _card(fr, t, c)

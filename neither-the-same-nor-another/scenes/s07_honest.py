@@ -25,8 +25,9 @@ slowly. "Of all things, not one is self": its gold gives way where it is, and
 it was only ever a loose cluster of small lights in the five tints of the heaps.
 It stays so, where it was and hardly wider, drifting a little, through "To say
 no ... had lost it" and the silence after: nothing bursts, nothing was taken.
-On "thinking he once had a self" a faint outline comes about it, and on "had
-lost it" the outline goes, while every light stays where it is. "Of each thing
+On "he once had a self" an outline traces itself round it, well clear of it; on
+"had lost it" the outline breaks into a few motes that drift off and fade, while
+every light stays where it is. "Of each thing
 in turn": the small lights go from the cluster by tint into five, each in its
 turn. "To be seen": the single mote comes out of the one who sits; "Look at
 each thing" it visits the five; "whether it really is you" it rests at the last
@@ -51,7 +52,8 @@ Cues (scene-local time in the recording in brackets; these are also the defaults
   ho.silent2 [51.8]        "Silent again."                     (the question hangs; a breath begins)
   ho.explained [57.0]      "When the man had left, the Buddha explained."   (the man draws back and goes;
                                                                 "yes", "of all things" and the next clip's
-                                                                "thinking", "had lost it" are timed from it)
+                                                                "he once had a self", "had lost it" are timed
+                                                                from it)
   ho.taught [73.7]         "What he did say, he said of each thing in turn: this is not self."
                                                                (the small lights gather by tint into five)
   ho.notbelief [80.1]      "It is meant to be seen, not only believed."   (the single mote comes out of him)
@@ -60,7 +62,7 @@ Cues (scene-local time in the recording in brackets; these are also the defaults
                                                                 drifts on a little and goes out)
 
 A few moments fall on words that no cue names (the lines of the quotation,
-"Vacchagotta", "the Buddha", "yes", "of all things", "thinking", "had lost it"). They are placed by the
+"Vacchagotta", "the Buddha", "yes", "of all things", "he once had a self", "had lost it"). They are placed by the
 measured distance from the cue before them, see AT_* below. Everything else is
 derived from the cues, see _times().
 """
@@ -92,8 +94,9 @@ AT_VACCHAGOTTA = 1.46           # after ho.wanderer:  "Vacchagotta"
 AT_BUDDHA = 3.05                #                     "the Buddha"
 AT_YES = 3.27                   # after ho.explained: "yes"
 AT_ALL = 5.99                   #                     "of all things,"
-AT_THINK = 12.02                #                     "thinking he once had a self" (the next clip)
-AT_LOST = 14.02                 #                     "and had lost it"
+AT_HE = 12.38                   #                     "he once had a self" (the next clip): the outline traces
+                                #                     itself round
+AT_LOST = 13.89                 #                     "had lost it": the outline breaks and drifts off
 
 # ---- where the words sit (design px)
 SLOGAN_XY = (960, 480)
@@ -161,21 +164,32 @@ GO_LOOSE = 0.6                  # the last part of the fade (this share on) loos
 GO_LAG = 0.1                    # the loosest of his motes trail this many seconds behind him
 
 # ---- what is explained: one solid light, the many things, the five
-ORB_AT = np.array([-0.5, 1.06, 0.2])        # where the questions hung
-ORB_R = 0.11                    # the one light: a ball of motes this big (world units)
+ORB_AT = np.array([-0.36, 0.95, 0.2])       # where the questions hung, a little nearer the middle of the frame
+ORB_R = 0.165                   # the one light: a ball of motes this big (world units; about 55 px, read on a phone)
+LIGHT_R = 0.030                 # and each of the small lights it turns out to be made of
 ORB_IN = 1.4                    # seconds for it to gather, seen gathering, out of warm dust
 ORB_SPREAD = 0.5                # how far off (world units, gaussian) that dust starts
 ORB_COL = Pal.gold * 1.12       # the same warm gold as the one who sits: made of the same light as the people
-BALL_E = 0.34                   # brightness of each of its motes while it is one light (a fine grain, no flat disc)
-ORB_GLOW = 22.0                 # and of its soft halo
+BALL_E = 0.50                   # brightness of each of its motes while it is one light (a fine grain, no flat disc)
+ORB_GLOW = 33.0                 # and of its soft halo
+ORB_GLOW_PX = 36.0              # (its radius, design px)
 ORB_BREATH = 2.8                # it breathes, slowly (seconds a breath: one whole breath while it is one light) ...
 ORB_SWELL = 0.10                # ... swelling this much (share of its size), its light rising with it
 ORB_LOOSEN = 0.30               # how much wider it is once it has shown what it is made of: it stays where it was,
                                 # well inside 1.5 times its own size, until "What he did say"
-ORB_E = 0.55                    # brightness of each mote of the small lights
-HOLD_DRIFT = 0.010              # while it holds, each small light drifts this much about its place (world units)
-RING = 1.55                     # "thinking he once had a self": a faint outline about it, this many times its size,
-RING_E = 0.05                   # this bright a mote; gone on "had lost it", while every mote stays where it is
+ORB_E = 0.80                    # brightness of each mote of the small lights
+HOLD_DRIFT = 0.014              # while it holds, each small light drifts this much about its place (world units)
+RING = 2.0                      # "he once had a self": an outline about it, this many times the light's size (about
+                                # 1.6 times the cluster's own radius, so a band of dark sky shows between the two)
+RING_N = 1500                   # motes on it, close enough to read as one fine line even on a phone
+RING_E = 0.27                   # brightness of each mote of the line
+RING_GLOW = 0.85                # and of the soft glow about it
+RING_COL = mix(ORB_COL, Pal.bone, 0.12)     # warm gold, a little lighter than the people (never the white mote)
+RING_TRACE = 1.1                # seconds for it to trace itself round, from "he"
+RING_BEADS = 11                 # "had lost it": it breaks into this handful of motes ...
+RING_SNAP = 0.4                 # ... (the line gathers into them over this long) ...
+RING_GO = 0.85                  # ... which drift outward and fade over this long, while every mote of the
+RING_DRIFT = 0.30               #     cluster stays where it is; they drift out this share of its radius
 REVEAL = 1.5                    # "of all things": seconds for its gold to give way to the tints it was made of
 N_THINGS = 50                   # "all things": this many small lights, ten in each of the five tints
 N_PER = 72                      # motes in each
@@ -183,6 +197,7 @@ FIELD_C, FIELD_R = (-0.75, 1.07), (1.8, 0.92)     # (an evenly scattered field; 
 FIELD_Z = (-0.9, 0.5)           #  cluster lies the way one point of it lies from the middle)
 FIELD_GAP = 0.22
 FIELD_CLEAR = 0.12
+FIELD_HOLE = (-0.5, 1.06)       # (kept as it was, so the random draws after it stay as they were)
 HEAP_X = (-0.8, 0.6)            # the row of five runs from here to here (world x), body first
 HEAP_Y, HEAP_Z = 0.96, 0.35     # at the height of his heart, a little toward the viewer
 HEAP_RISE = 0.10                # the middle of the row stands this much higher
@@ -347,7 +362,7 @@ def _init_things(rng):
         if len(pts) == m:
             break
         p = _field_point(rng)
-        if (p[0] - ORB_AT[0]) ** 2 + (p[1] - ORB_AT[1]) ** 2 < FIELD_CLEAR ** 2:
+        if (p[0] - FIELD_HOLE[0]) ** 2 + (p[1] - FIELD_HOLE[1]) ** 2 < FIELD_CLEAR ** 2:
             continue
         if any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < FIELD_GAP ** 2 for q in pts):
             continue
@@ -367,7 +382,7 @@ def _init_things(rng):
     v /= np.linalg.norm(v, axis=1, keepdims=True)
     rad = np.where(rng.random(n) < 0.45, 0.94 + 0.06 * rng.random(n), rng.random(n) ** (1.0 / 3.0))
     _C['th_orb'] = v * (ORB_R * rad)[:, None]           # its place in the white ball: nearly half lie on the skin
-    _C['th_fld'] = g * (0.020 * (0.4 + 0.9 * rr) * np.repeat(_C['th_size'], N_PER))[:, None]   # in its small light
+    _C['th_fld'] = g * (LIGHT_R * (0.4 + 0.9 * rr) * np.repeat(_C['th_size'], N_PER))[:, None]   # in its small light
     _C['th_heap'] = g * (HEAP_R * (0.35 + 0.9 * rr))[:, None]   # in its heap
     _C['th_rr'] = rr
     _C['th_tw'] = 0.4 + 1.2 * rng.random(n) ** 2
@@ -381,10 +396,18 @@ def _init_things(rng):
     ang = k * 2.39996 + 0.3 * r2.random(m)
     rad = ORB_R * 0.95 * np.sqrt((k + 0.5) / m)                       # filling the disc the ball covers
     _C['th_seed'] = np.stack([rad * np.cos(ang), rad * np.sin(ang), (r2.random(m) - 0.5) * ORB_R * 1.2], 1)
-    nr = 900                                            # the faint outline about it, on "thinking he once had a self"
-    _C['ring_a'] = (np.arange(nr) + r2.random(nr)) * (2 * math.pi / nr)
-    _C['ring_j'] = r2.standard_normal((nr, 3)) * np.array([0.0035, 0.0035, 0.01])
-    _C['ring_tw'] = 0.4 + 1.2 * r2.random(nr) ** 2
+    nr = RING_N                                         # the outline about it, on "he once had a self"
+    _C['ring_a'] = (np.arange(nr) + r2.random(nr)) * (2 * math.pi / nr)      # angle, from the top, clockwise
+    _C['ring_j'] = r2.standard_normal(nr) * 0.006       # how far off the line (share of its radius): a fine line
+    _C['ring_tw'] = 0.7 + 0.6 * r2.random(nr)
+    # "had lost it": the handful of motes it breaks into (a little uneven), and which of them each mote joins
+    nb = RING_BEADS
+    ba = (np.arange(nb) + 0.5 + 0.35 * (r2.random(nb) - 0.5)) * (2 * math.pi / nb)
+    _C['bead_a'] = ba
+    d = np.abs(((_C['ring_a'][:, None] - ba[None, :]) + math.pi) % (2 * math.pi) - math.pi)
+    _C['ring_b'] = np.argmin(d, axis=1)
+    _C['bead_out'] = 0.7 + 0.6 * r2.random(nb)         # some drift out farther than others
+    _C['bead_e'] = 0.75 + 0.5 * r2.random(nb)
 
 
 def _on_path(s):
@@ -476,8 +499,8 @@ def _times(ctx, T):
     c['yes'] = max(c['yes'], c['w_gone'] + 0.3)
     c['all'] = max(c['explained'] + AT_ALL, c['yes'] + ORB_IN + 0.5)
     c['shown'] = c['all'] + REVEAL              # the light has shown what it was made of; the cluster holds
-    c['think'] = c['explained'] + AT_THINK      # "thinking he once had a self"
-    c['lost'] = c['explained'] + AT_LOST        # "and had lost it"
+    c['he'] = c['explained'] + AT_HE            # "he once had a self": the outline traces itself round
+    c['lost'] = max(c['explained'] + AT_LOST, c['he'] + RING_TRACE + 0.2)     # "had lost it": it breaks
     # "of each thing in turn": the small lights gather by tint, one tint after another, from where they are
     c['e0'] = max(c['taught'] + 0.05, c['shown'] + 1.0)
     c['e_dt'] = 0.6
@@ -759,7 +782,7 @@ def _things(fr, cam, t, c, kg, out=1.0):
     sits; it breathes. "Of all things, not one is self": its gold gives way where it is, and it shows
     itself a loose cluster of small lights in the five tints. Through "no ... had lost it" and the silence
     after it the cluster stays as it is, where it was, hardly wider than the light was, drifting a little;
-    only a faint outline about it comes on "thinking he once had a self" and goes on "had lost it".
+    only an outline about it traces itself round on "he once had a self" and breaks on "had lost it".
     "Of each thing in turn": the small lights go from the cluster, by tint, into the five of the row;
     each of the five is bright as it becomes whole, and again while the single mote is looking at it.
     kg: how present the mote is. out: the fade at the end of the scene."""
@@ -814,26 +837,71 @@ def _things(fr, cam, t, c, kg, out=1.0):
     # the soft halo of the one light, the glow of each small light, and of each of the five
     ok = float(ramp(t, c['yes'] + 0.3, c['yes'] + ORB_IN) * (1.0 - ramp(t, c['all'], c['all'] + REVEAL)))
     if ok > 0:
-        fr.points(cam, ORB_AT[None, :], ORB_COL, energy=ORB_GLOW * lift * ok * out, px=24.0 * swell, kind=0)
+        fr.points(cam, ORB_AT[None, :], ORB_COL, energy=ORB_GLOW * lift * ok * out, px=ORB_GLOW_PX * swell,
+                  kind=0)
     gk = (0.25 + 0.4 * rv) * rv * (1.0 - k2) * shim * C['th_size'] * out
     if gk.max() > 0:
         tc = Pal.five[tint]
-        fr.points(cam, ctr, tc + (Pal.bone[None, :] - tc) * 0.3, energy=2.6 * gk, px=1.6, kind=0)
-        fr.points(cam, ctr, tc, energy=7.0 * gk, px=8.0, kind=0)
-    # "thinking he once had a self": a faint outline about the cluster; "had lost it": it goes. Nothing in
-    # the cluster moves for it.
-    kr = float(ramp(t, c['think'], c['think'] + 0.6) * (1.0 - ramp(t, c['lost'], c['lost'] + 0.9))) * out
-    if kr > 0:
-        a = C['ring_a']
-        rad = ORB_R * RING * (1.0 + 0.02 * np.sin(3.0 * a + 0.7 * t))
-        Pr = ORB_AT + np.stack([rad * np.cos(a), rad * np.sin(a), np.zeros_like(a)], 1) + C['ring_j']
-        fr.points(cam, Pr, mix(ORB_COL, Pal.bone, 0.35), energy=RING_E * C['ring_tw'] * kr, px=0.6)
+        fr.points(cam, ctr, tc + (Pal.bone[None, :] - tc) * 0.3, energy=3.4 * gk, px=2.0, kind=0)
+        fr.points(cam, ctr, tc, energy=10.0 * gk, px=11.0, kind=0)
+    # "he once had a self": an outline traces itself round the cluster; "had lost it": it breaks into a
+    # handful of motes that drift outward and fade. Nothing in the cluster moves or dims for it.
+    _ring(fr, cam, t, c, out)
     for i in range(5):
         k = whole[i] * level[i] * out
         if k > 0:
             at = C['heap_at'][i][None, :]
             fr.points(cam, at, mix(Pal.five[i], Pal.bone, 0.3), energy=16.0 * k, px=1.8, kind=0)
             fr.points(cam, at, Pal.five[i], energy=34.0 * k, px=11.0, kind=0)
+
+
+def _ring(fr, cam, t, c, out=1.0):
+    """The outline the confused man imagined about the cluster. On "he once had a self" it traces itself
+    round, a fine warm line with a soft glow, well clear of the cluster so dark sky shows between them;
+    on "had lost it" it breaks into a handful of motes that drift outward and fade. The loss belongs only
+    to the outline: the cluster inside is drawn elsewhere and nothing in it changes."""
+    C = _C
+    t0, tb = c['he'], c['lost']
+    if t < t0 or t > tb + RING_GO + 0.1 or out <= 0.0:
+        return
+    R = ORB_R * RING
+    a = C['ring_a']                                     # from the top, clockwise as seen
+    x = float(np.clip((t - t0) / RING_TRACE, 0.0, 1.0))
+    prog = (x - 0.3 * math.sin(2.0 * math.pi * x) / (2.0 * math.pi)) * 2.0 * math.pi   # how far round it has been
+                                                        # traced: an even stroke, a little gentler at each end
+    vis = np.ones_like(a) if x >= 1.0 else np.clip((prog - a) / 0.10, 0.0, 1.0)
+    # "had lost it": the line gathers into its handful of motes (kb), which drift outward (kd) and fade
+    kb = float(smoother((t - tb) / RING_SNAP))
+    kd = float(smooth((t - tb) / RING_GO))
+    fade = 1.0 - float(smoother((t - tb - 0.25) / (RING_GO - 0.2)))
+    b = C['ring_b']
+    ba = C['bead_a'][b]
+    da = (a - ba + math.pi) % (2.0 * math.pi) - math.pi
+    aa = ba + da * (1.0 - kb)
+    live = 1.0 + 0.012 * np.sin(3.0 * a + 0.7 * t)      # a slight life in it while it holds
+    out_b = 1.0 + RING_DRIFT * kd * C['bead_out']
+    rad = R * (live + C['ring_j'] * (1.0 - kb)) * out_b[b]
+    ang = 0.5 * math.pi - aa
+    P = ORB_AT + np.stack([rad * np.cos(ang), rad * np.sin(ang), np.zeros_like(ang)], 1)
+    el = C['ring_tw'] * vis * (1.0 - kb) ** 1.5 * out
+    if el.max() > 0:
+        fr.points(cam, P, RING_COL, energy=RING_E * el, px=1.0, kind=0)
+        fr.points(cam, P[::3], RING_COL, energy=3.0 * RING_GLOW * el[::3], px=5.0, kind=0)
+    # the tip that traces it: a soft warm point, gone as the line closes
+    tip = float(ramp(t, t0, t0 + 0.12)) * (1.0 - float(smoother((x - 0.75) / 0.25))) * out
+    if tip > 0:
+        g = 0.5 * math.pi - prog
+        pt = ORB_AT + np.array([[R * math.cos(g), R * math.sin(g), 0.0]])
+        fr.points(cam, pt, RING_COL, energy=9.0 * tip, px=2.2, kind=0)
+        fr.points(cam, pt, RING_COL, energy=14.0 * tip, px=9.0, kind=0)
+    # the handful of motes it breaks into
+    eb = kb * fade * out
+    if eb > 0:
+        g = 0.5 * math.pi - C['bead_a']
+        rb = R * out_b
+        Pb = ORB_AT + np.stack([rb * np.cos(g), rb * np.sin(g), np.zeros_like(g)], 1)
+        fr.points(cam, Pb, RING_COL, energy=8.0 * eb * C['bead_e'], px=2.2, kind=0)
+        fr.points(cam, Pb, RING_COL, energy=16.0 * eb * C['bead_e'], px=7.0, kind=0)
 
 
 def _seeker(fr, cam, t, c, kg, out=1.0):

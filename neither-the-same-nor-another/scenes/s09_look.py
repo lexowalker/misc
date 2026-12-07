@@ -16,19 +16,25 @@ sensation come once more and pass. No words are shown.
 Then the long silence, kept calm. Nothing is added. The I holds for the first
 seconds of it; then, the reverse of how it formed, it loosens back into motes,
 a loose cloud that drifts slowly outward and dims into the field, which
-returns sparse and breathes slowly while its current runs at half pace. The
-mote stays where it is, barely drifting, and some seconds later dims, not out,
-but to the light of the brighter motes round it: the frame has no focus, and
-the mote is one among the others, carried as they are. Only over the last
-five seconds does the field thicken, evenly, ready for what comes back.
+returns sparse and breathes slowly while its current runs at half pace. Some
+seconds in, the mote loses its glow but not its light: the frame loses its
+focus, the mote stays, a small white core with a soft warm halo, never out and
+always the one clear point in the field (the field keeps back a little round
+it, and the mote keeps about twice the light of the brightest motes near it as
+the field grows). It drifts slowly back near the centre and hovers there. Only
+over the last five seconds does the field thicken, evenly, ready for what
+comes back.
 
-Then what scene 1 set aside is taken back. The field stands back at the
-centre, the dust of three words returns, and each word gathers on its cue,
-set exactly as scene 1 sets them, one under the other: name, face, history.
-The mote is swept in with the gathering dust and settles as one mote of the
-first word. Here the words do not blow away. At "feel your weight" a warm pool
+Then what scene 1 set aside is taken back. On "Now take them back" the mote
+comes back to its light and goes on a short arc, with a short trail, up to
+where the first word will stand; the field stands back at the centre and the
+dust of the other two words returns. On "Your name" the mote brightens and
+breaks into a haze, and the first word grows out of it; the second and third
+gather from their dust on their cues, set exactly as scene 1 sets them, one
+under the other: name, face, history. From then on the mote is the word, and
+with the word the figure. Here the words do not blow away. At "feel your weight" a warm pool
 spreads on the ground under them, the seated figure of scenes 1, 2 and 8
-gathers there, and the words' motes go into it (the mote with them): the
+gathers there, and the words' motes go into it: the
 first to the head and shoulders, the second to the trunk, the third to the
 legs. The person is back, whole and warm, sitting on the ground. The figure
 moves up as in scene 1 and the title gathers under it, set as scene 1 sets
@@ -54,11 +60,13 @@ Cues (scene-local defaults in brackets, taken from the recording):
   lo.I [23.3]           "saying 'I'."                   (the cloud draws into the letter, there as "I" is said)
   lo.whom [26.9]        "Does any of it last? Does any of it obey you? Look."
                                                         (the sound and the sensation come again, and pass)
-  lo.silence [32.2]     the silence begins              (the I holds, then loosens into the field; the mote dims)
+  lo.silence [32.2]     the silence begins              (the I holds, then loosens into the field; the mote
+                                                        loses its glow, not its light)
   lo.silence_end [48.2] the silence ends
-  lo.back [48.2]        "Now take them back."           (the field stands back; the words' dust returns, and
-                                                        the mote is swept in with it)
-  lo.name [49.7]        "Your name."                    (each word gathers, and stays)
+  lo.back [48.2]        "Now take them back."           (the field stands back; the words' dust returns; the
+                                                        mote comes back to its light and arcs to the first word)
+  lo.name [49.7]        "Your name."                    (the mote breaks into the haze the word grows from; each
+                                                        word gathers, and stays)
   lo.face [50.7]        "Your face."
   lo.history [51.6]     "Your history."
   lo.weight [53.9]      "And feel your weight, where you are sitting."
@@ -70,7 +78,7 @@ Cues (scene-local defaults in brackets, taken from the recording):
   lo.end [77.9]         (asked for; the sources no longer leave before the last fade)
 A cue the timeline does not give keeps its default distance from the cue
 before it. Everything that happens inside the silence (the I going out, the
-field coming back and thickening, the dimming of the mote) is placed from
+field coming back and thickening, the dimming of the mote and its drift) is placed from
 lo.silence and lo.silence_end. Moments inside a sentence that has only one cue (the three
 lights, "Look.") are placed by fractions of the gap to the next cue,
 measured from the recording.
@@ -213,12 +221,24 @@ SIDE = I_C + ORBIT_R * np.array([math.cos(ORBIT_TH0), ORBIT_TILT[0] * math.sin(O
 I_HOLD = 2.5                         # the I holds this long into the silence (s, from lo.silence)
 I_LOOSEN = 4.2                       # then loosens over this long, each of its motes in its own part of it
 I_SPREAD = 1.2                       # into a loose cloud this much wider than the one it formed from, dimming there
-POINT_DIM = (5.1, 4.5)               # the mote dims from this long after lo.silence, over this long (s)
-POINT_FLOOR = (2.6, 1.1)             # to this light and radius (px): about the brighter motes of the field round it
-POINT_IN_WORD = 0.7                  # its light once it is one mote of the first word: one of the word's brighter
-POINT_AT = (0.80, 0.0)               # which mote of that word it becomes: the one nearest this place (fractions of
-                                     # the word's half-width and of the word size, from its middle): in the "e"
-SPARSE = 0.22                        # the field's level through the silence (1 = as when things are taken back)
+POINT_DIM = (5.1, 4.5)               # the mote loses its glow from this long after lo.silence, over this long (s)
+POINT_FLOOR = (8.5, 13.5, 1.9)       # but not its light: its core keeps this energy while the field is sparse, and
+                                     # this once the field has thickened (about twice the brightest field motes
+                                     # round it, so that it stays the one clear point on a phone), at this radius (px)
+POINT_HALO = (26.0, 7.5)             # with a soft warm halo of this energy and radius (px): about a third of its glow
+POINT_REST = (1060.0, 548.0)         # in the silence it drifts slowly back near the centre (design px, as framed at
+POINT_SETTLE = 7.5                   # DIST) over this long, from the middle of its dimming, and hovers there
+HOVER = 0.014                        # its slow hover there (world units)
+POINT_HOLD = (0.40, 60.0)            # the field keeps this much of its light within about this radius (px) of it,
+                                     # so that the field's thickening never swallows it
+SWEEP = (0.20, 1.10, 0.28)           # "Now take them back": from this long after lo.back it comes back to nearly its
+                                     # full light and, over this long, arcs (bowed by this fraction of the way) to
+                                     # where the first word will stand
+SWEEP_TRAIL = 0.22                   # with a short trail (s)
+BURST = (0.12, 0.40)                 # on lo.name it brightens over this long, and breaks over this long into the
+                                     # haze that the word grows from
+BURST_HAZE = 26.0                    # how widely that haze spreads round it on the way (px)
+SPARSE = 0.22                       # the field's level through the silence (1 = as when things are taken back)
 BREATH = (0.12, 7.5)                 # its slow breath: depth, period (s)
 THICKEN = 4.9                        # it thickens evenly over this long before "Now take them back"
 CALM = 0.5                           # the current runs this much slower through the silence
@@ -336,11 +356,11 @@ def _init():
     C['words'] = [ui.MoteText(w, n=WORD_N, style='title', size=size, cx=wx, cy=wys[i], seed=WORD_SEED + i)
                   for i, w in enumerate(WORDS)]
     C['word_in'] = float(np.clip(_scene1('WORD_IN', WORD_IN), 0.3, 1.5))
-    # the mote of the first word that the single mote becomes when things are taken back
+    # the middle of the first word: where the single mote goes when things are taken back, and breaks into the
+    # haze that the word grows from (each of the word's motes with its own small offset in that haze)
     mt = C['words'][0]
-    cx, hw = 0.5 * (mt.tx.min() + mt.tx.max()), 0.5 * (mt.tx.max() - mt.tx.min())
-    px, py = cx + POINT_AT[0] * hw, 0.5 * (mt.ty.min() + mt.ty.max()) + POINT_AT[1] * size
-    C['pt_j'] = int(np.argmin((mt.tx - px) ** 2 + (mt.ty - py) ** 2))
+    C['w0_at'] = (0.5 * float(mt.tx.min() + mt.tx.max()), 0.5 * float(mt.ty.min() + mt.ty.max()))
+    C['haze'] = np.random.default_rng(906).standard_normal((mt.n, 2))
     # where each word's motes go when the figure takes them in: the first word to the head and shoulders,
     # the second to the trunk, the third to the legs, each mote to a place on its own side
     P = common.figure_cloud(FIG_NUM)[0]
@@ -416,9 +436,10 @@ def _cues(ctx, T, C):
     # until the figure takes them in
     c['w_in'] = [c['name'], c['face'], c['history']]
     c['w_formed'] = [w + C['word_in'] for w in c['w_in']]
-    # and the mote is swept in with the words' dust: it is one mote of the first word once that word is whole
-    a = max(c['back'], c['d1'])
-    c['sweep'] = (a, max(c['w_formed'][0], a + 1.0))
+    # and the mote, brought back to its light, arcs to where the first word will stand, and is there before
+    # "Your name"; on lo.name it breaks into the haze the word grows from
+    a = max(c['back'] + SWEEP[0], c['d1'])
+    c['sweep'] = (a, max(a + 0.6, min(a + SWEEP[1], c['name'] - 0.15)))
     c['w_rel'] = max(c['weight'] + 0.9, c['w_formed'][2] + WORD_HOLD)      # the last word has had time to be read
     c['w_gone'] = c['w_rel'] + 2.0
     c['fig_in'] = c['weight'] + 0.3
@@ -544,7 +565,7 @@ def _stand_back(cam, P, c, t):
     return 1.0 - np.clip(np.nan_to_num(m), 0.0, 0.92)
 
 
-def _dust(fr, cam, C, c, t, quiet):
+def _dust(fr, cam, C, c, t, quiet, pt=None):
     F = C['F']
     Fp = F + _carry(F, t, c)
     # gathering: first into a loose cloud, then, from "saying I", into the letter
@@ -567,6 +588,10 @@ def _dust(fr, cam, C, c, t, quiet):
     wave = 0.72 + 0.28 * (np.sin(0.42 * x + 0.33 * y - 0.20 * t + 1.1 * np.sin(0.31 * y - 0.27 * x + 0.11 * t))
                           * np.cos(0.36 * y - 0.22 * x + 0.30 * z + 0.15 * t))
     ef = E_F * lvl * C['fe'] * wave * motion.shimmer(N, t, seed=41, rate=0.9, depth=0.7)
+    if pt is not None and pt['hold'] > 0.0:            # round the single mote the field keeps back a little
+        sx, sy, _, _ = cam.project(Fp)
+        d2 = ((np.nan_to_num(sx, nan=-1e4) - pt['x']) ** 2 + (np.nan_to_num(sy, nan=-1e4) - pt['y']) ** 2)
+        ef = ef * (1.0 - (1.0 - POINT_HOLD[0]) * pt['hold'] * np.exp(-d2 / (POINT_HOLD[1] ** 2)))
     if float(form.max()) <= 0.0 or t >= c['i1']:      # dust not yet gathered, or the I has gone out: the field
         ef = ef * _stand_back(cam, Fp, c, t)
         fr.points(cam, Fp, C['fcol'], energy=ef, px=C['fpx'], kind=1, max_px=28.0)
@@ -635,8 +660,17 @@ def _others(fr, cam, c, t):
         motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E[i] * alive, px=1.9, trail=0.4, n=40, gain=g)
 
 
-def _seeker(fr, cam, C, c, t, quiet, word0=None):
-    """The single mote. word0: the first word's motes now (x, y, energy, colour), once they are drawn."""
+REST = _w(*POINT_REST)
+
+
+def _point(cam, C, c, t):
+    """The single mote now: where it is on screen, the screen path its trail follows, and its light.
+
+    Before the silence it goes where the things pointed to are, and regards the I from the side. In the
+    silence it loses its glow but not its light: a small white core with a soft warm halo, the one clear point
+    in a field without focus, hovering slowly near the centre. On "Now take them back" it comes back to its
+    light and arcs up to where the first word will stand; on lo.name it brightens and breaks into the haze
+    that the word grows from. From then on it is the word, and with the word the figure."""
     lean_s = (SOUND_AT - HOME) / np.linalg.norm(SOUND_AT - HOME) * 0.22
     lean_b = (BLOOM_AT - HOME) / np.linalg.norm(BLOOM_AT - HOME) * 0.20
     pts = [(c['snd'][0] - 8.0, HOME), (c['snd'][0] + 2.4, HOME + lean_s), (c['sens'][0] + 2.7, HOME + lean_b),
@@ -645,87 +679,109 @@ def _seeker(fr, cam, C, c, t, quiet, word0=None):
         pts[i] = (max(pts[i][0], pts[i - 1][0] + 0.3), pts[i][1])
     path = motion.Path(pts, glide=1.9, wobble=0.0)
     d0, d1 = c['d0'], c['d1']
-    dm = mix(d0, d1, 0.45)
-    rest = np.empty((1, 3))
+    r0 = mix(d0, d1, 0.45)                         # it sets off back toward the centre as it dims
+    s0, s1 = c['sweep']
+    wx, wy = C['w0_at']
+    t_b = c['name']
 
     def seek(tt):
-        q = path(tt)
-        v = float(smooth((tt - dm) / (d1 - dm)))
-        amp = mix(WOBBLE[0], WOBBLE[1], float(ramp(tt, c['silence'] - 0.5, c['silence'] + 2.0)))
-        if v > 0:                                  # once it is dim, it is carried by the same slow current as
-            rest[0] = q                            # the field round it, from where it stands
-            q = q + (_carry(rest, tt, c)[0] - _carry(rest, dm, c)[0]) * v
-        return q + (1.0 - v) * amp * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+        """Its place in the world before it is swept to the word."""
+        q = path(tt) + (REST - SIDE) * float(smoother((tt - r0) / POINT_SETTLE))
+        amp = mix(WOBBLE[0], HOVER, float(ramp(tt, c['silence'] - 0.5, c['silence'] + 2.0)))
+        return q + amp * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+
+    def seek2(tt):
+        """Its place on screen (design px)."""
+        sx, sy, _, _ = cam.project(seek(tt)[None, :])
+        x, y = float(sx[0]), float(sy[0])
+        if tt > s0:
+            # a short arc from where it hovers to the middle of the first word, bowed out to its right
+            u = float(smoother((tt - s0) / (s1 - s0)))
+            dx, dy = wx - x, wy - y
+            bx, by = x + 0.5 * dx - SWEEP[2] * dy, y + 0.5 * dy + SWEEP[2] * dx
+            x = (1 - u) ** 2 * x + 2 * u * (1 - u) * bx + u * u * wx
+            y = (1 - u) ** 2 * y + 2 * u * (1 - u) * by + u * u * wy
+        return np.array([x, y])
 
     look = float(ramp(t, c['once'], c['once'] + 1.6) * (1.0 - 0.6 * ramp(t, c['answer'], c['answer'] + 2.5)))
     look += 0.8 * float(ramp(t, c['look'], c['look'] + 0.9) * (1.0 - ramp(t, c['look'] + 1.6, c['look'] + 4.5)))
     hush = 1.0 - 0.5 * float(ramp(t, c['silence'], c['silence'] + 2.0))       # its pulse is quieter in the silence
     alive = 1.0 + hush * (0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0))
-    d = float(ramp(t, d0, d1))
+    e_full, px_full = (25.0 + 20.0 * look) * alive, 2.2 + 0.45 * look
+    # in the silence: its glow goes, its light stays, as bright beside the field as the field grows
+    dim = float(ramp(t, d0, d1)) * (1.0 - float(ramp(t, s0 - 0.15, s0 + 0.45)))
+    thick = float(ramp(t, c['th0'], c['th1']))
+    floor = mix(POINT_FLOOR[0], POINT_FLOOR[1], thick) * (1.0 + 0.06 * math.sin(0.9 * t + 0.4))
+    back = 0.92 + 0.08 * (1.0 - float(ramp(t, s0 - 0.15, s0 + 0.45)))         # nearly its full light, swept
+    e = math.exp(mix(math.log(e_full * back), math.log(floor), dim))
+    px = mix(px_full, POINT_FLOOR[2], dim)
+    # lo.name: it brightens, and breaks into the haze the word grows from
+    gone = float(smooth((t - t_b) / BURST[1]))
+    e *= (1.0 + 0.45 * float(ramp(t, t_b, t_b + BURST[0]))) * (1.0 - gone)
+    px *= 1.0 + 1.6 * gone
+    xy = seek2(t)
+    return dict(x=float(xy[0]), y=float(xy[1]), path=seek2, world=seek, e=e, px=px, dim=dim,
+                halo=POINT_HALO[0] * dim * (1.0 - gone), trail=mix(0.9, SWEEP_TRAIL, float(ramp(t, d0, d0 + 1.5))),
+                hold=float(ramp(t, d0, d1)) * (1.0 - float(ramp(t, s0, s0 + 0.8))), on=t < t_b + BURST[1])
+
+
+def _seeker(fr, cam, c, t, P):
+    """The single mote, as _point finds it."""
     g_in = float(ramp(t, -0.6, 2.2))
-    if d < 1.0:
-        motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=(25.0 + 20.0 * look) * alive * (1.0 - d) ** 1.8,
-                           px=2.2 + 0.45 * look - 1.3 * d, gain=g_in)
-    if d <= 0:
+    if t < c['d0']:                                # as it always was: drawn in the world, with the lens's blur
+        motion.draw_seeker(fr, cam, P['world'], t, common.SEEK_COL, energy=P['e'], px=P['px'], gain=g_in)
         return
-    # what is left of it: not put out, but one of the brighter motes of the field round it, pale as they are,
-    # twinkling slowly, carried by the same current, and brighter with them as the field thickens
-    tw = 0.80 + 0.20 * math.sin(0.23 * 6.2832 * t + 1.3)
-    thick = 1.0 + 0.6 * float(ramp(t, c['th0'], c['th1']))
-    e = POINT_FLOOR[0] * tw * thick * d * quiet
-    col = mix(Pal.gold, Pal.bone, 0.45 + 0.55 * (1.0 - d))
-    px = POINT_FLOOR[1]
-    sx, sy, z, _ = cam.project(seek(t)[None, :])
-    x, y = float(sx[0]), float(sy[0])
-    s0, s1 = c['sweep']
-    if t > s0 and word0 is None:                   # it has gone into the figure with the word
+    if not P['on'] or P['e'] <= 0.0:
         return
-    if t > s0:
-        # "Now take them back": it is swept in with the words' dust, and settles as one mote of the first word
-        # (C['pt_j']); from then on it is that mote, and goes with it into the figure
-        j = C['pt_j']
-        wx, wy, we, wcol = word0
-        mt = C['words'][0]
-        s = float(smoother((t - s0) / (s1 - s0)))
-        if t < c['w_rel']:
-            tx, ty = float(mt.tx[j]), float(mt.ty[j])
-            k = 1.0
-        else:
-            tx, ty = float(wx[j]), float(wy[j])
-            k = float(we[j]) / (WORD_E * float(mt.tw[j]))
-            col = np.asarray(wcol[j] if np.ndim(wcol) == 2 else wcol)
-        x, y = x + (tx - x) * s, y + (ty - y) * s
-        w = float(smooth((s - 0.45) / 0.55))         # it keeps its light on the way, and has a word mote's on arrival
-        e = e * (1.0 - w) + POINT_IN_WORD * w * k
-        col = mix(col, Pal.bone, s) if t < c['w_rel'] else col
-        px = mix(POINT_FLOOR[1], 0.6, s)
-        if e <= 0:
-            return
-    rad = math.sqrt(px * px + float(np.max(cam.coc(z))) ** 2)
-    fr.points2d([x], [y], col, energy=e, px=min(rad, 28.0), kind=1)
+    # as motion.draw_seeker draws it (a bright point with a short fading trail, and its glow), on screen; in
+    # the silence its own wide glow gives way to a small warm halo
+    e, px, dim, n = P['e'] * g_in, P['px'], P['dim'], 140
+    us = np.linspace(0.0, 1.0, n)
+    pts = np.array([P['path'](t - u * P['trail']) for u in us])
+    en = e * 0.018 * (1.0 - us) ** 2.2
+    en[0] = e
+    rad = np.full(n, px * 0.55)
+    rad[0] = px
+    fr.points2d(pts[:, 0], pts[:, 1], common.SEEK_COL, energy=en, px=rad)
+    if dim < 1.0:
+        fr.points2d(pts[:1, 0], pts[:1, 1], common.SEEK_COL, energy=e * 2.5 * (1.0 - dim), px=px * 5.0)
+    if P['halo'] > 0.0:
+        fr.points2d(pts[:1, 0], pts[:1, 1], mix(Pal.gold, Pal.bone, 0.35), energy=P['halo'] * g_in,
+                    px=POINT_HALO[1])
 
 
 # --------------------------------------------------------------------------
 # taken back: the words, the ground, the figure
 # --------------------------------------------------------------------------
-def _word(fr, cam, mt, to, t, t_dust, t_in, t_formed, t_rel, t_gone):
+def _word(fr, cam, mt, to, t, t_dust, t_in, t_formed, t_rel, t_gone, burst=None):
     """One word made of motes, with the dust, the letters and the light of ui.MoteText.draw, as in
     scene 1. Two things differ, because here the word comes back to stay: its dust is in the air from
     t_dust and gathers from t_in; and at the end the motes do not blow away, they go to `to`, their
-    places in the figure (world positions)."""
-    if t < t_dust or t > t_gone:
+    places in the figure (world positions). burst = (x, y, haze): the first word has no dust of its own; it
+    grows on its cue out of the single mote, which stands at (x, y) and breaks into it (haze: each mote's
+    small offset in the haze on the way)."""
+    if t < t_dust or t > t_gone or (burst is not None and t <= t_in):
         return
     n = mt.n
-    near = 0.45 * float(smooth((t - t_dust) / max(t_in - t_dust, 1e-3)))      # the dust drifts closer, waiting
     span = max(t_formed - t_in, 1e-3)
     k = smoother((t - t_in - mt.delay * span * 0.45) / (span * 0.55))
-    k = near + (1.0 - near) * k
     P = np.stack([mt.tx / 300.0, mt.ty / 300.0, np.full(n, mt.seed * 3.1)], 1)
     wob = flow(P, t, freq=1.4, speed=0.35, octaves=2, seed=mt.seed)
-    x = mt.sx + (mt.tx - mt.sx) * k + wob[:, 0] * (1.0 - k) * 140.0
-    y = mt.sy + (mt.ty - mt.sy) * k + wob[:, 1] * (1.0 - k) * 140.0
-    lit = np.clip((k - near) / (1.0 - near), 0.0, 1.0)
-    e = WORD_E * mt.tw * (0.25 + 0.75 * lit) * float(ramp(t, t_dust, t_dust + 1.5))
+    if burst is None:
+        near = 0.45 * float(smooth((t - t_dust) / max(t_in - t_dust, 1e-3)))  # the dust drifts closer, waiting
+        k = near + (1.0 - near) * k
+        x = mt.sx + (mt.tx - mt.sx) * k + wob[:, 0] * (1.0 - k) * 140.0
+        y = mt.sy + (mt.ty - mt.sy) * k + wob[:, 1] * (1.0 - k) * 140.0
+        lit = np.clip((k - near) / (1.0 - near), 0.0, 1.0)
+        e = WORD_E * mt.tw * (0.25 + 0.75 * lit) * float(ramp(t, t_dust, t_dust + 1.5))
+    else:
+        # each mote leaves the point in its turn, through a soft haze round it, and opens out to its place in
+        # the letters: the word grows out of the point. A mote still in the point has no light of its own.
+        bx, by, hz = burst
+        spread = (BURST_HAZE * np.sqrt(k) * (1.0 - k))[:, None] * hz + wob[:, :2] * (60.0 * k * (1.0 - k))[:, None]
+        x = bx + (mt.tx - bx) * k + spread[:, 0]
+        y = by + (mt.ty - by) * k + spread[:, 1]
+        e = WORD_E * mt.tw * (0.25 + 0.75 * k) * smooth(k / 0.18)
     col = Pal.bone
     if t > t_rel:
         span2 = max(t_gone - t_rel, 1e-3)
@@ -772,7 +828,8 @@ def render(fr, t, T, ctx):
     cam = _camera(t, T, c)
 
     quiet = 1.0 - 0.30 * float(ramp(t, c['back'], c['back'] + 2.5))        # the field is quieter once things return
-    _dust(fr, cam, C, c, t, quiet)
+    pt = _point(cam, C, c, t)
+    _dust(fr, cam, C, c, t, quiet, pt)
 
     for key, gain in (('snd', 1.0), ('snd2', AGAIN)):
         a, b = c[key]
@@ -796,13 +853,11 @@ def render(fr, t, T, ctx):
                                offset=FIG_AT, scale=FIG_SCALE, spread=FIG_SPREAD)
         else:                                   # formed: the same motes, without the cost of the gathering
             common.draw_figure(fr, camf, t, n=FIG_NUM, color=FIG_COL, energy=lev, offset=FIG_AT, scale=FIG_SCALE)
-    word0 = None
     for i, mt in enumerate(C['words']):
-        r = _word(fr, cam, mt, C['w_to'][i], t, c['back'], c['w_in'][i], c['w_formed'][i], c['w_rel'], c['w_gone'])
-        if i == 0:
-            word0 = r
-    # the single mote (drawn after the words, since once things are taken back it becomes one of the first word's)
-    _seeker(fr, cam, C, c, t, quiet, word0)
+        _word(fr, cam, mt, C['w_to'][i], t, c['back'], c['w_in'][i], c['w_formed'][i], c['w_rel'], c['w_gone'],
+              burst=(pt['x'], pt['y'], C['haze']) if i == 0 else None)
+    # the single mote, over everything: it is the one clear point until it breaks into the first word
+    _seeker(fr, cam, c, t, pt)
 
     # ---- end card: the title as scene 1 sets it, then the sources in its place
     t0, t1 = c['t0'], c['t1']
