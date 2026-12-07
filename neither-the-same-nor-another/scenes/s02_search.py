@@ -85,8 +85,9 @@ FEET = np.array([0.0, 0.065, 0.47])
 FEET_ENDS = np.array([[-0.43, 0.0, 0.12], [0.43, 0.0, 0.12]])   # the ground the seated figure covers (as scene 4)
 REST = np.array([0.47, 0.86, 0.40])      # where it ends up after the search, clear of the body
 EYE_R, EYE_TURN = 0.14, 2.1              # "an eye cannot see itself": one circle, this wide, run in this long,
-EYE_AT, EYE_ARC = 0.40, math.radians(335.0)  # from this long after "eye"; it stops just short of where it began, so
-EYE_FADE = 0.45                          # the ring it leaves behind never closes, and fades this long after it stops
+EYE_AT, EYE_ARC = 0.40, math.radians(312.0)  # from this long after "eye"; it stops short of where it began, by more
+                                         # than its own glow, so a dark gap shows: the ring it leaves never closes
+EYE_FADE = 0.45                          # and fades this long after it stops
 EYE_TRAIL = 1.2                          # how bright that ring is, against the mote's ordinary trail
 NOTICE_RING = 0.22                       # and how faint the ring that goes out from it on "Then look at the noticing"
 PULSE = (0.2, 1.2)                       # "Then look at the noticing": the mote brightens once, slowly, with a faint
