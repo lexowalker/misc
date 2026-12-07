@@ -111,7 +111,7 @@ GOAD_LEN = 1.42
 KING_Z = 0.06                   # where the king stands in the car, and his size
 KING_SCALE = 1.03
 RING_E = 1.3                    # how much brighter than his figure the king's circlet is
-FAR_DIM = 0.60                  # the far wheel, further off, is a little dimmer even where nothing hides it
+FAR_DIM = 0.40                  # the far wheel, further off, is a little dimmer even where nothing hides it
 
 
 def _w(P):
@@ -525,7 +525,7 @@ def _times(ctx):
     c['mb_label'] = c['word'] + 7.3             # "... Nagasena ..."
     c['by'] = max(c['verse'] - 4.75, c['mb_label'] + 2.0)        # "He quotes a nun, Vajira."
     c['w_off'] = max(c['by'], c['mb_label'] + 3.8)               # the two names have gone before her credit comes in
-    c['cam_verse'] = c['verse'] - 4.6           # the camera makes room for the verse
+    c['cam_verse'] = c['verse'] - 5.4           # the camera makes room for the verse (before her credit arrives)
     c['v_times'] = [c['verse'], min(c['verse'] + 1.45, c['verse2'] - 0.4), c['verse2'], c['verse2'] + 2.05]
     c['v_off'] = c['verse_end'] + 0.7           # the card has gone
     # the picture shows the verse's parallel: the chariot brightens as "the word 'chariot' is used" is spoken,
