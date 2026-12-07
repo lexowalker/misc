@@ -1,32 +1,39 @@
 """8. What changes.
 
-The seated figure, calm. The single mote looks through it once more and
-nothing is missing: the figure warms, whole; a patch of pale light still
-brightens (seeing), ripples still spread (hearing), two smaller figures
-gather close (the people you love), one of them calls and the figure answers
-(the name). In the pause that follows the light on the two eases down to a
-low glow. They stay where they are, seated and breathing, to the end.
+The seated figure gathers out of the dark, the same figure as in scenes 1 to
+3 and 5, seen from the front. The single mote looks through it once more and
+nothing is missing: the figure warms, whole; the light of a window falls on a
+wall (seeing) and a sound spreads in gold rings (hearing), drawn as scene 1
+drew them. Two other people gather close, turned toward the one in the middle,
+in the pale gold of Nagasena: one about as tall, one a little further back
+(the people you love). The near one calls and the figure answers (the name);
+a thread of light runs from hand to hand and draws tight (the promises). In
+the pause that follows the light on the two eases down to a low glow. They
+stay where they are, seated and breathing, to the end.
 
 Then a weight: a dense, dark mass gathers on the shoulders and the figure
-bows under it; more is added, twice, and the camera eases back. At "the five
-heaps" its five packed parts begin to show; named a burden, they take their
-colours. At "laid down" it is lifted off, carried over and set on the ground
-beyond the one at the right, where it comes undone and rises as dust. The
-figure straightens and turns toward gold. It is whole throughout: what goes
-is the weight.
+bows under it, the head and neck bent forward in front of the shoulders; more
+is added, twice, and the camera eases back. On "the same" it tries to
+straighten, and the weight presses it down again, three times, less each
+time. At "the five heaps" its five packed parts show and take their colours,
+whole by "a burden". At "laid down" it is lifted off, carried over and set on
+the ground beyond the one at the right, where it comes undone in the silence.
+The figure straightens and turns toward gold. It is whole throughout: what
+goes is the weight.
 
-Hume: the camera rises slowly, until it looks down on the figure as on a
-table, and half of the gold goes out of the figure ("no such release ... left
-him low"). At "what rescued him" the light comes back to the two and they
-come round to sit at either end of where the board will be; the gold
-returns. With the quotation a backgammon board forms in front of the three;
-the dice turn and two checkers slide to make a point, and Hume's sentence
-sits in the lower third. At the end the board lets go, the words fade, and
-the light goes down on three people still sitting together.
+Hume: the gold goes out of the figure ("no such release"), the camera rises
+slowly until it looks down on the three as on a table, and at "left him low"
+they dim and sink a little. At "what rescued him" the two come round to sit
+at either end of where the board will be; at "but dinner" the three warm
+again, a candle gathers between them and cups stand at the far side. With
+the quotation the board grows out from the candle's place in front of the
+three; the dice turn and two checkers slide to make a point, and Hume's
+sentence sits under it. At the end the board lets go, the words fade, and the
+light goes down on three people still sitting together.
 
 Cues (scene-local defaults in brackets; a missing cue follows the one before
 it at the default spacing):
-  wc.look [2]              "And if you look, and find no owner?"
+  wc.look [2]              "And if you look, and find no owner?"   (the figure is whole by then)
   wc.nothing [5.7]         "Nothing has been taken from you."
   wc.seeing [8.4]          "Seeing goes on."
   wc.hearing [10.1]        "Hearing goes on."
@@ -40,9 +47,10 @@ it at the default spacing):
   wc.hume [45.5]           "Hume claimed no such release. ... what rescued him was not more reasoning, but dinner."
   wc.backgammon [55.3]     the quotation, spoken and on screen
   wc.backgammon_end [65.6] five seconds after the quotation: the board lets go
-Four moments have no cue of their own and are placed as fractions of the cue
-interval they fall in (measured from the recording): FIVE_AT, FRIENDS_AT,
-LINE2_AT and MERRY_AT.
+Moments with no cue of their own are placed from the cue before them by the
+measured time of the word (LOVE_W, PROMISE_W, BIND_W, LOW_W, DINNER_W), or as
+fractions of the cue interval they fall in (FIVE_AT, FRIENDS_AT, LINE2_AT,
+MERRY_AT).
 """
 import math
 import numpy as np
@@ -54,7 +62,7 @@ from . import common
 # follows), so the quotation closes without a full stop.
 HUME = "“I dine, I play a game of backgammon,\nI converse, and am merry with my friends”"
 HUME_BY = 'David Hume · A Treatise of Human Nature, 1739'
-QUOTE_CY = 856          # lower third; the table is kept above it
+QUOTE_CY = 736          # lower third: the attribution's last pixel sits at y 863 (80% of the frame); the table is kept above it
 Q_FADE_IN = 0.8
 Q_FADE_OUT = 1.1
 Q_READ = 2.5 + 0.3 * 16 + 0.2   # seconds the whole card stays at full strength (16 words, and a little over)
@@ -62,12 +70,23 @@ Q_READ = 2.5 + 0.3 * 16 + 0.2   # seconds the whole card stays at full strength 
 # ---- the single mote: set to False to leave it out of the opening
 SEEKER_LOOKS = True     # "if you look": it passes through the figure once more
 
+# ---- words inside a clip with no cue of their own: seconds after the cue before them, as recorded
+LOVE_W = 0.63           # "love"             (after wc.love)
+PROMISE_W = 2.85        # "promises"         (after wc.name)
+BIND_W = 3.85           # "bind"
+LOW_W = 4.48            # "left him low"     (after wc.hume)
+DINNER_W = 8.07         # "but dinner"
+
 # ---- colours (all from the house palette)
-COL_FIG = Pal.ember
-COL_LOVED = mix(Pal.rose, Pal.gold, 0.5)
-COL_SEEING = mix(Pal.bone, Pal.gold, 0.12)
-COL_HEARING = mix(Pal.dusk, Pal.ice, 0.55)
+COL_FIG = Pal.ember                         # the one who sits: the figure of scenes 1, 2, 3 and 5
+COL_LOVED = Pal.gold * 1.1                  # the people round it: the pale gold Nagasena has in scene 4
+COL_TABLE = mix(Pal.gold, Pal.ember, 0.4)   # the same two at Hume's table, warmer, one company with the third
+LIGHT_COL = mix(Pal.bone, Pal.gold, 0.22)   # seeing: the window's light of scene 1
+SOUND_COL = Pal.gold                        # hearing: the rings of scene 1
 COL_CALL = mix(Pal.gold, Pal.bone, 0.5)
+COL_THREAD = mix(Pal.gold, Pal.bone, 0.45)
+COL_CANDLE = mix(Pal.gold, Pal.bone, 0.35)
+COL_CUP = mix(Pal.gold, Pal.bone, 0.55)
 COL_WEIGHT = mix(Pal.ember, Pal.rose, 0.3) * 0.8
 COL_BOARD = Pal.gold
 COL_FILL = Pal.ember
@@ -75,23 +94,43 @@ COL_CK_A = mix(Pal.gold, Pal.bone, 0.7)       # the pale checkers
 COL_CK_B = mix(Pal.ember, Pal.rose, 0.5)      # the red checkers
 COL_DICE = Pal.bone
 
+# ---- seeing and hearing, drawn as scene 1 drew them; placed in (right, up) from the
+# figure's chest as the camera sees it
+LIGHT_AT = (-1.42, 0.28)    # the window's light, to screen left
+SOUND_AT = (1.45, 0.45)     # the rings, to screen right
+RINGS = 4
+RING_R = 0.62               # scene 1's 0.70, seen here from nearer: the same size on screen
+RING_LEN = 3.4              # seconds the rings take from first to last, as in scene 1
+WINDOW_SCALE = 0.90         # the window's light, likewise
+
 HEAD = shapes.HEAD_CENTER
 HEART = shapes.HEART_CENTER
 TGT = np.array([0.0, 0.62, 0.0])
 
-# ---- camera. Until Hume: a slow drift round the figure, from YAW0 to YAW_H,
-# level with its chest. Things placed "screen left" or "screen right" in that
-# part are set out in camera space (right, up, toward the camera). From
-# wc.hume it rises and eases back to the table view, and comes to rest there
-# as the quotation begins.
-YAW0, YAW_H, YAW1 = -0.52, -0.40, -0.22
+# ---- camera. Until Hume: in front of the figure, as in scenes 1, 2, 3 and 5,
+# level with its chest, drifting very slowly from YAW0 to YAW_H. Things placed
+# "screen left" or "screen right" in that part are set out in camera space
+# (right, up, toward the camera). From wc.hume it rises and eases back to the
+# table view, and comes to rest there as the quotation begins. The table view
+# keeps the board and the three above the quotation card.
+YAW0, YAW_H, YAW1 = 0.05, -0.04, -0.22
 DIST0 = 4.6
 PULL = 1.15             # while the weight is carried the camera eases back this far: room to set it down
 PITCH0 = 0.07
 TABLE_PITCH = 0.50
-TABLE_DIST = 6.45
-TABLE_TGT = np.array([-0.02, -0.26, 1.25])
+TABLE_DIST = 7.85
+TABLE_TGT = np.array([-0.02, -0.56, 1.25])
 APERTURE0, TABLE_APERTURE = 0.012, 0.004
+
+# ---- the figure: it gathers from FORM_IN and is whole by "And if you look"
+FORM_IN = 0.14          # (scene 7 is dark by then: the two scenes' people never share the frame)
+# the stoop: the head and neck bend forward from the base of the neck, the
+# shoulders round, the upper back curves a little. The head stays in front of
+# the shoulder line, and what is behind it is hidden by it.
+NECK_BOW = 0.75         # radians, at full weight
+BACK_BOW = 0.22
+ROUND = 0.08            # how far the shoulders come forward
+HIDE = 0.82             # how much of what lies behind the bowed head it hides
 
 # ---- the weight: a boulder of packed motes, lit as a solid thing. It arrives
 # with "a weight" and is added to at "defending" and at "the same".
@@ -99,8 +138,15 @@ MASS_R = np.array([0.50, 0.38, 0.42])
 MASS_GROW = (0.80, 0.12, 0.12)      # its size at first, and what each addition adds
 MASS_SHARE = (0.5, 0.25, 0.25)      # how many of its motes come with each
 MASS_BASE = 0.26                    # centre to underside, at full size
+MASS_ON = np.array([0.0, 0.83, -0.12])   # where it rests: the top of the back, between the shoulders
+MASS_BACK = 0.10                    # and its centre is this far behind that
 STRAIN, STRAIN_PERIOD = 0.07, 4.4    # the effort of carrying it: how far the back gives, and how often
-FIVE_MIX = 0.66                     # how far it takes the five heaps' colours at "a burden"
+# "staying the same": from wc.same it tries to straighten, and the weight presses it down again
+EFFORT_EVERY = 2.75                 # seconds between tries
+EFFORT_UP, EFFORT_DOWN = 0.8, 1.2   # how long it lifts, how long it is pressed down
+EFFORT_LIFT = (0.45, 0.32, 0.20)    # how much of the bow each try takes back: less each time
+EFFORT_RAISE = 0.10                 # how far the weight goes up with a try (world units, at a whole bow taken back)
+FIVE_MIX = 0.66                     # how far it takes the five heaps' colours, by "a burden"
 FIVE_AT = 0.65                      # "the five heaps": fraction of wc.same .. wc.burden; its five parts begin to show
 MASS_REST = 2.05                    # where it is set down: this far to screen right, beyond the one who sits there
 
@@ -114,6 +160,8 @@ FRIEND_SCALE = 0.86
 FRIEND_TURN = {-1.0: 0.75, 1.0: 0.40}     # they face the board, turned this far toward the viewer (left, right)
 FRIEND_N = 42000
 LOVED_LOW = 0.25        # the light left on the two while the weight is carried
+LOW_BOW = 0.36          # "left him low": the three sink a little
+LOW_DIM = 0.22          # and dim this much
 FRIENDS_AT = 0.575      # "and what rescued him": fraction of wc.hume .. wc.backgammon
 LINE2_AT = 0.262        # "I converse": fraction of wc.backgammon .. wc.backgammon_end
 MERRY_AT = 0.355        # "and am merry with my friends"
@@ -287,29 +335,80 @@ def _build_mass():
                 tw=0.55 + 0.9 * rng.random(n) ** 2, five=Pal.five[heap] * 0.8, seam=seam, seam0=seam0)
 
 
-def _build_patch():
-    """Light through a window, fallen on a wall: four soft panes, slanted.
-    In units of (right, up) of the camera that sees it; placed at draw time."""
-    rng = np.random.default_rng(801)
-    n = 15000
-    u, v = rng.random(n), rng.random(n)
+def _build_window():
+    """Seeing: the patch of light scene 1 draws, as from a window on a wall: a
+    slanted quadrilateral leaning to the right, with the shadow of the window's
+    bars in it, two panes across and three down, warm. The same drawing as
+    s01_nothing (duplicated here, not imported), in units of (right, up) of the
+    camera that sees it; placed at draw time."""
+    rng = np.random.default_rng(102)
+    tl, tr = np.array([-0.14, 0.66]), np.array([0.58, 0.50])
+    bl, br = np.array([-0.58, -0.50]), np.array([0.20, -0.68])
 
-    def pane(a):
-        b = np.where(a < 0.5, a / 0.47, (a - 0.53) / 0.47)
-        return smooth(np.minimum(b, 1.0 - b) / 0.14)
-    soft = pane(u) * pane(v)
-    keep = soft > 0.01
-    u, v, soft = u[keep], v[keep], soft[keep]
-    m = len(u)
-    return dict(u=u, v=v, soft=soft, lam=rng.random(m) ** 1.6, tw=0.35 + 2.0 * rng.random(m) ** 3)
+    def quad(m, gap, soft):
+        """m points in the patch: two panes across, three down, soft at the edges."""
+        uv = rng.random((m * 2, 2))
+        bars = (np.abs(uv[:, 0] - 0.5) > gap) & (np.abs(uv[:, 1] - 1 / 3) > gap * 0.7) & (np.abs(uv[:, 1] - 2 / 3) > gap * 0.7)
+        uv = uv[bars][:m]
+        u, v = uv[:, :1], uv[:, 1:]
+        xy = (bl * (1 - u) + br * u) * (1 - v) + (tl * (1 - u) + tr * u) * v
+        xy = xy + rng.standard_normal(xy.shape) * soft
+        fall = 0.34 + 1.05 * (0.7 * uv[:, 1] + 0.3 * (1.0 - uv[:, 0])) ** 1.5     # strongest near the window
+        return xy, fall
+    W = {}
+    W['P'], f = quad(18000, 0.030, 0.010)
+    W['tw'] = (0.35 + 1.3 * rng.random(len(f)) ** 2) * f
+    W['D'] = rng.standard_normal((len(f), 3)) * np.array([1.0, 0.7, 0.4])
+    W['glow_P'], W['glow_f'] = quad(1500, 0.045, 0.004)       # a soft bed of light under the grain
+    W['beam_P'], W['beam_f'] = quad(260, 0.03, 0.0)           # a few motes hanging in the beam
+    return W
+
+
+def _build_rings():
+    """Hearing: scene 1's sound, concentric rings of motes and the point they leave from
+    (the same drawing as s01_nothing, duplicated here)."""
+    rng = np.random.default_rng(101)
+    m = 2600
+    return dict(ang=[(np.arange(m) + rng.random(m)) / m * 2 * math.pi for _ in range(RINGS)],
+                nz=[rng.standard_normal((m, 2)) for _ in range(RINGS)],
+                tw=[0.5 + 1.0 * rng.random(m) ** 2 for _ in range(RINGS)],
+                tick=rng.standard_normal((260, 3)))
+
+
+def _build_dinner():
+    """A candle (a short stem and a flame) and what stands at the far side of the board:
+    two cups and a plate, drawn in motes on the ground plane (y up)."""
+    rng = np.random.default_rng(840)
+
+    def cup(r, h, n):
+        P = [shapes.circle((0, h, 0), r, n, rng, axis='y', tube=0.003),
+             shapes.circle((0, 0.004, 0), r * 0.8, n // 2, rng, axis='y', tube=0.003)]
+        for a in np.linspace(0.0, 2 * math.pi, 9)[:-1]:
+            P.append(shapes.line((r * 0.8 * math.cos(a), 0.004, r * 0.8 * math.sin(a)),
+                                 (r * math.cos(a), h, r * math.sin(a)), n // 10, rng, tube=0.002))
+        return np.vstack(P)
+    plate = np.vstack([shapes.circle((0, 0.006, 0), 0.13, 700, rng, axis='y', tube=0.003),
+                       shapes.circle((0, 0.01, 0), 0.075, 380, rng, axis='y', tube=0.003)])
+    stem = shapes.line((0, 0.0, 0), (0, 0.11, 0), 160, rng, tube=0.006)
+    flame = rng.standard_normal((260, 3)) * np.array([0.010, 0.022, 0.010]) + np.array([0.0, 0.15, 0.0])
+    m = 900
+    rr = 0.30 * np.sqrt(rng.random(m))
+    aa = rng.random(m) * 2 * math.pi
+    pool = np.stack([rr * np.cos(aa), np.full(m, 0.004), rr * np.sin(aa)], 1)
+    return dict(cup=cup(0.052, 0.085, 520), plate=plate, stem=stem, flame=flame,
+                pool=pool, pool_e=np.exp(-(rr / 0.13) ** 2) * (0.4 + 0.9 * rng.random(m) ** 2),
+                tw=0.5 + 1.0 * rng.random(2000) ** 2)
 
 
 def _init():
     P, N, tw = common.figure_cloud()
     _C['chest'] = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
+    _C['headw'] = smooth((P[:, 1] - 0.845) / 0.04)      # 1 on the head, 0 below the jaw
     _C['board'] = _build_board()
     _C['mass'] = _build_mass()
-    _C['patch'] = _build_patch()
+    _C['window'] = _build_window()
+    _C['rings'] = _build_rings()
+    _C['dinner'] = _build_dinner()
     return _C
 
 
@@ -334,16 +433,29 @@ def _cues(ctx, T):
     c['bg'] = g('wc.backgammon', c['hume'] + 9.8)
     c['bg_end'] = g('wc.backgammon_end', c['bg'] + 10.3)
 
-    # the loved ones: formed before the name is called; the light on them eases
-    # down in the pause after "your promises still bind", and is low (never out)
-    # before the weight is named
-    c['lv_formed'] = c['love'] + min(3.2, max(1.5, c['name'] - c['love'] - 0.2))
+    # the figure: it gathers only once scene 7 has gone dark, and is whole by "And if you look"
+    c['f_in'] = FORM_IN
+    c['f_formed'] = max(c['look'], FORM_IN + 1.0)
+    # the loved ones: they begin to gather on "The people you love" and can be read by "love";
+    # the light on them eases down in the pause after "your promises still bind", and is
+    # low (never out) before the weight is named
+    c['lv_formed'] = c['love'] + max(0.9, 1.6 * LOVE_W)
     c['lv_rel'] = max(min(c['name'] + 4.6, c['weight'] - 2.2), c['name'] + 1.5)
     c['lv_low'] = max(c['weight'] - 0.4, c['lv_rel'] + 1.5)
-    # the weight: set down from "it is laid down", at rest before Hume is named, then undone
-    c['lay'] = min(2.8, max(1.5, 0.72 * (c['hume'] - c['laid'])))
-    c['m_rel'] = c['laid'] + c['lay'] + 0.4
-    c['m_gone'] = c['m_rel'] + 3.2
+    c['promise'] = c['name'] + PROMISE_W
+    c['bind'] = c['name'] + BIND_W
+    # "staying the same": it tries to straighten from wc.same, every EFFORT_EVERY seconds,
+    # each try over before "a burden"
+    c['efforts'] = [c['same'] + i * EFFORT_EVERY for i in range(len(EFFORT_LIFT))
+                    if c['same'] + i * EFFORT_EVERY + EFFORT_UP + EFFORT_DOWN <= c['burden'] + 0.3]
+    # the weight: lifted from "it is laid down", set down, and come undone inside the
+    # silence before Hume is named: it is gone before "Hume claimed no such release"
+    c['lay'] = min(2.0, max(1.5, 0.5 * (c['hume'] - c['laid'])))
+    c['m_rel'] = c['laid'] + c['lay'] + 0.1
+    c['m_gone'] = max(min(c['m_rel'] + 3.2, c['hume'] - 0.15), c['m_rel'] + 1.0)
+    # Hume: "left him low", and "but dinner"
+    c['low'] = c['hume'] + LOW_W
+    c['dinner'] = c['hume'] + DINNER_W
     # the camera rises through Hume's sentence and comes to rest as the quotation begins
     c['cr0'] = c['hume']
     c['cr1'] = max(c['hume'] + 4.0, c['bg'] + 1.0)
@@ -421,13 +533,42 @@ def _press(t, c):
     """How hard the weight bears down, 0..1: it arrives, is added to twice, and is named.
     Carrying it is work: the back gives a little and recovers, over and over."""
     p = float(0.5 * ramp(t, c['weight'] + 0.8, c['weight'] + 3.0) + 0.25 * ramp(t, c['defended'] + 0.15, c['defended'] + 2.2)
-              + 0.25 * ramp(t, c['same'] + 0.15, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6))
+              + 0.25 * ramp(t, c['same'] + 0.15, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6)
+              + 0.06 * ramp(t, c['burden'] + 1.15, c['burden'] + 2.2))     # ("Craving picks it up": it settles deeper)
     return p * (1.0 + STRAIN * math.sin(6.2832 * (t - c['weight']) / STRAIN_PERIOD))
+
+
+def _effort(t, c):
+    """"Staying the same": how much of the bow a try to straighten takes back. Each try
+    lifts the head and shoulders over EFFORT_UP seconds; then the weight sinks with
+    them and presses them down again, a little past where they were, over EFFORT_DOWN."""
+    out = 0.0
+    for i, t0 in enumerate(c['efforts']):
+        u = t - t0
+        if u <= 0.0 or u >= EFFORT_UP + EFFORT_DOWN:
+            continue
+        a = EFFORT_LIFT[i]
+        if u < EFFORT_UP:
+            out += a * float(smooth(u / EFFORT_UP))
+        else:
+            v = (u - EFFORT_UP) / EFFORT_DOWN
+            out += a * ((1.0 - float(smoother(v))) - 0.12 * math.sin(math.pi * v))
+    return out
 
 
 def _laid(t, c):
     """0 while the weight is carried, 1 when it has been set down."""
     return float(smooth((t - c['laid']) / c['lay']))
+
+
+def _carry(t, c):
+    """How far the weight bows the figure, 0..1."""
+    return _press(t, c) * (1.0 - _laid(t, c)) * (1.0 - _effort(t, c))
+
+
+def _low(t, c):
+    """"Left him low": 0..1, until "but dinner"."""
+    return float(ramp(t, c['low'], c['low'] + 1.0) * (1.0 - ramp(t, c['dinner'], c['dinner'] + 1.4)))
 
 
 def _merry(t, c):
@@ -438,21 +579,28 @@ def _merry(t, c):
 # the figure, and the people round it
 # --------------------------------------------------------------------------
 def _bowed(P, N, amt):
-    """Lean the upper body forward from the hips and let the head hang."""
-    y = P[:, 1]
-    w2 = smooth((y - 0.80) / 0.10)               # the head, about the base of the neck
-    a2 = 0.55 * amt * w2
+    """Bowed under a weight. The head and neck bend forward from the base of the
+    neck, the shoulders round forward and in, and the upper back curves a little
+    from the middle of the back: the head comes down in front of the shoulder
+    line, never into it. The hands stay on the knees."""
+    x, y = P[:, 0], P[:, 1]
+    w2 = smooth((y - 0.76) / 0.10)               # the head and neck
+    a2 = NECK_BOW * amt * w2
     c2, s2 = np.cos(a2), np.sin(a2)
-    yy, zz = y - 0.82, P[:, 2] + 0.01
-    y1 = 0.82 + yy * c2 - zz * s2
-    z1 = -0.01 + yy * s2 + zz * c2
-    w = smooth((y - 0.26) / 0.60)                # the trunk, about the hips
-    a1 = 0.48 * amt * w
+    yy, zz = y - 0.78, P[:, 2] + 0.02
+    y1 = 0.78 + yy * c2 - zz * s2
+    z1 = -0.02 + yy * s2 + zz * c2
+    sh = smooth((y - 0.48) / 0.24) * (1.0 - w2) * smooth((np.abs(x) - 0.06) / 0.16)     # the shoulders
+    x1 = x * (1.0 - 0.07 * amt * sh)
+    z1 = z1 + ROUND * amt * sh
+    y1 = y1 - 0.02 * amt * sh
+    w = smooth((y - 0.38) / 0.40)                # the upper back, about the middle of the back
+    a1 = BACK_BOW * amt * w
     c1, s1 = np.cos(a1), np.sin(a1)
-    yy, zz = y1 - 0.24, z1 + 0.03
+    yy, zz = y1 - 0.38, z1 + 0.03
     Q = np.empty_like(P)
-    Q[:, 0] = P[:, 0] * (1.0 - 0.06 * amt * w)   # the shoulders draw in
-    Q[:, 1] = 0.24 + yy * c1 - zz * s1 - 0.05 * amt * w
+    Q[:, 0] = x1
+    Q[:, 1] = 0.38 + yy * c1 - zz * s1 - 0.03 * amt * w
     Q[:, 2] = -0.03 + yy * s1 + zz * c1
     a = a1 + a2
     ca, sa = np.cos(a), np.sin(a)
@@ -463,43 +611,100 @@ def _bowed(P, N, amt):
     return Q, M
 
 
+def _bow_pt(p, amt):
+    """Where a point of the figure (figure coordinates) goes when it bows by amt."""
+    p = np.asarray(p, dtype=np.float64)[None, :]
+    return _bowed(p, np.array([[0.0, 1.0, 0.0]]), amt)[0][0]
+
+
+def _hider(cam, amt):
+    """The bowed head as the camera sees it, to hide what lies behind it:
+    (x, y, depth, half width px, half height px, strength), or None."""
+    k = HIDE * min(1.0, amt / 0.3)
+    if k <= 0.01:
+        return None
+    H = _bow_pt(HEAD, amt)
+    sx, sy, z, kk = cam.project(H[None, :])
+    if not np.isfinite(sx[0]):
+        return None
+    return float(sx[0]), float(sy[0]), float(z[0]), 0.100 * float(kk[0]), 0.118 * float(kk[0]), k
+
+
+def _hidden(cam, Q, hd, own=None):
+    """Light factor for the motes Q: those behind the bowed head are hidden by it
+    (own: 0..1 per mote, 1 for the head's own motes, which are never hidden)."""
+    sx, sy, z, _ = cam.project(Q)
+    d = np.hypot((sx - hd[0]) / hd[3], (sy - hd[1]) / hd[4])
+    inside = 1.0 - smooth((d - 0.82) / 0.3)
+    behind = smooth((z - hd[2] + 0.02) / 0.06)
+    h = np.nan_to_num(inside * behind) * hd[5]
+    if own is not None:
+        h = h * (1.0 - own)
+    return 1.0 - h
+
+
 def _figure(fr, cam, t, c, cr, fin):
-    """The one who sits. It gathers as the scene opens and is whole from then
-    on: under the weight, with the weight down, and at the table."""
+    """The one who sits: the figure of scenes 1, 2, 3 and 5, seen from the front.
+    It gathers as the scene opens and is whole from then on: under the weight,
+    with the weight down, and at the table."""
     P, N, tw = common.figure_cloud()
     b = motion.breathe(t)
     Pb = P + N * (_C['chest'] * 0.006 * b)[:, None]
     Nb = N
-    bow = _press(t, c) * (1.0 - _laid(t, c))
+    low = _low(t, c)
+    bow = _carry(t, c) + LOW_BOW * low
     if bow > 1e-3:
         Pb, Nb = _bowed(Pb, N, bow)
-    if t < 2.6:
-        Q, k, e = motion.gather(Pb, t, -3.0, 2.5, seed=7, spread=1.8, lift=(0.0, 0.5, 0.0))
+    if t < c['f_formed'] + 0.05:
+        Q, k, e = motion.gather(Pb, t, c['f_in'], c['f_formed'], seed=7, spread=1.3, lift=(0.0, 0.5, 0.0))
+        # the gather brings its dust up over 1.5 s; here it is seen to begin at once
+        e = e * float(ramp(t, c['f_in'], c['f_in'] + 0.6)) / max(float(ramp(t, c['f_in'], c['f_in'] + 1.5)), 1e-6)
     else:
         Q, e = Pb, 1.0
     Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.005
     L = _lit(Nb, cam.pos, Pb)
     whole = float(pulse(t, c['nothing'], c['nothing'] + 3.0, 0.9, 1.8))          # nothing has been taken
     answer = float(pulse(t, c['name'] + 1.0, c['name'] + 3.8, 0.7, 1.8))
-    # under the weight it is dull; with the burden down it turns toward gold.
-    # Hume claimed no such release: half of the gold goes while he is low, and
-    # comes back with his friends
-    gold = float(ramp(t, c['laid'] + 0.3, c['laid'] + c['lay'] + 1.5))
-    gold *= 1.0 - 0.5 * float(ramp(t, c['hume'] + 0.5, c['fr_in']) * (1.0 - ramp(t, c['fr_in'], c['fr_formed'])))
-    level = (1.0 - 0.25 * bow + 0.15 * gold + 0.3 * whole + 0.3 * answer + 0.15 * _merry(t, c)) * _far(cam, TGT) * fin
-    col = mix(COL_FIG, Pal.gold, 0.7 * gold + 0.2 * answer + 0.3 * whole)
-    en, keep = _thin(0.15 * tw * L * e * level, float(ramp(cr, 0.35, 0.85)))    # seen from far off
+    # under the weight it is dull; with the burden down it turns toward gold. Hume claimed no such
+    # release: from his name the gold goes back to the plain warm colour of the one at the table,
+    # it dims while he is low, and it warms again with dinner
+    rel = float(ramp(t, c['laid'] + 0.3, c['laid'] + c['lay'] + 1.0) * (1.0 - ramp(t, c['hume'], c['hume'] + 1.5)))
+    warm = float(ramp(t, c['dinner'], c['dinner'] + 1.4))
+    level = (1.0 - 0.25 * min(bow, 1.2) + 0.15 * rel + 0.3 * whole + 0.3 * answer + 0.12 * warm
+             + 0.15 * _merry(t, c) - LOW_DIM * low) * _far(cam, TGT) * fin
+    col = mix(COL_FIG, Pal.gold, 0.7 * rel + 0.2 * answer + 0.3 * whole + 0.3 * warm)
+    en = 0.15 * tw * L * e * level
+    hd = _hider(cam, bow) if t > c['f_formed'] else None
+    if hd is not None:
+        en = en * _hidden(cam, Q, hd, _C['headw'])
+    en, keep = _thin(en, float(ramp(cr, 0.35, 0.85)))    # seen from far off
     fr.points(cam, Q[keep], col, energy=en[keep], px=0.55)
 
 
-LOVED_AT = 0.96         # how far to screen left and right the loved ones sit
-LOVED_SCALE = 0.78
-LOVED_TURN = 0.45
-LOVED_SPREAD = 0.75     # how far off their dust begins: near enough to read as two clouds from the start
+# the people you love: one about as tall as the one in the middle, one set a little back
+# (higher in the frame and smaller); both turned three-quarters toward the middle.
+# x: to screen left or right; back: away from the camera; turn: radians toward the middle
+LOVED = {-1.0: dict(x=-1.06, back=0.62, scale=0.84, turn=0.85),
+         1.0: dict(x=1.12, back=0.0, scale=0.95, turn=0.80)}
+LOVED_SPREAD = 0.35     # how far off their dust begins: near, so that they can be read almost at once
+LOVED_E = 0.52          # their light per mote, against the one in the middle
 
 
-def _loved_at(c, side):
-    return _camera(c['love'], c)[0].right * (side * LOVED_AT) + np.array([0.0, 0.0, 0.04])
+def _loved_place(c, side):
+    """Where one of the loved ones sits, the way it faces, and its size."""
+    cs = _camera(c['love'], c)[0]
+    L = LOVED[side]
+    fwd = cs.fwd * np.array([1.0, 0.0, 1.0])
+    fwd = fwd / np.linalg.norm(fwd)
+    at = cs.right * L['x'] + fwd * L['back']
+    at[1] = 0.0
+    return at, _yaw(c['love'], c) - side * L['turn'], L['scale']
+
+
+def _loved_pt(c, side, p):
+    """A point of the figure (figure coordinates) on one of the loved ones, where they first sit."""
+    at, ang, sc = _loved_place(c, side)
+    return core.rot_y(np.asarray(p, dtype=np.float64)[None, :], ang)[0] * sc + at
 
 
 def _friend_at(side):
@@ -507,37 +712,43 @@ def _friend_at(side):
 
 
 def _loved(fr, cam, t, c, fin):
-    """Two smaller figures, close on either side, turned a little inward: the
-    people you love, and Hume's friends. They do not leave. While the weight is
-    carried the light on them is low; at "what rescued him" it comes back and
+    """Two other people, close on either side, turned toward the one in the middle:
+    the people you love, and Hume's friends. They do not leave. While the weight
+    is carried the light on them is low; at "what rescued him" it comes back and
     the same two come round to sit at either end of where the board will be."""
     if t < c['love']:
         return
     P, N, tw = common.figure_cloud(FRIEND_N)
     span = c['lv_formed'] - c['love']
     thin = float(1.0 - ramp(t, c['love'] + 0.4 * span, c['love'] + 0.6 * span))
-    # their light: down, mote by mote, to LOVED_LOW; up again with "what rescued him"
+    # their light: down, mote by mote, to LOVED_LOW; up again with "what rescued him", whole with "dinner"
     down = smooth((t - c['lv_rel']) / (c['lv_low'] - c['lv_rel']) * 1.6 - 0.6 * rand(len(P), 905))
-    light = 1.0 - (1.0 - LOVED_LOW) * down * (1.0 - float(ramp(t, c['fr_in'], c['fr_formed'])))
+    back = 0.5 * float(ramp(t, c['fr_in'], c['dinner'])) + 0.5 * float(ramp(t, c['dinner'], c['dinner'] + 1.4))
+    light = 1.0 - (1.0 - LOVED_LOW) * down * (1.0 - back)
     go = float(smoother((t - c['fr_in']) / (c['fr_formed'] - c['fr_in'])))      # to the table
     merry = _merry(t, c)
-    col = mix(COL_LOVED, Pal.gold, 0.35 * merry)
+    low = _low(t, c)
+    col = mix(mix(COL_LOVED, COL_TABLE, go), Pal.gold, 0.35 * merry)
     for side, seed in ((-1.0, 3), (1.0, 4)):
-        at = mix(_loved_at(c, side), _friend_at(side), go)
-        turn = -side * mix(LOVED_TURN, math.pi / 2 - FRIEND_TURN[side], go)     # at the table they face the board
+        at0, ang0, sc0 = _loved_place(c, side)
+        at = mix(at0, _friend_at(side), go)
+        turn = mix(ang0, -side * (math.pi / 2 - FRIEND_TURN[side]), go)     # at the table they face the board
         b = motion.breathe(t, period=6.5, phase=2.0 + side)
         Pr = P * np.array([1.0, 1.0 + 0.004 * b, 1.0])
-        Pr = core.rot_y(Pr, turn) * mix(LOVED_SCALE, FRIEND_SCALE, go) + at
-        Nr = core.rot_y(N, turn)
+        Nr = N
+        if low > 1e-3:
+            Pr, Nr = _bowed(Pr, N, LOW_BOW * low)
+        Pr = core.rot_y(Pr, turn) * mix(sc0, FRIEND_SCALE, go) + at
+        Nr = core.rot_y(Nr, turn)
         if t < c['lv_formed']:     # (little wander, and shallow in depth: dust near the lens would speckle the frame)
             Q, k, e = motion.gather(Pr, t, c['love'], c['lv_formed'], seed=seed, spread=LOVED_SPREAD,
-                                    wander=0.3, flatten=(1.0, 0.7, 0.45), lift=(side * 0.5, 0.45, 0.0))
+                                    wander=0.25, flatten=(1.0, 0.7, 0.45), lift=(side * 0.5, 0.45, 0.0))
         else:
             Q, e = Pr, 1.0
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=float(seed)) * 0.005
         L = _lit(Nr, cam.pos, Pr, key=(-0.5 * side, 0.8, 0.6))
-        level = 0.15 * (common.FIG_N / len(P)) * 0.62 * (1.0 + 0.25 * merry) * _far(cam, at) * fin \
-            * _soon(t, c['love'], span, boost=0.3)
+        level = 0.15 * (common.FIG_N / len(P)) * LOVED_E * (1.0 + 0.25 * merry) * (1.0 - LOW_DIM * low) \
+            * _far(cam, at) * fin * _soon(t, c['love'], span, boost=0.3)
         en, keep = _thin(tw * L * e * light * level, thin)
         fr.points(cam, Q[keep], col, energy=en[keep], px=0.55)
 
@@ -559,28 +770,33 @@ def _look(fr, cam, t, c):
 
 
 def _seeing(fr, cam, t, c):
-    """A slanted patch of pale light, with the shaft that carries it."""
-    t1 = min(c['seeing'] + 6.0, max(c['love'] + 1.2, c['seeing'] + 2.6))
-    k = float(pulse(t, c['seeing'], t1, 1.1, min(2.2, 0.5 * (t1 - c['seeing']))))
-    if k <= 0:
+    """Seeing goes on: the light of a window on a wall, drawn as scene 1 draws it
+    (two panes across, three down, leaning to the right, warm), to screen left."""
+    t1 = min(c['seeing'] + 6.0, max(c['love'] + 0.6, c['seeing'] + 2.6))
+    env = float(pulse(t, c['seeing'], t1, 1.1, min(2.2, 0.5 * (t1 - c['seeing']))))
+    if env <= 0:
         return
-    A = _C['patch']
+    W = _C['window']
     cs = _camera(c['seeing'], c)[0]
-    R, U = cs.right, cs.up
-    o = TGT + R * -2.02 + U * -0.2 - cs.fwd * 0.3
-    P = o + A['u'][:, None] * (R * 0.9) + A['v'][:, None] * (R * 0.4 + U * 0.98)
-    P = P + flow(P * 2.0, t, speed=0.3, octaves=2, seed=2.0) * 0.012
-    sh = motion.shimmer(len(P), t, seed=41, rate=1.0, depth=0.7)
-    lit = k * A['soft'] * (0.5 + 0.5 * A['v'])
-    g = slice(0, None, 3)
-    fr.points(cam, P[g], COL_SEEING, energy=1.8 * lit[g], px=2.2, kind=0)         # the soft light itself
-    fr.points(cam, P, COL_SEEING, energy=0.4 * lit * A['tw'] * sh, px=0.6)        # dust turning in it
-    # the shaft: the same motes strung back along the light, thinning
-    beam = R * -0.42 + U * 0.8 - cs.fwd * 0.3
-    m = slice(0, 7000)
-    lam = A['lam'][m]
-    fr.points(cam, P[m] + lam[:, None] * beam * 1.3, COL_SEEING, energy=0.4 * lit[m] * (1.0 - lam) ** 1.3 * sh[m],
-              px=1.3, kind=0)
+    R, U, F = cs.right, cs.up, -cs.fwd
+    o = TGT + R * LIGHT_AT[0] + U * LIGHT_AT[1] - F * 0.3
+
+    def place(xy):
+        return o + (xy[:, :1] * R + xy[:, 1:2] * U) * WINDOW_SCALE
+    xy = W['P']
+    # the light wavers a little, as if leaves moved outside
+    gx, gy = xy[:, 0] + 1.74, xy[:, 1] + 0.66
+    dap = 0.80 + 0.30 * np.sin(4.1 * gx + 2.3 * gy + 0.55 * t) * np.sin(3.3 * gy - 0.4 * t + 1.0)
+    P = place(xy)
+    Q = P + flow(P * 2.0, t, speed=0.3, octaves=2, seed=4.0) * 0.012
+    D = W['D']
+    Q = Q + (D[:, :1] * R + D[:, 1:2] * U + D[:, 2:3] * F) * (0.16 * (1.0 - env) ** 2)
+    fr.points(cam, Q, LIGHT_COL, energy=0.78 * env * W['tw'] * dap, px=0.7)
+    fr.points(cam, place(W['glow_P']), LIGHT_COL, energy=7.5 * env ** 1.5 * W['glow_f'], px=8.0, kind=0)
+    B = place(W['beam_P'])
+    B = B + flow(B * 1.3, t, speed=0.25, octaves=2, seed=5.0) * 0.06
+    fr.points(cam, B, LIGHT_COL, energy=3.2 * env * W['beam_f'] * motion.shimmer(len(B), t, seed=5, depth=0.9),
+              px=1.0, kind=0)
 
 
 def _rings(fr, cam, t, center, R, U, t0, count, gap, life, rmax, col, energy, seed, toward=None, half=3.1416):
@@ -600,28 +816,41 @@ def _rings(fr, cam, t, center, R, U, t0, count, gap, life, rmax, col, energy, se
 
 
 def _hearing(fr, cam, t, c):
-    """Ripples spreading from a point."""
-    gap = 0.55
-    count = int(min(9, max(4, round((c['love'] - c['hearing'] + 0.8) / gap))))     # they go on until love is named
-    last = c['hearing'] + (count - 1) * gap
-    if t < c['hearing'] or t > last + 2.7:
+    """Hearing goes on: scene 1's sound, gold rings spreading from a struck point,
+    with the same spacing, to screen right."""
+    u = (t - c['hearing']) / RING_LEN
+    if not 0.0 < u < 1.0:
         return
+    G = _C['rings']
     cs = _camera(c['hearing'], c)[0]
-    o = TGT + cs.right * 1.52 + cs.up * 0.5
-    # (no ring reaches as far as the head of the one who gathers beside them)
-    _rings(fr, cam, t, o, cs.right, cs.up, c['hearing'], count, gap, 2.6, 0.55, COL_HEARING, 0.95, 300)
-    k = float(pulse(t, c['hearing'], last + 1.4, 0.3, 1.6))
-    beat = 0.6 + 0.4 * math.cos((t - c['hearing']) / gap * 6.2832)
-    fr.points(cam, o[None, :] + rand3(160, 330) * 0.012, COL_HEARING, energy=1.2 * k * beat, px=0.8)
+    R, U, F = cs.right, cs.up, -cs.fwd
+    o = TGT + R * SOUND_AT[0] + U * SOUND_AT[1]
+    du = 0.13
+    life = 1.0 - (RINGS - 1) * du
+    out = 1.0 - float(ramp(t, c['love'], c['love'] + 0.5))     # (out before the loved ones can be read: no halo)
+    for j in range(RINGS):
+        w = (u - j * du) / life
+        if not 0.0 < w < 1.0:
+            continue
+        r = RING_R * (1.0 - (1.0 - w) ** 2.2)
+        nz = G['nz'][j]
+        rr = r + nz[:, 0] * (0.004 + 0.012 * w)
+        ang = G['ang'][j]
+        P = o + (rr * np.cos(ang))[:, None] * R + (rr * np.sin(ang))[:, None] * U + (nz[:, 1] * 0.01)[:, None] * F
+        e = 0.62 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.07)) * (0.88 ** j)
+        fr.points(cam, P, SOUND_COL, energy=e * out * G['tw'][j], px=0.6)
+        # the point it comes from, struck each time a ring leaves
+        fr.points(cam, o + G['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
+                  energy=2.4 * out * float(ramp(w, 0.0, 0.085)) * math.exp(-w / 0.09), px=0.6)
 
 
 def _name(fr, cam, t, c):
-    """One of the loved ones calls; the figure answers."""
+    """The near one of the loved ones calls; the figure answers."""
     if t < c['name'] or t > c['name'] + 5.0:
         return
     cs = _camera(c['name'], c)[0]
     R, U = cs.right, cs.up
-    caller = _loved_at(c, 1.0) + core.rot_y(HEAD[None, :], -LOVED_TURN)[0] * LOVED_SCALE
+    caller = _loved_pt(c, 1.0, HEAD)
     caller = caller + (HEAD - caller) * 0.12
     d = HEAD - caller
     ang = math.atan2(float(d @ U), float(d @ R))
@@ -631,17 +860,46 @@ def _name(fr, cam, t, c):
            toward=ang + math.pi, half=0.6)
 
 
+THREAD_N = 1100
+
+
+def _thread(fr, cam, t, c):
+    """"Your promises still bind": a thin thread of light from the hand of the one in the
+    middle to the hand of the near one. It runs out on "promises", draws tight on "bind",
+    and is held softly until the weight has come."""
+    t_out = c['weight'] + 1.8
+    if t < c['promise'] or t > t_out:
+        return
+    a = np.array([0.40, 0.215, 0.30])                       # the hand on the knee, screen right
+    b = _loved_pt(c, 1.0, np.array([-0.40, 0.215, 0.30]))  # the near one's hand toward it
+    run = float(smoother((t - c['promise']) / 0.7))
+    tight = float(smoother((t - c['bind']) / 0.6))
+    sag = 0.07 * (1.0 - 0.65 * tight)
+    s = np.linspace(0.0, 1.0, THREAD_N) * run
+    mid = 0.5 * (a + b) + np.array([0.0, -2.0 * sag, 0.04])
+    P = ((1 - s) ** 2)[:, None] * a + (2 * (1 - s) * s)[:, None] * mid + (s * s)[:, None] * b
+    P = P + rand3(THREAD_N, 870) * 0.0025 + flow(P * 3.0, t, speed=0.3, octaves=1, seed=9.0) * 0.004 * (1.0 - tight)
+    glow = 1.0 + 0.8 * float(pulse(t, c['bind'], c['bind'] + 1.6, 0.25, 1.2))
+    k = float(ramp(t, c['promise'], c['promise'] + 0.3)) * (1.0 - float(ramp(t, c['weight'] + 0.3, t_out))) \
+        * (1.0 - 0.35 * float(ramp(t, c['bind'] + 1.6, c['bind'] + 3.0)))
+    tip = np.exp(-((s - run) / 0.04) ** 2) * (1.0 - tight)          # the end that is still running out
+    fr.points(cam, P, COL_THREAD, energy=0.6 * k * glow * (1.0 + 2.5 * tip) * rand(THREAD_N, 871, 'u') ** 0.5,
+              px=0.55)
+
+
 def _weight(fr, cam, t, c):
     """The weight: gathered on the shoulders, named, and at wc.laid set down."""
     if t < c['weight'] or t > c['m_gone']:
         return
     M = _C['mass']
-    press = _press(t, c)
+    carry = _carry(t, c)
     arrive = 1.0 - float(ramp(t, c['weight'], c['weight'] + 2.6))
     size = MASS_GROW[0] + MASS_GROW[1] * float(ramp(t, c['defended'], c['defended'] + 2.0)) \
         + MASS_GROW[2] * float(ramp(t, c['same'], c['same'] + 2.0))
-    # on the shoulders, behind the bowed head; it follows the back down
-    p0 = np.array([0.0, 1.07 + MASS_BASE * size - 0.30 * press + 0.3 * arrive, -0.07 + 0.12 * press])
+    # on the shoulders, behind the bowed head; it goes down with the back, and up with it when it tries
+    # (it goes down a moment before the figure does: it is what presses it down)
+    p0 = _bow_pt(MASS_ON, carry) + np.array([0.0, MASS_BASE * size + 0.3 * arrive + EFFORT_RAISE * _effort(t + 0.15, c),
+                                             -MASS_BACK])
     # laid down: up off the shoulders, over the head of the one at the right, and slowly to the ground beyond
     rest = _camera(c['laid'], c)[0].right * MASS_REST + np.array([0.0, MASS_BASE * size, 0.05])
     m = _laid(t, c)
@@ -656,14 +914,18 @@ def _weight(fr, cam, t, c):
     key = np.array([-0.45, 0.8, 0.4])
     lam = np.clip(M['N'] @ (key / np.linalg.norm(key)), 0.0, 1.0)
     L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
-    # "the five heaps": its five packed parts show, dark seams between them; "a burden": they take their colours
+    # "the five heaps": its five packed parts show, dark seams between them, and take their colours,
+    # whole by "a burden"
     t5 = c['same'] + FIVE_AT * (c['burden'] - c['same'])
     parts = float(ramp(t, t5, t5 + 1.5))
-    named = float(ramp(t, c['burden'], c['burden'] + 1.5))
+    named = float(ramp(t, t5, max(c['burden'], t5 + 1.0)))
     five = FIVE_MIX * named
     col = COL_WEIGHT[None, :] * (1.0 - five) + M['five'] * five
     L = L * (1.0 - parts * (1.0 - mix(M['seam0'], M['seam'], named)))
-    thin = float(ramp(t, c['m_rel'] + 0.3, c['m_rel'] + 1.5))
+    # set down, it comes undone in the silence before Hume is named
+    g = c['m_gone'] - c['m_rel']
+    thin = float(ramp(t, c['m_rel'] + 0.1 * g, c['m_rel'] + 0.45 * g))
+    hd = _hider(cam, carry) if m < 0.3 else None
     for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # more of it arrives each time it is named
         if t < t_in:
             continue
@@ -671,8 +933,46 @@ def _weight(fr, cam, t, c):
         Q, k, e = motion.gather(P[sel], t, t_in, t_in + 2.6, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.0,
                                 lift=(0.2, 1.6, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.8)
         lit = L[sel] * k + 0.6 * (1.0 - k)          # loose dust is not shaded
-        en, keep = _thin(0.62 * (1.0 + 0.35 * five) * _far(cam, C) * _soon(t, t_in, 2.6) * M['tw'][sel] * lit * e, thin)
+        en = 0.62 * (1.0 + 0.35 * five) * _far(cam, C) * _soon(t, t_in, 2.6) * M['tw'][sel] * lit * e
+        if hd is not None:                          # the bowed head is in front of it
+            en = en * _hidden(cam, Q, hd)
+        en, keep = _thin(en, thin)
         fr.points(cam, Q[keep], col[sel][keep], energy=en[keep], px=(0.55 + 0.5 * k)[keep], kind=0)
+
+
+# ---- Hume's dinner: a candle, and two cups and a plate at the far side of the board
+CANDLE_MID = BOARD_AT + np.array([0.0, 0.0, 0.0])                # the middle of the three, where the board will be
+CANDLE_AT = BOARD_AT + np.array([0.62, 0.0, -1.30]) * BS         # and, once the board is there, at its far side
+DISHES = (('cup', (-1.20, -1.24)), ('plate', (-0.84, -1.27)), ('cup', (1.12, -1.26)))   # board-plane x, z
+
+
+def _dinner(fr, cam, t, c, fin):
+    """"But dinner": a small warm light gathers in the middle of the three, and two cups
+    and a plate at the far side. With the quotation the board grows from where the
+    light stood, and the light goes to stand beside the cups. They stay to the end."""
+    if t < c['dinner']:
+        return
+    D = _C['dinner']
+    span = min(1.4, max(0.8, c['bg'] - c['dinner'] - 0.2))
+    mv = float(smoother((t - c['bg'] - 0.15) / 1.7))
+    at = mix(CANDLE_MID, CANDLE_AT, mv)
+    flick = 1.0 + 0.10 * math.sin(7.3 * t) + 0.07 * math.sin(12.1 * t + 1.0) + 0.05 * math.sin(19.7 * t + 2.0)
+    stem = D['stem'] + at
+    Q, k, e = motion.gather(stem, t, c['dinner'], c['dinner'] + span, seed=71, spread=0.35, lift=(0.0, 0.3, 0.0))
+    fr.points(cam, Q, COL_CANDLE, energy=0.30 * e * fin, px=0.6)
+    fl = D['flame'] + at + flow(D['flame'] * 30.0, t, speed=1.5, octaves=1, seed=7.0) * np.array([0.004, 0.006, 0.004])
+    kf = float(ramp(t, c['dinner'] + 0.1, c['dinner'] + 0.9)) * fin
+    fr.points(cam, fl, mix(COL_CANDLE, Pal.bone, 0.4), energy=0.55 * kf * flick * D['tw'][:len(fl)], px=0.6)
+    fr.points(cam, (at + np.array([0.0, 0.15, 0.0]))[None, :], COL_CANDLE, energy=20.0 * kf * flick, px=4.5, kind=0)
+    fr.points(cam, (at + np.array([0.0, 0.13, 0.0]))[None, :], Pal.gold, energy=110.0 * kf * flick, px=24.0, kind=0)
+    # the light it throws on the ground round it
+    pool = D['pool'] + at
+    fr.points(cam, pool, Pal.gold, energy=0.5 * kf * flick * D['pool_e'], px=0.6)
+    for i, (kind, (bx, bz)) in enumerate(DISHES):
+        q = D[kind] + BOARD_AT + np.array([bx, 0.0, bz]) * BS
+        t0 = c['dinner'] + 0.25 + 0.2 * i
+        Q, k, e = motion.gather(q, t, t0, t0 + span, seed=73 + i, spread=0.3, lift=(0.0, 0.3, 0.0))
+        fr.points(cam, Q, COL_CUP, energy=0.42 * e * fin * D['tw'][:len(q)], px=0.6)
 
 
 def _board(fr, cam, t, c):
@@ -684,9 +984,12 @@ def _board(fr, cam, t, c):
     def place(P):
         return P * BS + BOARD_AT
 
-    def arrive(P, seed):    # it gathers from all round the table; it lets go gently, and does not drift far
-        return motion.gather(P, t, c['bg'], c['b_formed'], c['bg_end'], c['b_gone'], seed=seed,
-                             spread=1.5 if t < c['bg_end'] else 0.8, lift=(0.05, 0.6, 0.1))
+    def arrive(P, seed):    # it grows out from the middle, where the candle stood; it lets go gently, and does not drift far
+        Q, k, e = motion.gather(P, t, c['bg'], c['b_formed'], c['bg_end'], c['b_gone'], seed=seed,
+                                spread=0.3 if t < c['bg_end'] else 0.8, lift=(0.05, 0.6, 0.1))
+        if t < c['b_formed'] + 0.05:
+            Q = Q + (CANDLE_MID - P) * (0.85 * (1.0 - k))[:, None]
+        return Q, k, e
 
     Q, k, e = arrive(place(B['P']), 31)
     Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.004
@@ -746,7 +1049,9 @@ def render(fr, t, T, ctx):
     _hearing(fr, cam, t, c)
     _loved(fr, cam, t, c, fin)
     _name(fr, cam, t, c)
+    _thread(fr, cam, t, c)
     _weight(fr, cam, t, c)
+    _dinner(fr, cam, t, c, fin)
     _board(fr, cam, t, c)
     _card(fr, t, c)
     return dict(dust=1.0)
