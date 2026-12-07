@@ -342,14 +342,19 @@ def _times(ctx, T):
     c['p0'] = c['appear']
     c['pgap'] = float(np.clip((c['away'] - c['appear']) / 4.5, 0.8, 1.7))
     c['pdur'] = float(np.clip((c['away'] - c['appear']) * 1.05, 5.0, 8.5))
-    # the seats: there for "no one in the seats"; they let go in the course of "Only the play"
+    # the seats: there for "no one in the seats", formed quickly so they hold a while;
+    # they let go once "Only the play" has been said
     c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
-    c['s1'] = c['s0'] + 1.2
-    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.4)     # as "play" is said
-    c['s3'] = c['s2'] + 2.7
+    c['s1'] = c['s0'] + 0.85
+    c['s2'] = max(c['s1'] + 1.2, c['onlyplay'] + 0.85)    # at the end of "play"
+    c['s3'] = c['s2'] + 2.4
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
     c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.1)          # it has gone along the line of the boards
+    # a faint trace of the floor comes up where the boards were; the mote's passing scatters it,
+    # and what the mote does not reach has let go by the time the seats begin to stand
+    c['ns0'] = max(c['nostage'], c['q2b'])
+    c['ns1'] = max(c['k1'], c['s0']) + 0.4
     c['k2'] = c['k1'] + 1.1                               # over the seats
     c['k3'] = max(c['k2'] + 1.0, c['s2'])                 # along the row
     c['k4'] = c['k3'] + 2.0                               # among the blooms
@@ -638,6 +643,19 @@ def render(fr, t, T, ctx):
         if t < c['s2']:                       # their dust is there at once, on the words
             e = (0.32 + 0.68 * k) * float(ramp(t, c['s0'], c['s0'] + 0.4))
         fr.points(cam, Q, p['col'], energy=0.5 * p['w'] * e, px=0.55)
+
+    # ---- no stage: a faint trace of the old floor, which comes apart where the mote passes
+    if c['ns0'] < t < c['ns1'] + 0.1:
+        p = th['floor']
+        look = _mote_looks(c)
+        mx = max(look(tt)[0] for tt in np.linspace(c['k0'], min(t, c['k2']), 16))   # the furthest it has come
+        X = p['P'][:, 0]
+        lead = smooth((X - LOOK_A[0] + 0.4) / 0.4)           # the boards from where it sets out
+        rest = smooth(((t - c['ns1'] + 0.8) / 0.8 - 0.35 * rand(len(X), 61)) / 0.65)   # those it never reaches
+        gone = np.maximum(lead * smooth((mx - X) / 0.35), rest)
+        Q = p['P'] + flow(p['P'] * 2.0, t, speed=0.4, octaves=2, seed=6.0) * (0.15 * gone)[:, None]
+        e = 0.16 * p['w'] * float(ramp(t, c['ns0'], c['ns0'] + 0.5)) * (1.0 - gone)
+        fr.points(cam, Q, p['col'], energy=e, px=0.55)
 
     # ---- the single mote
     alive = 1.0 + 0.12 * math.sin(t * 1.9) + 0.05 * math.sin(t * 4.3 + 1.0)

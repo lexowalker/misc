@@ -58,6 +58,7 @@ VERSE_BY = 'The nun Vajirā · Saṃyutta Nikāya 5.10 · rendered from the Pali
 # ---- sizes and places of the words (design px)
 NAME_SIZE = 132                 # the name made of motes
 NAME_RISE = 150                 # its centre stands this far above the crown of the monk's head
+NAME_FORM = 1.1                 # seconds it takes to form, so that it reads as the word "Nagasena" ends
 PART_SIZE = 30                  # labels on the parts and under the things that have names
 VERSE_Y = 792                   # centre of the four lines: the lower third
 UNDER = 62                      # a word under a thing sits this far below the ground it stands on
@@ -101,6 +102,7 @@ APART = dict(
     goad=dict(d=(0.60, 0.30), at=(0.66, 1.62, -0.22), lab=(48, -30)),
 )
 HOT = dict(wheels=0.8, spokes=0.8, body=0.9)    # the dense parts need less to stand out when named
+LABEL_AFTER = dict(axle=1.2)    # seconds after its cue a part's label comes (others: 0.3, or 1.0 if unspoken)
 LIFT = 2.0                      # seconds a part takes to be lifted away
 HOME = 1.7                      # and to come home
 RETURN = dict(pole=0.46, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
@@ -119,7 +121,7 @@ PAIR_DIST = 8.1
 VERSE_TGT = _scr(0.02, -0.26)  # the same two, in the upper half, above the verse
 VERSE_DIST = 10.9
 LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from as far off, as the chariot pulls away
-LEAVE_DIST = 10.9
+LEAVE_DIST = 11.8
 TRACK = 0.50                    # the camera goes with it only this much at first, so the monk stays in view
 END_TGT = _scr(0.95, 0.50)      # then it catches the chariot up: the chariot rolling on
 CATCH = 5.6                     # seconds the catching up takes
@@ -127,6 +129,9 @@ END_DIST = 8.8
 TALK_C = _scr(0.60, GROUND)     # the two sit either side of this point on the ground
 TALK_DIST = (6.1, 5.6)          # a slow move in while they talk
 TALK_UP = 0.74                  # the camera looks this far above the ground
+
+C_SPREAD = 1.0                  # the chariot gathers from a cloud between the two seats, not the whole frame;
+                                # its dust is not lifted like a figure's (76,000 motes would grain the frame)
 
 # ---- the two who talk, and the two at the end
 N_FIG = 60000
@@ -137,6 +142,7 @@ MONK_AT = _scr(-2.25, GROUND)   # where the monk sits when he comes back, beside
 SEAT = np.array([0.0, 0.26, -0.03])     # where the king sits in the chariot
 SEAT_SCALE = 0.98
 EARLY = 1.6                     # how much brighter than usual the gathering dust is
+FIG_FADE = 1.6                  # seconds the two who talked take to fade as they let go
 ONSET = 0.45                    # seconds for gathering dust to come up after its cue
 N_SPEECH = 260                  # motes in what one says to the other
 SPEECH_FLIGHT = 3.2             # seconds they take to cross
@@ -149,6 +155,7 @@ ROLL_EASE = 2.0                 # seconds to come up to that pace
 N_TRACK = 1400                  # motes in each wheel track
 N_KICK = 500                    # dust lifted behind each wheel
 KICK_LIFE = 1.7
+KICK_E = 10.0                   # bright enough to read as a puff behind each wheel on a phone
 
 _C = {}
 
@@ -244,7 +251,8 @@ def _times(ctx):
     c['ride'] = c['carries']                    # the king gathers in the chariot
     c['ride_formed'] = c['carries'] + 2.6
     c['works'] = c['deeds'] + 4.3               # "The name still works."
-    c['catch'] = c['deeds'] + 1.6               # the camera begins to catch the chariot up
+    c['catch'] = c['works'] + 1.7               # "It simply does not point ...": the camera begins to catch
+                                                # the chariot up (the two stay in view through "The name still works")
     return c
 
 
@@ -373,7 +381,7 @@ def _road(fr, cam, t, c, slid, pace, apartness, verse):
     travelling = float(1.0 - ramp(t, c['king'] - 1.0, c['king'] + 2.5))
     gk = k_in * (1.0 + 1.3 * travelling) * (1.0 - 0.7 * apartness) * (1.0 - 0.45 * verse)
     fr.points(cam, g, mix(Pal.ember, Pal.gold, 0.3), energy=1.15 * gk * fall * edge * C['ground_tw'], px=0.7)
-    s = slid if t > c['roll'] else 0.0
+    s = _rolled(t, c)[0]        # how far the wheels have gone (the road's own slide includes the going back)
     if s <= 0:
         return
     # the tracks: laid where the wheels have been, left behind with the road
@@ -396,7 +404,7 @@ def _road(fr, cam, t, c, slid, pace, apartness, verse):
         P = np.stack([sx * 0.8 + 0.05 * d[:, 0] * (0.3 + a),
                       GROUND + 0.02 + (0.16 + 0.07 * d[:, 1]) * a - 0.07 * a * a,
                       -0.12 - ROLL_V * a * (0.82 + 0.1 * d[:, 2])], 1)
-        fr.points(cam, P, mix(Pal.ember, Pal.gold, 0.6), energy=0.9 * e, px=0.6)
+        fr.points(cam, P, mix(Pal.ember, Pal.gold, 0.6), energy=KICK_E * e, px=0.8)
 
 
 def _speech(fr, cam, t, a, b, t0, t1, col, seed, gain=1.0):
@@ -528,23 +536,25 @@ def render(fr, t, T, ctx):
     if t < c['f_gone'] + 0.2:
         says_m = float(pulse(t, c['m_says'], c['onlyname'] + 3.2, 0.7, 1.4) + pulse(t, c['answers'], c['f_rel'] + 1.0, 0.7, 1.2))
         says_k = float(pulse(t, c['protest'], c['protest'] + 6.3, 0.7, 1.4))
+        let_go = 1.0 - float(ramp(t, c['f_rel'], c['f_rel'] + FIG_FADE))   # they fade before they drift far
         if t > c['m_in']:
             _person(fr, cam, t, monk_at, monk_face, FIG_SCALE, Pal.gold * 1.1, c['m_in'], c['m_formed'],
-                    c['f_rel'], c['f_gone'], seed=4, glow=0.88 + 0.34 * says_m, lift=(0.5, 0.3, 0.3), phase=2.0)
+                    c['f_rel'], c['f_gone'], seed=4, glow=(0.88 + 0.34 * says_m) * let_go, lift=(0.5, 0.3, 0.3),
+                    phase=2.0)
         if t > c['k_in']:
             _person(fr, cam, t, king_at, king_face, FIG_SCALE, Pal.ember, c['k_in'], c['k_formed'],
-                    c['f_rel'], c['f_gone'], seed=3, glow=0.88 + 0.34 * says_k, lift=(-0.5, 0.3, 0.3))
+                    c['f_rel'], c['f_gone'], seed=3, glow=(0.88 + 0.34 * says_k) * let_go, lift=(-0.5, 0.3, 0.3))
         _named(fr, cam, t, KING, _feet(king_at, king_face, FIG_SCALE, r_now), c['k_label'], c['f_rel'] + 1.0)
         _named(fr, cam, t, NAME, _feet(monk_at, monk_face, FIG_SCALE, r_now), c['onlyname'] + 0.1, c['f_rel'] + 1.0)
         # the name, in the air above him
         if c['name'] <= t <= c['n_rel'] + 5.2:
             if C['name'] is None:
-                cam_n, _ = _camera(c['name'] + 1.7, T, c)
+                cam_n, _ = _camera(c['name'] + NAME_FORM, T, c)
                 sx, sy, _, _ = cam_n.project((monk_at + UP * (1.09 * FIG_SCALE))[None, :])
                 C['name'] = ui.MoteText(NAME, n=16000, style='title', size=NAME_SIZE,
                                         cx=float(np.clip(sx[0] + 30, 420, 1500)), cy=float(sy[0]) - NAME_RISE, seed=8)
-            early = 1.0 + 1.2 * (1.0 - float(ramp(t, c['name'] + 0.3, c['name'] + 1.5)))
-            C['name'].draw(fr, t, c['name'], c['name'] + 1.7, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone,
+            early = 1.0 + 1.2 * (1.0 - float(ramp(t, c['name'] + 0.3, c['name'] + NAME_FORM - 0.2)))
+            C['name'].draw(fr, t, c['name'], c['name'] + NAME_FORM, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone,
                            energy=0.5 * early * _onset(t, c['name']))
         # what they say to each other
         h = FIG_SCALE
@@ -588,9 +598,7 @@ def render(fr, t, T, ctx):
                 P[on, 0] = -0.5 + dx[on] * math.cos(phi)
                 P[on, 2] = P[on, 2] + dx[on] * math.sin(phi) + 0.035 * pace * u[on] * np.sin(8.0 * u[on] - 5.0 * t)
                 P[on, 1] = P[on, 1] + 0.012 * pace * u[on] * np.sin(6.0 * u[on] - 4.0 * t + 1.0)
-            Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=2.0)
-            if t < c['c_formed']:
-                e = e * (1.0 + EARLY * (1.0 - k)) * _onset(t, c['c_in'], c['c_formed'] - c['c_in'])
+            Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=C_SPREAD)
             o = _out(t, c, name) * lean
             if o > 0:
                 if 'd_far' in p:
@@ -607,9 +615,10 @@ def render(fr, t, T, ctx):
             # its label, pinned to it while it stands apart
             if name in LABELS:
                 tp = c['part'][name]
-                # (the two the voice does not name wait until they have moved clear of the rest)
+                # (the two the voice does not name wait until they have moved clear of the rest, and the
+                # axle's waits until it has passed the pole: it is marked on its cue by lighting up)
                 ui.label3d(fr, cam, t, LABELS[name], p['at'] + p['d'] * o,
-                           tp + (0.3 if name in SPOKEN else 1.0), c['home'][name] + 0.9,
+                           tp + LABEL_AFTER.get(name, 0.3 if name in SPOKEN else 1.0), c['home'][name] + 0.9,
                            offset=APART[name]['lab'], size=PART_SIZE, fade=0.8)
 
         # ---- the single mote goes looking
@@ -634,6 +643,8 @@ def render(fr, t, T, ctx):
         _person(fr, cam, t, at, face, FIG_SCALE, Pal.gold * 1.1, c['mb_in'], c['mb_formed'], seed=5,
                 glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / 0.30)), phase=2.0)
         _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['mb_label'], c['w_off'], fade=1.0)
+        # "The name still works": his name is set under him again, and has gone before he leaves the frame
+        _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['works'], c['catch'] + 1.0, fade=0.8)
     if t > c['ride']:
         alive = 0.40 * float(pulse(t, c['deeds'] + 1.65, c['deeds'] + 4.6, 0.6, 1.5))   # "a killing is still a murder"
         _person(fr, cam, t, SEAT, np.array([0.0, 0.0, 1.0]), SEAT_SCALE, Pal.ember, c['ride'], c['ride_formed'],

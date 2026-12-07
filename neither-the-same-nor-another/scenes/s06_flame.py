@@ -14,30 +14,30 @@ they close into the one lamp. A stone gathers beside it, and lets go. The flame
 takes the shape of the seated figure, and goes on burning.
 
 Cues (all 'fl.' + name; scene-local time on the recorded timeline in brackets):
-  why [2.0]          "Then why does it feel like one thing,"   (the child is there, the row is gathering)
-  childhood [5.3]    "the same from childhood until now?"      (the row is whole as "now" is said)
-  answer [8.9]       "Hume's answer:"                          (no event: the row must be whole by now)
-  resembles [11.1]   "each memory resembles the moment it recalls,"   (a pale likeness looks back along the row)
-  gives [14.4]       "and each moment gives rise to the next." (a flare handed on, child to adult)
-  memory [16.9]      "Memory shows us the chain,"              (the thread)
-  glides [19.5]      "and the mind glides along it so smoothly"   (the single mote; the figures smear behind it)
-  single [23.0]      "that it takes the many links for a single thing."   (one streak, one colour)
-  milinda [26.6]     "King Milinda asks whether a person, once born, stays the same, or becomes another."
-                                                               (the child and the adult stand clear at the two ends)
-  lamp [34.4]        "Nāgasena points to a lamp,"              (the streak has poured down: it settles as the lamp)
-  allnight [35.5]    "burning all night."                      (the flame is lit just before; the stars begin to turn)
-  w1 [37.7]          "The flame at dusk,"                      (label: Dusk)
-  w2 [38.9]          "the flame at midnight,"                  (label: Midnight)
-  w3 [40.2]          "the flame near dawn: is it the same flame?"   (label: Near dawn)
-  notsame [43.4]     "It is not."                              (the motes of that moment are marked, and leave)
-  notanother [45.3]  "Then were there three lamps?"            (the lamp stands three times, one over each label)
-  onelamp [48.0]     "No. One lamp, all night through."        (the three close into one; one line through the three hours)
-  neither [52.1]     "Neither the same nor another."           (quotation on screen; 3.5 s of quiet)
-  neither_end [57.7] the card lets go
-  stone [57.7]       "Less like a stone."                      (the stone gathers)
-  flame [59.2]       "More like that flame."                   (the flame flares up)
-  notthing [61.7]    "Not a thing that lasts."                 (the stone lets go)
-  burning [64.1]     "A burning that continues."               (the flame is a seated figure, and stays)
+  why [2.00]          "Then why does it feel like one thing,"   (the child is there, the row is gathering)
+  childhood [5.33]    "the same from childhood until now?"      (the child warms; the row is whole just after "now")
+  answer [8.92]       "Hume's answer:"                          (no event: the row is whole by now)
+  resembles [11.05]   "each memory resembles the moment it recalls,"   (a pale likeness looks back along the row)
+  gives [14.44]       "and each moment gives rise to the next." (a flare handed on, child to adult)
+  memory [16.94]      "Memory shows us the chain,"              (the thread)
+  glides [19.50]      "and the mind glides along it so smoothly"   (the single mote, there on "mind"; the figures smear behind it)
+  single [23.00]      "that it takes the many links for a single thing."   (one streak, one colour)
+  milinda [26.60]     "King Milinda asks whether a person, once born, stays the same, or becomes another."
+                                                                (the child and the adult stand clear at the two ends)
+  lamp [34.35]        "Nāgasena points to a lamp,"              (the streak has poured down: it settles as the lamp)
+  allnight [35.52]    "burning all night."                      (the flame is lit on "burning"; the stars begin to turn)
+  w1 [37.65]          "The flame at dusk,"                      (mark, then the word Dusk)
+  w2 [38.93]          "the flame at midnight,"                  (mark, then Midnight)
+  w3 [40.16]          "the flame near dawn: is it the same flame?"   (mark, then Near dawn)
+  notsame [43.44]     "It is not."                              (the motes of that moment are marked, and leave)
+  notanother [45.32]  "Then were there three lamps?"            (the lamp stands three times, one over each hour)
+  onelamp [48.03]     "No. One lamp, all night through."        (the three close into one; one line through the three hours)
+  neither [52.14]     "Neither the same nor another."           (quotation and source on screen; 3.5 s of quiet)
+  neither_end [57.71] the card is held through "Less like a stone" and gone before "More like"
+  stone [57.71]       "Less like a stone."                      (the stone gathers)
+  flame [59.24]       "More like that flame."                   (the flame draws itself up)
+  notthing [61.65]    "Not a thing that lasts."                 (the stone lets go)
+  burning [64.12]     "A burning that continues."               (the flame takes the seated figure's shape, and stays)
 """
 import math
 import numpy as np
@@ -53,8 +53,10 @@ RELATIONS = ['resemblance', 'causation', 'memory']     # Hume's three; set to []
 # where the words sit (design px)
 QUOTE_Y = 220
 BY_Y = QUOTE_Y + 62 + 0.35 * common.TITLE      # where ui.quote would put the attribution
+CARD_OUT = 0.8                                  # seconds the card takes to let go
 WATCH_Y = 962
 MARK_Y = 918
+WORD_LAG = 0.35                 # from "the flame" (the cue) to the hour's own word, about half a second later
 REL_X = [585, 960, 1300]
 REL_Y = 842
 
@@ -362,14 +364,16 @@ def _times(ctx, T):
     w2 = max(c['w2'], w1 + 0.5)
     c['w'] = [w1, w2, max(c['w3'], w2 + 0.5)]
     c['dye'] = max(c['notsame'] + 0.1, c['w'][2] + 0.6)
-    # "were there three lamps?": the lamp stands three times, and closes into one at "One lamp"
-    c['tr0'] = max(c['notanother'] + 0.1, c['dye'] + 0.8)
+    # "were there three lamps?": the lamp stands three times (the two others come out of it on
+    # "three lamps", half a second into the line), and closes into one at "One lamp"
+    c['tr0'] = max(c['notanother'] + 0.3, c['dye'] + 0.8)
     c['tr1'] = max(c['onelamp'] + 0.05, c['tr0'] + 1.8)
     c['w_end'] = max(c['neither'] - 0.1, c['tr1'] + 2.2)        # the hours and their line are gone before the card
     c['st_b'] = max(c['neither_end'] + 0.5, c['st_a'] + 5.0)
-    # the card: in on the spoken line, letting go as the next thought begins
+    # the card: in on the spoken line, held through the quiet and through "Less like a stone"
+    # (its gloss), and gone before "More like that flame"; the source needs ~5.8 s to read
     c['card0'] = max(c['neither'], c['w_end'] - 0.2)
-    c['card1'] = max(c['neither_end'] + 0.6, c['card0'] + 3.0)
+    c['card1'] = max(min(c['neither_end'] + 1.45, c['flame'] - 0.1), c['card0'] + 3.0)
     # the stone, and the flame that is a person
     c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
     c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.4, c['notthing'] - 0.3))
@@ -550,7 +554,7 @@ def _thread_wick(fr, cam, t, c, C, glow, side):
 def _seeker(fr, cam, t, c, C):
     a, b = _thread(TH_C0)[0] + np.array([0.0, 0.0, 0.06]), _thread(TH_C1)[0] + np.array([0.0, 0.0, 0.06])
     start = a + np.array([0.12, 0.42, 0.20])           # it comes down onto the near end of the thread
-    t_in = c['gl'] - 0.6            # "and the mind": it is there just as it is named, and sets out on "glides"
+    t_in = c['gl'] - 0.5            # "and the mind": it is there just as it is named, and sets out on "glides"
 
     def seek(tt):
         if tt <= c['gl']:
@@ -707,7 +711,8 @@ def _watches(fr, t, c, T):
         now = max(1.0 - 0.65 * float(ramp(t, nxt, nxt + 0.8)), all3)   # the mark of the present hour is the bright one
         fr.points2d([xs[i]], [MARK_Y], WATCH_COL, energy=(4.0 + 14.0 * now) * k * out, px=1.6)
         fr.points2d([xs[i]], [MARK_Y], WATCH_COL, energy=30.0 * now * k * out, px=7.0)
-        ui.label(fr, t, name, xs[i], WATCH_Y, w[i], t1, size=common.LABEL, fade=0.6, color=WATCH_COL)
+        # the mark lights on "The flame", the word follows onto "dusk", "midnight", "near dawn"
+        ui.label(fr, t, name, xs[i], WATCH_Y, w[i] + WORD_LAG, t1, size=common.LABEL, fade=0.6, color=WATCH_COL)
     # "One lamp, all night through": one line through all three
     kl = float(smooth((t - c['tr1']) / 1.8))
     if kl > 0:
@@ -777,9 +782,9 @@ def render(fr, t, T, ctx):
         ti = [c['mem0'], c['tau'][0], c['th0']][i]
         ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.1, max(c['gl'] + 2.6, ti + 4.2), size=common.LABEL, fade=1.0)
     _watches(fr, t, c, T)
-    # the card: the line arrives as it is spoken, its source just after; ui.quote would bring the source in later
-    ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.8, fade_out=1.2)
-    kb = float(ramp(t, c['card0'] + 0.15, c['card0'] + 0.95) * (1.0 - ramp(t, c['card1'] - 1.2, c['card1'])))
+    # the card: the line arrives as it is spoken, its source with it (ui.quote would bring the source in later)
+    ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.6, fade_out=CARD_OUT)
+    kb = float(ramp(t, c['card0'], c['card0'] + 0.45) * (1.0 - ramp(t, c['card1'] - CARD_OUT, c['card1'])))
     if kb > 0:
         ui.label(fr, t, NEITHER_BY, 960.0, BY_Y, -1e9, 1e9, size=common.LABEL, color=ui.ATTR_COL, dim=0.33, gain=kb)
     return dict(dust=1.0 - 0.35 * float(pulse(t, c['st_a'], c['st_b'] + 2.0, 2.5, 2.5)))
