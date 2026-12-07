@@ -93,7 +93,7 @@ DRIFT = np.array([0.012, 0.005, 0.0])    # and the whole field leans the way the
 ORBIT_R = 0.95
 ORBIT_TILT = (0.50, 0.85)            # how much of the ring's depth shows as height, and as depth
 ORBIT_TH0 = math.radians(205.0)      # where it waits: left of the I and a little below its middle
-ORBIT_TURNS = 1.08
+ORBIT_TURNS = 1.04
 SIDE = I_C + ORBIT_R * np.array([math.cos(ORBIT_TH0), ORBIT_TILT[0] * math.sin(ORBIT_TH0),
                                  -ORBIT_TILT[1] * math.sin(ORBIT_TH0)])
 
@@ -164,11 +164,15 @@ def _init():
     C['bl_ph'] = rng.random(m)
     C['bl_G'] = rng.standard_normal((70, 3))
 
-    # the mote's circle: it starts from rest, and slows for most of the way round
+    # the mote's circle: it starts from rest, keeps an even pace on screen, and slows for most of the way round
     g = np.linspace(0.0, 1.0, 400)
-    sp = smooth(g / 0.2) * (1.0 - g) ** 1.3
+    sp = smooth(g / 0.24) * (1.0 - smooth((g - 0.42) / 0.58)) ** 0.9
     E = np.cumsum(sp)
-    C['og'], C['oE'] = g, (E - E[0]) / (E[-1] - E[0])
+    E = (E - E[0]) / (E[-1] - E[0])
+    th = ORBIT_TH0 + ORBIT_TURNS * 2 * math.pi * g
+    arc = np.cumsum(np.hypot(np.sin(th), ORBIT_TILT[0] * np.cos(th)))
+    arc = (arc - arc[0]) / (arc[-1] - arc[0])
+    C['og'], C['oth'] = g, np.interp(E, arc, th)       # time 0..1 -> angle
 
     C['credit'] = _fit_credits()
     _C.update(C)
@@ -197,10 +201,10 @@ def _cues(ctx, T):
     c['gone'] = c['rel'] + min(0.72 * D, 15.0)
     # the mote: aside while the I stands, once round the place where it stood, then one of the motes
     c['side'] = max(c['I'] - 0.3, c['thought'] + 1.0)
-    c['c0'] = c['rel'] + min(0.27 * D, 5.5)
-    c['c1'] = c['c0'] + min(0.40 * D, 9.0)
-    c['d0'] = c['c0'] + 0.72 * (c['c1'] - c['c0'])
-    c['d1'] = c['d0'] + min(0.27 * D, 6.5)
+    c['c0'] = c['rel'] + min(0.15 * D, 3.5)
+    c['c1'] = c['c0'] + min(0.64 * D, 11.5)
+    c['d0'] = c['c0'] + 0.70 * (c['c1'] - c['c0'])
+    c['d1'] = c['d0'] + min(0.33 * D, 7.5)
     # end card: the title, then the credits in its place, all gone before the film's last fade
     c['t0'] = c['title']
     c['t1'] = max(c['credits'] + 0.3, c['t0'] + 3.0)
@@ -318,8 +322,8 @@ def _seeker(fr, cam, C, c, t):
         q = path(tt)
         if tt > c0:                                # once round the place where the I stood, slowing
             u = min((tt - c0) / (c1 - c0), 1.0)
-            th = ORBIT_TH0 + ORBIT_TURNS * 2 * math.pi * float(np.interp(u, C['og'], C['oE']))
-            R = ORBIT_R * (1.0 + 0.25 * float(smooth(u)))
+            th = float(np.interp(u, C['og'], C['oth']))
+            R = ORBIT_R * (1.0 + 0.16 * float(smooth(u)))
             q = I_C + R * np.array([math.cos(th), ORBIT_TILT[0] * math.sin(th), -ORBIT_TILT[1] * math.sin(th)])
         v = float(smooth((tt - d0) / (d1 - d0)))
         q = q + (1.0 - v) * 0.022 * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])

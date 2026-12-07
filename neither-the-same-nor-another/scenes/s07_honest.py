@@ -43,7 +43,7 @@ Q2 = '“Then is there no self?”'
 # ---- where they sit (design px)
 SLOGAN_XY = (960, 480)
 SLOGAN_SIZE = 132
-HUME_Y = 788                    # centre of the four lines: the lower third
+HUME_Y = 794                    # centre of the four lines: the lower third
 Q1_XY = (760, 392)              # beside the head of the one who asks
 Q2_XY = (820, 392)
 
@@ -59,8 +59,8 @@ MOTE_Y = 0.03                   # the mote travels just above the ground
 V_MOTE = 1.9                    # its pace, world units per second
 N_WAKE = 9000                   # the dust it leaves behind on the path
 WAKE_TAU = 5.0                  # seconds for that dust to fade
-LAB_DIST, LAB_PITCH = 9.6, 0.50
-LAB_ZT = 1.55                   # the camera looks at the ground this far in front of the middle
+LAB_DIST, LAB_PITCH = 9.9, 0.50
+LAB_ZT = 2.0                    # the camera looks at the ground this far in front of the middle
 LAB_YAW0, LAB_SWEEP = -0.09, 0.18
 
 # ---- the two who sit
@@ -121,7 +121,7 @@ def _labyrinth_grid():
     def ln(a, b):
         return np.array([a, b], dtype=np.float64)
     path = [
-        ln((0.5, -5.4), (0.5, -1.0)), _arc((1, -1), 0.5, 2 * H, H), ln((1, -0.5), (2, -0.5)),      # in at the mouth
+        ln((0.5, -4.5), (0.5, -1.0)), _arc((1, -1), 0.5, 2 * H, H), ln((1, -0.5), (2, -0.5)),      # in at the mouth
         _arc(PR, 2.5, -H, 0), _arc(CT, 5.0, 0, 2 * H), _arc(PL, 3.5, 2 * H, 3 * H),                  # circuit 3
         _arc(BL, 0.5, H, -H),                                                                       # back round a dot
         _arc(PL, 4.5, 3 * H, 2 * H), _arc(CT, 6.0, 2 * H, 0), _arc(PR, 3.5, 0, -H),                  # circuit 2
@@ -149,14 +149,23 @@ def _to_world(p):
 def _init():
     rng = np.random.default_rng(707)
     walls, path = _labyrinth_grid()
-    Pw = []
-    for w in walls:
+    Pw, group = [], []
+    for i, w in enumerate(walls):
         ww = _to_world(w)
         L = float(np.linalg.norm(np.diff(ww, axis=0), axis=1).sum())
         Pw.append(shapes.polyline(ww, int(L * WALL_DENSITY), rng, tube=0.006))
+        group.append(np.full(len(Pw[-1]), max(0, i - 5)))       # 0 the seed, 1..8 the arcs from the inside out
+    dots = _to_world(np.array([[-2.0, 2.0], [2.0, 2.0], [-2.0, -2.0], [2.0, -2.0]]))
+    for d in dots:                                              # the four dots of the seed
+        Pw.append(d + rng.standard_normal((160, 3)) * np.array([0.011, 0.004, 0.011]))
+        group.append(np.zeros(160, dtype=np.int64))
     Pw = np.vstack(Pw)
+    group = np.concatenate(group)
+    order = np.argsort(group, kind='stable')
+    Pw, group = Pw[order], group[order]
     _C['walls'] = Pw
     _C['walls_tw'] = 0.5 + 1.0 * rand(len(Pw), 71) ** 2
+    _C['walls_grp'] = [(int(np.searchsorted(group, g)), int(np.searchsorted(group, g, side='right'))) for g in range(9)]
     pp = _to_world(np.vstack(path))
     pp[:, 1] = MOTE_Y
     step = np.linalg.norm(np.diff(pp, axis=0), axis=1)
@@ -164,11 +173,11 @@ def _init():
     cs = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pp, axis=0), axis=1))])
     _C['path'] = (pp, cs)
     # the ground the labyrinth lies on: sparse dust, thinning away from it
-    m = 7000
-    r = 5.2 * np.sqrt(rng.random(m))
+    m = 6000
+    r = 4.4 * np.sqrt(rng.random(m))
     a = rng.random(m) * 2 * math.pi
     _C['ground'] = np.stack([r * np.cos(a), np.full(m, -0.01), r * np.sin(a)], 1)
-    _C['ground_e'] = np.exp(-(r / 3.0) ** 2) * (0.4 + 1.2 * rng.random(m) ** 2)
+    _C['ground_e'] = np.exp(-(r / 2.7) ** 2) * (0.4 + 1.2 * rng.random(m) ** 2)
     # the dust the mote leaves on the path: when (0..1 of the walk) each grain is dropped, and how far off the line
     _C['wake_u'] = (np.arange(N_WAKE) + rng.random(N_WAKE)) / N_WAKE
     _C['wake_j'] = rng.standard_normal((N_WAKE, 3)) * np.array([0.012, 0.004, 0.012])
@@ -266,8 +275,15 @@ def _camera(t, c):
 def _labyrinth(fr, cam, t, c):
     C = _C
     P = C['walls']
-    Q, k, e = motion.gather(P, t, c['l_in'], c['l_formed'], c['l_rel'], c['l_gone'], seed=31, spread=2.4,
-                            wander=0.6, lift=(0.15, 0.7, -0.2))
+    # it gathers the way it is drawn: the seed first, then the arcs, from the inside out
+    Q = np.empty_like(P)
+    e = np.empty(len(P))
+    span = c['l_formed'] - c['l_in']
+    for g, (i0, i1) in enumerate(C['walls_grp']):
+        g_in = c['l_in'] + 0.45 * span * g / 8.0
+        Q[i0:i1], _, e[i0:i1] = motion.gather(P[i0:i1], t, g_in, g_in + 0.55 * span, c['l_rel'], c['l_gone'],
+                                              seed=31 + g, spread=1.5, wander=0.6, lift=(0.15, 0.7, -0.2),
+                                              flatten=(1.0, 0.45, 1.0))
     # the mote and where it is now
     m0, m1, v = c['m0'], c['m1'], c['v']
     sg = float(ramp(t, m0 - 1.2, m0 + 0.3) * (1.0 - ramp(t, c['l_rel'] + 0.8, c['l_rel'] + 3.0)))
@@ -276,11 +292,11 @@ def _labyrinth(fr, cam, t, c):
     d2 = (P[:, 0] - pm[0]) ** 2 + (P[:, 2] - pm[2]) ** 2
     hot = np.exp(-d2 / (2 * 0.24 ** 2)) * sg
     col = Pal.gold[None, :] + (Pal.bone - Pal.gold)[None, :] * (0.6 * hot)[:, None]
-    fr.points(cam, Q, col, energy=0.5 * C['walls_tw'] * e * (1.0 + 1.6 * hot), px=0.55)
+    fr.points(cam, Q, col, energy=0.45 * C['walls_tw'] * e * (1.0 + 1.8 * hot), px=0.55)
     # the ground
     gk = float(ramp(t, c['l_in'] + 1.0, c['l_formed']) * (1.0 - ramp(t, c['l_rel'], c['l_gone'] - 0.5)))
     if gk > 0:
-        fr.points(cam, C['ground'], Pal.ember, energy=1.1 * gk * C['ground_e'], px=0.7)
+        fr.points(cam, C['ground'], mix(Pal.ember, Pal.gold, 0.35), energy=0.7 * gk * C['ground_e'], px=0.7)
     if sg <= 0:
         return
     # the dust it leaves behind: dropped where it has been, fading where it lies
@@ -292,8 +308,8 @@ def _labyrinth(fr, cam, t, c):
         ek = np.exp(-age[on] / WAKE_TAU) * ramp(age[on], 0.0, 0.25) * _pace(td[on], m0, m1) * C['wake_tw'][on]
         ek *= (m1 - m0) / 17.0            # the same light per length of path whatever the timing
         fr.points(cam, Pk, mix(Pal.gold, Pal.bone, 0.55), energy=1.1 * ek * sg, px=0.6)
-    motion.draw_seeker(fr, cam, lambda tt: _on_path(_walked(tt, m0, m1, v)), t, common.SEEK_COL, energy=70.0,
-                       px=2.6, gain=sg)
+    motion.draw_seeker(fr, cam, lambda tt: _on_path(_walked(tt, m0, m1, v)), t, common.SEEK_COL, energy=95.0,
+                       px=3.0, gain=sg)
 
 
 def _figure(fr, cam, t, c, side):
@@ -328,7 +344,8 @@ def render(fr, t, T, ctx):
 
     # ---- the slogan: firm for a moment, then it will not hold
     firm = 1.0 + 0.45 * float(pulse(t, c['slogan'] - 0.4, c['s_rel'] + 0.6, 0.9, 1.2))
-    C['slogan'].draw(fr, t, c['s_in'], c['s_formed'], c['s_rel'], c['s_gone'], color=Pal.bone, energy=0.5 * firm)
+    C['slogan'].draw(fr, t, c['s_in'], c['s_formed'], c['s_rel'], c['s_gone'], color=Pal.bone, energy=0.5 * firm,
+                     drift=2.6)
 
     # ---- the labyrinth, the mote walking it, and Hume's confession underneath
     if c['l_in'] < t < c['l_gone'] + 0.5:
