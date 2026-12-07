@@ -1,0 +1,68 @@
+{
+"text": "And do not decide in advance what you will find.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 2.84,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.06,
+"t1": 0.2
+},
+{
+"w": "do",
+"k": "do",
+"t0": 0.2,
+"t1": 0.35
+},
+{
+"w": "not",
+"k": "not",
+"t0": 0.35,
+"t1": 0.5
+},
+{
+"w": "decide",
+"k": "decide",
+"t0": 0.5,
+"t1": 0.94
+},
+{
+"w": "in",
+"k": "in",
+"t0": 0.94,
+"t1": 1.06
+},
+{
+"w": "advance",
+"k": "advance",
+"t0": 1.06,
+"t1": 1.67
+},
+{
+"w": "what",
+"k": "what",
+"t0": 1.67,
+"t1": 1.87
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.87,
+"t1": 1.98
+},
+{
+"w": "will",
+"k": "will",
+"t0": 1.98,
+"t1": 2.08
+},
+{
+"w": "find",
+"k": "find",
+"t0": 2.08,
+"t1": 2.67
+}
+]
+}

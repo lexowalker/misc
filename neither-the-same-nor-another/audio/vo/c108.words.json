@@ -1,0 +1,44 @@
+{
+"text": "A pressure, where you are sitting.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 1.94,
+"words": [
+{
+"w": "A",
+"k": "a",
+"t0": 0.05,
+"t1": 0.15
+},
+{
+"w": "pressure",
+"k": "pressure",
+"t0": 0.15,
+"t1": 0.6
+},
+{
+"w": "where",
+"k": "where",
+"t0": 0.6,
+"t1": 1.01
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.01,
+"t1": 1.14
+},
+{
+"w": "are",
+"k": "are",
+"t0": 1.14,
+"t1": 1.17
+},
+{
+"w": "sitting",
+"k": "sitting",
+"t0": 1.17,
+"t1": 1.76
+}
+]
+}

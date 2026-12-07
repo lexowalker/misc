@@ -1,0 +1,26 @@
+{
+"text": "Only the play.",
+"method": "aligned (median 0.29s from estimate)",
+"unit": "u3",
+"duration": 1.16,
+"words": [
+{
+"w": "Only",
+"k": "only",
+"t0": 0.05,
+"t1": 0.36
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.36,
+"t1": 0.48
+},
+{
+"w": "play",
+"k": "play",
+"t0": 0.48,
+"t1": 0.99
+}
+]
+}

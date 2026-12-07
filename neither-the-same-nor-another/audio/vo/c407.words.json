@@ -1,0 +1,26 @@
+{
+"text": "The axle? No.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 1.62,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.05,
+"t1": 0.17
+},
+{
+"w": "axle",
+"k": "axle",
+"t0": 0.17,
+"t1": 0.67
+},
+{
+"w": "No",
+"k": "no",
+"t0": 1.01,
+"t1": 1.38
+}
+]
+}

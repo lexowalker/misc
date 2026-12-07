@@ -1,0 +1,50 @@
+{
+"text": "Just so, says N\u0101gasena, with my name.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 3.18,
+"words": [
+{
+"w": "Just",
+"k": "just",
+"t0": 0.04,
+"t1": 0.33
+},
+{
+"w": "so",
+"k": "so",
+"t0": 0.33,
+"t1": 0.78
+},
+{
+"w": "says",
+"k": "says",
+"t0": 1.03,
+"t1": 1.25
+},
+{
+"w": "N\u0101gasena",
+"k": "nagasena",
+"t0": 1.25,
+"t1": 2.0
+},
+{
+"w": "with",
+"k": "with",
+"t0": 2.21,
+"t1": 2.35
+},
+{
+"w": "my",
+"k": "my",
+"t0": 2.35,
+"t1": 2.51
+},
+{
+"w": "name",
+"k": "name",
+"t0": 2.51,
+"t1": 3.05
+}
+]
+}

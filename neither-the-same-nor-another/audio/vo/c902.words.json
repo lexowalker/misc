@@ -1,0 +1,68 @@
+{
+"text": "Take nothing on Hume\u2019s word, or the Buddha\u2019s, or mine.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 3.64,
+"words": [
+{
+"w": "Take",
+"k": "take",
+"t0": 0.04,
+"t1": 0.22
+},
+{
+"w": "nothing",
+"k": "nothing",
+"t0": 0.22,
+"t1": 0.76
+},
+{
+"w": "on",
+"k": "on",
+"t0": 0.76,
+"t1": 0.89
+},
+{
+"w": "Hume's",
+"k": "hume's",
+"t0": 0.89,
+"t1": 1.39
+},
+{
+"w": "word",
+"k": "word",
+"t0": 1.39,
+"t1": 1.87
+},
+{
+"w": "or",
+"k": "or",
+"t0": 1.87,
+"t1": 2.06
+},
+{
+"w": "the",
+"k": "the",
+"t0": 2.06,
+"t1": 2.18
+},
+{
+"w": "Buddha's",
+"k": "buddha's",
+"t0": 2.18,
+"t1": 2.78
+},
+{
+"w": "or",
+"k": "or",
+"t0": 2.78,
+"t1": 2.96
+},
+{
+"w": "mine",
+"k": "mine",
+"t0": 2.96,
+"t1": 3.47
+}
+]
+}

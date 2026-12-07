@@ -1,0 +1,56 @@
+{
+"text": "So look once more. Not for an answer.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 2.91,
+"words": [
+{
+"w": "So",
+"k": "so",
+"t0": 0.0,
+"t1": 0.23
+},
+{
+"w": "look",
+"k": "look",
+"t0": 0.23,
+"t1": 0.56
+},
+{
+"w": "once",
+"k": "once",
+"t0": 0.56,
+"t1": 0.85
+},
+{
+"w": "more",
+"k": "more",
+"t0": 0.85,
+"t1": 1.19
+},
+{
+"w": "Not",
+"k": "not",
+"t0": 1.72,
+"t1": 1.91
+},
+{
+"w": "for",
+"k": "for",
+"t0": 1.91,
+"t1": 2.14
+},
+{
+"w": "an",
+"k": "an",
+"t0": 2.14,
+"t1": 2.25
+},
+{
+"w": "answer",
+"k": "answer",
+"t0": 2.25,
+"t1": 2.73
+}
+]
+}

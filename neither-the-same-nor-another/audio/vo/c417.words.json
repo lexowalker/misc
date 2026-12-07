@@ -1,0 +1,80 @@
+{
+"text": "The vows are still kept, and a killing is still a murder.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 3.33,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.02,
+"t1": 0.1
+},
+{
+"w": "vows",
+"k": "vows",
+"t0": 0.1,
+"t1": 0.52
+},
+{
+"w": "are",
+"k": "are",
+"t0": 0.52,
+"t1": 0.55
+},
+{
+"w": "still",
+"k": "still",
+"t0": 0.55,
+"t1": 0.87
+},
+{
+"w": "kept",
+"k": "kept",
+"t0": 0.87,
+"t1": 1.47
+},
+{
+"w": "and",
+"k": "and",
+"t0": 1.47,
+"t1": 1.59
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.59,
+"t1": 1.62
+},
+{
+"w": "killing",
+"k": "killing",
+"t0": 1.62,
+"t1": 2.11
+},
+{
+"w": "is",
+"k": "is",
+"t0": 2.11,
+"t1": 2.22
+},
+{
+"w": "still",
+"k": "still",
+"t0": 2.22,
+"t1": 2.61
+},
+{
+"w": "a",
+"k": "a",
+"t0": 2.61,
+"t1": 2.64
+},
+{
+"w": "murder",
+"k": "murder",
+"t0": 2.64,
+"t1": 3.07
+}
+]
+}

@@ -1,0 +1,74 @@
+{
+"text": "But that is only a name. No person is found here.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 3.36,
+"words": [
+{
+"w": "But",
+"k": "but",
+"t0": 0.02,
+"t1": 0.16
+},
+{
+"w": "that",
+"k": "that",
+"t0": 0.16,
+"t1": 0.36
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.36,
+"t1": 0.54
+},
+{
+"w": "only",
+"k": "only",
+"t0": 0.54,
+"t1": 0.91
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.91,
+"t1": 0.95
+},
+{
+"w": "name",
+"k": "name",
+"t0": 0.95,
+"t1": 1.43
+},
+{
+"w": "No",
+"k": "no",
+"t0": 1.66,
+"t1": 1.85
+},
+{
+"w": "person",
+"k": "person",
+"t0": 1.85,
+"t1": 2.4
+},
+{
+"w": "is",
+"k": "is",
+"t0": 2.4,
+"t1": 2.55
+},
+{
+"w": "found",
+"k": "found",
+"t0": 2.55,
+"t1": 2.89
+},
+{
+"w": "here",
+"k": "here",
+"t0": 2.89,
+"t1": 3.19
+}
+]
+}

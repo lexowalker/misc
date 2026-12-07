@@ -1,0 +1,92 @@
+{
+"text": "Look closely, he said, and you will find no core in any of them.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.56,
+"words": [
+{
+"w": "Look",
+"k": "look",
+"t0": 0.06,
+"t1": 0.31
+},
+{
+"w": "closely",
+"k": "closely",
+"t0": 0.31,
+"t1": 0.92
+},
+{
+"w": "he",
+"k": "he",
+"t0": 1.07,
+"t1": 1.16
+},
+{
+"w": "said",
+"k": "said",
+"t0": 1.16,
+"t1": 1.52
+},
+{
+"w": "and",
+"k": "and",
+"t0": 1.87,
+"t1": 2.0
+},
+{
+"w": "you",
+"k": "you",
+"t0": 2.0,
+"t1": 2.11
+},
+{
+"w": "will",
+"k": "will",
+"t0": 2.11,
+"t1": 2.21
+},
+{
+"w": "find",
+"k": "find",
+"t0": 2.21,
+"t1": 2.63
+},
+{
+"w": "no",
+"k": "no",
+"t0": 2.63,
+"t1": 2.94
+},
+{
+"w": "core",
+"k": "core",
+"t0": 2.94,
+"t1": 3.4
+},
+{
+"w": "in",
+"k": "in",
+"t0": 3.4,
+"t1": 3.58
+},
+{
+"w": "any",
+"k": "any",
+"t0": 3.58,
+"t1": 3.96
+},
+{
+"w": "of",
+"k": "of",
+"t0": 3.96,
+"t1": 4.09
+},
+{
+"w": "them",
+"k": "them",
+"t0": 4.09,
+"t1": 4.39
+}
+]
+}

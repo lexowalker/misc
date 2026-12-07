@@ -1,0 +1,56 @@
+{
+"text": "An eye cannot see itself, you may say.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 2.66,
+"words": [
+{
+"w": "An",
+"k": "an",
+"t0": 0.08,
+"t1": 0.23
+},
+{
+"w": "eye",
+"k": "eye",
+"t0": 0.23,
+"t1": 0.5
+},
+{
+"w": "cannot",
+"k": "cannot",
+"t0": 0.5,
+"t1": 0.82
+},
+{
+"w": "see",
+"k": "see",
+"t0": 0.82,
+"t1": 1.04
+},
+{
+"w": "itself",
+"k": "itself",
+"t0": 1.04,
+"t1": 1.86
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.86,
+"t1": 1.95
+},
+{
+"w": "may",
+"k": "may",
+"t0": 1.95,
+"t1": 2.09
+},
+{
+"w": "say",
+"k": "say",
+"t0": 2.09,
+"t1": 2.48
+}
+]
+}

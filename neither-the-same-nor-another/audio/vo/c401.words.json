@@ -1,0 +1,140 @@
+{
+"text": "Go back nearly nineteen centuries before Hume. In an old Buddhist dialogue, a Greek king named Milinda asks a monk his name.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 8.66,
+"words": [
+{
+"w": "Go",
+"k": "go",
+"t0": 0.0,
+"t1": 0.23
+},
+{
+"w": "back",
+"k": "back",
+"t0": 0.23,
+"t1": 0.52
+},
+{
+"w": "nearly",
+"k": "nearly",
+"t0": 0.52,
+"t1": 0.78
+},
+{
+"w": "nineteen",
+"k": "nineteen",
+"t0": 0.78,
+"t1": 1.44
+},
+{
+"w": "centuries",
+"k": "centuries",
+"t0": 1.44,
+"t1": 2.13
+},
+{
+"w": "before",
+"k": "before",
+"t0": 2.13,
+"t1": 2.53
+},
+{
+"w": "Hume",
+"k": "hume",
+"t0": 2.53,
+"t1": 3.08
+},
+{
+"w": "In",
+"k": "in",
+"t0": 3.52,
+"t1": 3.63
+},
+{
+"w": "an",
+"k": "an",
+"t0": 3.63,
+"t1": 3.72
+},
+{
+"w": "old",
+"k": "old",
+"t0": 3.72,
+"t1": 4.01
+},
+{
+"w": "Buddhist",
+"k": "buddhist",
+"t0": 4.01,
+"t1": 4.42
+},
+{
+"w": "dialogue",
+"k": "dialogue",
+"t0": 4.42,
+"t1": 5.05
+},
+{
+"w": "a",
+"k": "a",
+"t0": 5.25,
+"t1": 5.31
+},
+{
+"w": "Greek",
+"k": "greek",
+"t0": 5.31,
+"t1": 5.61
+},
+{
+"w": "king",
+"k": "king",
+"t0": 5.61,
+"t1": 6.0
+},
+{
+"w": "named",
+"k": "named",
+"t0": 6.0,
+"t1": 6.31
+},
+{
+"w": "Milinda",
+"k": "milinda",
+"t0": 6.31,
+"t1": 7.03
+},
+{
+"w": "asks",
+"k": "asks",
+"t0": 7.03,
+"t1": 7.42
+},
+{
+"w": "a",
+"k": "a",
+"t0": 7.42,
+"t1": 7.47
+},
+{
+"w": "monk",
+"k": "monk",
+"t0": 7.47,
+"t1": 7.81
+},
+{
+"w": "his",
+"k": "his",
+"t0": 7.81,
+"t1": 7.97
+},
+{
+"w": "name",
+"k": "name",
+"t0": 7.97,
+"t1": 8.51
+}
+]
+}

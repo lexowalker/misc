@@ -1,0 +1,146 @@
+{
+"text": "Memory shows us the chain, and the mind glides along it so smoothly that it takes the many links for a single thing.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 7.26,
+"words": [
+{
+"w": "Memory",
+"k": "memory",
+"t0": 0.04,
+"t1": 0.43
+},
+{
+"w": "shows",
+"k": "shows",
+"t0": 0.43,
+"t1": 0.83
+},
+{
+"w": "us",
+"k": "us",
+"t0": 0.83,
+"t1": 0.98
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.98,
+"t1": 1.08
+},
+{
+"w": "chain",
+"k": "chain",
+"t0": 1.08,
+"t1": 1.88
+},
+{
+"w": "and",
+"k": "and",
+"t0": 1.88,
+"t1": 1.99
+},
+{
+"w": "the",
+"k": "the",
+"t0": 1.99,
+"t1": 2.05
+},
+{
+"w": "mind",
+"k": "mind",
+"t0": 2.05,
+"t1": 2.56
+},
+{
+"w": "glides",
+"k": "glides",
+"t0": 2.56,
+"t1": 3.0
+},
+{
+"w": "along",
+"k": "along",
+"t0": 3.0,
+"t1": 3.24
+},
+{
+"w": "it",
+"k": "it",
+"t0": 3.24,
+"t1": 3.37
+},
+{
+"w": "so",
+"k": "so",
+"t0": 3.37,
+"t1": 3.68
+},
+{
+"w": "smoothly",
+"k": "smoothly",
+"t0": 3.68,
+"t1": 4.53
+},
+{
+"w": "that",
+"k": "that",
+"t0": 4.53,
+"t1": 4.67
+},
+{
+"w": "it",
+"k": "it",
+"t0": 4.67,
+"t1": 4.77
+},
+{
+"w": "takes",
+"k": "takes",
+"t0": 4.77,
+"t1": 5.07
+},
+{
+"w": "the",
+"k": "the",
+"t0": 5.07,
+"t1": 5.15
+},
+{
+"w": "many",
+"k": "many",
+"t0": 5.15,
+"t1": 5.48
+},
+{
+"w": "links",
+"k": "links",
+"t0": 5.48,
+"t1": 5.89
+},
+{
+"w": "for",
+"k": "for",
+"t0": 5.89,
+"t1": 6.06
+},
+{
+"w": "a",
+"k": "a",
+"t0": 6.06,
+"t1": 6.09
+},
+{
+"w": "single",
+"k": "single",
+"t0": 6.09,
+"t1": 6.58
+},
+{
+"w": "thing",
+"k": "thing",
+"t0": 6.58,
+"t1": 7.06
+}
+]
+}

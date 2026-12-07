@@ -1,0 +1,74 @@
+{
+"text": "Then were there three lamps? No. One lamp, all night through.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 4.82,
+"words": [
+{
+"w": "Then",
+"k": "then",
+"t0": 0.03,
+"t1": 0.32
+},
+{
+"w": "were",
+"k": "were",
+"t0": 0.32,
+"t1": 0.54
+},
+{
+"w": "there",
+"k": "there",
+"t0": 0.54,
+"t1": 0.68
+},
+{
+"w": "three",
+"k": "three",
+"t0": 0.68,
+"t1": 1.07
+},
+{
+"w": "lamps",
+"k": "lamps",
+"t0": 1.07,
+"t1": 1.56
+},
+{
+"w": "No",
+"k": "no",
+"t0": 1.93,
+"t1": 2.3
+},
+{
+"w": "One",
+"k": "one",
+"t0": 2.71,
+"t1": 3.0
+},
+{
+"w": "lamp",
+"k": "lamp",
+"t0": 3.0,
+"t1": 3.66
+},
+{
+"w": "all",
+"k": "all",
+"t0": 3.66,
+"t1": 3.91
+},
+{
+"w": "night",
+"k": "night",
+"t0": 3.91,
+"t1": 4.15
+},
+{
+"w": "through",
+"k": "through",
+"t0": 4.15,
+"t1": 4.62
+}
+]
+}

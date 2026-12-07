@@ -1,0 +1,56 @@
+{
+"text": "Less like a stone. More like that flame.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 3.04,
+"words": [
+{
+"w": "Less",
+"k": "less",
+"t0": 0.06,
+"t1": 0.37
+},
+{
+"w": "like",
+"k": "like",
+"t0": 0.37,
+"t1": 0.56
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.56,
+"t1": 0.59
+},
+{
+"w": "stone",
+"k": "stone",
+"t0": 0.59,
+"t1": 1.3
+},
+{
+"w": "More",
+"k": "more",
+"t0": 1.53,
+"t1": 1.89
+},
+{
+"w": "like",
+"k": "like",
+"t0": 1.89,
+"t1": 2.14
+},
+{
+"w": "that",
+"k": "that",
+"t0": 2.14,
+"t1": 2.32
+},
+{
+"w": "flame",
+"k": "flame",
+"t0": 2.32,
+"t1": 2.87
+}
+]
+}

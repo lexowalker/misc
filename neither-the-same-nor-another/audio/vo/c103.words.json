@@ -1,0 +1,80 @@
+{
+"text": "Set them aside for a few minutes. You can have them back.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 3.02,
+"words": [
+{
+"w": "Set",
+"k": "set",
+"t0": 0.06,
+"t1": 0.25
+},
+{
+"w": "them",
+"k": "them",
+"t0": 0.25,
+"t1": 0.37
+},
+{
+"w": "aside",
+"k": "aside",
+"t0": 0.37,
+"t1": 0.79
+},
+{
+"w": "for",
+"k": "for",
+"t0": 0.79,
+"t1": 0.95
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.95,
+"t1": 0.98
+},
+{
+"w": "few",
+"k": "few",
+"t0": 0.98,
+"t1": 1.2
+},
+{
+"w": "minutes",
+"k": "minutes",
+"t0": 1.2,
+"t1": 1.71
+},
+{
+"w": "You",
+"k": "you",
+"t0": 1.98,
+"t1": 2.1
+},
+{
+"w": "can",
+"k": "can",
+"t0": 2.1,
+"t1": 2.21
+},
+{
+"w": "have",
+"k": "have",
+"t0": 2.21,
+"t1": 2.36
+},
+{
+"w": "them",
+"k": "them",
+"t0": 2.36,
+"t1": 2.47
+},
+{
+"w": "back",
+"k": "back",
+"t0": 2.47,
+"t1": 2.83
+}
+]
+}

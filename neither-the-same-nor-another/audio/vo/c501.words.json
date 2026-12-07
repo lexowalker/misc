@@ -1,0 +1,74 @@
+{
+"text": "And the parts of a person? The Buddha counted five heaps.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.02,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.0,
+"t1": 0.2
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.2,
+"t1": 0.28
+},
+{
+"w": "parts",
+"k": "parts",
+"t0": 0.28,
+"t1": 0.66
+},
+{
+"w": "of",
+"k": "of",
+"t0": 0.66,
+"t1": 0.74
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.74,
+"t1": 0.81
+},
+{
+"w": "person",
+"k": "person",
+"t0": 0.81,
+"t1": 1.33
+},
+{
+"w": "The",
+"k": "the",
+"t0": 1.85,
+"t1": 1.95
+},
+{
+"w": "Buddha",
+"k": "buddha",
+"t0": 1.95,
+"t1": 2.25
+},
+{
+"w": "counted",
+"k": "counted",
+"t0": 2.25,
+"t1": 2.7
+},
+{
+"w": "five",
+"k": "five",
+"t0": 2.7,
+"t1": 3.23
+},
+{
+"w": "heaps",
+"k": "heaps",
+"t0": 3.23,
+"t1": 3.81
+}
+]
+}

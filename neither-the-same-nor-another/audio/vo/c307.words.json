@@ -1,0 +1,74 @@
+{
+"text": "He could find no stage, and no one in the seats.",
+"method": "aligned (median 0.29s from estimate)",
+"unit": "u3",
+"duration": 3.18,
+"words": [
+{
+"w": "He",
+"k": "he",
+"t0": 0.04,
+"t1": 0.13
+},
+{
+"w": "could",
+"k": "could",
+"t0": 0.13,
+"t1": 0.25
+},
+{
+"w": "find",
+"k": "find",
+"t0": 0.25,
+"t1": 0.61
+},
+{
+"w": "no",
+"k": "no",
+"t0": 0.61,
+"t1": 0.85
+},
+{
+"w": "stage",
+"k": "stage",
+"t0": 0.85,
+"t1": 1.52
+},
+{
+"w": "and",
+"k": "and",
+"t0": 1.68,
+"t1": 1.81
+},
+{
+"w": "no",
+"k": "no",
+"t0": 1.81,
+"t1": 2.08
+},
+{
+"w": "one",
+"k": "one",
+"t0": 2.08,
+"t1": 2.24
+},
+{
+"w": "in",
+"k": "in",
+"t0": 2.24,
+"t1": 2.36
+},
+{
+"w": "the",
+"k": "the",
+"t0": 2.36,
+"t1": 2.42
+},
+{
+"w": "seats",
+"k": "seats",
+"t0": 2.42,
+"t1": 3.0
+}
+]
+}

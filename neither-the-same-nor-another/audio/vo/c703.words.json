@@ -1,0 +1,104 @@
+{
+"text": "Within two years, Hume went back over his account. He stood by what he had found.",
+"method": "aligned (median 0.36s from estimate)",
+"unit": "u7",
+"duration": 5.38,
+"words": [
+{
+"w": "Within",
+"k": "within",
+"t0": 0.05,
+"t1": 0.34
+},
+{
+"w": "two",
+"k": "two",
+"t0": 0.34,
+"t1": 0.61
+},
+{
+"w": "years",
+"k": "years",
+"t0": 0.61,
+"t1": 1.19
+},
+{
+"w": "Hume",
+"k": "hume",
+"t0": 1.19,
+"t1": 1.6
+},
+{
+"w": "went",
+"k": "went",
+"t0": 1.6,
+"t1": 1.77
+},
+{
+"w": "back",
+"k": "back",
+"t0": 1.77,
+"t1": 2.11
+},
+{
+"w": "over",
+"k": "over",
+"t0": 2.11,
+"t1": 2.33
+},
+{
+"w": "his",
+"k": "his",
+"t0": 2.33,
+"t1": 2.52
+},
+{
+"w": "account",
+"k": "account",
+"t0": 2.52,
+"t1": 3.07
+},
+{
+"w": "He",
+"k": "he",
+"t0": 3.52,
+"t1": 3.64
+},
+{
+"w": "stood",
+"k": "stood",
+"t0": 3.64,
+"t1": 4.11
+},
+{
+"w": "by",
+"k": "by",
+"t0": 4.11,
+"t1": 4.24
+},
+{
+"w": "what",
+"k": "what",
+"t0": 4.24,
+"t1": 4.47
+},
+{
+"w": "he",
+"k": "he",
+"t0": 4.47,
+"t1": 4.55
+},
+{
+"w": "had",
+"k": "had",
+"t0": 4.55,
+"t1": 4.66
+},
+{
+"w": "found",
+"k": "found",
+"t0": 4.66,
+"t1": 5.23
+}
+]
+}

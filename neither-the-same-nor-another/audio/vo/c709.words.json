@@ -1,0 +1,20 @@
+{
+"text": "Silent again.",
+"method": "aligned (median 0.36s from estimate)",
+"unit": "u7",
+"duration": 1.16,
+"words": [
+{
+"w": "Silent",
+"k": "silent",
+"t0": 0.04,
+"t1": 0.53
+},
+{
+"w": "again",
+"k": "again",
+"t0": 0.53,
+"t1": 1.0
+}
+]
+}

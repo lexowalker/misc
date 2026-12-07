@@ -1,0 +1,38 @@
+{
+"text": "Not a thing that lasts.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 1.57,
+"words": [
+{
+"w": "Not",
+"k": "not",
+"t0": 0.06,
+"t1": 0.26
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.26,
+"t1": 0.3
+},
+{
+"w": "thing",
+"k": "thing",
+"t0": 0.3,
+"t1": 0.6
+},
+{
+"w": "that",
+"k": "that",
+"t0": 0.6,
+"t1": 0.72
+},
+{
+"w": "lasts",
+"k": "lasts",
+"t0": 0.72,
+"t1": 1.42
+}
+]
+}

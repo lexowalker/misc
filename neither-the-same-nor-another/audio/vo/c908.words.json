@@ -1,0 +1,68 @@
+{
+"text": "Now take them back. Your name. Your face. Your history.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 4.44,
+"words": [
+{
+"w": "Now",
+"k": "now",
+"t0": 0.02,
+"t1": 0.18
+},
+{
+"w": "take",
+"k": "take",
+"t0": 0.18,
+"t1": 0.5
+},
+{
+"w": "them",
+"k": "them",
+"t0": 0.5,
+"t1": 0.67
+},
+{
+"w": "back",
+"k": "back",
+"t0": 0.67,
+"t1": 1.08
+},
+{
+"w": "Your",
+"k": "your",
+"t0": 1.55,
+"t1": 1.72
+},
+{
+"w": "name",
+"k": "name",
+"t0": 1.72,
+"t1": 2.31
+},
+{
+"w": "Your",
+"k": "your",
+"t0": 2.51,
+"t1": 2.62
+},
+{
+"w": "face",
+"k": "face",
+"t0": 2.62,
+"t1": 3.35
+},
+{
+"w": "Your",
+"k": "your",
+"t0": 3.48,
+"t1": 3.65
+},
+{
+"w": "history",
+"k": "history",
+"t0": 3.65,
+"t1": 4.26
+}
+]
+}

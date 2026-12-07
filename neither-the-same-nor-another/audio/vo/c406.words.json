@@ -1,0 +1,38 @@
+{
+"text": "Is it the pole? No.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 1.66,
+"words": [
+{
+"w": "Is",
+"k": "is",
+"t0": 0.04,
+"t1": 0.17
+},
+{
+"w": "it",
+"k": "it",
+"t0": 0.17,
+"t1": 0.25
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.25,
+"t1": 0.34
+},
+{
+"w": "pole",
+"k": "pole",
+"t0": 0.34,
+"t1": 0.78
+},
+{
+"w": "No",
+"k": "no",
+"t0": 1.09,
+"t1": 1.49
+}
+]
+}

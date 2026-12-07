@@ -1,0 +1,68 @@
+{
+"text": "The tone of the moment, a bubble on the water.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 2.82,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.04,
+"t1": 0.12
+},
+{
+"w": "tone",
+"k": "tone",
+"t0": 0.12,
+"t1": 0.41
+},
+{
+"w": "of",
+"k": "of",
+"t0": 0.41,
+"t1": 0.5
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.5,
+"t1": 0.56
+},
+{
+"w": "moment",
+"k": "moment",
+"t0": 0.56,
+"t1": 1.12
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.35,
+"t1": 1.42
+},
+{
+"w": "bubble",
+"k": "bubble",
+"t0": 1.42,
+"t1": 1.87
+},
+{
+"w": "on",
+"k": "on",
+"t0": 1.87,
+"t1": 2.02
+},
+{
+"w": "the",
+"k": "the",
+"t0": 2.02,
+"t1": 2.08
+},
+{
+"w": "water",
+"k": "water",
+"t0": 2.08,
+"t1": 2.61
+}
+]
+}

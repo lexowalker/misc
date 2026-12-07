@@ -1,0 +1,104 @@
+{
+"text": "\u201cI dine, I play a game of backgammon, I converse, and am merry with my friends\u201d.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 5.32,
+"words": [
+{
+"w": "I",
+"k": "i",
+"t0": 0.06,
+"t1": 0.18
+},
+{
+"w": "dine",
+"k": "dine",
+"t0": 0.18,
+"t1": 0.78
+},
+{
+"w": "I",
+"k": "i",
+"t0": 1.01,
+"t1": 1.12
+},
+{
+"w": "play",
+"k": "play",
+"t0": 1.12,
+"t1": 1.37
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.37,
+"t1": 1.42
+},
+{
+"w": "game",
+"k": "game",
+"t0": 1.42,
+"t1": 1.65
+},
+{
+"w": "of",
+"k": "of",
+"t0": 1.65,
+"t1": 1.74
+},
+{
+"w": "backgammon",
+"k": "backgammon",
+"t0": 1.74,
+"t1": 2.46
+},
+{
+"w": "I",
+"k": "i",
+"t0": 2.69,
+"t1": 2.79
+},
+{
+"w": "converse",
+"k": "converse",
+"t0": 2.79,
+"t1": 3.64
+},
+{
+"w": "and",
+"k": "and",
+"t0": 3.64,
+"t1": 3.79
+},
+{
+"w": "am",
+"k": "am",
+"t0": 3.79,
+"t1": 3.97
+},
+{
+"w": "merry",
+"k": "merry",
+"t0": 3.97,
+"t1": 4.3
+},
+{
+"w": "with",
+"k": "with",
+"t0": 4.3,
+"t1": 4.47
+},
+{
+"w": "my",
+"k": "my",
+"t0": 4.47,
+"t1": 4.61
+},
+{
+"w": "friends",
+"k": "friends",
+"t0": 4.61,
+"t1": 5.32
+}
+]
+}

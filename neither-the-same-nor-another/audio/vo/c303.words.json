@@ -1,0 +1,38 @@
+{
+"text": "He reached for an image.",
+"method": "aligned (median 0.29s from estimate)",
+"unit": "u3",
+"duration": 1.5,
+"words": [
+{
+"w": "He",
+"k": "he",
+"t0": 0.04,
+"t1": 0.16
+},
+{
+"w": "reached",
+"k": "reached",
+"t0": 0.16,
+"t1": 0.53
+},
+{
+"w": "for",
+"k": "for",
+"t0": 0.53,
+"t1": 0.7
+},
+{
+"w": "an",
+"k": "an",
+"t0": 0.7,
+"t1": 0.79
+},
+{
+"w": "image",
+"k": "image",
+"t0": 0.79,
+"t1": 1.3
+}
+]
+}

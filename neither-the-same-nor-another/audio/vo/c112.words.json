@@ -1,0 +1,68 @@
+{
+"text": "And it seems to be occurring to someone. To you.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 3.15,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.05,
+"t1": 0.16
+},
+{
+"w": "it",
+"k": "it",
+"t0": 0.16,
+"t1": 0.24
+},
+{
+"w": "seems",
+"k": "seems",
+"t0": 0.24,
+"t1": 0.61
+},
+{
+"w": "to",
+"k": "to",
+"t0": 0.61,
+"t1": 0.69
+},
+{
+"w": "be",
+"k": "be",
+"t0": 0.69,
+"t1": 0.82
+},
+{
+"w": "occurring",
+"k": "occurring",
+"t0": 0.82,
+"t1": 1.22
+},
+{
+"w": "to",
+"k": "to",
+"t0": 1.22,
+"t1": 1.34
+},
+{
+"w": "someone",
+"k": "someone",
+"t0": 1.34,
+"t1": 2.01
+},
+{
+"w": "To",
+"k": "to",
+"t0": 2.38,
+"t1": 2.5
+},
+{
+"w": "you",
+"k": "you",
+"t0": 2.5,
+"t1": 2.98
+}
+]
+}

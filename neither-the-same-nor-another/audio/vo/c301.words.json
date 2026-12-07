@@ -1,0 +1,68 @@
+{
+"text": "If you find more, Hume allowed, you may be right.",
+"method": "aligned (median 0.29s from estimate)",
+"unit": "u3",
+"duration": 3.44,
+"words": [
+{
+"w": "If",
+"k": "if",
+"t0": 0.0,
+"t1": 0.15
+},
+{
+"w": "you",
+"k": "you",
+"t0": 0.15,
+"t1": 0.28
+},
+{
+"w": "find",
+"k": "find",
+"t0": 0.28,
+"t1": 0.61
+},
+{
+"w": "more",
+"k": "more",
+"t0": 0.61,
+"t1": 1.25
+},
+{
+"w": "Hume",
+"k": "hume",
+"t0": 1.25,
+"t1": 1.55
+},
+{
+"w": "allowed",
+"k": "allowed",
+"t0": 1.55,
+"t1": 2.32
+},
+{
+"w": "you",
+"k": "you",
+"t0": 2.32,
+"t1": 2.47
+},
+{
+"w": "may",
+"k": "may",
+"t0": 2.47,
+"t1": 2.65
+},
+{
+"w": "be",
+"k": "be",
+"t0": 2.65,
+"t1": 2.77
+},
+{
+"w": "right",
+"k": "right",
+"t0": 2.77,
+"t1": 3.29
+}
+]
+}

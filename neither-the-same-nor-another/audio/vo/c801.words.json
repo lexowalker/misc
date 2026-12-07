@@ -1,0 +1,56 @@
+{
+"text": "And if you look, and find no owner?",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 2.42,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.0,
+"t1": 0.18
+},
+{
+"w": "if",
+"k": "if",
+"t0": 0.18,
+"t1": 0.29
+},
+{
+"w": "you",
+"k": "you",
+"t0": 0.29,
+"t1": 0.49
+},
+{
+"w": "look",
+"k": "look",
+"t0": 0.49,
+"t1": 1.16
+},
+{
+"w": "and",
+"k": "and",
+"t0": 1.16,
+"t1": 1.28
+},
+{
+"w": "find",
+"k": "find",
+"t0": 1.28,
+"t1": 1.6
+},
+{
+"w": "no",
+"k": "no",
+"t0": 1.6,
+"t1": 1.82
+},
+{
+"w": "owner",
+"k": "owner",
+"t0": 1.82,
+"t1": 2.19
+}
+]
+}

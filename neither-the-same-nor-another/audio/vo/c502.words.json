@@ -1,0 +1,50 @@
+{
+"text": "The body, and the world it meets.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 2.26,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.04,
+"t1": 0.12
+},
+{
+"w": "body",
+"k": "body",
+"t0": 0.12,
+"t1": 0.67
+},
+{
+"w": "and",
+"k": "and",
+"t0": 0.67,
+"t1": 0.91
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.91,
+"t1": 0.97
+},
+{
+"w": "world",
+"k": "world",
+"t0": 0.97,
+"t1": 1.37
+},
+{
+"w": "it",
+"k": "it",
+"t0": 1.37,
+"t1": 1.48
+},
+{
+"w": "meets",
+"k": "meets",
+"t0": 1.48,
+"t1": 2.08
+}
+]
+}

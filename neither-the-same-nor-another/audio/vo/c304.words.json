@@ -1,0 +1,122 @@
+{
+"text": "\u201cThe mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away\u201d.",
+"method": "aligned (median 0.29s from estimate)",
+"unit": "u3",
+"duration": 8.26,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.04,
+"t1": 0.11
+},
+{
+"w": "mind",
+"k": "mind",
+"t0": 0.11,
+"t1": 0.6
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.6,
+"t1": 0.77
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.77,
+"t1": 0.81
+},
+{
+"w": "kind",
+"k": "kind",
+"t0": 0.81,
+"t1": 1.09
+},
+{
+"w": "of",
+"k": "of",
+"t0": 1.09,
+"t1": 1.17
+},
+{
+"w": "theatre",
+"k": "theatre",
+"t0": 1.17,
+"t1": 1.85
+},
+{
+"w": "where",
+"k": "where",
+"t0": 2.08,
+"t1": 2.23
+},
+{
+"w": "several",
+"k": "several",
+"t0": 2.23,
+"t1": 2.66
+},
+{
+"w": "perceptions",
+"k": "perceptions",
+"t0": 2.66,
+"t1": 3.3
+},
+{
+"w": "successively",
+"k": "successively",
+"t0": 3.3,
+"t1": 4.07
+},
+{
+"w": "make",
+"k": "make",
+"t0": 4.07,
+"t1": 4.34
+},
+{
+"w": "their",
+"k": "their",
+"t0": 4.34,
+"t1": 4.52
+},
+{
+"w": "appearance",
+"k": "appearance",
+"t0": 4.52,
+"t1": 5.17
+},
+{
+"w": "pass",
+"k": "pass",
+"t0": 5.49,
+"t1": 6.29
+},
+{
+"w": "re",
+"k": "re",
+"t0": 6.29,
+"t1": 6.44
+},
+{
+"w": "pass",
+"k": "pass",
+"t0": 6.44,
+"t1": 7.01
+},
+{
+"w": "glide",
+"k": "glide",
+"t0": 7.3,
+"t1": 7.6
+},
+{
+"w": "away",
+"k": "away",
+"t0": 7.6,
+"t1": 8.07
+}
+]
+}

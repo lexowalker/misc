@@ -1,0 +1,62 @@
+{
+"text": "The tone of each moment: pleasant, painful, or neither.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.08,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.02,
+"t1": 0.12
+},
+{
+"w": "tone",
+"k": "tone",
+"t0": 0.12,
+"t1": 0.59
+},
+{
+"w": "of",
+"k": "of",
+"t0": 0.59,
+"t1": 0.68
+},
+{
+"w": "each",
+"k": "each",
+"t0": 0.68,
+"t1": 0.87
+},
+{
+"w": "moment",
+"k": "moment",
+"t0": 0.87,
+"t1": 1.45
+},
+{
+"w": "pleasant",
+"k": "pleasant",
+"t0": 1.78,
+"t1": 2.32
+},
+{
+"w": "painful",
+"k": "painful",
+"t0": 2.55,
+"t1": 3.25
+},
+{
+"w": "or",
+"k": "or",
+"t0": 3.25,
+"t1": 3.4
+},
+{
+"w": "neither",
+"k": "neither",
+"t0": 3.4,
+"t1": 3.9
+}
+]
+}

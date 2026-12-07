@@ -1,0 +1,98 @@
+{
+"text": "The effort of defending a self. The effort of staying the same tomorrow as yesterday.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 5.64,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.05,
+"t1": 0.23
+},
+{
+"w": "effort",
+"k": "effort",
+"t0": 0.23,
+"t1": 0.67
+},
+{
+"w": "of",
+"k": "of",
+"t0": 0.67,
+"t1": 0.76
+},
+{
+"w": "defending",
+"k": "defending",
+"t0": 0.76,
+"t1": 1.36
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.36,
+"t1": 1.4
+},
+{
+"w": "self",
+"k": "self",
+"t0": 1.4,
+"t1": 2.0
+},
+{
+"w": "The",
+"k": "the",
+"t0": 2.42,
+"t1": 2.56
+},
+{
+"w": "effort",
+"k": "effort",
+"t0": 2.56,
+"t1": 2.98
+},
+{
+"w": "of",
+"k": "of",
+"t0": 2.98,
+"t1": 3.05
+},
+{
+"w": "staying",
+"k": "staying",
+"t0": 3.05,
+"t1": 3.5
+},
+{
+"w": "the",
+"k": "the",
+"t0": 3.5,
+"t1": 3.56
+},
+{
+"w": "same",
+"k": "same",
+"t0": 3.56,
+"t1": 3.89
+},
+{
+"w": "tomorrow",
+"k": "tomorrow",
+"t0": 3.89,
+"t1": 4.62
+},
+{
+"w": "as",
+"k": "as",
+"t0": 4.62,
+"t1": 4.79
+},
+{
+"w": "yesterday",
+"k": "yesterday",
+"t0": 4.79,
+"t1": 5.46
+}
+]
+}

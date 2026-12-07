@@ -269,7 +269,9 @@ def _camera(t, c):
     tgt_f = mix(FIG_TGT, END_TGT, ke)
     yaw_f = -0.025 + 0.05 * float(np.clip((t - c['f_in']) / max(c['b_gone'] - c['f_in'], 1.0), 0.0, 1.0))
     pos_f = orbit(tgt_f, mix(FIG_DIST, END_DIST, ke), yaw_f, FIG_PITCH)
-    kc = float(smoother((t - c['l_rel']) / max(4.5, c['f_formed'] - c['l_rel'])))
+    # between the two the camera comes down to sit with them: a long ease, begun before the walls let go
+    c0 = c['l_rel'] - 1.0
+    kc = float(smoother((t - c0) / (max(c['l_rel'] + 5.5, c['f_formed'] + 0.8) - c0)))
     pos = mix(pos_l, pos_f, kc)
     tgt = mix(tgt_l, tgt_f, kc)
     focus = float(np.linalg.norm(pos - mix(np.zeros(3), tgt_f, kc)))
@@ -315,7 +317,7 @@ def _labyrinth(fr, cam, t, c):
         ek = np.exp(-age[on] / WAKE_TAU) * ramp(age[on], 0.0, 0.25) * _pace(td[on], m0, m1) * C['wake_tw'][on]
         ek *= (m1 - m0) / 17.0            # the same light per length of path whatever the timing
         fr.points(cam, Pk, mix(Pal.gold, Pal.bone, 0.55), energy=1.1 * ek * sg, px=0.6)
-    motion.draw_seeker(fr, cam, lambda tt: _on_path(_walked(tt, m0, m1, v)), t, common.SEEK_COL, energy=95.0,
+    motion.draw_seeker(fr, cam, lambda tt: _on_path(_walked(tt, m0, m1, v)), t, common.SEEK_COL, energy=110.0,
                        px=3.0, gain=sg)
 
 

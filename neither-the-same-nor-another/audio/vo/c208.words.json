@@ -1,0 +1,50 @@
+{
+"text": "Look for the one who is looking.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 1.98,
+"words": [
+{
+"w": "Look",
+"k": "look",
+"t0": 0.06,
+"t1": 0.31
+},
+{
+"w": "for",
+"k": "for",
+"t0": 0.31,
+"t1": 0.45
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.45,
+"t1": 0.53
+},
+{
+"w": "one",
+"k": "one",
+"t0": 0.53,
+"t1": 0.97
+},
+{
+"w": "who",
+"k": "who",
+"t0": 0.97,
+"t1": 1.16
+},
+{
+"w": "is",
+"k": "is",
+"t0": 1.16,
+"t1": 1.27
+},
+{
+"w": "looking",
+"k": "looking",
+"t0": 1.27,
+"t1": 1.81
+}
+]
+}

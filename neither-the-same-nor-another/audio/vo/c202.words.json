@@ -1,0 +1,68 @@
+{
+"text": "Every real idea, he held, must come from some experience.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 4.42,
+"words": [
+{
+"w": "Every",
+"k": "every",
+"t0": 0.07,
+"t1": 0.38
+},
+{
+"w": "real",
+"k": "real",
+"t0": 0.38,
+"t1": 0.85
+},
+{
+"w": "idea",
+"k": "idea",
+"t0": 0.85,
+"t1": 1.4
+},
+{
+"w": "he",
+"k": "he",
+"t0": 1.4,
+"t1": 1.52
+},
+{
+"w": "held",
+"k": "held",
+"t0": 1.52,
+"t1": 2.16
+},
+{
+"w": "must",
+"k": "must",
+"t0": 2.16,
+"t1": 2.56
+},
+{
+"w": "come",
+"k": "come",
+"t0": 2.56,
+"t1": 2.82
+},
+{
+"w": "from",
+"k": "from",
+"t0": 2.82,
+"t1": 2.99
+},
+{
+"w": "some",
+"k": "some",
+"t0": 2.99,
+"t1": 3.34
+},
+{
+"w": "experience",
+"k": "experience",
+"t0": 3.34,
+"t1": 4.24
+}
+]
+}

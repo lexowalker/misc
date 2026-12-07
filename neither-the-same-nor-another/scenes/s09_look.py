@@ -26,8 +26,10 @@ Cues (scene-local defaults in brackets):
   lo.title [41.5]      the title fades in
   lo.credits [48]      the credits replace the title
   lo.end [58]          the credits have gone (never later than 3.6 s before T)
-Everything that happens inside the silence (the loosening, the circle, the
-dimming of the mote) is placed by fractions of lo.silence .. lo.silence_end.
+A cue the timeline does not give keeps its default distance from the cue
+before it. Everything that happens inside the silence (the loosening, the
+circle, the dimming of the mote) is placed by fractions of lo.silence ..
+lo.silence_end.
 """
 import math
 import numpy as np
@@ -97,6 +99,10 @@ ORBIT_TH0 = math.radians(205.0)      # where it waits: left of the I and a littl
 ORBIT_TURNS = 1.04
 SIDE = I_C + ORBIT_R * np.array([math.cos(ORBIT_TH0), ORBIT_TILT[0] * math.sin(ORBIT_TH0),
                                  -ORBIT_TILT[1] * math.sin(ORBIT_TH0)])
+
+# the cues, in order, each with its default distance (seconds) from the one before
+CUES = (('once', 1.5), ('answer', 2.5), ('sound', 3.0), ('sensation', 4.0), ('thought', 4.0), ('I', 2.0),
+        ('whom', 3.5), ('silence', 2.5), ('silence_end', 17.0), ('title', 1.5), ('credits', 6.5), ('end', 10.0))
 
 _C = {}
 
@@ -186,11 +192,10 @@ def _init():
 # cues and camera
 # --------------------------------------------------------------------------
 def _cues(ctx, T):
-    q = ctx.cue
-    c = dict(once=q('lo.once', 1.5), answer=q('lo.answer', 4.0), sound=q('lo.sound', 7.0),
-             sensation=q('lo.sensation', 11.0), thought=q('lo.thought', 15.0), I=q('lo.I', 17.0),
-             whom=q('lo.whom', 20.5), silence=q('lo.silence', 23.0), silence_end=q('lo.silence_end', 40.0),
-             title=q('lo.title', 41.5), credits=q('lo.credits', 48.0), end=q('lo.end', 58.0))
+    c = {}
+    at = 0.0
+    for name, gap in CUES:
+        at = c[name] = ctx.cue('lo.' + name, at + gap)
     # each thing pointed to has its moment, and has passed before the next is well begun
     a = c['sound'] - 0.1
     c['snd'] = (a, max(a + 1.8, min(a + 4.6, c['sensation'] + 1.2)))
@@ -239,11 +244,11 @@ def _sound(fr, cam, C, u):
         rr = r + nz[:, 0] * (0.004 + 0.013 * w)
         ang = C['ring_ang'][j]
         P = SOUND_AT + np.stack([rr * np.cos(ang), rr * np.sin(ang), nz[:, 1] * 0.01], 1)
-        e = 0.66 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.07)) * (0.88 ** j)
+        e = 0.66 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.09)) * (0.88 ** j)
         fr.points(cam, P, SOUND_COL, energy=e * C['ring_tw'][j], px=0.6)
         # the point it comes from, struck each time a ring leaves
         fr.points(cam, SOUND_AT + C['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
-                  energy=1.9 * float(ramp(w, 0.0, 0.05)) * math.exp(-w / 0.09), px=0.6)
+                  energy=2.0 * float(ramp(w, 0.0, 0.08)) * math.exp(-w / 0.10), px=0.6)
 
 
 def _bloom(fr, cam, C, t, u):
@@ -382,12 +387,13 @@ def render(fr, t, T, ctx):
     n = len(CREDITS)
     k1 = c['k1']
     fade = min(1.4, 0.3 * (k1 - t1))
-    y = CREDIT_Y - ((n - 1) * CREDIT_GAP + CREDIT_HEAD_GAP) / 2.0
+    head_gap = CREDIT_HEAD_GAP if 0 < CREDITS_HEADING < n else 0.0
+    y = CREDIT_Y - ((n - 1) * CREDIT_GAP + head_gap) / 2.0
     for i, s in enumerate(CREDITS):
         head = i < CREDITS_HEADING
         ti = t1 - 0.3 + min(0.45, 0.12 * (k1 - t1)) * i
         ui.label(fr, t, s, 960.0, y, ti, k1, size=size, tracking=trk, fade=fade, dim=0.6,
                  color=ui.LABEL_COL if head else CREDIT_COL)
-        y += CREDIT_GAP + (CREDIT_HEAD_GAP if i == CREDITS_HEADING - 1 else 0.0)
+        y += CREDIT_GAP + (head_gap if i == CREDITS_HEADING - 1 else 0.0)
 
     return dict(dust=0.4 + 0.6 * float(ramp(t, c['rel'], c['gone'])))

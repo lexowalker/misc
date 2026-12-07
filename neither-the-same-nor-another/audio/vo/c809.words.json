@@ -1,0 +1,152 @@
+{
+"text": "Hume claimed no such release. His doubts about reason itself had left him low, and what rescued him was not more reasoning, but dinner.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 8.9,
+"words": [
+{
+"w": "Hume",
+"k": "hume",
+"t0": 0.04,
+"t1": 0.51
+},
+{
+"w": "claimed",
+"k": "claimed",
+"t0": 0.51,
+"t1": 0.87
+},
+{
+"w": "no",
+"k": "no",
+"t0": 0.87,
+"t1": 1.14
+},
+{
+"w": "such",
+"k": "such",
+"t0": 1.14,
+"t1": 1.48
+},
+{
+"w": "release",
+"k": "release",
+"t0": 1.48,
+"t1": 2.02
+},
+{
+"w": "His",
+"k": "his",
+"t0": 2.46,
+"t1": 2.68
+},
+{
+"w": "doubts",
+"k": "doubts",
+"t0": 2.68,
+"t1": 3.07
+},
+{
+"w": "about",
+"k": "about",
+"t0": 3.07,
+"t1": 3.29
+},
+{
+"w": "reason",
+"k": "reason",
+"t0": 3.29,
+"t1": 3.76
+},
+{
+"w": "itself",
+"k": "itself",
+"t0": 3.76,
+"t1": 4.35
+},
+{
+"w": "had",
+"k": "had",
+"t0": 4.35,
+"t1": 4.48
+},
+{
+"w": "left",
+"k": "left",
+"t0": 4.48,
+"t1": 4.73
+},
+{
+"w": "him",
+"k": "him",
+"t0": 4.73,
+"t1": 4.87
+},
+{
+"w": "low",
+"k": "low",
+"t0": 4.87,
+"t1": 5.33
+},
+{
+"w": "and",
+"k": "and",
+"t0": 5.6,
+"t1": 5.73
+},
+{
+"w": "what",
+"k": "what",
+"t0": 5.73,
+"t1": 5.96
+},
+{
+"w": "rescued",
+"k": "rescued",
+"t0": 5.96,
+"t1": 6.35
+},
+{
+"w": "him",
+"k": "him",
+"t0": 6.35,
+"t1": 6.63
+},
+{
+"w": "was",
+"k": "was",
+"t0": 6.63,
+"t1": 6.77
+},
+{
+"w": "not",
+"k": "not",
+"t0": 6.77,
+"t1": 6.95
+},
+{
+"w": "more",
+"k": "more",
+"t0": 6.95,
+"t1": 7.23
+},
+{
+"w": "reasoning",
+"k": "reasoning",
+"t0": 7.23,
+"t1": 7.84
+},
+{
+"w": "but",
+"k": "but",
+"t0": 8.07,
+"t1": 8.3
+},
+{
+"w": "dinner",
+"k": "dinner",
+"t0": 8.3,
+"t1": 8.66
+}
+]
+}

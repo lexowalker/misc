@@ -1,0 +1,32 @@
+{
+"text": "A burning that continues.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 1.93,
+"words": [
+{
+"w": "A",
+"k": "a",
+"t0": 0.04,
+"t1": 0.1
+},
+{
+"w": "burning",
+"k": "burning",
+"t0": 0.1,
+"t1": 0.75
+},
+{
+"w": "that",
+"k": "that",
+"t0": 0.75,
+"t1": 0.91
+},
+{
+"w": "continues",
+"k": "continues",
+"t0": 0.91,
+"t1": 1.79
+}
+]
+}

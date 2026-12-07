@@ -1,0 +1,158 @@
+{
+"text": "When the man had left, the Buddha explained. To say yes would have gone against what he knew: of all things, not one is self.",
+"method": "aligned (median 0.36s from estimate)",
+"unit": "u7",
+"duration": 8.8,
+"words": [
+{
+"w": "When",
+"k": "when",
+"t0": 0.07,
+"t1": 0.21
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.21,
+"t1": 0.28
+},
+{
+"w": "man",
+"k": "man",
+"t0": 0.28,
+"t1": 0.5
+},
+{
+"w": "had",
+"k": "had",
+"t0": 0.5,
+"t1": 0.65
+},
+{
+"w": "left",
+"k": "left",
+"t0": 0.65,
+"t1": 1.26
+},
+{
+"w": "the",
+"k": "the",
+"t0": 1.26,
+"t1": 1.41
+},
+{
+"w": "Buddha",
+"k": "buddha",
+"t0": 1.41,
+"t1": 1.68
+},
+{
+"w": "explained",
+"k": "explained",
+"t0": 1.68,
+"t1": 2.46
+},
+{
+"w": "To",
+"k": "to",
+"t0": 2.94,
+"t1": 3.05
+},
+{
+"w": "say",
+"k": "say",
+"t0": 3.05,
+"t1": 3.27
+},
+{
+"w": "yes",
+"k": "yes",
+"t0": 3.27,
+"t1": 3.92
+},
+{
+"w": "would",
+"k": "would",
+"t0": 3.92,
+"t1": 4.11
+},
+{
+"w": "have",
+"k": "have",
+"t0": 4.11,
+"t1": 4.2
+},
+{
+"w": "gone",
+"k": "gone",
+"t0": 4.2,
+"t1": 4.4
+},
+{
+"w": "against",
+"k": "against",
+"t0": 4.4,
+"t1": 4.77
+},
+{
+"w": "what",
+"k": "what",
+"t0": 4.77,
+"t1": 4.95
+},
+{
+"w": "he",
+"k": "he",
+"t0": 4.95,
+"t1": 5.06
+},
+{
+"w": "knew",
+"k": "knew",
+"t0": 5.06,
+"t1": 5.6
+},
+{
+"w": "of",
+"k": "of",
+"t0": 5.99,
+"t1": 6.13
+},
+{
+"w": "all",
+"k": "all",
+"t0": 6.13,
+"t1": 6.45
+},
+{
+"w": "things",
+"k": "things",
+"t0": 6.45,
+"t1": 7.07
+},
+{
+"w": "not",
+"k": "not",
+"t0": 7.19,
+"t1": 7.52
+},
+{
+"w": "one",
+"k": "one",
+"t0": 7.52,
+"t1": 8.04
+},
+{
+"w": "is",
+"k": "is",
+"t0": 8.04,
+"t1": 8.21
+},
+{
+"w": "self",
+"k": "self",
+"t0": 8.21,
+"t1": 8.77
+}
+]
+}

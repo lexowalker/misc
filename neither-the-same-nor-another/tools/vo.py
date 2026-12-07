@@ -409,6 +409,13 @@ def main(argv):
         print(json.dumps(rep))
         for cid, d in out:
             print('  %-6s %6.2fs' % (cid, d))
+    elif cmd == 'units':
+        # cut every chosen take (audio/takes/chosen.json) into its clips
+        tk = os.path.join(ROOT, 'audio', 'takes')
+        chosen = json.load(open(os.path.join(tk, 'chosen.json')))
+        for uid in sorted(chosen):
+            rep, out = split_unit(os.path.join(tk, chosen[uid]), uid)
+            print('%s  %s  %d clips  %.1f s  %s' % (uid, chosen[uid], len(out), rep['duration'], rep['method']))
     else:
         print(__doc__)
 

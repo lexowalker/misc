@@ -1,0 +1,74 @@
+{
+"text": "To a self, somewhere behind the eyes, that receives it all.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 3.78,
+"words": [
+{
+"w": "To",
+"k": "to",
+"t0": 0.02,
+"t1": 0.2
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.2,
+"t1": 0.23
+},
+{
+"w": "self",
+"k": "self",
+"t0": 0.23,
+"t1": 0.97
+},
+{
+"w": "somewhere",
+"k": "somewhere",
+"t0": 0.97,
+"t1": 1.44
+},
+{
+"w": "behind",
+"k": "behind",
+"t0": 1.44,
+"t1": 1.79
+},
+{
+"w": "the",
+"k": "the",
+"t0": 1.79,
+"t1": 1.92
+},
+{
+"w": "eyes",
+"k": "eyes",
+"t0": 1.92,
+"t1": 2.41
+},
+{
+"w": "that",
+"k": "that",
+"t0": 2.41,
+"t1": 2.59
+},
+{
+"w": "receives",
+"k": "receives",
+"t0": 2.59,
+"t1": 3.1
+},
+{
+"w": "it",
+"k": "it",
+"t0": 3.1,
+"t1": 3.24
+},
+{
+"w": "all",
+"k": "all",
+"t0": 3.24,
+"t1": 3.6
+}
+]
+}

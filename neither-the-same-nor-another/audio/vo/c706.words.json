@@ -1,0 +1,86 @@
+{
+"text": "A wandering ascetic, Vacchagotta, once asked the Buddha outright: Is there a self?",
+"method": "aligned (median 0.36s from estimate)",
+"unit": "u7",
+"duration": 5.84,
+"words": [
+{
+"w": "A",
+"k": "a",
+"t0": 0.05,
+"t1": 0.09
+},
+{
+"w": "wandering",
+"k": "wandering",
+"t0": 0.09,
+"t1": 0.58
+},
+{
+"w": "ascetic",
+"k": "ascetic",
+"t0": 0.58,
+"t1": 1.46
+},
+{
+"w": "Vacchagotta",
+"k": "vacchagotta",
+"t0": 1.46,
+"t1": 2.16
+},
+{
+"w": "once",
+"k": "once",
+"t0": 2.47,
+"t1": 2.75
+},
+{
+"w": "asked",
+"k": "asked",
+"t0": 2.75,
+"t1": 3.04
+},
+{
+"w": "the",
+"k": "the",
+"t0": 3.04,
+"t1": 3.13
+},
+{
+"w": "Buddha",
+"k": "buddha",
+"t0": 3.13,
+"t1": 3.5
+},
+{
+"w": "outright",
+"k": "outright",
+"t0": 3.5,
+"t1": 4.15
+},
+{
+"w": "Is",
+"k": "is",
+"t0": 4.62,
+"t1": 4.82
+},
+{
+"w": "there",
+"k": "there",
+"t0": 4.82,
+"t1": 5.01
+},
+{
+"w": "a",
+"k": "a",
+"t0": 5.01,
+"t1": 5.04
+},
+{
+"w": "self",
+"k": "self",
+"t0": 5.04,
+"t1": 5.66
+}
+]
+}

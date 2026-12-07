@@ -1,0 +1,92 @@
+{
+"text": "King Milinda asks whether a person, once born, stays the same, or becomes another.",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 5.5,
+"words": [
+{
+"w": "King",
+"k": "king",
+"t0": 0.06,
+"t1": 0.25
+},
+{
+"w": "Milinda",
+"k": "milinda",
+"t0": 0.25,
+"t1": 0.74
+},
+{
+"w": "asks",
+"k": "asks",
+"t0": 0.74,
+"t1": 1.14
+},
+{
+"w": "whether",
+"k": "whether",
+"t0": 1.14,
+"t1": 1.45
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.45,
+"t1": 1.48
+},
+{
+"w": "person",
+"k": "person",
+"t0": 1.48,
+"t1": 2.22
+},
+{
+"w": "once",
+"k": "once",
+"t0": 2.22,
+"t1": 2.54
+},
+{
+"w": "born",
+"k": "born",
+"t0": 2.54,
+"t1": 3.01
+},
+{
+"w": "stays",
+"k": "stays",
+"t0": 3.23,
+"t1": 3.59
+},
+{
+"w": "the",
+"k": "the",
+"t0": 3.59,
+"t1": 3.68
+},
+{
+"w": "same",
+"k": "same",
+"t0": 3.68,
+"t1": 4.35
+},
+{
+"w": "or",
+"k": "or",
+"t0": 4.35,
+"t1": 4.44
+},
+{
+"w": "becomes",
+"k": "becomes",
+"t0": 4.44,
+"t1": 4.83
+},
+{
+"w": "another",
+"k": "another",
+"t0": 4.83,
+"t1": 5.24
+}
+]
+}

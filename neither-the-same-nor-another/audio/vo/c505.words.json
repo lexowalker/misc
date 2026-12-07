@@ -1,0 +1,62 @@
+{
+"text": "Intentions, leaning toward one thing and away from another.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.12,
+"words": [
+{
+"w": "Intentions",
+"k": "intentions",
+"t0": 0.04,
+"t1": 0.92
+},
+{
+"w": "leaning",
+"k": "leaning",
+"t0": 1.27,
+"t1": 1.6
+},
+{
+"w": "toward",
+"k": "toward",
+"t0": 1.6,
+"t1": 1.95
+},
+{
+"w": "one",
+"k": "one",
+"t0": 1.95,
+"t1": 2.22
+},
+{
+"w": "thing",
+"k": "thing",
+"t0": 2.22,
+"t1": 2.74
+},
+{
+"w": "and",
+"k": "and",
+"t0": 2.74,
+"t1": 2.85
+},
+{
+"w": "away",
+"k": "away",
+"t0": 2.85,
+"t1": 3.24
+},
+{
+"w": "from",
+"k": "from",
+"t0": 3.24,
+"t1": 3.46
+},
+{
+"w": "another",
+"k": "another",
+"t0": 3.46,
+"t1": 3.88
+}
+]
+}

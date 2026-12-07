@@ -1,0 +1,122 @@
+{
+"text": "The king protests. Then who keeps your vows? And if a man killed you, would there be no murder?",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 5.74,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.03,
+"t1": 0.11
+},
+{
+"w": "king",
+"k": "king",
+"t0": 0.11,
+"t1": 0.41
+},
+{
+"w": "protests",
+"k": "protests",
+"t0": 0.41,
+"t1": 1.17
+},
+{
+"w": "Then",
+"k": "then",
+"t0": 1.43,
+"t1": 1.58
+},
+{
+"w": "who",
+"k": "who",
+"t0": 1.58,
+"t1": 1.78
+},
+{
+"w": "keeps",
+"k": "keeps",
+"t0": 1.78,
+"t1": 2.07
+},
+{
+"w": "your",
+"k": "your",
+"t0": 2.07,
+"t1": 2.22
+},
+{
+"w": "vows",
+"k": "vows",
+"t0": 2.22,
+"t1": 2.9
+},
+{
+"w": "And",
+"k": "and",
+"t0": 3.15,
+"t1": 3.28
+},
+{
+"w": "if",
+"k": "if",
+"t0": 3.28,
+"t1": 3.37
+},
+{
+"w": "a",
+"k": "a",
+"t0": 3.37,
+"t1": 3.42
+},
+{
+"w": "man",
+"k": "man",
+"t0": 3.42,
+"t1": 3.68
+},
+{
+"w": "killed",
+"k": "killed",
+"t0": 3.68,
+"t1": 4.04
+},
+{
+"w": "you",
+"k": "you",
+"t0": 4.04,
+"t1": 4.42
+},
+{
+"w": "would",
+"k": "would",
+"t0": 4.42,
+"t1": 4.58
+},
+{
+"w": "there",
+"k": "there",
+"t0": 4.58,
+"t1": 4.71
+},
+{
+"w": "be",
+"k": "be",
+"t0": 4.71,
+"t1": 4.84
+},
+{
+"w": "no",
+"k": "no",
+"t0": 4.84,
+"t1": 5.01
+},
+{
+"w": "murder",
+"k": "murder",
+"t0": 5.01,
+"t1": 5.57
+}
+]
+}

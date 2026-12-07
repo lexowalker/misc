@@ -1,0 +1,170 @@
+{
+"text": "\u201cI find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.\u201d",
+"method": "aligned (median 0.36s from estimate)",
+"unit": "u7",
+"duration": 9.46,
+"words": [
+{
+"w": "I",
+"k": "i",
+"t0": 0.06,
+"t1": 0.14
+},
+{
+"w": "find",
+"k": "find",
+"t0": 0.14,
+"t1": 0.43
+},
+{
+"w": "myself",
+"k": "myself",
+"t0": 0.43,
+"t1": 0.84
+},
+{
+"w": "involved",
+"k": "involved",
+"t0": 0.84,
+"t1": 1.37
+},
+{
+"w": "in",
+"k": "in",
+"t0": 1.37,
+"t1": 1.48
+},
+{
+"w": "such",
+"k": "such",
+"t0": 1.48,
+"t1": 1.92
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.92,
+"t1": 1.95
+},
+{
+"w": "labyrinth",
+"k": "labyrinth",
+"t0": 1.95,
+"t1": 2.77
+},
+{
+"w": "that",
+"k": "that",
+"t0": 2.92,
+"t1": 3.35
+},
+{
+"w": "I",
+"k": "i",
+"t0": 3.35,
+"t1": 3.43
+},
+{
+"w": "must",
+"k": "must",
+"t0": 3.43,
+"t1": 3.66
+},
+{
+"w": "confess",
+"k": "confess",
+"t0": 3.66,
+"t1": 4.27
+},
+{
+"w": "I",
+"k": "i",
+"t0": 4.64,
+"t1": 4.72
+},
+{
+"w": "neither",
+"k": "neither",
+"t0": 4.72,
+"t1": 5.01
+},
+{
+"w": "know",
+"k": "know",
+"t0": 5.01,
+"t1": 5.24
+},
+{
+"w": "how",
+"k": "how",
+"t0": 5.24,
+"t1": 5.51
+},
+{
+"w": "to",
+"k": "to",
+"t0": 5.51,
+"t1": 5.63
+},
+{
+"w": "correct",
+"k": "correct",
+"t0": 5.63,
+"t1": 6.13
+},
+{
+"w": "my",
+"k": "my",
+"t0": 6.13,
+"t1": 6.26
+},
+{
+"w": "former",
+"k": "former",
+"t0": 6.26,
+"t1": 6.64
+},
+{
+"w": "opinions",
+"k": "opinions",
+"t0": 6.64,
+"t1": 7.36
+},
+{
+"w": "nor",
+"k": "nor",
+"t0": 7.36,
+"t1": 7.77
+},
+{
+"w": "how",
+"k": "how",
+"t0": 7.77,
+"t1": 7.92
+},
+{
+"w": "to",
+"k": "to",
+"t0": 7.92,
+"t1": 8.12
+},
+{
+"w": "render",
+"k": "render",
+"t0": 8.12,
+"t1": 8.37
+},
+{
+"w": "them",
+"k": "them",
+"t0": 8.37,
+"t1": 8.54
+},
+{
+"w": "consistent",
+"k": "consistent",
+"t0": 8.54,
+"t1": 9.3
+}
+]
+}

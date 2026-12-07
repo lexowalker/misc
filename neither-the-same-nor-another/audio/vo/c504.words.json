@@ -1,0 +1,62 @@
+{
+"text": "Recognition: this is a face, that is a bell.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.1,
+"words": [
+{
+"w": "Recognition",
+"k": "recognition",
+"t0": 0.1,
+"t1": 0.86
+},
+{
+"w": "this",
+"k": "this",
+"t0": 1.25,
+"t1": 1.63
+},
+{
+"w": "is",
+"k": "is",
+"t0": 1.63,
+"t1": 1.8
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.8,
+"t1": 1.84
+},
+{
+"w": "face",
+"k": "face",
+"t0": 1.84,
+"t1": 2.5
+},
+{
+"w": "that",
+"k": "that",
+"t0": 2.77,
+"t1": 3.29
+},
+{
+"w": "is",
+"k": "is",
+"t0": 3.29,
+"t1": 3.4
+},
+{
+"w": "a",
+"k": "a",
+"t0": 3.4,
+"t1": 3.48
+},
+{
+"w": "bell",
+"k": "bell",
+"t0": 3.48,
+"t1": 3.94
+}
+]
+}

@@ -1,0 +1,26 @@
+{
+"text": "Something is happening.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 1.48,
+"words": [
+{
+"w": "Something",
+"k": "something",
+"t0": 0.05,
+"t1": 0.58
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.58,
+"t1": 0.7
+},
+{
+"w": "happening",
+"k": "happening",
+"t0": 0.7,
+"t1": 1.28
+}
+]
+}

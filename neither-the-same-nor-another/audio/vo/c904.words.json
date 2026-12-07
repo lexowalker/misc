@@ -1,0 +1,32 @@
+{
+"text": "Here is a sound.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 1.26,
+"words": [
+{
+"w": "Here",
+"k": "here",
+"t0": 0.04,
+"t1": 0.28
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.28,
+"t1": 0.39
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.39,
+"t1": 0.42
+},
+{
+"w": "sound",
+"k": "sound",
+"t0": 0.42,
+"t1": 1.17
+}
+]
+}

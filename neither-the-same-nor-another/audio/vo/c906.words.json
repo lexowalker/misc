@@ -1,0 +1,44 @@
+{
+"text": "Here is a thought, saying \u201cI\u201d.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 2.34,
+"words": [
+{
+"w": "Here",
+"k": "here",
+"t0": 0.08,
+"t1": 0.26
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.26,
+"t1": 0.35
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.35,
+"t1": 0.39
+},
+{
+"w": "thought",
+"k": "thought",
+"t0": 0.39,
+"t1": 1.11
+},
+{
+"w": "saying",
+"k": "saying",
+"t0": 1.11,
+"t1": 1.7
+},
+{
+"w": "I",
+"k": "i",
+"t0": 1.7,
+"t1": 2.02
+}
+]
+}

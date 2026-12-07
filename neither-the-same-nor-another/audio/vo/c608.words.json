@@ -1,0 +1,38 @@
+{
+"text": "\u201cNeither the same nor another.\u201d",
+"method": "aligned (median 0.22s from estimate)",
+"unit": "u6",
+"duration": 2.07,
+"words": [
+{
+"w": "Neither",
+"k": "neither",
+"t0": 0.04,
+"t1": 0.34
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.34,
+"t1": 0.45
+},
+{
+"w": "same",
+"k": "same",
+"t0": 0.45,
+"t1": 1.03
+},
+{
+"w": "nor",
+"k": "nor",
+"t0": 1.03,
+"t1": 1.43
+},
+{
+"w": "another",
+"k": "another",
+"t0": 1.43,
+"t1": 1.8
+}
+]
+}

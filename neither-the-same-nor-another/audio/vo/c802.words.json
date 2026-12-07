@@ -1,0 +1,44 @@
+{
+"text": "Nothing has been taken from you.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 1.8,
+"words": [
+{
+"w": "Nothing",
+"k": "nothing",
+"t0": 0.07,
+"t1": 0.43
+},
+{
+"w": "has",
+"k": "has",
+"t0": 0.43,
+"t1": 0.59
+},
+{
+"w": "been",
+"k": "been",
+"t0": 0.59,
+"t1": 0.74
+},
+{
+"w": "taken",
+"k": "taken",
+"t0": 0.74,
+"t1": 1.13
+},
+{
+"w": "from",
+"k": "from",
+"t0": 1.13,
+"t1": 1.37
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.37,
+"t1": 1.54
+}
+]
+}

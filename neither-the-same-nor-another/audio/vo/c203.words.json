@@ -1,0 +1,110 @@
+{
+"text": "So he turned his attention around, to catch himself in the act of being himself. He wrote:",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 6.5,
+"words": [
+{
+"w": "So",
+"k": "so",
+"t0": 0.05,
+"t1": 0.34
+},
+{
+"w": "he",
+"k": "he",
+"t0": 0.34,
+"t1": 0.54
+},
+{
+"w": "turned",
+"k": "turned",
+"t0": 0.54,
+"t1": 0.83
+},
+{
+"w": "his",
+"k": "his",
+"t0": 0.83,
+"t1": 0.98
+},
+{
+"w": "attention",
+"k": "attention",
+"t0": 0.98,
+"t1": 1.47
+},
+{
+"w": "around",
+"k": "around",
+"t0": 1.47,
+"t1": 2.19
+},
+{
+"w": "to",
+"k": "to",
+"t0": 2.42,
+"t1": 2.51
+},
+{
+"w": "catch",
+"k": "catch",
+"t0": 2.51,
+"t1": 2.89
+},
+{
+"w": "himself",
+"k": "himself",
+"t0": 2.89,
+"t1": 3.38
+},
+{
+"w": "in",
+"k": "in",
+"t0": 3.38,
+"t1": 3.52
+},
+{
+"w": "the",
+"k": "the",
+"t0": 3.52,
+"t1": 3.69
+},
+{
+"w": "act",
+"k": "act",
+"t0": 3.69,
+"t1": 4.01
+},
+{
+"w": "of",
+"k": "of",
+"t0": 4.01,
+"t1": 4.14
+},
+{
+"w": "being",
+"k": "being",
+"t0": 4.14,
+"t1": 4.52
+},
+{
+"w": "himself",
+"k": "himself",
+"t0": 4.52,
+"t1": 5.16
+},
+{
+"w": "He",
+"k": "he",
+"t0": 5.79,
+"t1": 5.89
+},
+{
+"w": "wrote",
+"k": "wrote",
+"t0": 5.89,
+"t1": 6.32
+}
+]
+}

@@ -1,0 +1,104 @@
+{
+"text": "But whatever you found, you found as something noticed. It is one more thing in view.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 6.0,
+"words": [
+{
+"w": "But",
+"k": "but",
+"t0": 0.02,
+"t1": 0.13
+},
+{
+"w": "whatever",
+"k": "whatever",
+"t0": 0.13,
+"t1": 0.49
+},
+{
+"w": "you",
+"k": "you",
+"t0": 0.49,
+"t1": 0.67
+},
+{
+"w": "found",
+"k": "found",
+"t0": 0.67,
+"t1": 1.19
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.41,
+"t1": 1.52
+},
+{
+"w": "found",
+"k": "found",
+"t0": 1.52,
+"t1": 2.02
+},
+{
+"w": "as",
+"k": "as",
+"t0": 2.02,
+"t1": 2.16
+},
+{
+"w": "something",
+"k": "something",
+"t0": 2.16,
+"t1": 2.68
+},
+{
+"w": "noticed",
+"k": "noticed",
+"t0": 2.68,
+"t1": 3.42
+},
+{
+"w": "It",
+"k": "it",
+"t0": 3.92,
+"t1": 4.02
+},
+{
+"w": "is",
+"k": "is",
+"t0": 4.02,
+"t1": 4.14
+},
+{
+"w": "one",
+"k": "one",
+"t0": 4.14,
+"t1": 4.41
+},
+{
+"w": "more",
+"k": "more",
+"t0": 4.41,
+"t1": 4.68
+},
+{
+"w": "thing",
+"k": "thing",
+"t0": 4.68,
+"t1": 5.17
+},
+{
+"w": "in",
+"k": "in",
+"t0": 5.17,
+"t1": 5.33
+},
+{
+"w": "view",
+"k": "view",
+"t0": 5.33,
+"t1": 5.81
+}
+]
+}

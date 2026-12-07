@@ -1,0 +1,74 @@
+{
+"text": "And the knowing itself: of a sight, a sound, a thought.",
+"method": "aligned (median 0.24s from estimate)",
+"unit": "u5",
+"duration": 4.58,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.08,
+"t1": 0.2
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.2,
+"t1": 0.27
+},
+{
+"w": "knowing",
+"k": "knowing",
+"t0": 0.27,
+"t1": 0.79
+},
+{
+"w": "itself",
+"k": "itself",
+"t0": 0.79,
+"t1": 1.55
+},
+{
+"w": "of",
+"k": "of",
+"t0": 1.9,
+"t1": 2.01
+},
+{
+"w": "a",
+"k": "a",
+"t0": 2.01,
+"t1": 2.04
+},
+{
+"w": "sight",
+"k": "sight",
+"t0": 2.04,
+"t1": 2.67
+},
+{
+"w": "a",
+"k": "a",
+"t0": 2.87,
+"t1": 2.93
+},
+{
+"w": "sound",
+"k": "sound",
+"t0": 2.93,
+"t1": 3.57
+},
+{
+"w": "a",
+"k": "a",
+"t0": 3.79,
+"t1": 3.85
+},
+{
+"w": "thought",
+"k": "thought",
+"t0": 3.85,
+"t1": 4.42
+}
+]
+}

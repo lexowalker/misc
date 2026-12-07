@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 *.mp4
 *.mov
+# narration clips: cut from audio/takes by `python3 -m tools.vo units`
+audio/vo/*.wav

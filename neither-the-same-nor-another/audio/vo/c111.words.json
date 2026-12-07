@@ -1,0 +1,26 @@
+{
+"text": "Experience is occurring.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 1.96,
+"words": [
+{
+"w": "Experience",
+"k": "experience",
+"t0": 0.05,
+"t1": 0.96
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.96,
+"t1": 1.15
+},
+{
+"w": "occurring",
+"k": "occurring",
+"t0": 1.15,
+"t1": 1.82
+}
+]
+}

@@ -1,0 +1,56 @@
+{
+"text": "And feel your weight, where you are sitting.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 2.48,
+"words": [
+{
+"w": "And",
+"k": "and",
+"t0": 0.05,
+"t1": 0.17
+},
+{
+"w": "feel",
+"k": "feel",
+"t0": 0.17,
+"t1": 0.59
+},
+{
+"w": "your",
+"k": "your",
+"t0": 0.59,
+"t1": 0.7
+},
+{
+"w": "weight",
+"k": "weight",
+"t0": 0.7,
+"t1": 1.17
+},
+{
+"w": "where",
+"k": "where",
+"t0": 1.17,
+"t1": 1.57
+},
+{
+"w": "you",
+"k": "you",
+"t0": 1.57,
+"t1": 1.71
+},
+{
+"w": "are",
+"k": "are",
+"t0": 1.71,
+"t1": 1.75
+},
+{
+"w": "sitting",
+"k": "sitting",
+"t0": 1.75,
+"t1": 2.28
+}
+]
+}

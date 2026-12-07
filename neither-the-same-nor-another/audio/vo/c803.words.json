@@ -1,0 +1,44 @@
+{
+"text": "Seeing goes on. Hearing goes on.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 3.1,
+"words": [
+{
+"w": "Seeing",
+"k": "seeing",
+"t0": 0.05,
+"t1": 0.62
+},
+{
+"w": "goes",
+"k": "goes",
+"t0": 0.62,
+"t1": 0.94
+},
+{
+"w": "on",
+"k": "on",
+"t0": 0.94,
+"t1": 1.33
+},
+{
+"w": "Hearing",
+"k": "hearing",
+"t0": 1.68,
+"t1": 2.29
+},
+{
+"w": "goes",
+"k": "goes",
+"t0": 2.29,
+"t1": 2.59
+},
+{
+"w": "on",
+"k": "on",
+"t0": 2.59,
+"t1": 2.86
+}
+]
+}

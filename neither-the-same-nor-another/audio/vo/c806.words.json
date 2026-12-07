@@ -1,0 +1,50 @@
+{
+"text": "What can fall away is a weight.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 2.2,
+"words": [
+{
+"w": "What",
+"k": "what",
+"t0": 0.04,
+"t1": 0.18
+},
+{
+"w": "can",
+"k": "can",
+"t0": 0.18,
+"t1": 0.35
+},
+{
+"w": "fall",
+"k": "fall",
+"t0": 0.35,
+"t1": 0.63
+},
+{
+"w": "away",
+"k": "away",
+"t0": 0.63,
+"t1": 1.19
+},
+{
+"w": "is",
+"k": "is",
+"t0": 1.19,
+"t1": 1.36
+},
+{
+"w": "a",
+"k": "a",
+"t0": 1.36,
+"t1": 1.4
+},
+{
+"w": "weight",
+"k": "weight",
+"t0": 1.4,
+"t1": 2.03
+}
+]
+}

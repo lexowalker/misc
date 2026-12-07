@@ -1,0 +1,110 @@
+{
+"text": "Perhaps you found something. A sense of presence in the head. A slight effort around the eyes.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 5.76,
+"words": [
+{
+"w": "Perhaps",
+"k": "perhaps",
+"t0": 0.05,
+"t1": 0.35
+},
+{
+"w": "you",
+"k": "you",
+"t0": 0.35,
+"t1": 0.44
+},
+{
+"w": "found",
+"k": "found",
+"t0": 0.44,
+"t1": 0.74
+},
+{
+"w": "something",
+"k": "something",
+"t0": 0.74,
+"t1": 1.28
+},
+{
+"w": "A",
+"k": "a",
+"t0": 1.72,
+"t1": 1.78
+},
+{
+"w": "sense",
+"k": "sense",
+"t0": 1.78,
+"t1": 2.11
+},
+{
+"w": "of",
+"k": "of",
+"t0": 2.11,
+"t1": 2.19
+},
+{
+"w": "presence",
+"k": "presence",
+"t0": 2.19,
+"t1": 2.75
+},
+{
+"w": "in",
+"k": "in",
+"t0": 2.75,
+"t1": 2.85
+},
+{
+"w": "the",
+"k": "the",
+"t0": 2.85,
+"t1": 2.91
+},
+{
+"w": "head",
+"k": "head",
+"t0": 2.91,
+"t1": 3.33
+},
+{
+"w": "A",
+"k": "a",
+"t0": 3.83,
+"t1": 3.88
+},
+{
+"w": "slight",
+"k": "slight",
+"t0": 3.88,
+"t1": 4.26
+},
+{
+"w": "effort",
+"k": "effort",
+"t0": 4.26,
+"t1": 4.69
+},
+{
+"w": "around",
+"k": "around",
+"t0": 4.69,
+"t1": 4.92
+},
+{
+"w": "the",
+"k": "the",
+"t0": 4.92,
+"t1": 5.05
+},
+{
+"w": "eyes",
+"k": "eyes",
+"t0": 5.05,
+"t1": 5.55
+}
+]
+}

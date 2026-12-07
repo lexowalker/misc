@@ -241,7 +241,7 @@ def compose(tl):
         w = c('wc.weight', a + (b - a) * 0.28)
         bd = c('wc.burden', a + (b - a) * 0.42)
         hm = c('wc.hume', a + (b - a) * 0.5)
-        ln = c('wc.line', a + (b - a) * 0.68)
+        ln = c('wc.backgammon_end', b - 2.0) - 4.5      # the open chord arrives in the pause after the dinner
         S.bowl(a + 0.5, 'D4', amp=0.16, seed=81)
         S.chord(a, w, ['D2', 'A2', 'D3', 'A3'], amp=0.7, seed=82)
         S.chord(w, bd + 1.5, ['D2', 'C3', 'G3'], amp=0.8, seed=83, xf=4.0)          # the weight
@@ -255,7 +255,6 @@ def compose(tl):
         if bg is not None:                  # dice, and a move or two
             for i, (dt, nm) in enumerate(((0.0, 'B3'), (0.16, 'D4'), (1.9, 'G3'), (3.3, 'A3'), (3.46, 'E4'))):
                 S.pluck(bg + dt, nm, amp=0.12, p=(-1) ** i * 0.4, seed=800 + i, bright=0.6)
-        S.swell(c('wc.breath'), 'A3', dur=7.0, amp=0.08, seed=90)
 
     # ------------------------------------------------------------------ 9. look again
     if s0('s09_look') is not None:

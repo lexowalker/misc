@@ -1,0 +1,68 @@
+{
+"text": "This much cannot be doubted while it is going on.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 2.79,
+"words": [
+{
+"w": "This",
+"k": "this",
+"t0": 0.05,
+"t1": 0.28
+},
+{
+"w": "much",
+"k": "much",
+"t0": 0.28,
+"t1": 0.57
+},
+{
+"w": "cannot",
+"k": "cannot",
+"t0": 0.57,
+"t1": 0.97
+},
+{
+"w": "be",
+"k": "be",
+"t0": 0.97,
+"t1": 1.1
+},
+{
+"w": "doubted",
+"k": "doubted",
+"t0": 1.1,
+"t1": 1.53
+},
+{
+"w": "while",
+"k": "while",
+"t0": 1.53,
+"t1": 1.73
+},
+{
+"w": "it",
+"k": "it",
+"t0": 1.73,
+"t1": 1.86
+},
+{
+"w": "is",
+"k": "is",
+"t0": 1.86,
+"t1": 1.98
+},
+{
+"w": "going",
+"k": "going",
+"t0": 1.98,
+"t1": 2.26
+},
+{
+"w": "on",
+"k": "on",
+"t0": 2.26,
+"t1": 2.61
+}
+]
+}

@@ -1,0 +1,68 @@
+{
+"text": "That self is what we are going to look for.",
+"method": "aligned (median 0.18s from estimate)",
+"unit": "u1",
+"duration": 2.5,
+"words": [
+{
+"w": "That",
+"k": "that",
+"t0": 0.05,
+"t1": 0.31
+},
+{
+"w": "self",
+"k": "self",
+"t0": 0.31,
+"t1": 0.88
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.88,
+"t1": 1.08
+},
+{
+"w": "what",
+"k": "what",
+"t0": 1.08,
+"t1": 1.26
+},
+{
+"w": "we",
+"k": "we",
+"t0": 1.26,
+"t1": 1.38
+},
+{
+"w": "are",
+"k": "are",
+"t0": 1.38,
+"t1": 1.43
+},
+{
+"w": "going",
+"k": "going",
+"t0": 1.43,
+"t1": 1.64
+},
+{
+"w": "to",
+"k": "to",
+"t0": 1.64,
+"t1": 1.76
+},
+{
+"w": "look",
+"k": "look",
+"t0": 1.76,
+"t1": 1.99
+},
+{
+"w": "for",
+"k": "for",
+"t0": 1.99,
+"t1": 2.32
+}
+]
+}

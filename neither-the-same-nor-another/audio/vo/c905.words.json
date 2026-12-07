@@ -1,0 +1,32 @@
+{
+"text": "Here is a sensation.",
+"method": "aligned (median 0.19s from estimate)",
+"unit": "u9",
+"duration": 1.63,
+"words": [
+{
+"w": "Here",
+"k": "here",
+"t0": 0.03,
+"t1": 0.37
+},
+{
+"w": "is",
+"k": "is",
+"t0": 0.37,
+"t1": 0.56
+},
+{
+"w": "a",
+"k": "a",
+"t0": 0.56,
+"t1": 0.59
+},
+{
+"w": "sensation",
+"k": "sensation",
+"t0": 0.59,
+"t1": 1.46
+}
+]
+}

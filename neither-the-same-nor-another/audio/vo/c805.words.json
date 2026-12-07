@@ -1,0 +1,86 @@
+{
+"text": "Your name still answers when it is called, and your promises still bind.",
+"method": "aligned (median 0.17s from estimate)",
+"unit": "u8",
+"duration": 4.56,
+"words": [
+{
+"w": "Your",
+"k": "your",
+"t0": 0.04,
+"t1": 0.19
+},
+{
+"w": "name",
+"k": "name",
+"t0": 0.19,
+"t1": 0.51
+},
+{
+"w": "still",
+"k": "still",
+"t0": 0.51,
+"t1": 0.94
+},
+{
+"w": "answers",
+"k": "answers",
+"t0": 0.94,
+"t1": 1.44
+},
+{
+"w": "when",
+"k": "when",
+"t0": 1.44,
+"t1": 1.6
+},
+{
+"w": "it",
+"k": "it",
+"t0": 1.6,
+"t1": 1.71
+},
+{
+"w": "is",
+"k": "is",
+"t0": 1.71,
+"t1": 1.85
+},
+{
+"w": "called",
+"k": "called",
+"t0": 1.85,
+"t1": 2.35
+},
+{
+"w": "and",
+"k": "and",
+"t0": 2.59,
+"t1": 2.71
+},
+{
+"w": "your",
+"k": "your",
+"t0": 2.71,
+"t1": 2.85
+},
+{
+"w": "promises",
+"k": "promises",
+"t0": 2.85,
+"t1": 3.43
+},
+{
+"w": "still",
+"k": "still",
+"t0": 3.43,
+"t1": 3.85
+},
+{
+"w": "bind",
+"k": "bind",
+"t0": 3.85,
+"t1": 4.4
+}
+]
+}

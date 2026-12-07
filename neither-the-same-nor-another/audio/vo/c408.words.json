@@ -1,0 +1,62 @@
+{
+"text": "The wheels, the frame, the yoke, the reins? No.",
+"method": "aligned (median 0.42s from estimate)",
+"unit": "u4",
+"duration": 3.74,
+"words": [
+{
+"w": "The",
+"k": "the",
+"t0": 0.03,
+"t1": 0.1
+},
+{
+"w": "wheels",
+"k": "wheels",
+"t0": 0.1,
+"t1": 0.76
+},
+{
+"w": "the",
+"k": "the",
+"t0": 0.76,
+"t1": 0.83
+},
+{
+"w": "frame",
+"k": "frame",
+"t0": 0.83,
+"t1": 1.46
+},
+{
+"w": "the",
+"k": "the",
+"t0": 1.46,
+"t1": 1.54
+},
+{
+"w": "yoke",
+"k": "yoke",
+"t0": 1.54,
+"t1": 2.1
+},
+{
+"w": "the",
+"k": "the",
+"t0": 2.1,
+"t1": 2.19
+},
+{
+"w": "reins",
+"k": "reins",
+"t0": 2.19,
+"t1": 2.84
+},
+{
+"w": "No",
+"k": "no",
+"t0": 3.13,
+"t1": 3.5
+}
+]
+}

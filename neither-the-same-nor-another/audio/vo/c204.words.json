@@ -1,0 +1,218 @@
+{
+"text": "\u201cFor my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure.",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 13.86,
+"words": [
+{
+"w": "For",
+"k": "for",
+"t0": 0.0,
+"t1": 0.16
+},
+{
+"w": "my",
+"k": "my",
+"t0": 0.16,
+"t1": 0.4
+},
+{
+"w": "part",
+"k": "part",
+"t0": 0.4,
+"t1": 0.99
+},
+{
+"w": "when",
+"k": "when",
+"t0": 0.99,
+"t1": 1.22
+},
+{
+"w": "I",
+"k": "i",
+"t0": 1.22,
+"t1": 1.33
+},
+{
+"w": "enter",
+"k": "enter",
+"t0": 1.33,
+"t1": 1.62
+},
+{
+"w": "most",
+"k": "most",
+"t0": 1.62,
+"t1": 1.94
+},
+{
+"w": "intimately",
+"k": "intimately",
+"t0": 1.94,
+"t1": 2.66
+},
+{
+"w": "into",
+"k": "into",
+"t0": 2.66,
+"t1": 2.85
+},
+{
+"w": "what",
+"k": "what",
+"t0": 2.85,
+"t1": 3.08
+},
+{
+"w": "I",
+"k": "i",
+"t0": 3.08,
+"t1": 3.15
+},
+{
+"w": "call",
+"k": "call",
+"t0": 3.15,
+"t1": 3.44
+},
+{
+"w": "myself",
+"k": "myself",
+"t0": 3.44,
+"t1": 4.24
+},
+{
+"w": "I",
+"k": "i",
+"t0": 4.65,
+"t1": 4.76
+},
+{
+"w": "always",
+"k": "always",
+"t0": 4.76,
+"t1": 5.14
+},
+{
+"w": "stumble",
+"k": "stumble",
+"t0": 5.14,
+"t1": 5.65
+},
+{
+"w": "on",
+"k": "on",
+"t0": 5.65,
+"t1": 5.77
+},
+{
+"w": "some",
+"k": "some",
+"t0": 5.77,
+"t1": 6.05
+},
+{
+"w": "particular",
+"k": "particular",
+"t0": 6.05,
+"t1": 6.62
+},
+{
+"w": "perception",
+"k": "perception",
+"t0": 6.62,
+"t1": 7.23
+},
+{
+"w": "or",
+"k": "or",
+"t0": 7.23,
+"t1": 7.41
+},
+{
+"w": "other",
+"k": "other",
+"t0": 7.41,
+"t1": 7.68
+},
+{
+"w": "of",
+"k": "of",
+"t0": 7.96,
+"t1": 8.08
+},
+{
+"w": "heat",
+"k": "heat",
+"t0": 8.08,
+"t1": 8.52
+},
+{
+"w": "or",
+"k": "or",
+"t0": 8.52,
+"t1": 8.65
+},
+{
+"w": "cold",
+"k": "cold",
+"t0": 8.65,
+"t1": 9.23
+},
+{
+"w": "light",
+"k": "light",
+"t0": 9.51,
+"t1": 9.96
+},
+{
+"w": "or",
+"k": "or",
+"t0": 9.96,
+"t1": 10.08
+},
+{
+"w": "shade",
+"k": "shade",
+"t0": 10.08,
+"t1": 10.64
+},
+{
+"w": "love",
+"k": "love",
+"t0": 10.95,
+"t1": 11.41
+},
+{
+"w": "or",
+"k": "or",
+"t0": 11.41,
+"t1": 11.59
+},
+{
+"w": "hatred",
+"k": "hatred",
+"t0": 11.59,
+"t1": 12.19
+},
+{
+"w": "pain",
+"k": "pain",
+"t0": 12.52,
+"t1": 12.96
+},
+{
+"w": "or",
+"k": "or",
+"t0": 12.96,
+"t1": 13.11
+},
+{
+"w": "pleasure",
+"k": "pleasure",
+"t0": 13.11,
+"t1": 13.68
+}
+]
+}

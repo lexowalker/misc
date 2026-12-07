@@ -1,0 +1,122 @@
+{
+"text": "I never can catch myself at any time without a perception, and never can observe anything but the perception.\u201d",
+"method": "aligned (median 0.99s from estimate)",
+"unit": "u2",
+"duration": 6.76,
+"words": [
+{
+"w": "I",
+"k": "i",
+"t0": 0.05,
+"t1": 0.11
+},
+{
+"w": "never",
+"k": "never",
+"t0": 0.11,
+"t1": 0.46
+},
+{
+"w": "can",
+"k": "can",
+"t0": 0.46,
+"t1": 0.65
+},
+{
+"w": "catch",
+"k": "catch",
+"t0": 0.65,
+"t1": 0.99
+},
+{
+"w": "myself",
+"k": "myself",
+"t0": 0.99,
+"t1": 1.44
+},
+{
+"w": "at",
+"k": "at",
+"t0": 1.44,
+"t1": 1.61
+},
+{
+"w": "any",
+"k": "any",
+"t0": 1.61,
+"t1": 1.87
+},
+{
+"w": "time",
+"k": "time",
+"t0": 1.87,
+"t1": 2.26
+},
+{
+"w": "without",
+"k": "without",
+"t0": 2.26,
+"t1": 2.7
+},
+{
+"w": "a",
+"k": "a",
+"t0": 2.7,
+"t1": 2.76
+},
+{
+"w": "perception",
+"k": "perception",
+"t0": 2.76,
+"t1": 3.47
+},
+{
+"w": "and",
+"k": "and",
+"t0": 3.83,
+"t1": 3.95
+},
+{
+"w": "never",
+"k": "never",
+"t0": 3.95,
+"t1": 4.31
+},
+{
+"w": "can",
+"k": "can",
+"t0": 4.31,
+"t1": 4.47
+},
+{
+"w": "observe",
+"k": "observe",
+"t0": 4.47,
+"t1": 4.93
+},
+{
+"w": "anything",
+"k": "anything",
+"t0": 4.93,
+"t1": 5.5
+},
+{
+"w": "but",
+"k": "but",
+"t0": 5.5,
+"t1": 5.81
+},
+{
+"w": "the",
+"k": "the",
+"t0": 5.81,
+"t1": 5.91
+},
+{
+"w": "perception",
+"k": "perception",
+"t0": 5.91,
+"t1": 6.57
+}
+]
+}
