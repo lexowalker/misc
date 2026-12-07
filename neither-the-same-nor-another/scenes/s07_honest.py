@@ -168,8 +168,8 @@ ORB_SPREAD = 0.5                # how far off (world units, gaussian) that dust 
 ORB_COL = Pal.gold * 1.12       # the same warm gold as the one who sits: made of the same light as the people
 BALL_E = 0.34                   # brightness of each of its motes while it is one light (a fine grain, no flat disc)
 ORB_GLOW = 22.0                 # and of its soft halo
-ORB_BREATH = 5.2                # it breathes, slowly (seconds a breath) ...
-ORB_SWELL = 0.06                # ... swelling this much (share of its size), its light rising with it
+ORB_BREATH = 2.8                # it breathes, slowly (seconds a breath: one whole breath while it is one light) ...
+ORB_SWELL = 0.10                # ... swelling this much (share of its size), its light rising with it
 ORB_LOOSEN = 0.30               # how much wider it is once it has shown what it is made of: it stays where it was,
                                 # well inside 1.5 times its own size, until "What he did say"
 ORB_E = 0.55                    # brightness of each mote of the small lights
@@ -377,10 +377,10 @@ def _init_things(rng):
     # where each small light sits in the loose cluster the ball turns out to be (all through the disc it
     # covers, in no order of tint)
     r2 = np.random.default_rng(737)
-    d = at[:, :2] - ORB_AT[None, :2]
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    rad = ORB_R * 0.95 * np.sqrt(r2.random(m))                       # filling the disc the ball covers
-    _C['th_seed'] = np.stack([d[:, 0] * rad, d[:, 1] * rad, (r2.random(m) - 0.5) * ORB_R * 1.2], 1)
+    k = r2.permutation(m)                                             # an even, seamless disc (sunflower spacing)
+    ang = k * 2.39996 + 0.3 * r2.random(m)
+    rad = ORB_R * 0.95 * np.sqrt((k + 0.5) / m)                       # filling the disc the ball covers
+    _C['th_seed'] = np.stack([rad * np.cos(ang), rad * np.sin(ang), (r2.random(m) - 0.5) * ORB_R * 1.2], 1)
     nr = 900                                            # the faint outline about it, on "thinking he once had a self"
     _C['ring_a'] = (np.arange(nr) + r2.random(nr)) * (2 * math.pi / nr)
     _C['ring_j'] = r2.standard_normal((nr, 3)) * np.array([0.0035, 0.0035, 0.01])
@@ -808,7 +808,7 @@ def _things(fr, cam, t, c, kg, out=1.0):
     # motes, never a washed-out mixture of them)
     kc = smoother(np.clip((t - c['all'] - 0.55 * REVEAL * rr) / (0.3 * REVEAL), 0.0, 1.0))[:, None]
     col = ORB_COL[None, :] + (Pal.five[tint[of]] - ORB_COL[None, :]) * kc
-    lift = 1.0 + 0.22 * (b - 0.5) * (1.0 - rv)                                # its light rises with its breath
+    lift = 1.0 + 0.35 * (b - 0.5) * (1.0 - rv)                                # its light rises with its breath
     base = BALL_E * lift + (ORB_E - BALL_E * lift) * rvm                       # one light, then small lights
     fr.points(cam, Q, col, energy=C['th_tw'] * (base + (1.0 - base) * k2m) * lvl[of] * e * out, px=0.6)
     # the soft halo of the one light, the glow of each small light, and of each of the five
