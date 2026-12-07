@@ -239,7 +239,7 @@ def _times(ctx, T):
     c['v'] = min(V_MOTE, 0.97 * total / (c['m1'] - c['m0'] - 1.75))
     c['hq0'] = c['labyrinth']
     c['hq1'] = max(c['labyrinth_end'] + 1.6, c['hq0'] + 6.0)
-    c['hq_stagger'] = float(np.clip((c['labyrinth_end'] - c['labyrinth']) * 0.2, 1.0, 2.8))
+    c['hq_stagger'] = float(np.clip((c['labyrinth_end'] - c['labyrinth']) * 0.22, 1.0, 3.2))
     # the two who sit
     c['f_in'] = c['l_rel']
     c['f_formed'] = max(c['f_in'] + 3.2, min(c['wanderer'] + 3.0, c['q1'] - 0.4))
@@ -315,7 +315,7 @@ def _labyrinth(fr, cam, t, c):
     if on.any():
         Pk = _on_path(_walked(td[on], m0, m1, v)) + C['wake_j'][on]
         ek = np.exp(-age[on] / WAKE_TAU) * ramp(age[on], 0.0, 0.25) * _pace(td[on], m0, m1) * C['wake_tw'][on]
-        ek *= (m1 - m0) / 17.0            # the same light per length of path whatever the timing
+        ek *= (m1 - m0) * v / 32.0        # the same light per length of path whatever the timing
         fr.points(cam, Pk, mix(Pal.gold, Pal.bone, 0.55), energy=1.1 * ek * sg, px=0.6)
     motion.draw_seeker(fr, cam, lambda tt: _on_path(_walked(tt, m0, m1, v)), t, common.SEEK_COL, energy=110.0,
                        px=3.0, gain=sg)

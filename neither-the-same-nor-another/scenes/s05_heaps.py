@@ -6,42 +6,57 @@ apart into a row of five ghost figures, each a single tint and a fifth as
 dense. Each is named and shows what it does: the body breathes; washes of
 warmth pass through feeling; perception sharpens into an outline and softens;
 intentions lean one way and then the other; a soft light travels through the
-knowing, lighting what it touches. The five dim under "This is not mine".
-Then each ghost lets go and regathers, in place and in its own tint, as its
-image from the Foam discourse: a lump of foam, a bubble on rain-dimpled water,
-a mirage, a plantain trunk that peels to nothing, a conjured figure that thins
-away when the single mote passes through it. At the end the five loosen into
-five tinted streams that braid back into the one seated figure.
+knowing, lighting what it touches. The names are read off once more ("even
+the knowing is on the list"), a loosening passes along the row and back under
+the questions, and the five are left to go on by themselves. In the silence
+after "Tell the next sound not to be heard" two faint fronts cross the row,
+one from each side, and each ghost lights as it is reached, unasked. The five
+dim under "This is not mine". Then each ghost lets go and regathers, in place
+and in its own tint, as its image from the Foam discourse: a lump of foam, a
+bubble on rain-dimpled water, a mirage, a banana trunk that peels to nothing
+(the single mote comes down into the place where its core would be), a
+conjured figure that thins away when the single mote passes through it. At
+the end the five loosen into five tinted streams that braid back into the one
+seated figure, with the single mote at its heart.
 
 The same 150,000 motes are on screen from the first frame to the last.
 
-Cues (scene-local defaults in brackets):
-  he.parts [1.5]       "What are the parts of a person?"
-  he.five [5]          "The Buddha counted five."            (five tints, then the row)
-  he.body [8.5]        "The body, and what it senses."
+Cues (scene-local defaults in brackets; every other time is derived from these):
+  he.parts [1.5]       "And the parts of a person?"
+  he.five [5]          "The Buddha counted five heaps."      (five tints, then the row)
+  he.body [8.5]        "The body, and the world it meets."
   he.feeling [12]      "The tone of each moment:"
   he.pleasant he.unpleasant he.neither
-                       "pleasant, unpleasant, or neither"    (three washes; spaced between
+                       "pleasant, painful, or neither"       (three washes; spaced between
                                                               he.feeling and he.perception if missing)
   he.perception [17]   "Recognition:"
   he.face he.bell      "this is a face, that is a bell"      (two moments of sharpness; spaced
                                                               between he.perception and he.intentions)
-  he.intentions [22]   "The impulses and intentions that lean toward one thing ..."
-  he.knowing [28]      "And the bare knowing of each of these as it comes."
-  he.questions [33.5]  "Of each one he asked the same questions."
-  he.last he.obey      "Does it last? Does it do what you tell it?"   (a loosening passes along
-                                                              the row and back; spaced before he.notmine)
+  he.intentions [22]   "Intentions, leaning toward one thing and away from another."
+  he.knowing [28]      "And the knowing itself: of a sight, a sound, a thought."
+  he.onlist            "Notice that even the knowing is on the list."   (the five names light in
+                                                              turn; placed before he.questions if missing)
+  he.questions [33.5]  "Of each one he asked:"
+  he.last he.obey      "does it last? ... Does it obey you?" (the loosening goes along the row,
+                                                              and comes back; spaced before he.notmine)
+  he.reason            "If it were truly you ... you could tell it how to be."   (optional: the five
+                                                              carry on, a little more strongly)
+  he.try_silence he.try_end   the silence after "Tell the next sound not to be heard"   (optional:
+                                                              without both there are no sound fronts)
   he.notmine [41]      "This is not mine."                   (quotation on screen, the five dim)
   he.iamnot he.notself the second and third sentences        (spaced before he.notmine_end if missing)
   he.notmine_end [50]
-  he.images [51.5]     "He offered five images, to be turned over slowly."
-  he.foam [56]         "The body is like a lump of foam."
-  he.bubble [60]       "Feeling is like a bubble."
-  he.mirage [63.5]     "Perception is like a mirage."
-  he.trunk [67]        "Intentions are like the trunk of a banana tree:"
-  he.nocore [72]       "and there is no core."               (the last sheath is leaving)
-  he.trick [76]        "And consciousness is like a magic trick."
+  he.images [51.5]     "He gave each a picture."
+  he.foam [56]         "The body, a lump of foam."
+  he.bubble [60]       "The tone of the moment, a bubble on the water."
+  he.mirage [63.5]     "Recognition, a mirage."
+  he.trunk [67]        "Intentions, the trunk of a banana tree: peel away layer after layer,"
+  he.nocore [72]       "and there is no core."               (the last sheath is leaving; the mote comes)
+  he.trick [76]        "And the knowing, a conjuror’s trick."
+  he.hollow            "Look closely ... you will find no core in any of them."   (the mote goes through
+                                                              the conjured figure; placed before he.end)
   he.end [82]          the five braid back into one figure
+(he.satisfy and he.try are in the timeline but nothing here is hung on them.)
 """
 import math
 import numpy as np
@@ -69,7 +84,8 @@ LABEL_DY = 66                   # heap label, design px below the ground point o
 IMAGE_DY = 44                   # image label, below the heap label
 TRACK = common.LABEL * 0.16     # a little tighter than usual: CONSCIOUSNESS must fit its slot
 SOUND_X, SOUND_Y = 3.9, 1.35      # where a sound comes from (off screen, either side)
-SOUND_E = 0.07
+SOUND_E = 0.30
+SOUNDS = 2                         # how many sounds cross the row in the silence (0: none)
 QUOTE_Y = 812
 ROW_Y = 0.275                   # camera target height for the row: its ground line sits near y = 620
 QUOTE_LIFT = 0.30               # the row rises this far (world units) to leave the lower third to the words
@@ -235,9 +251,9 @@ def _init():
     _C['trunk'] = _make_trunk(n, np.random.default_rng(64))
     _C['trick'] = _make_trick(n, np.random.default_rng(65), gs[4]['P'])
     ra = np.random.default_rng(66)                 # the front of a sound: an arc of faint motes
-    m = 3200
-    _C['arc'] = dict(a=-0.2 + ra.uniform(-0.85, 0.85, m), j=ra.standard_normal(m) * 0.022,
-                     z=ra.standard_normal(m) * 0.05, tw=0.4 + 1.2 * ra.random(m) ** 2)
+    m = 6400
+    _C['arc'] = dict(a=-0.2 + ra.uniform(-0.85, 0.85, m), j=ra.standard_normal(m) * 0.011 - 0.21 * (np.arange(m) % 3 == 0),
+                     z=ra.standard_normal(m) * 0.05, tw=(0.4 + 1.2 * ra.random(m) ** 2) * np.where(np.arange(m) % 3 == 0, 0.5, 1.0))
     _C['g'] = gs
     return _C
 
@@ -275,7 +291,7 @@ def _cues(ctx, T):
     s0 = q('he.try_silence', c['notmine'])
     room = min(q('he.try_end', s0), c['notmine'] - 0.4) - s0
     c['sound_dur'] = float(np.clip(0.55 * room, 2.2, 3.6))
-    c['sounds'] = [(s0 + 0.10 * room, -1.0), (s0 + 0.52 * room, 1.0)] if room > 3.0 else []
+    c['sounds'] = [(s0 + 0.10 * room, -1.0), (s0 + 0.52 * room, 1.0)][:SOUNDS] if room > 3.0 else []
 
     st = min(2.8, max(c['notmine_end'] - c['notmine'], 3.0) / 3.2)
     c['says'] = [c['notmine'], q('he.iamnot', c['notmine'] + st), q('he.notself', c['notmine'] + 2.0 * st)]
@@ -725,7 +741,7 @@ def render(fr, t, T, ctx):
             for sx0, r, amp in waves:
                 # (the front of a sound crosses the row, and each of the five answers it, unasked)
                 d = np.hypot(W[:, 0] - sx0, W[:, 1] - SOUND_Y)
-                e = e * (1.0 + 1.5 * amp * np.exp(-((d - r) / 0.15) ** 2))
+                e = e * (1.0 + 3.2 * amp * np.exp(-((d - r) / 0.17) ** 2))
             if g == 4 and act > 0:
                 kp = _know_point(t - heap[4]) + SLOTS[4]
                 for sx0, r, amp in waves:
