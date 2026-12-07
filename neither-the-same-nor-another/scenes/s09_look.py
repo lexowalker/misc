@@ -82,7 +82,7 @@ CREDITS_CLOSING = 1                  # how many of the last lines are set a litt
 SAFE_X = (140.0, 1780.0)
 SAFE_Y = (80.0, 1000.0)
 LETTER_SIZE = 680                    # Cormorant capital I, about 420 px tall
-LETTER_AT = (960.0, 520.0)
+LETTER_AT = (960.0, 496.0)
 # the three words: scene 1's look (its WORD_SIZE, 7000 motes each, seeds 21.., energy 0.40)
 WORD_SIZE = 132
 WORD_N = 7000
@@ -106,9 +106,10 @@ CREDIT_Y = 794.0                     # centre of the block
 FOV = 35.0
 DIST = 5.0
 APERTURE = 0.035
+FIG_APERTURE = 0.012                 # the figure is seen through scene 1's lens, so that its dust is fine
 K0 = (core.DH / 2) / math.tan(math.radians(FOV) / 2) / DIST          # design px per world unit at z = 0
 PULL = 0.85                          # how far the camera draws back from the questions to the end
-RISE = 0.44                          # how far (world units at the figure) the camera tilts down to lift the
+RISE = 0.48                          # how far (world units at the figure) the camera tilts down to lift the
                                      # figure clear of the title
 
 
@@ -119,9 +120,9 @@ def _w(px, py, z=0.0):
 
 HOME = _w(960, 540)
 SOUND_AT = _w(500, 470)
-BLOOM_AT = _w(960, 850)
+BLOOM_AT = _w(960, 864)
 I_C = _w(*LETTER_AT)
-FIG_AT = np.array([0.0, -0.54, 0.0])    # where the figure sits: the ground under it
+FIG_AT = np.array([0.0, -0.58, 0.0])    # where the figure sits: the ground under it
 
 SOUND_COL = Pal.gold
 BLOOM_COLS = (Pal.ember, Pal.rose)
@@ -144,13 +145,13 @@ GROUND_R = 1.05                      # the warm pool on the ground (world units)
 
 # the three who looked before: (where it stands, from HOME; where it comes from; colour)
 OTHERS = (
-    (np.array([-0.66, 0.17, 0.0]), np.array([-2.5, 0.62, -1.2]), mix(Pal.ice, Pal.bone, 0.45)),
-    (np.array([0.66, 0.21, 0.0]), np.array([2.5, 0.75, -1.2]), Pal.gold),
-    (np.array([0.03, -0.56, 0.2]), np.array([0.3, -1.9, 1.7]), mix(Pal.ember, Pal.gold, 0.45)),
+    (np.array([-0.60, 0.16, 0.0]), np.array([-2.5, 0.62, -1.2]), mix(Pal.ice, Pal.bone, 0.45)),
+    (np.array([0.60, 0.20, 0.0]), np.array([2.5, 0.75, -1.2]), Pal.gold),
+    (np.array([0.03, -0.52, 0.2]), np.array([0.3, -1.9, 1.7]), mix(Pal.ember, Pal.gold, 0.45)),
 )
 OTHERS_AT = (0.0, 0.40, 0.60)        # when each sets out, as fractions of lo.word .. lo.advance: at the start of
                                      # the sentence, on "or the Buddha's", on "or mine"
-OTHER_E = 7.0
+OTHER_E = 13.0
 
 # the mote's one circle around the place where the I stood: a level ring seen from a little above
 ORBIT_R = 0.95
@@ -299,7 +300,7 @@ def _init():
     C['gr_P'] = FIG_AT + np.stack([r * np.cos(a), rng.standard_normal(m) * 0.004, 0.08 + r * np.sin(a)], 1)
     C['gr_r'] = r / GROUND_R
     C['gr_tw'] = 0.4 + 1.2 * rng.random(m) ** 2
-    C['gr_G'] = FIG_AT + rng.standard_normal((36, 3)) * np.array([0.26, 0.004, 0.13]) + np.array([0.0, 0.015, 0.12])
+    C['gr_G'] = FIG_AT + rng.standard_normal((36, 3)) * np.array([0.30, 0.004, 0.16]) + np.array([0.0, 0.02, 0.12])
 
     C['title'] = _fit_title()
     C['credit'] = _fit_credits()
@@ -355,8 +356,9 @@ def _cues(ctx, T):
     # end card: the title, then the credits in its place, all gone before the film's last fade
     c['t0'] = max(c['title'], c['fig_formed'] + 0.5)
     c['t1'] = max(c['credits'], c['t0'] + 3.0)
-    c['t_set'] = c['t0'] + min(2.6, 0.45 * (c['t1'] - c['t0']))
-    c['t_gone'] = c['t1'] + 2.2
+    c['t_set'] = c['t0'] + min(2.2, 0.4 * (c['t1'] - c['t0']))
+    c['t_rel'] = c['t1'] - 0.6                              # the title has let go as the sources begin
+    c['t_gone'] = c['t_rel'] + 1.7
     c['k1'] = max(min(c['end'], T - 3.6), c['t1'] + 2.5)
     c['rise'] = (c['t0'] - 2.5, c['t0'] + 3.0)              # the figure moves up to make room, as in scene 1
     return c
@@ -403,7 +405,7 @@ def _bloom(fr, cam, C, t, u, gain=1.0):
     swell = 0.28 + 0.72 * float(1.0 - (1.0 - min(u / 0.75, 1.0)) ** 2.4)
     throb = 1.0 + 0.05 * math.sin(u * 17.0) * env
     D, r = C['bl_D'], C['bl_r']
-    P = BLOOM_AT + D * (r ** 0.3)[:, None] * (np.array([0.37, 0.25, 0.16]) * swell * throb)
+    P = BLOOM_AT + D * (r ** 0.3)[:, None] * (np.array([0.37, 0.21, 0.16]) * swell * throb)
     # the warmth rises a little and thins as it passes
     loose = float(smooth((u - 0.42) / 0.58))
     P = P + flow(P * 2.2, t, speed=0.4, octaves=2, seed=7.0) * (0.02 + 0.10 * loose)
@@ -411,7 +413,7 @@ def _bloom(fr, cam, C, t, u, gain=1.0):
     k = np.clip(r / 2.4, 0.0, 0.75)[:, None]
     col = BLOOM_COLS[0][None, :] * (1 - k) + BLOOM_COLS[1][None, :] * k
     fr.points(cam, P, col, energy=0.52 * env * gain * C['bl_tw'] * np.exp(-r * r / 5.0), px=0.6)
-    G = BLOOM_AT + C['bl_G'] * (np.array([0.22, 0.13, 0.02]) * swell)
+    G = BLOOM_AT + C['bl_G'] * (np.array([0.22, 0.11, 0.02]) * swell)
     fr.points(cam, G, mix(BLOOM_COLS[0], BLOOM_COLS[1], 0.3), energy=36.0 * gain * env ** 1.5, px=36.0, kind=0)
 
 
@@ -431,14 +433,14 @@ def _stand_back(cam, P, c, t):
     if k <= 0:
         return 1.0
     sx, sy, _, _ = cam.project(P)
-    fx, fy, _, kk = cam.project((FIG_AT + np.array([0.0, 0.5, 0.0]))[None, :])
+    fx, fy, _, kk = cam.project((FIG_AT + np.array([0.0, 0.62, 0.0]))[None, :])
     # the place of the words and the figure
-    q = ((sx - fx[0]) / (1.05 * kk[0])) ** 2 + ((sy - fy[0]) / (0.95 * kk[0])) ** 2
+    q = ((sx - fx[0]) / (1.05 * kk[0])) ** 2 + ((sy - fy[0]) / (1.05 * kk[0])) ** 2
     m = 0.90 * k / (1.0 + q * q)
     # the band of the title, and then the block of the sources
     kt = float(ramp(t, c['t0'] - 0.5, c['t0'] + 1.5))
     if kt > 0:
-        kc = float(ramp(t, c['t1'], c['t1'] + 2.0))
+        kc = float(ramp(t, c['t_rel'], c['t1'] + 1.5))
         q = ((sx - TITLE_AT[0]) / 900.0) ** 2 + ((sy - mix(TITLE_AT[1], CREDIT_Y, kc)) / mix(115.0, 215.0, kc)) ** 2
         m = m + mix(0.86, 0.62, kc) * kt / (1.0 + q * q)
     return 1.0 - np.clip(np.nan_to_num(m), 0.0, 0.92)
@@ -503,7 +505,7 @@ def _others(fr, cam, c, t):
             q = HOME + frm + (stand - frm) * u + (frm - stand) * (0.42 * out * out)
             return q + 0.02 * np.array([math.sin(0.9 * tt + i), math.sin(1.3 * tt + 2.0 * i), 0.0])
         alive = 1.0 + 0.12 * math.sin(t * 1.7 + 2.1 * i)
-        motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E * alive, px=1.5, trail=0.7, n=50, gain=g)
+        motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E * alive, px=1.9, trail=0.7, n=50, gain=g)
 
 
 def _seeker(fr, cam, C, c, t, quiet):
@@ -583,22 +585,23 @@ def _word(fr, cam, mt, to, t, t_dust, t_in, t_formed, t_rel, t_gone):
 
 
 def _ground(fr, cam, C, c, t, lev):
-    """The ground where the figure sits. It warms under the seat as the weight is felt, the warmth
-    spreads, and it stays."""
+    """The ground where the figure sits: a wide pool of warm motes that spreads from under the seat as the
+    weight is felt, and stays. The glow of contact comes as the figure settles onto it."""
     a = c['weight']
-    g = float(ramp(t, a, a + 2.4))
+    g = float(ramp(t, a, a + 2.2))
     if g <= 0:
         return
-    felt = 1.0 + 0.8 * float(ramp(t, a + 0.2, a + 1.6) * (1.0 - ramp(t, a + 2.6, a + 6.5)))
+    felt = 1.0 + 0.7 * float(ramp(t, a + 0.2, a + 1.6) * (1.0 - ramp(t, a + 3.0, a + 7.0)))
     rr = C['gr_r']
-    reach = 0.22 + 0.78 * g                                # it spreads from under the seat
-    e = np.clip((reach - rr) / 0.22, 0.0, 1.0) * (1.0 - rr * rr) ** 1.3 * (0.35 + 0.65 * np.exp(-(rr / 0.5) ** 2) * felt)
+    reach = 0.45 + 0.55 * g                                # it spreads from under the seat
+    e = np.clip((reach - rr) / 0.3, 0.0, 1.0) * (1.0 - rr * rr) ** 1.2 * (0.45 + 0.55 * np.exp(-(rr / 0.55) ** 2))
     P = C['gr_P']
     P = P + flow(P * 3.0, t, speed=0.3, octaves=2, seed=16.0) * 0.005
     k = np.clip(rr / 0.6, 0.0, 1.0)[:, None]
     col = GROUND_COLS[0][None, :] * (1 - k) + GROUND_COLS[1][None, :] * k
-    fr.points(cam, P, col, energy=0.34 * lev * float(ramp(t, a, a + 0.6)) * e * C['gr_tw'], px=0.6)
-    fr.points(cam, C['gr_G'], GROUND_COLS[0], energy=5.5 * lev * float(ramp(t, a, a + 1.2)) * felt, px=20.0, kind=0)
+    fr.points(cam, P, col, energy=0.62 * lev * felt * float(ramp(t, a, a + 0.5)) * e * C['gr_tw'], px=0.6)
+    sit = float(ramp(t, c['fig_in'] + 0.6, c['fig_formed']))
+    fr.points(cam, C['gr_G'], GROUND_COLS[0], energy=4.2 * lev * felt * sit, px=26.0, kind=0)
 
 
 # --------------------------------------------------------------------------
@@ -627,19 +630,20 @@ def render(fr, t, T, ctx):
     # ---- taken back: the ground, the figure, and the three words that go into it
     card = float(ramp(t, c['t0'] - 0.5, c['t0'] + 2.5))                    # the figure is gentler under the words
     lev = 1.0 - 0.36 * card - 0.10 * float(ramp(t, c['t1'], c['t1'] + 2.5))
-    _ground(fr, cam, C, c, t, lev)
+    camf = Camera(pos=cam.pos, target=cam.target, fov=FOV, aperture=FIG_APERTURE)
+    _ground(fr, camf, C, c, t, lev)
     if t > c['fig_in']:
         if t < c['fig_formed']:
-            common.draw_figure(fr, cam, t, c['fig_in'], c['fig_formed'], color=FIG_COL, energy=lev,
-                               offset=FIG_AT, spread=FIG_SPREAD, lift=(0.0, 0.3, 0.0))
-        else:
-            common.draw_figure(fr, cam, t, color=FIG_COL, energy=lev, offset=FIG_AT)
+            common.draw_figure(fr, camf, t, c['fig_in'], c['fig_formed'], color=FIG_COL, energy=lev,
+                               offset=FIG_AT, spread=FIG_SPREAD)
+        else:                                   # formed: the same motes, without the cost of the gathering
+            common.draw_figure(fr, camf, t, color=FIG_COL, energy=lev, offset=FIG_AT)
     for i, mt in enumerate(C['words']):
         _word(fr, cam, mt, C['w_to'][i], t, c['back'], c['w_in'][i], c['w_formed'][i], c['w_rel'], c['w_gone'])
 
     # ---- end card: the title as scene 1 sets it, then the sources in its place
     t0, t1 = c['t0'], c['t1']
-    C['title'].draw(fr, t, t0, c['t_set'], t1, c['t_gone'], energy=TITLE_E, drift=0.6)
+    C['title'].draw(fr, t, t0, c['t_set'], c['t_rel'], c['t_gone'], energy=TITLE_E, drift=0.6)
     size, trk = C['credit']
     n = len(CREDITS)
     k1 = c['k1']
@@ -648,7 +652,7 @@ def render(fr, t, T, ctx):
     y = CREDIT_Y - ((n - 1) * CREDIT_GAP + sum(apart)) / 2.0
     for i, s in enumerate(CREDITS):
         head = i < CREDITS_HEADING
-        ti = t1 + 0.5 + 0.15 * i
+        ti = t1 + 0.3 * i
         ui.label(fr, t, s, 960.0, y, ti, k1, size=size, tracking=trk, fade=0.9, dim=0.6,
                  color=ui.LABEL_COL if head else CREDIT_COL)
         if i < n - 1:
