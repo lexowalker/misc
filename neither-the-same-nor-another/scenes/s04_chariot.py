@@ -136,6 +136,7 @@ MONK_AT = _scr(-2.25, GROUND)   # where the monk sits when he comes back, beside
 SEAT = np.array([0.0, 0.26, -0.03])     # where the king sits in the chariot
 SEAT_SCALE = 0.98
 EARLY = 1.6                     # how much brighter than usual the gathering dust is
+ONSET = 0.45                    # seconds for gathering dust to come up after its cue
 N_SPEECH = 260                  # motes in what one says to the other
 SPEECH_FLIGHT = 3.2             # seconds they take to cross
 
@@ -303,6 +304,15 @@ def _camera(t, T, c):
 # --------------------------------------------------------------------------
 # the things on screen
 # --------------------------------------------------------------------------
+def _onset(t, t_in, span=1.5):
+    """The engine brings gathering dust up over 1.5 s. This factor brings it up in ONSET
+    seconds instead, so that the dust is seen as its cue is spoken."""
+    slow = float(ramp(t, t_in, t_in + min(1.5, span)))
+    if slow <= 0.0 or slow >= 1.0:
+        return 1.0
+    return float(ramp(t, t_in, t_in + ONSET)) / slow
+
+
 def _person(fr, cam, t, at, face, scale, col, t_in, t_formed, t_rel=None, t_gone=None, seed=3, glow=1.0,
             lift=(0.2, 0.5, 0.0), phase=0.0):
     """A seated figure of motes with its ground at `at`, facing the ground direction `face`."""
@@ -314,7 +324,7 @@ def _person(fr, cam, t, at, face, scale, col, t_in, t_formed, t_rel=None, t_gone
     Pr = core.rot_y(P, ang) * scale + at
     Nr = core.rot_y(N, ang)
     Q, k, e = motion.gather(Pr, t, t_in, t_formed, t_rel, t_gone, seed=seed, spread=1.6, lift=lift)
-    e = e * (1.0 + EARLY * (1.0 - k))           # the dust it gathers from can be seen from the start
+    e = e * (1.0 + EARLY * (1.0 - k)) * _onset(t, t_in, t_formed - t_in)   # the dust is seen from the start
     L = shapes.lit(Nr, cam.pos, Pr, key=(-0.4, 0.8, 0.6))
     fr.points(cam, Q, col, energy=0.15 * (common.FIG_N / N_FIG) * tw * L * e * glow, px=0.55)
 
@@ -532,7 +542,9 @@ def render(fr, t, T, ctx):
                 sx, sy, _, _ = cam_n.project((monk_at + UP * (1.09 * FIG_SCALE))[None, :])
                 C['name'] = ui.MoteText(NAME, n=16000, style='title', size=NAME_SIZE,
                                         cx=float(np.clip(sx[0] + 30, 420, 1500)), cy=float(sy[0]) - NAME_RISE, seed=8)
-            C['name'].draw(fr, t, c['name'], c['name'] + 1.7, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone, energy=0.5)
+            early = 1.0 + 1.2 * (1.0 - float(ramp(t, c['name'] + 0.3, c['name'] + 1.5)))
+            C['name'].draw(fr, t, c['name'], c['name'] + 1.7, c['n_rel'], c['n_rel'] + 5.0, color=Pal.bone,
+                           energy=0.5 * early * _onset(t, c['name']))
         # what they say to each other
         h = FIG_SCALE
         mouth_m, chest_m = monk_at + UP * (0.95 * h) + monk_face * 0.14, monk_at + UP * (0.72 * h) + monk_face * 0.12
@@ -577,7 +589,7 @@ def render(fr, t, T, ctx):
                 P[on, 1] = P[on, 1] + 0.012 * pace * u[on] * np.sin(6.0 * u[on] - 4.0 * t + 1.0)
             Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=2.0)
             if t < c['c_formed']:
-                e = e * (1.0 + EARLY * (1.0 - k))
+                e = e * (1.0 + EARLY * (1.0 - k)) * _onset(t, c['c_in'], c['c_formed'] - c['c_in'])
             o = _out(t, c, name) * lean
             if o > 0:
                 if 'd_far' in p:
