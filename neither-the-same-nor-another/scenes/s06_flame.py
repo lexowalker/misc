@@ -99,6 +99,7 @@ N_STONE = 22000
 STONE_AT = np.array([-2.95, 0.0, -0.35])    # x, -, z (it rests on the ground)
 STONE_COL = mix(Pal.dusk, Pal.bone, 0.42) * 0.8
 DYE = mix(Pal.dusk, Pal.ice, 0.45)
+WATCH_COL = mix(ui.LABEL_COL, Pal.bone * 0.85, 0.6)     # the hours: a little brighter than a plain label
 FIG_S = 1.5                                 # scale of the figure the flame becomes
 LAMP_D = 2.2                                # "were there three lamps?": how far apart the three stand
 LAMP_CX = -0.64                             # the middle of lamp and flame together, from the wick tip
@@ -110,7 +111,7 @@ STAR_TRAIL = 12
 TGT_ROW = np.array([0.0, 0.46, 0.0])
 TGT_LAMP = FB + np.array([-0.28, 0.90, 0.0])
 TGT_FIG = FB + np.array([0.0, 0.50, 0.0])
-D_ROW, D_LAMP, D_FIG = 8.8, 7.2, 7.0
+D_ROW, D_LAMP, D_FIG = 9.0, 7.2, 7.0
 STONE_SHIFT = 1.05
 D_THREE = 1.75                              # the camera steps back this far to hold three lamps
 
@@ -347,7 +348,7 @@ def _times(ctx, T):
     c['q0'] = max(c['milinda'] + 0.1, c['se1'] + SM_DUR)
     c['q1'] = c['q0'] + 1.4
     # the streak pours into the lamp, which settles as "a lamp" is said; the mote lights it
-    c['po1'] = max(c['lamp'] + 1.0, c['q1'] + 3.0)
+    c['po1'] = max(c['lamp'] + 1.1, c['q1'] + 3.0)
     c['po0'] = max(c['q1'] + 1.0, c['po1'] - 3.4)
     c['fk0'] = c['po1'] - 0.35
     c['fk1'] = c['fk0'] + 2.6
@@ -358,19 +359,19 @@ def _times(ctx, T):
     c['w'] = [w1, w2, max(c['w3'], w2 + 0.5)]
     c['dye'] = max(c['notsame'] + 0.1, c['w'][2] + 0.6)
     # "were there three lamps?": the lamp stands three times, and closes into one at "One lamp"
-    c['tr0'] = max(c['notanother'] + 0.15, c['dye'] + 0.8)
+    c['tr0'] = max(c['notanother'] + 0.1, c['dye'] + 0.8)
     c['tr1'] = max(c['onelamp'] + 0.05, c['tr0'] + 1.8)
     c['w_end'] = max(c['neither'] - 0.1, c['tr1'] + 2.2)        # the hours and their line are gone before the card
     c['st_b'] = max(c['neither_end'] + 0.5, c['st_a'] + 5.0)
     # the card: in on the spoken line, letting go as the next thought begins
     c['card0'] = max(c['neither'], c['w_end'] - 0.2)
-    c['card1'] = max(c['neither_end'] + 0.9, c['card0'] + 3.0)
+    c['card1'] = max(c['neither_end'] + 0.6, c['card0'] + 3.0)
     # the stone, and the flame that is a person
     c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
     c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.7, c['notthing'] - 0.3))
     c['flare'] = max(c['flame'], c['sn_in'] + 0.8)
     c['sn_rel'] = max(c['notthing'] + 0.1, c['sn_formed'] + 0.3)
-    c['m0'] = max(c['burning'] + 0.05, c['sn_rel'] + 0.4)
+    c['m0'] = max(c['burning'], c['sn_rel'] + 0.4)
     c['m1'] = c['m0'] + 2.6
     c['l0'] = c['m0'] + 0.1
     return c
@@ -378,8 +379,8 @@ def _times(ctx, T):
 
 def _three(t, c):
     """(sep, gain) of the two extra lamps: how far out they stand (0..1) and how bright."""
-    sep = float(smoother((t - c['tr0']) / 1.3) * (1.0 - smoother((t - c['tr1']) / 1.5)))
-    return sep, float(smooth(sep / 0.5))
+    sep = float(smooth((t - c['tr0']) / 1.2) * (1.0 - smoother((t - c['tr1']) / 1.5)))
+    return sep, float(smooth(sep / 0.4))
 
 
 def _camera(t, c, T):
@@ -424,11 +425,28 @@ def _lamp_now(C, cam, t, glow):
     return Q, e
 
 
+def _side(fr, cam, side, P, col, en, px):
+    """The two extra lamps of "were there three lamps?": the same motes again, to
+    the left and to the right (every other mote, at twice the energy)."""
+    off, g = side
+    if g <= 0:
+        return
+    col = np.asarray(col)
+    c2 = col[::2] if col.ndim == 2 else col
+    e2 = np.broadcast_to(np.asarray(en, dtype=np.float64), (len(P),))[::2] * (2.0 * g)
+    for sg in (-1.0, 1.0):
+        fr.points(cam, P[::2] + np.array([sg * off, 0.0, 0.0]), c2, energy=e2, px=px)
+
+
 def _row(fr, cam, t, c, C, lampQ, lampE):
     R = C['row']
-    lift = np.array([0.3 * float(ramp(t, ti - 0.1, ti + 0.6)) for ti in c['tau']])
-    en = R['es'] * shapes.lit(R['N'], cam.pos, R['Pform']) * (1.0 + np.repeat(lift, N_FIG))
+    # "gives rise to the next": each figure flares as the one before it hands on, and stays a little brighter
+    x = t - c['tau']
+    fl = smooth(x / 0.2) * (0.10 + 0.90 * np.exp(-np.clip(x - 0.2, 0.0, None) / 0.5))
+    en = R['es'] * shapes.lit(R['N'], cam.pos, R['Pform']) * (1.0 + 3.0 * np.repeat(fl, N_FIG))
     col = R['col']
+    if x[0] > 0.0 and fl.max() > 0.11:           # the flare is paler than the figure it passes through
+        col = col + (mix(Pal.bone, Pal.gold, 0.45) - col) * np.repeat(0.7 * (fl - 0.10) / 0.90, N_FIG)[:, None]
     if t < c['fig_in'][-1] + FIG_SPAN:
         Q = np.empty((N_ROW, 3))
         e = np.empty(N_ROW)
@@ -443,16 +461,32 @@ def _row(fr, cam, t, c, C, lampQ, lampE):
     else:
         # behind the single mote the figures slide into each other
         sm = smoother((t - (c['gl'] + R['q'] * (c['se1'] - c['gl']))) / SM_DUR)
-        Q = R['Pstreak'] if t >= c['se1'] + SM_DUR else _row_map(R['idx'] + R['xi'] * (SMEAR * sm), R['p'], R['wh'])
+        Q = R['Pstreak'].copy() if t >= c['se1'] + SM_DUR else _row_map(R['idx'] + R['xi'] * (SMEAR * sm), R['p'], R['wh'])
+        # "a single thing": the streak takes one colour and swells; slow bands of light glide along it
+        fz = float(ramp(t, c['fuse'], c['fuse'] + 0.9))
+        swell = float(ramp(t, c['fuse'], c['fuse'] + 0.5)) * math.exp(-max(t - c['fuse'] - 0.5, 0.0) / 1.2)
+        one = sm * (0.35 + 0.65 * fz)
+        gq = 1.0
+        if t > c['q0']:
+            # the king's question: the child, then the adult, stand clear at the two ends
+            gq = np.full(N_ROW, 1.0 - 0.5 * float(smoother((t - c['q0']) / 2.0)))
+            for i, tq in ((0, c['q0']), (ROW - 1, c['q1'])):
+                sl = slice(i * N_FIG, (i + 1) * N_FIG)
+                q = float(smoother((t - tq) / 1.6))
+                if q > 0:
+                    Q[sl] = R['Pform'][sl] if q >= 1.0 else _row_map(R['idx'][sl] + R['xi'][sl] * (SMEAR * (1.0 - q)),
+                                                                     R['p'][sl], R['wh'][sl])
+                    one[sl] *= 1.0 - q
+                gq[sl] = 1.0 + 0.6 * q
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.004
         streak = mix(Pal.gold, Pal.ember, 0.5)
-        col = col + (streak - col) * (0.75 * sm)[:, None]
-        # one thing now: slow bands of light glide along it, the way the mote went
-        en = en * (1.0 + 0.35 * sm) * (1.0 + 0.22 * sm * np.sin(4.2 * R['q'] * (TH_C1 - TH_C0) * 0.35 - 1.5 * t))
+        col = col + (streak - col) * (0.75 * one)[:, None]
+        en = en * (1.0 + 0.35 * one + 0.45 * swell * sm) * gq
+        en = en * (1.0 + 0.22 * one * np.sin(4.2 * R['q'] * (TH_C1 - TH_C0) * 0.35 - 1.5 * t))
         if t > c['po0']:
             # the streak pours down through a narrow waist and becomes the lamp
             span = c['po1'] - c['po0']
-            k = smoother((t - c['po0'] - R['pd'] * span * 0.5) / (span * 0.5))
+            k = smoother((t - c['po0'] - R['pd'] * span * 0.35) / (span * 0.65))     # they arrive close together
             k1 = k[:, None]
             Q = (1 - k1) ** 2 * Q + 2 * (1 - k1) * k1 * R['waist'] + k1 ** 2 * lampQ[R['tj']]
             Q = Q + flow(R['Pstreak'] * 0.8 + 2.0, t, freq=0.9, speed=0.3, octaves=2, seed=6.5) * (0.7 * k * (1 - k))[:, None]
@@ -461,26 +495,24 @@ def _row(fr, cam, t, c, C, lampQ, lampE):
     fr.points(cam, Q, col, energy=en, px=0.55)
 
 
-def _ghost(fr, cam, t, c, C):
-    """The pulse: the shape of one moment hands itself on to the next, and fits."""
-    tau = c['tau']
-    g = float(ramp(t, tau[0] - 0.7, tau[0]) * (1.0 - ramp(t, tau[-1] + 0.3, tau[-1] + 1.4)))
+def _memory(fr, cam, t, c, C):
+    """A memory: a pale likeness. It appears over the adult, the one who
+    remembers, and looks back along the row, taking the shape of each earlier
+    moment it comes to."""
+    g = float(ramp(t, c['mem0'], c['mem0'] + 0.5) * (1.0 - ramp(t, c['mem1'] + 0.1, c['mem1'] + 0.8)))
     if g <= 0:
         return
-    if t <= tau[0]:
-        cg = 0.0
-    elif t >= tau[-1]:
-        cg = ROW - 1.0
-    else:
-        i = int(np.searchsorted(tau, t, side='right')) - 1
-        cg = i + float(smoother((t - tau[i]) / (tau[i + 1] - tau[i])))
+    hops = (ROW - 1.0) * float(np.clip((t - c['mem0'] - 0.45) / (c['mem1'] - c['mem0'] - 0.45), 0.0, 1.0))
+    i = math.floor(hops)
+    f = hops - i
+    cg = (ROW - 1.0) - (i + 0.4 * f + 0.6 * float(smoother(f)))        # a short rest on each figure
     R = C['row']
-    Q = _row_map(np.full(N_GHOST, cg), R['p'][:N_GHOST], R['wh'][:N_GHOST])
+    Q = _row_map(np.full(N_GHOST, cg), R['p'][:N_GHOST], R['wh'][:N_GHOST]) + MEM_OFF * float(_row_s(cg))
     L = shapes.lit(R['N'][:N_GHOST], cam.pos, Q)
-    fr.points(cam, Q, mix(Pal.bone, Pal.gold, 0.35), energy=1.7 * _row_s(cg) ** 2 * L * g, px=0.6)
+    fr.points(cam, Q, mix(Pal.bone, Pal.gold, 0.2), energy=1.7 * float(_row_s(cg)) ** 2 * L * g, px=0.6)
 
 
-def _thread_wick(fr, cam, t, c, C, glow):
+def _thread_wick(fr, cam, t, c, C, glow, side):
     Th = C['thread']
     if t < c['th0'] or t > c['l0'] + 4.0:
         return
@@ -503,12 +535,14 @@ def _thread_wick(fr, cam, t, c, C, glow):
         P = P + rand3(N_THREAD, 45) * (0.5 * (1.0 - k) ** 2)[:, None]
         e = e * er
     fr.points(cam, P, col, energy=e, px=px)
+    if side is not None:
+        _side(fr, cam, side, P, col, e, px)
 
 
 def _seeker(fr, cam, t, c, C):
     a, b = _thread(TH_C0)[0] + np.array([0.0, 0.0, 0.06]), _thread(TH_C1)[0] + np.array([0.0, 0.0, 0.06])
-    start = a + np.array([-1.9, 0.55, 0.4])
-    t_in = c['gl'] - 2.4
+    start = a + np.array([0.06, 0.42, 0.20])           # it comes down onto the near end of the thread
+    t_in = c['gl'] - 0.6            # "and the mind": it is there just as it is named, and sets out on "glides"
 
     def seek(tt):
         if tt <= c['gl']:
@@ -521,7 +555,7 @@ def _seeker(fr, cam, t, c, C):
             q = (1 - v) ** 2 * b + 2 * (1 - v) * v * (FB + np.array([0.9, 1.5, 0.2])) + v * v * (FB + np.array([0.0, 0.03, 0.0]))
         still = 1.0 - float(ramp(tt, c['fk0'] - 1.0, c['fk0']))
         return q + 0.012 * still * np.sin(tt * np.array([0.7, 0.93, 1.16]) + np.array([5.0, 7.1, 9.2]))
-    sg = float(ramp(t, t_in, t_in + 1.2) * (1.0 - ramp(t, c['fk0'] + 0.3, c['fk0'] + 1.8)))
+    sg = float(ramp(t, t_in, t_in + 0.5) * (1.0 - ramp(t, c['fk0'] + 0.3, c['fk0'] + 1.8)))
     motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=60.0, px=2.4, gain=sg)
 
 
@@ -529,10 +563,21 @@ def _flame_light(t):
     return 1.0 + 0.07 * math.sin(5.3 * t) + 0.05 * math.sin(8.1 * t + 1.0) + 0.04 * math.sin(2.9 * t + 2.0)
 
 
-def _flame(fr, cam, t, c, C):
+def _grow(t, c):
+    """How tall the flame has grown, 0..1: it catches quickly and takes its time to fill out."""
+    return float(smooth(np.clip((t - c['fk0']) / (c['fk1'] - c['fk0']), 0.0, 1.0) ** 0.75))
+
+
+def _flare(t, c):
+    """ "More like that flame": the flame draws itself up, and settles a little higher."""
+    return float(ramp(t, c['flare'], c['flare'] + 0.5)) * (0.35 + 0.65 * math.exp(-max(t - c['flare'] - 0.5, 0.0) / 1.5))
+
+
+def _flame(fr, cam, t, c, C, side):
     """The flame. Every mote is born at the wick, rises, cools and vanishes;
     its age is (t * rate + phase) mod 1, so the shape stays and nothing in it
-    does. Later the same motes stream up through the seated figure instead."""
+    does. Later the same motes stream up through the seated figure instead,
+    and go on streaming: the scene ends on the burning figure."""
     if t < c['fk0']:
         return
     F = C['fl']
@@ -542,8 +587,9 @@ def _flame(fr, cam, t, c, C):
     m_all = t >= c['m1']
     col = en = W = None
     if not m_all:
-        grow = float(smoother((t - c['fk0']) / (c['fk1'] - c['fk0'])))
-        size = 0.10 + 0.90 * grow
+        grow = _grow(t, c)
+        fu = _flare(t, c)
+        size = (0.10 + 0.90 * grow) * (1.0 + 0.16 * fu)
         a = (t * F['rate'] + F['ph']) % 1.0
         s = F['s0'] + F['s1'] * a ** F['pw']
         wp = _wprof(s / F['sn'])
@@ -566,12 +612,15 @@ def _flame(fr, cam, t, c, C):
         col = np.where(cup, Pal.dusk * (1 - 0.5 * a[:, None]) + Pal.gold * 0.5 * a[:, None], col)
         en = F['E'] * F['tw'] * smooth(a / F['fin']) * (1.0 - a) ** F['gam']
         en = en * np.where(lay == 4, smooth((s - 0.85) / 0.2) * 0.8, wp ** 0.6) * float(ramp(t, c['fk0'], c['fk0'] + 1.2))
+        en = en * (1.0 + 0.35 * fu)
         # "It is not the same": the motes that are the flame at that moment are
         # marked. They rise and leave; the flame is as it was.
         if t > c['dye']:
             marked = (t - a / F['rate']) < c['dye']
             kd = (0.92 * float(ramp(t, c['dye'], c['dye'] + 0.5)) * marked)[:, None]
             col = col + (DYE * 0.9 - col) * kd
+        if side is not None:
+            _side(fr, cam, side, W, col, en, 0.6)
     if morph:
         # the seated figure, burning: motes stream up through the body and are replaced
         b = (t * F['rate2'] + F['ph2']) % 1.0
@@ -594,16 +643,11 @@ def _flame(fr, cam, t, c, C):
         cg = (mix(Pal.bone, Pal.gold, 0.4) * (1 - k1) + Pal.gold * k1) * (1 - k2) + Pal.ember * k2
         eg = F['tw'] * smooth(b / 0.09) * np.where(tg, 1.2 * (1.0 - b) ** 2.2,
                                                    (1.2 + 2.0 * np.exp(-(F['far'] / 0.42) ** 2)) * Lr * (1.0 - b) ** 1.3)
-        if t > c['e0']:        # the scene lets go: the burning rises away
-            span = c['e1'] - c['e0']
-            r = np.clip((t - c['e0'] - F['rd'] * span * 0.4) / (span * 0.6), 0.0, 1.0)
-            G = G + (flow(G * 0.9 + 3.1, t, freq=0.9, speed=0.25, octaves=2, seed=9.5) * 0.9 + np.array([0.1, 1.3, 0.0])) * (r * r)[:, None]
-            eg = eg * (1.0 - r) ** 1.5
         if m_all:
             W, col, en = G, cg, eg
         else:
             span = c['m1'] - c['m0']
-            m = smoother((t - c['m0'] - F['md'] * span * 0.45) / (span * 0.55))
+            m = smooth((t - c['m0'] - F['md'] * span * 0.45) / (span * 0.55)) ** 0.6       # a quick start, a soft landing
             m1 = m[:, None]
             W = W + (G - W) * m1
             col = col + (cg - col) * m1
@@ -634,44 +678,52 @@ def _stars(fr, cam, t, c, C):
     fr.points2d(X.ravel(), Y.ravel(), col, energy=e.ravel() * k, px=0.75)
 
 
-def _watches(fr, t, c):
+def _watches(fr, t, c, T):
+    """The hours of the night, each named on its own cue: a mark and a word. At
+    "One lamp, all night through" one line is drawn through all three."""
     w = c['w']
-    t0, t1 = w[0] - 1.0, c['w_end'] + 0.8
-    if t < t0 or t > t1:
+    t1 = c['w_end']
+    if t < w[0] or t > t1:
         return
-    vis = float(pulse(t, t0, t1, 1.0, 1.0))
+    out = 1.0 - float(ramp(t, t1 - 0.6, t1))
+    xs = _watch_x(c, T)
+    all3 = float(ramp(t, c['tr0'] + 0.3, c['tr0'] + 1.3))           # three lamps: three hours, all lit
     for i, name in enumerate(WATCHES):
+        k = float(ramp(t, w[i], w[i] + 0.6))
+        if k <= 0:
+            continue
         nxt = w[i + 1] if i + 1 < len(w) else 1e9
-        lit = float(ramp(t, w[i], w[i] + 0.8)) * (1.0 - 0.5 * float(ramp(t, nxt, nxt + 1.0)))
-        col = mix(ui.LABEL_COL * 0.8, Pal.bone * 0.85, lit)
-        fr.points2d([WATCH_X[i]], [MARK_Y], col, energy=(2.0 + 16.0 * lit) * vis, px=1.6)
-        fr.points2d([WATCH_X[i]], [MARK_Y], col, energy=30.0 * lit * vis, px=7.0)
-        ui.label(fr, t, name, WATCH_X[i], WATCH_Y, t0, t1, size=common.LABEL, fade=1.0, color=col,
-                 gain=0.38 + 0.62 * lit)
-    # "not another": one line through all three
-    kl = float(smooth((t - c['notanother']) / 1.8))
+        now = max(1.0 - 0.65 * float(ramp(t, nxt, nxt + 0.8)), all3)   # the mark of the present hour is the bright one
+        fr.points2d([xs[i]], [MARK_Y], WATCH_COL, energy=(4.0 + 14.0 * now) * k * out, px=1.6)
+        fr.points2d([xs[i]], [MARK_Y], WATCH_COL, energy=30.0 * now * k * out, px=7.0)
+        ui.label(fr, t, name, xs[i], WATCH_Y, w[i], t1, size=common.LABEL, fade=0.6, color=WATCH_COL)
+    # "One lamp, all night through": one line through all three
+    kl = float(smooth((t - c['tr1']) / 1.8))
     if kl > 0:
-        xs = np.linspace(WATCH_X[0], WATCH_X[-1], 700)
-        u = (xs - xs[0]) / (xs[-1] - xs[0])
-        fr.points2d(xs, np.full_like(xs, MARK_Y), ui.LABEL_COL, energy=0.20 * vis * smooth((kl * 1.06 - u) / 0.06), px=0.6)
+        lx = np.linspace(xs[0], xs[-1], 900)
+        u = (lx - lx[0]) / (lx[-1] - lx[0])
+        fr.points2d(lx, np.full_like(lx, MARK_Y), WATCH_COL, energy=0.22 * out * smooth((kl * 1.06 - u) / 0.06), px=0.6)
 
 
 def render(fr, t, T, ctx):
     C = _C if _C else _init()
     c = _times(ctx, T)
     cam = _camera(t, c, T)
-    grow = float(smoother((t - c['fk0']) / (c['fk1'] - c['fk0'])))
-    glow = grow * _flame_light(t) * (1.0 - float(ramp(t, c['m0'], c['m1'])))
+    grow = _grow(t, c)
+    burn = float(ramp(t, c['m0'], c['m1']))                    # the flame has become the figure
+    glow = grow * _flame_light(t) * (1.0 - burn) * (1.0 + 0.4 * _flare(t, c))
+    sep, sg = _three(t, c)
+    side = (sep * LAMP_D, sg) if sep > 0 else None
 
     # ---- the night sky, behind everything
     _stars(fr, cam, t, c, C)
 
-    # ---- the row, the pulse, the streak, the pour
+    # ---- the row, the memory, the streak, the pour
     lampQ, lampE = _lamp_now(C, cam, t, glow) if c['po0'] < t < c['l0'] + 4.0 else (None, None)
     if t < c['po1']:
         _row(fr, cam, t, c, C, lampQ, lampE)
-        _ghost(fr, cam, t, c, C)
-    _thread_wick(fr, cam, t, c, C, glow)
+        _memory(fr, cam, t, c, C)
+    _thread_wick(fr, cam, t, c, C, glow, side)
     _seeker(fr, cam, t, c, C)
 
     # ---- the lamp, standing on lit ground
@@ -682,15 +734,21 @@ def render(fr, t, T, ctx):
             Q = Q + rand3(N_LAMP, 42) * (0.5 * (1.0 - k) ** 2)[:, None]
             e = e * er
         fr.points(cam, Q, LAMP_COL, energy=e, px=0.55)
-    gk = float(ramp(t, c['po1'] - 1.5, c['po1'] + 2.0) * (1.0 - ramp(t, c['e0'], c['e1'])))
+        if side is not None:
+            _side(fr, cam, side, Q, LAMP_COL, e, 0.55)
+    gk = float(ramp(t, c['po1'] - 1.5, c['po1'] + 2.0))
     if gk > 0:
         G = C['ground']
-        d2 = (G['P'][:, 0] - FB[0]) ** 2 + (G['P'][:, 2] - FB[2]) ** 2
-        lit = 0.04 + (0.75 * glow + 0.7 * float(ramp(t, c['m0'], c['m1']))) * np.exp(-d2 / 1.6)
+        gz2 = (G['P'][:, 2] - FB[2]) ** 2
+        pool = np.exp(-((G['P'][:, 0] - FB[0]) ** 2 + gz2) / 1.6)
+        lit = 0.04 + (0.75 * glow + 0.7 * burn) * pool
+        if side is not None:
+            for sgn in (-1.0, 1.0):
+                lit = lit + 0.75 * glow * sg * np.exp(-((G['P'][:, 0] - FB[0] - sgn * side[0]) ** 2 + gz2) / 1.6)
         fr.points(cam, G['P'], Pal.ember, energy=1.5 * gk * lit * G['tw'], px=0.7)
 
     # ---- the flame, and what it becomes
-    _flame(fr, cam, t, c, C)
+    _flame(fr, cam, t, c, C, side)
 
     # ---- the stone
     if c['sn_in'] < t < c['sn_rel'] + 4.0:
@@ -704,9 +762,12 @@ def render(fr, t, T, ctx):
 
     # ---- words, over everything
     for i, name in enumerate(RELATIONS):
-        ti = [c['resembles'], c['gives'], c['memory']][i]
-        ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.2, max(c['gl'] + 2.0, ti + 2.5), size=common.LABEL, fade=1.0)
-    _watches(fr, t, c)
-    ui.quote(fr, t, NEITHER, c['neither'], c['neither_end'], cy=QUOTE_Y, size=common.TITLE, fade_in=1.8,
-             fade_out=1.6, attribution=NEITHER_BY, attr_size=common.LABEL)
+        ti = [c['mem0'], c['tau'][0], c['th0']][i]
+        ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.1, max(c['gl'] + 2.6, ti + 4.2), size=common.LABEL, fade=1.0)
+    _watches(fr, t, c, T)
+    # the card: the line arrives as it is spoken, its source just after; ui.quote would bring the source in later
+    ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.9, fade_out=1.2)
+    kb = float(ramp(t, c['card0'] + 0.2, c['card0'] + 1.1) * (1.0 - ramp(t, c['card1'] - 1.2, c['card1'])))
+    if kb > 0:
+        ui.label(fr, t, NEITHER_BY, 960.0, BY_Y, -1e9, 1e9, size=common.LABEL, color=ui.ATTR_COL, dim=0.33, gain=kb)
     return dict(dust=1.0 - 0.35 * float(pulse(t, c['st_a'], c['st_b'] + 2.0, 2.5, 2.5)))

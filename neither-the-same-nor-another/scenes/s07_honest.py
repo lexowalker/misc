@@ -69,7 +69,7 @@ CUES = [('ho.easy', 2.0), ('ho.slogan', 5.4), ('ho.neither', 7.9), ('ho.hume', 1
         ('ho.look', 83.8), ('ho.really', 86.9)]
 
 # ---- words inside a clip that no cue names: seconds after the cue before them, measured from the recording
-HUME_LINES = (0.0, 2.95, 5.27, 7.4)     # after ho.labyrinth: the first word of each line of the quotation
+HUME_LINES = (0.0, 2.94, 5.26, 7.38)    # after ho.labyrinth: the first word of each line of the quotation
 AT_BUDDHA = 3.05                # after ho.wanderer:  "the Buddha"
 AT_YES = 3.27                   # after ho.explained: "yes"
 AT_ALL = 5.99                   #                     "of all things,"
@@ -114,6 +114,7 @@ FIG_DIST, FIG_PITCH = 6.3, 0.06
 END_TGT = np.array([1.02, 0.70, 0.0])       # the last framing: the one who stayed, the five lights, the mote
 END_DIST = 5.1
 BREATH_DEPTH = 0.02             # how far the chest of the one who is asked moves, in figure units
+HERE = 0.42                     # how much brighter he is for a breath when the voice says he is silent
 ASK_BREATH, ASK_DEPTH = 4.4, 0.011          # the one who asks breathes quicker and shallower
 ARRIVE = (-1.3, 0.1, 0.0)       # the dust of the one who asks comes in from this side
 TURN_T = 1.5                    # seconds for him to turn from the one he asked
@@ -372,7 +373,7 @@ def _times(ctx, T):
     c['s_swept'] = c['s_gone'] - c['s_life']                       # the last letter has let go
     # Hume's sentence: each line as its first word is spoken; all of it gone before the next sentence
     c['hq'] = [c['labyrinth'] + d for d in HUME_LINES]
-    c['hq1'] = max(c['labyrinth_end'] - 0.1, c['hq'][-1] + 3.0)
+    c['hq1'] = max(c['labyrinth_end'] - 0.07, c['hq'][-1] + 3.0)
     c['by0'] = c['hq'][-1] - 0.85                                   # the attribution, just ahead of the last line
     # the labyrinth (its lines must not brighten under words that are still standing)
     c['l_in'] = max(c['hume'], c['s_swept'] + 0.3)
@@ -584,9 +585,12 @@ def _asked(fr, cam, t, c):
         Q, _, e = motion.gather(Pr, t, c['b_in'], c['b_formed'], seed=44, spread=0.3, wander=0.2)
     else:
         Q, e = Pr, 1.0
+    # on each "silent" the light in him rises with the breath and settles again: he is there, and says nothing
+    here = float(pulse(t, c['silent1'] + 0.05, c['silent1'] + 3.2, 1.0, 2.0)
+                 + pulse(t, c['silent2'] + 0.05, c['silent2'] + 3.2, 1.0, 2.0))
     L = shapes.lit(Nr, cam.pos, Pr, key=(-0.3, 0.8, 0.7))
-    fr.points(cam, Q, Pal.gold * 1.12, energy=0.15 * (common.FIG_N / N_ASKED) * tw * L * e * (1.0 + 0.16 * b),
-              px=0.55)
+    fr.points(cam, Q, Pal.gold * 1.12,
+              energy=0.15 * (common.FIG_N / N_ASKED) * tw * L * e * (1.0 + 0.16 * b + HERE * here), px=0.55)
 
 
 def _things(fr, cam, t, c, kg):
@@ -697,8 +701,8 @@ def render(fr, t, T, ctx):
     if c['l_in'] < t < c['l_gone'] + 0.5:
         _labyrinth(fr, cam, t, c)
     ui.quote(fr, t, HUME, c['hq'][0], c['hq1'], cy=HUME_Y, size=common.QUOTE_SMALL, times=c['hq'], fade_in=0.7,
-             fade_out=0.9)
-    ui.label(fr, t, HUME_BY, 960, HUME_BY_Y, c['by0'], c['hq1'], size=common.LABEL, color=ui.ATTR_COL, fade=0.9,
+             fade_out=0.65)
+    ui.label(fr, t, HUME_BY, 960, HUME_BY_Y, c['by0'], c['hq1'], size=common.LABEL, color=ui.ATTR_COL, fade=0.65,
              dim=0.33)
 
     # ---- the two who sit; two questions; nothing; the one who asked goes
