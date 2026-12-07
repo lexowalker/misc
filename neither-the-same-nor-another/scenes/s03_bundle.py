@@ -13,26 +13,28 @@ swagged curtains, a floor with footlights. Blooms enter from the wing, pass,
 re-pass, glide away. Then the theatre lets go into dust and the blooms go on
 appearing in the open dark. The mote comes back to look: it goes along the
 line where the boards were and meets nothing; rows of empty seats gather and
-it passes over them; then the seats let go and it rises among the blooms and
-is one of them. Only the appearances are left.
+it passes over them; then the seats let go, it rises among the blooms, and
+where it comes to rest a bloom opens round it. Only the appearances are left.
 
 Cues (scene-local times on the recorded timeline in brackets; they are also the defaults):
   bu.conclusion [2.00]  "If you find more, Hume allowed, you may be right."   (the mote returns and stays)
   bu.rest [6.34]        "But the rest of mankind, he ventured, are"  (the figure is combed out into a current)
   bu.bundle [8.90]      "nothing but a bundle or collection"   (sheaf; quotation on screen)
-  bu.rapidity [13.73]   "with an inconceivable rapidity"       (the light on the strands quickens)
-  bu.flux [16.22]       "in a perpetual flux and movement"     (the sheaf sways and turns)
+  bu.rapidity [13.73]   "inconceivable rapidity"               (the light on the strands quickens)
+  bu.flux [16.22]       "perpetual flux and movement"          (the sheaf sways and turns)
   bu.image [20.58]      "He reached for an image."             (the quotation has left; the sheaf loosens)
   bu.theatre [22.82]    "The mind is a kind of theatre"        (proscenium gathers)
   bu.appear [25.01]     "where several perceptions successively make their appearance; pass, re-pass,
                         glide away"                            (the players come on, one after another)
   bu.away [33.04]       "And then he took the theatre away."   (arch, curtains, floor let go)
   bu.mislead [35.92]    "The comparison of the theatre must not mislead us."  (quotation)
-  bu.only [38.96]       "They are the successive perceptions only"   (the appearances in the open dark
-                        come to their full strength)
-  bu.nostage [44.84]    "He could find no stage,"              (the mote looks along where the boards were)
-  bu.noseats [46.65]    "and no one in the seats."             (empty seats; the mote passes over them)
-  bu.onlyplay [49.02]   "Only the play."                       (the seats let go; more appearances)
+  bu.only [38.96]       "They are the successive perceptions only"   (a second run of appearances begins
+                        on the words, and from here they come at full strength)
+  bu.nostage [44.84]    "He could find no stage,"              (the quotation has left; the mote looks along
+                        where the boards were)
+  bu.noseats [46.65]    "no one in the seats."                 (empty seats; the mote passes over them)
+  bu.onlyplay [49.02]   "Only the play."                       (a third run of appearances begins on the words;
+                        the seats let go as "play" is said; the mote rises and ends as one of them)
 
 Moments inside a clip that have no cue of their own are placed from the nearest
 cue by the measured time of the word (see _times).
@@ -340,10 +342,10 @@ def _times(ctx, T):
     c['p0'] = c['appear']
     c['pgap'] = float(np.clip((c['away'] - c['appear']) / 4.5, 0.8, 1.7))
     c['pdur'] = float(np.clip((c['away'] - c['appear']) * 1.05, 5.0, 8.5))
-    # the seats: there for "no one in the seats", let go at "Only the play"
+    # the seats: there for "no one in the seats"; they let go in the course of "Only the play"
     c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
     c['s1'] = c['s0'] + 1.2
-    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.05)
+    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.4)     # as "play" is said
     c['s3'] = c['s2'] + 2.7
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
@@ -608,11 +610,16 @@ def render(fr, t, T, ctx):
 
     # ---- and in the open dark they go on appearing
     #      (kept clear of the lower third until the words and the seats have gone)
-    #      at "the successive perceptions only" they come to their full strength; at "Only the play" there are more
-    for o0, step, salt, full in ((c['away'] + 0.6, 0.62, 0, c['only']), (c['onlyplay'], 1.05, 31, c['onlyplay'])):
+    #      Three runs of them: quiet ones from the moment the theatre goes; at "They are the successive
+    #      perceptions only" these come to full strength and a second run joins them, its first on the
+    #      words; and a third from "Only the play", its first on the words too.
+    #      (first birth, seconds between births, salt, last birth, when the run is at full strength)
+    for o0, step, salt, o1, full in ((c['away'] + 0.6, 0.62, 0, c['T'], c['only']),
+                                     (c['only'], 1.5, 57, c['onlyplay'] - 0.5, c['only'] - 1.0),
+                                     (c['onlyplay'], 1.05, 31, c['T'], c['onlyplay'] - 1.0)):
         for i in range(max(0, int((t - 4.8 - o0) / step)), int((t - o0) / step) + 1):
             tb = o0 + i * step
-            if tb > c['T'] - 0.2 or t < tb:
+            if tb > min(o1, c['T'] - 0.2) or t < tb:
                 continue
             n = i + salt
             y_lo = mix(0.55, -0.02, float(ramp(tb, c['s2'] + 0.3, c['s3'])))
@@ -640,10 +647,11 @@ def render(fr, t, T, ctx):
         g1 *= 1.0 + 0.3 * float(pulse(t, c['right'], c['right'] + 1.9, 0.5, 0.9))
         motion.draw_seeker(fr, cam, _mote_stays(c), t, common.SEEK_COL, energy=66.0 * alive, px=2.5, gain=g1)
     #      "He could find no stage, and no one in the seats": it looks, and ends as one more appearance
-    g2 = float(ramp(t, c['k0'], c['k0'] + 0.45) * (1.0 - ramp(t, c['k4'] - 0.9, c['k4'] + 0.3)))
+    g2 = float(ramp(t, c['k0'], c['k0'] + 0.45) * (1.0 - ramp(t, c['k4'] - 0.2, c['k4'] + 1.0)))
     if g2 > 0.0:
         motion.draw_seeker(fr, cam, _mote_looks(c), t, common.SEEK_COL, energy=66.0 * alive, px=2.5, gain=g2)
-    _bloom(fr, cam, t, c['k4'] - 0.5, LOOK_E, np.zeros(3), 2, 9, life=3.4, r=0.26, m=1300)
+    #      where it comes to rest a bloom opens round it, the colour of light, and it goes out in that
+    _bloom(fr, cam, t, c['k4'] - 0.1, LOOK_E, np.zeros(3), 2, 9, life=3.4, r=0.26, m=1300)
 
     # ---- the words (lower third), each line on its own words
     ui.quote(fr, t, BUNDLE, c['q1'][0], c['q1b'], cy=820, size=common.QUOTE, times=c['q1'], fade_in=CARD_IN,

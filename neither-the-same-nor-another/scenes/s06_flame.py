@@ -1,34 +1,43 @@
 """6. Then why does it feel like one?
 
 Nine seated figures gather in a row, child to adult, each almost the same as
-its neighbour. A pulse of light hands itself on from each to the next. A thread
-is strung through them, the single mote glides along it, and behind the mote
-the separate figures smear into one streak: a succession taken for one thing.
-The streak pours down into a small clay lamp, the thread becomes its wick, and
-the mote lights it. The flame burns through the three watches of the night
-while the stars turn and every mote in it is replaced. A stone gathers beside
-it, and lets go. The flame takes the shape of the seated figure.
+its neighbour. A pale likeness, a memory, looks back along the row and fits
+each earlier moment it comes to. A flare of light is handed on from each figure
+to the next. A thread is strung through them, the single mote glides along it,
+and behind the mote the separate figures smear into one streak: a succession
+taken for one thing. When the king asks his question the child and the adult
+stand clear at the two ends of the streak. Then it pours down into a small clay
+lamp, the thread becomes its wick, and the mote lights it. The flame burns
+through the night while the stars turn and every mote in it is replaced. Asked
+whether there were three lamps, the picture shows three, one for each hour, and
+they close into the one lamp. A stone gathers beside it, and lets go. The flame
+takes the shape of the seated figure, and goes on burning.
 
-Cues (scene-local defaults in brackets):
-  fl.why [1.5]         "Then why does it feel like one thing,"
-  fl.childhood [4]     "the same from childhood until now?"   (the row is complete soon after)
-  fl.answer [8.5]      "Hume's answer:"                        (the row must be whole by now)
-  fl.resembles [10]    "each moment resembles the one before it,"   (the pulse sets out)
-  fl.gives [13]        "and gives rise to the one after."      (the pulse is half way along)
-  fl.memory [16]       "Memory strings them together,"         (the thread)
-  fl.glides [18.5]     "and the mind glides along the string so smoothly"   (the single mote)
-  fl.single [22.5]     "that it takes a succession for a single thing."     (one streak)
-  fl.milinda [26]      "King Milinda asked whether the one who goes on ..."  (the streak pours down)
-  fl.lamp [31]         "and Nagasena pointed to a lamp."       (the lamp stands, the flame is lit)
-  fl.allnight [34]     "If it burns all night,"                (stars turn, the first watch)
-  fl.same [36]         "is the flame of the last hour the same flame as the first?"   (the last watch)
-  fl.notsame [40.5]    "It is not the same."                   (the motes of that moment are marked, and leave)
-  fl.notanother [43]   "And yet it is not another."            (one line through the three watches)
-  fl.neither [46]      "Neither the same nor another."         (quotation on screen)
-  fl.neither_end [52]
-  fl.stone [53]        "You are less like a stone than like that flame."
-  fl.notthing [57]     "Not a thing that lasts."               (the stone lets go)
-  fl.burning [59.5]    "A burning that continues."             (the flame is a seated figure)
+Cues (all 'fl.' + name; scene-local time on the recorded timeline in brackets):
+  why [2.0]          "Then why does it feel like one thing,"   (the child is there, the row is gathering)
+  childhood [5.3]    "the same from childhood until now?"      (the row is whole as "now" is said)
+  answer [8.9]       "Hume's answer:"                          (no event: the row must be whole by now)
+  resembles [11.1]   "each memory resembles the moment it recalls,"   (a pale likeness looks back along the row)
+  gives [14.4]       "and each moment gives rise to the next." (a flare handed on, child to adult)
+  memory [16.9]      "Memory shows us the chain,"              (the thread)
+  glides [19.5]      "and the mind glides along it so smoothly"   (the single mote; the figures smear behind it)
+  single [23.0]      "that it takes the many links for a single thing."   (one streak, one colour)
+  milinda [26.6]     "King Milinda asks whether a person, once born, stays the same, or becomes another."
+                                                               (the child and the adult stand clear at the two ends)
+  lamp [34.4]        "Nāgasena points to a lamp,"              (the streak has poured down: it settles as the lamp)
+  allnight [35.5]    "burning all night."                      (the flame is lit just before; the stars begin to turn)
+  w1 [37.7]          "The flame at dusk,"                      (label: Dusk)
+  w2 [38.9]          "the flame at midnight,"                  (label: Midnight)
+  w3 [40.2]          "the flame near dawn: is it the same flame?"   (label: Near dawn)
+  notsame [43.4]     "It is not."                              (the motes of that moment are marked, and leave)
+  notanother [45.3]  "Then were there three lamps?"            (the lamp stands three times, one over each label)
+  onelamp [48.0]     "No. One lamp, all night through."        (the three close into one; one line through the three hours)
+  neither [52.1]     "Neither the same nor another."           (quotation on screen; 3.5 s of quiet)
+  neither_end [57.7] the card lets go
+  stone [57.7]       "Less like a stone."                      (the stone gathers)
+  flame [59.2]       "More like that flame."                   (the flame flares up)
+  notthing [61.7]    "Not a thing that lasts."                 (the stone lets go)
+  burning [64.1]     "A burning that continues."               (the flame is a seated figure, and stays)
 """
 import math
 import numpy as np
@@ -36,29 +45,31 @@ from engine import core, shapes, ui, motion
 from engine.core import Camera, Pal, flow, orbit, rand, rand3, ramp, pulse, smooth, smoother, mix
 from . import common
 
-NEITHER = 'Neither the same nor another.'
-NEITHER_BY = 'Milindapañha'
-WATCHES = ['First watch', 'Middle watch', 'Last watch']
+NEITHER = '“Neither the same nor another.”'
+NEITHER_BY = 'The Questions of King Milinda · tr. T. W. Rhys Davids, 1890'
+WATCHES = ['Dusk', 'Midnight', 'Near dawn']
 RELATIONS = ['resemblance', 'causation', 'memory']     # Hume's three; set to [] to drop the labels
 
 # where the words sit (design px)
 QUOTE_Y = 220
-WATCH_X = [520, 960, 1400]
-WATCH_Y = 958
-MARK_Y = 912
+BY_Y = QUOTE_Y + 62 + 0.35 * common.TITLE      # where ui.quote would put the attribution
+WATCH_Y = 962
+MARK_Y = 918
 REL_X = [585, 960, 1300]
 REL_Y = 842
 
-CUES = [('why', 1.5), ('childhood', 4.0), ('answer', 8.5), ('resembles', 10.0), ('gives', 13.0),
-        ('memory', 16.0), ('glides', 18.5), ('single', 22.5), ('milinda', 26.0), ('lamp', 31.0),
-        ('allnight', 34.0), ('same', 36.0), ('notsame', 40.5), ('notanother', 43.0), ('neither', 46.0),
-        ('neither_end', 52.0), ('stone', 53.0), ('notthing', 57.0), ('burning', 59.5)]
+CUES = [('why', 2.0), ('childhood', 5.3), ('answer', 8.9), ('resembles', 11.1), ('gives', 14.4),
+        ('memory', 16.9), ('glides', 19.5), ('single', 23.0), ('milinda', 26.6), ('lamp', 34.4),
+        ('allnight', 35.5), ('w1', 37.7), ('w2', 38.9), ('w3', 40.2), ('notsame', 43.4), ('notanother', 45.3),
+        ('onelamp', 48.0), ('neither', 52.1), ('neither_end', 57.7), ('stone', 57.7), ('flame', 59.2),
+        ('notthing', 61.7), ('burning', 64.1)]
 
 # ---- the row of figures
 ROW = 9
 N_FIG = 16000                   # motes in each figure
 N_ROW = ROW * N_FIG
-N_GHOST = 5000                  # the pulse that is handed on
+N_GHOST = 5000                  # the pale likeness: a memory
+MEM_OFF = np.array([-0.05, 0.085, -0.10])   # it floats a little above and behind the moment it recalls (figure units)
 N_THREAD = 2600
 S0, S1 = 0.48, 1.0              # scale of the child and of the adult
 PITCH = 1.03                    # spacing between neighbours, in figure widths
@@ -89,6 +100,8 @@ STONE_AT = np.array([-2.95, 0.0, -0.35])    # x, -, z (it rests on the ground)
 STONE_COL = mix(Pal.dusk, Pal.bone, 0.42) * 0.8
 DYE = mix(Pal.dusk, Pal.ice, 0.45)
 FIG_S = 1.5                                 # scale of the figure the flame becomes
+LAMP_D = 2.2                                # "were there three lamps?": how far apart the three stand
+LAMP_CX = -0.64                             # the middle of lamp and flame together, from the wick tip
 N_GROUND = 5000
 N_STAR = 900
 STAR_TRAIL = 12
@@ -99,6 +112,7 @@ TGT_LAMP = FB + np.array([-0.28, 0.90, 0.0])
 TGT_FIG = FB + np.array([0.0, 0.50, 0.0])
 D_ROW, D_LAMP, D_FIG = 8.8, 7.2, 7.0
 STONE_SHIFT = 1.05
+D_THREE = 1.75                              # the camera steps back this far to hold three lamps
 
 _C = {}
 
@@ -311,56 +325,89 @@ def _init():
 # --------------------------------------------------------------------------
 def _times(ctx, T):
     c = {k: ctx.cue('fl.' + k, d) for k, d in CUES}
-    # the row gathers left to right, child first (there by "why"), and is whole before Hume answers
+    # the row gathers left to right, child first (there by "why"), and is whole as "until now" is said
     g0 = min(max(c['why'] - FIG_SPAN, -2.0), -1.0)
-    done = max(g0 + FIG_SPAN + 1.0, min(c['childhood'] + 2.8, c['answer'] - 0.3, c['resembles'] - 0.5))
+    done = max(g0 + FIG_SPAN + 1.0, min(c['childhood'] + 1.8, c['answer'] - 0.3, c['resembles'] - 0.5))
     c['fig_in'] = [g0 + (done - FIG_SPAN - g0) * i / (ROW - 1.0) for i in range(ROW)]
     c['row_done'] = done
-    # the pulse: at figure i at tau[i]; half way along at "gives rise"
-    p_end = max(c['resembles'] + 2.4, c['memory'] - 0.4)
-    mid = min(max(c['gives'], c['resembles'] + 1.2), p_end - 1.2)
-    c['tau'] = np.array([c['resembles'] + (mid - c['resembles']) * i / 4.0 for i in range(5)] +
-                        [mid + (p_end - mid) * i / 4.0 for i in range(1, 5)])
+    # "each memory resembles the moment it recalls": a pale likeness looks back along the row
+    c['mem0'] = max(c['resembles'] + 0.05, done)
+    c['mem1'] = max(c['mem0'] + 1.6, c['gives'] - 0.25)
+    # "each moment gives rise to the next": a flare is handed on, child to adult; at figure i at tau[i]
+    p0 = max(c['gives'] + 0.05, c['mem0'] + 1.2)
+    p_end = max(p0 + 1.4, c['memory'] - 0.45)
+    c['tau'] = p0 + (p_end - p0) * np.arange(ROW) / (ROW - 1.0)
     # the thread, then the single mote along it
-    c['th0'] = c['memory']
-    c['th1'] = max(c['th0'] + 0.8, min(c['th0'] + 2.2, c['glides'] - 0.2))
+    c['th0'] = max(c['memory'], p0 + 0.6)
+    c['th1'] = max(c['th0'] + 0.8, min(c['th0'] + 1.9, c['glides'] - 0.5))
     c['gl'] = max(c['glides'], c['th0'] + 0.5)
     c['se1'] = max(c['gl'] + 1.6, c['single'] - 0.3)
-    # the streak pours into the lamp; the mote lights it
-    c['po0'] = max(c['milinda'] + 0.4, c['se1'] + SM_DUR + 0.3)
-    c['po1'] = max(c['po0'] + 2.2, c['lamp'] - 0.6)
-    c['fk0'] = c['po1'] - 0.7
+    c['fuse'] = max(c['single'], c['gl'] + 1.0)
+    # the king's question: the child, then the adult, stand clear at the two ends of the streak
+    c['q0'] = max(c['milinda'] + 0.1, c['se1'] + SM_DUR)
+    c['q1'] = c['q0'] + 1.4
+    # the streak pours into the lamp, which settles as "a lamp" is said; the mote lights it
+    c['po1'] = max(c['lamp'] + 1.0, c['q1'] + 3.0)
+    c['po0'] = max(c['q1'] + 1.0, c['po1'] - 3.4)
+    c['fk0'] = c['po1'] - 0.35
     c['fk1'] = c['fk0'] + 2.6
-    # the night
-    w1 = max(c['allnight'] + 0.2, c['fk0'] + 1.0)
-    w3 = min(max(c['same'] + 1.5, w1 + 2.4), max(c['notsame'] - 0.4, w1 + 1.2))
-    c['w'] = [w1, 0.5 * (w1 + w3), w3]
-    c['dye'] = max(c['notsame'] + 0.15, w3 + 0.3)
-    c['w_end'] = max(c['neither'] - 0.2, c['notanother'] + 1.5)
-    c['st_a'] = min(c['allnight'] - 0.8, w1 - 0.5)
+    # the night: the sky turns from "all night"; each hour is named on its own cue
+    c['st_a'] = max(c['allnight'], c['fk0'] + 0.2)
+    w1 = max(c['w1'], c['fk0'] + 0.8)
+    w2 = max(c['w2'], w1 + 0.5)
+    c['w'] = [w1, w2, max(c['w3'], w2 + 0.5)]
+    c['dye'] = max(c['notsame'] + 0.1, c['w'][2] + 0.6)
+    # "were there three lamps?": the lamp stands three times, and closes into one at "One lamp"
+    c['tr0'] = max(c['notanother'] + 0.15, c['dye'] + 0.8)
+    c['tr1'] = max(c['onelamp'] + 0.05, c['tr0'] + 1.8)
+    c['w_end'] = max(c['neither'] - 0.1, c['tr1'] + 2.2)        # the hours and their line are gone before the card
     c['st_b'] = max(c['neither_end'] + 0.5, c['st_a'] + 5.0)
+    # the card: in on the spoken line, letting go as the next thought begins
+    c['card0'] = max(c['neither'], c['w_end'] - 0.2)
+    c['card1'] = max(c['neither_end'] + 0.9, c['card0'] + 3.0)
     # the stone, and the flame that is a person
-    c['sn_in'] = c['stone'] - 0.6
-    c['sn_formed'] = max(c['sn_in'] + 1.5, min(c['stone'] + 2.4, c['notthing'] - 0.3))
+    c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
+    c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.7, c['notthing'] - 0.3))
+    c['flare'] = max(c['flame'], c['sn_in'] + 0.8)
     c['sn_rel'] = max(c['notthing'] + 0.1, c['sn_formed'] + 0.3)
-    c['m0'] = c['sn_rel'] + 0.4
-    c['m1'] = max(c['m0'] + 2.6, c['burning'] + 1.0)
-    c['l0'] = c['m0'] - 0.2
-    c['e0'] = T - 1.7
-    c['e1'] = T + 1.3
+    c['m0'] = max(c['burning'] + 0.05, c['sn_rel'] + 0.4)
+    c['m1'] = c['m0'] + 2.6
+    c['l0'] = c['m0'] + 0.1
     return c
+
+
+def _three(t, c):
+    """(sep, gain) of the two extra lamps: how far out they stand (0..1) and how bright."""
+    sep = float(smoother((t - c['tr0']) / 1.3) * (1.0 - smoother((t - c['tr1']) / 1.5)))
+    return sep, float(smooth(sep / 0.5))
 
 
 def _camera(t, c, T):
     u_l = float(smoother((t - (c['po0'] - 0.8)) / (c['po1'] + 1.5 - (c['po0'] - 0.8))))     # row -> lamp
     u_p = float(smoother((t - (c['sn_rel'] + 0.2)) / 3.8))                                  # -> the figure
-    u_s = float(smoother((t - (c['stone'] - 1.0)) / 3.2)) * (1.0 - u_p)                     # room for the stone
+    u_s = float(smoother((t - (c['sn_in'] - 0.3)) / 3.2)) * (1.0 - u_p)                     # room for the stone
+    u_3 = float(smoother((t - c['tr0']) / 1.7) * (1.0 - smoother((t - c['tr1'] - 0.2) / 2.4)))   # room for three lamps
     tgt = mix(TGT_ROW, TGT_LAMP, u_l) + np.array([-STONE_SHIFT * u_s, 0.0, 0.0])
+    tgt = tgt + np.array([LAMP_CX - (TGT_LAMP[0] - FB[0]), 0.26, 0.0]) * u_3
     tgt = mix(tgt, TGT_FIG, u_p)
     dist = mix(D_ROW, D_LAMP, u_l) - 0.35 * float(ramp(t, c['fk1'], max(c['neither'], c['fk1'] + 3.0)))
-    dist = mix(dist, D_FIG, u_p)
+    dist = mix(dist + D_THREE * u_3, D_FIG, u_p)
     yaw = -0.045 + 0.09 * t / max(T, 1.0)
     return Camera(pos=orbit(tgt, dist, yaw, mix(0.08, 0.23, u_l)), target=tgt, fov=30, aperture=0.015)
+
+
+_WX = {}
+
+
+def _watch_x(c, T):
+    """Where the three hours are written (design px): under the three lamps as they stand apart."""
+    key = (round(c['tr0'], 3), round(c['tr1'], 3), round(T, 3))
+    if key not in _WX:
+        cam = _camera(min(c['tr0'] + 1.7, c['tr1']), c, T)
+        P = np.array([[FB[0] + LAMP_CX + i * LAMP_D, GROUND_Y, FB[2]] for i in (-1.0, 0.0, 1.0)])
+        _WX.clear()
+        _WX[key] = [float(round(x)) for x in cam.project(P)[0]]
+    return _WX[key]
 
 
 # --------------------------------------------------------------------------
