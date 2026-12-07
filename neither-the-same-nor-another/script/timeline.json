@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 773.6,
+ "duration": 775.7666666666667,
  "title": "Neither the Same nor Another",
  "scenes": [
   {
@@ -11,42 +11,42 @@
   {
    "id": "s02_search",
    "start": 72.254,
-   "end": 172.788
+   "end": 177.233
   },
   {
    "id": "s03_bundle",
-   "start": 172.788,
-   "end": 229.565
+   "start": 177.233,
+   "end": 231.839
   },
   {
    "id": "s04_chariot",
-   "start": 229.565,
-   "end": 349.438
+   "start": 231.839,
+   "end": 355.321
   },
   {
    "id": "s05_heaps",
-   "start": 349.438,
-   "end": 439.097
+   "start": 355.321,
+   "end": 461.023
   },
   {
    "id": "s06_flame",
-   "start": 439.097,
-   "end": 509.688
+   "start": 461.023,
+   "end": 530.921
   },
   {
    "id": "s07_honest",
-   "start": 509.688,
-   "end": 605.04
+   "start": 530.921,
+   "end": 627.14
   },
   {
    "id": "s08_changes",
-   "start": 605.04,
-   "end": 695.345
+   "start": 627.14,
+   "end": 697.49
   },
   {
    "id": "s09_look",
-   "start": 695.345,
-   "end": 773.6
+   "start": 697.49,
+   "end": 775.7666666666667
   }
  ],
  "cues": {
@@ -86,139 +86,139 @@
   "se.found": 146.096,
   "se.seen": 154.479,
   "se.onemore": 158.116,
-  "se.noticing": 162.305,
-  "bu.conclusion": 174.788,
-  "bu.bundle": 179.749,
-  "bu.rapidity": 185.793,
-  "bu.flux": 188.139,
-  "bu.image": 192.143,
-  "bu.theatre": 194.731,
-  "bu.appear": 197.281,
-  "bu.away": 204.668,
-  "bu.mislead": 208.002,
-  "bu.only": 211.452,
-  "bu.nostage": 218.146,
-  "bu.noseats": 220.247,
-  "bu.onlyplay": 222.823,
-  "ch.name": 244.477,
-  "ch.onlyname": 247.802,
-  "ch.howcome": 265.15,
-  "ch.parts": 271.551,
-  "ch.pole": 272.452,
-  "ch.axle": 274.34,
-  "ch.wheels": 276.253,
-  "ch.body": 277.181,
-  "ch.yoke": 278.031,
-  "ch.reins": 278.805,
-  "ch.together": 280.878,
-  "ch.apart": 283.666,
-  "ch.nochariot": 287.589,
-  "ch.word": 296.356,
-  "ch.verse": 310.418,
-  "ch.verse_end": 323.526,
-  "ch.carries": 328.082,
-  "ch.deeds": 331.294,
-  "he.parts": 351.438,
-  "he.five": 354.593,
-  "he.body": 356.958,
-  "he.feeling": 360.778,
-  "he.pleasant": 362.615,
-  "he.unpleasant": 363.273,
-  "he.neither": 363.862,
-  "he.perception": 365.894,
-  "he.face": 367.404,
-  "he.bell": 368.598,
-  "he.intentions": 370.36,
-  "he.knowing": 376.036,
-  "he.onlist": 383.03,
-  "he.questions": 388.287,
-  "he.last": 389.701,
-  "he.satisfy": 390.573,
-  "he.obey": 391.566,
-  "he.notmine": 395.563,
-  "he.iamnot": 396.96,
-  "he.notself": 398.136,
-  "he.notmine_end": 403.29,
-  "he.images": 403.29,
-  "he.foam": 406.031,
-  "he.bubble": 409.287,
-  "he.mirage": 413.882,
-  "he.trunk": 416.733,
-  "he.nocore": 421.752,
-  "he.trick": 424.098,
-  "he.hollow": 428.771,
-  "he.end": 434.597,
-  "fl.why": 441.097,
-  "fl.childhood": 444.537,
-  "fl.answer": 447.846,
-  "fl.resembles": 449.586,
-  "fl.gives": 452.817,
-  "fl.memory": 455.301,
-  "fl.glides": 457.987,
-  "fl.single": 462.017,
-  "fl.milinda": 465.448,
-  "fl.lamp": 473.149,
-  "fl.allnight": 474.274,
-  "fl.same": 476.224,
-  "fl.notsame": 480.959,
-  "fl.notanother": 482.7,
-  "fl.neither": 489.537,
-  "fl.neither_end": 495.16,
-  "fl.stone": 495.16,
-  "fl.notthing": 499.6,
-  "fl.burning": 502.341,
-  "ho.easy": 511.688,
-  "ho.slogan": 515.62,
-  "ho.neither": 517.886,
-  "ho.hume": 521.762,
-  "ho.labyrinth": 535.555,
-  "ho.labyrinth_end": 549.333,
-  "ho.wanderer": 549.333,
-  "ho.q1": 552.924,
-  "ho.silent1": 555.339,
-  "ho.q2": 559.045,
-  "ho.silent2": 561.819,
-  "ho.explained": 566.926,
-  "ho.taught": 583.96,
-  "ho.notbelief": 589.941,
-  "ho.look": 594.06,
-  "ho.really": 597.746,
-  "wc.look": 607.04,
-  "wc.nothing": 610.822,
-  "wc.seeing": 614.074,
-  "wc.hearing": 615.348,
-  "wc.love": 617.599,
-  "wc.name": 621.127,
-  "wc.weight": 628.508,
-  "wc.defended": 631.901,
-  "wc.same": 634.096,
-  "wc.burden": 643.398,
-  "wc.laid": 646.334,
-  "wc.hume": 650.867,
-  "wc.backgammon": 661.083,
-  "wc.backgammon_end": 670.076,
-  "wc.line": 670.076,
-  "wc.convenience": 673.183,
-  "wc.breath": 675.889,
-  "wc.words": 681.915,
-  "wc.leans": 685.972,
-  "lo.once": 697.845,
-  "lo.answer": 699.363,
-  "lo.sound": 707.85,
-  "lo.sensation": 710.874,
-  "lo.thought": 714.086,
-  "lo.I": 715.617,
-  "lo.whom": 718.783,
-  "lo.silence": 723.462,
-  "lo.silence_end": 739.462,
-  "lo.back": 739.462,
-  "lo.name": 741.158,
-  "lo.face": 742.047,
-  "lo.history": 742.935,
-  "lo.weight": 745.366,
-  "lo.title": 752.091,
-  "lo.credits": 759.091,
-  "lo.end": 770.091
+  "se.eye": 162.305,
+  "se.noticing": 166.248,
+  "bu.conclusion": 179.233,
+  "bu.bundle": 182.052,
+  "bu.rapidity": 188.079,
+  "bu.flux": 190.418,
+  "bu.image": 194.417,
+  "bu.theatre": 197.005,
+  "bu.appear": 199.555,
+  "bu.away": 206.942,
+  "bu.mislead": 210.276,
+  "bu.only": 213.726,
+  "bu.nostage": 220.42,
+  "bu.noseats": 222.521,
+  "bu.onlyplay": 225.097,
+  "ch.name": 246.751,
+  "ch.onlyname": 250.076,
+  "ch.howcome": 267.424,
+  "ch.parts": 273.825,
+  "ch.pole": 274.726,
+  "ch.axle": 276.614,
+  "ch.wheels": 278.527,
+  "ch.body": 279.455,
+  "ch.yoke": 280.305,
+  "ch.reins": 281.079,
+  "ch.together": 283.152,
+  "ch.apart": 285.94,
+  "ch.nochariot": 289.863,
+  "ch.word": 298.63,
+  "ch.verse": 316.301,
+  "ch.verse_end": 329.409,
+  "ch.carries": 333.965,
+  "ch.deeds": 337.177,
+  "he.parts": 357.321,
+  "he.five": 360.476,
+  "he.body": 362.841,
+  "he.feeling": 366.661,
+  "he.pleasant": 368.498,
+  "he.unpleasant": 369.156,
+  "he.neither": 369.745,
+  "he.perception": 371.777,
+  "he.face": 373.287,
+  "he.bell": 374.481,
+  "he.intentions": 376.243,
+  "he.knowing": 381.919,
+  "he.onlist": 388.913,
+  "he.questions": 394.493,
+  "he.last": 395.907,
+  "he.satisfy": 396.779,
+  "he.obey": 397.772,
+  "he.reason": 400.115,
+  "he.try": 406.294,
+  "he.try_silence": 409.835,
+  "he.try_end": 415.835,
+  "he.notmine": 417.489,
+  "he.iamnot": 418.886,
+  "he.notself": 420.062,
+  "he.notmine_end": 425.216,
+  "he.images": 425.216,
+  "he.foam": 427.957,
+  "he.bubble": 431.213,
+  "he.mirage": 435.808,
+  "he.trunk": 438.659,
+  "he.nocore": 443.678,
+  "he.trick": 446.024,
+  "he.hollow": 450.697,
+  "he.end": 456.523,
+  "fl.why": 463.023,
+  "fl.childhood": 466.463,
+  "fl.answer": 469.772,
+  "fl.resembles": 471.512,
+  "fl.gives": 474.743,
+  "fl.memory": 477.227,
+  "fl.glides": 479.922,
+  "fl.single": 484.122,
+  "fl.milinda": 487.556,
+  "fl.lamp": 495.257,
+  "fl.allnight": 496.382,
+  "fl.same": 498.332,
+  "fl.notsame": 502.182,
+  "fl.notanother": 503.933,
+  "fl.neither": 510.77,
+  "fl.neither_end": 516.393,
+  "fl.stone": 516.393,
+  "fl.notthing": 520.833,
+  "fl.burning": 523.574,
+  "ho.easy": 532.921,
+  "ho.slogan": 536.853,
+  "ho.neither": 539.119,
+  "ho.hume": 542.995,
+  "ho.labyrinth": 556.788,
+  "ho.labyrinth_end": 570.566,
+  "ho.wanderer": 570.566,
+  "ho.q1": 574.685,
+  "ho.silent1": 577.083,
+  "ho.q2": 580.789,
+  "ho.silent2": 583.563,
+  "ho.explained": 588.67,
+  "ho.taught": 606.06,
+  "ho.notbelief": 612.041,
+  "ho.look": 616.16,
+  "ho.really": 619.846,
+  "wc.look": 629.14,
+  "wc.nothing": 632.922,
+  "wc.seeing": 636.174,
+  "wc.hearing": 637.448,
+  "wc.love": 639.699,
+  "wc.name": 643.227,
+  "wc.weight": 650.608,
+  "wc.defended": 654.001,
+  "wc.same": 656.196,
+  "wc.burden": 665.473,
+  "wc.laid": 670.1,
+  "wc.hume": 673.981,
+  "wc.backgammon": 684.197,
+  "wc.backgammon_end": 694.99,
+  "lo.once": 699.99,
+  "lo.answer": 701.508,
+  "lo.sound": 709.995,
+  "lo.sensation": 713.019,
+  "lo.thought": 716.231,
+  "lo.I": 717.762,
+  "lo.whom": 720.928,
+  "lo.silence": 725.607,
+  "lo.silence_end": 741.607,
+  "lo.back": 741.607,
+  "lo.name": 743.303,
+  "lo.face": 744.192,
+  "lo.history": 745.08,
+  "lo.weight": 747.511,
+  "lo.title": 754.236,
+  "lo.credits": 761.236,
+  "lo.end": 772.236
  },
  "vo": [
   {
@@ -392,622 +392,615 @@
   {
    "clip": "c211",
    "start": 162.305,
-   "dur": 5.483,
+   "dur": 2.943,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c212",
+   "start": 166.248,
+   "dur": 5.985,
    "scene": "s02_search",
    "real": false
   },
   {
    "clip": "c301",
-   "start": 174.788,
-   "dur": 15.155,
+   "start": 179.233,
+   "dur": 12.984,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c302",
-   "start": 192.143,
+   "start": 194.417,
    "dur": 1.888,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c303",
-   "start": 194.731,
+   "start": 197.005,
    "dur": 7.937,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c304",
-   "start": 204.668,
+   "start": 206.942,
    "dur": 2.534,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c305",
-   "start": 208.002,
+   "start": 210.276,
    "dur": 7.944,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c306",
-   "start": 218.146,
+   "start": 220.42,
    "dur": 3.677,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c307",
-   "start": 222.823,
+   "start": 225.097,
    "dur": 1.242,
    "scene": "s03_bundle",
    "real": false
   },
   {
    "clip": "c401",
-   "start": 232.065,
+   "start": 234.339,
    "dur": 10.244,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c402",
-   "start": 243.509,
+   "start": 245.783,
    "dur": 2.761,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c403",
-   "start": 246.87,
+   "start": 249.144,
    "dur": 5.8,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c404",
-   "start": 254.47,
+   "start": 256.744,
    "dur": 6.496,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c405",
-   "start": 262.766,
+   "start": 265.04,
    "dur": 7.285,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c406",
-   "start": 271.551,
+   "start": 273.825,
    "dur": 1.606,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c407",
-   "start": 273.957,
+   "start": 276.231,
    "dur": 1.148,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c408",
-   "start": 275.905,
+   "start": 278.179,
    "dur": 3.673,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c409",
-   "start": 280.878,
+   "start": 283.152,
    "dur": 1.888,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c410",
-   "start": 283.666,
+   "start": 285.94,
    "dur": 2.123,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c411",
-   "start": 287.589,
+   "start": 289.863,
    "dur": 4.82,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c412",
-   "start": 295.009,
+   "start": 297.283,
    "dur": 6.947,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c413",
-   "start": 302.956,
+   "start": 305.23,
    "dur": 2.941,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c414",
-   "start": 307.697,
-   "dur": 2.021,
+   "start": 309.971,
+   "dur": 5.43,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c415",
-   "start": 310.418,
+   "start": 316.301,
    "dur": 9.608,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c416",
-   "start": 323.526,
+   "start": 329.409,
    "dur": 6.868,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c417",
-   "start": 331.294,
+   "start": 337.177,
    "dur": 4.188,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c418",
-   "start": 336.382,
+   "start": 342.265,
    "dur": 7.556,
    "scene": "s04_chariot",
    "real": false
   },
   {
    "clip": "c501",
-   "start": 351.438,
+   "start": 357.321,
    "dur": 3.92,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c502",
-   "start": 356.958,
+   "start": 362.841,
    "dur": 2.62,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c503",
-   "start": 360.778,
+   "start": 366.661,
    "dur": 3.916,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c504",
-   "start": 365.894,
+   "start": 371.777,
    "dur": 3.266,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c505",
-   "start": 370.36,
+   "start": 376.243,
    "dur": 4.476,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c506",
-   "start": 376.036,
+   "start": 381.919,
    "dur": 5.194,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c507",
-   "start": 383.03,
-   "dur": 2.857,
+   "start": 388.913,
+   "dur": 3.18,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c508",
-   "start": 388.287,
+   "start": 394.493,
    "dur": 4.422,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c509",
-   "start": 393.909,
-   "dur": 5.881,
+   "start": 400.115,
+   "dur": 4.779,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c510",
-   "start": 403.29,
-   "dur": 1.841,
+   "start": 406.294,
+   "dur": 3.541,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c511",
-   "start": 406.031,
-   "dur": 2.156,
+   "start": 415.835,
+   "dur": 5.881,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c512",
-   "start": 409.287,
-   "dur": 3.495,
+   "start": 425.216,
+   "dur": 1.841,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c513",
-   "start": 413.882,
-   "dur": 1.751,
+   "start": 427.957,
+   "dur": 2.156,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c514",
-   "start": 416.733,
-   "dur": 6.265,
+   "start": 431.213,
+   "dur": 3.495,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c515",
-   "start": 424.098,
-   "dur": 2.673,
+   "start": 435.808,
+   "dur": 1.751,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c516",
-   "start": 428.771,
+   "start": 438.659,
+   "dur": 6.265,
+   "scene": "s05_heaps",
+   "real": false
+  },
+  {
+   "clip": "c517",
+   "start": 446.024,
+   "dur": 2.673,
+   "scene": "s05_heaps",
+   "real": false
+  },
+  {
+   "clip": "c518",
+   "start": 450.697,
    "dur": 4.826,
    "scene": "s05_heaps",
    "real": false
   },
   {
    "clip": "c601",
-   "start": 441.097,
+   "start": 463.023,
    "dur": 4.749,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c602",
-   "start": 447.846,
+   "start": 469.772,
    "dur": 6.555,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c603",
-   "start": 455.301,
-   "dur": 7.747,
+   "start": 477.227,
+   "dur": 7.929,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c604",
-   "start": 465.448,
+   "start": 487.556,
    "dur": 5.304,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c605",
-   "start": 471.752,
+   "start": 493.86,
    "dur": 3.272,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c606",
-   "start": 476.224,
-   "dur": 5.476,
+   "start": 498.332,
+   "dur": 4.601,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c607",
-   "start": 482.7,
+   "start": 503.933,
    "dur": 4.837,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c608",
-   "start": 489.537,
+   "start": 510.77,
    "dur": 2.123,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c609",
-   "start": 495.16,
+   "start": 516.393,
    "dur": 3.54,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c610",
-   "start": 499.6,
+   "start": 520.833,
    "dur": 1.841,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c611",
-   "start": 502.341,
+   "start": 523.574,
    "dur": 1.847,
    "scene": "s06_flame",
    "real": false
   },
   {
    "clip": "c701",
-   "start": 511.688,
+   "start": 532.921,
    "dur": 5.198,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c702",
-   "start": 517.886,
+   "start": 539.119,
    "dur": 2.076,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c703",
-   "start": 521.762,
+   "start": 542.995,
    "dur": 5.941,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c704",
-   "start": 528.403,
+   "start": 549.636,
    "dur": 6.052,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c705",
-   "start": 535.555,
+   "start": 556.788,
    "dur": 10.278,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c706",
-   "start": 549.333,
-   "dur": 4.706,
+   "start": 570.566,
+   "dur": 5.217,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c707",
-   "start": 555.339,
+   "start": 577.083,
    "dur": 1.706,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c708",
-   "start": 559.045,
+   "start": 580.789,
    "dur": 1.474,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c709",
-   "start": 561.819,
+   "start": 583.563,
    "dur": 1.107,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c710",
-   "start": 566.926,
-   "dur": 8.067,
+   "start": 588.67,
+   "dur": 8.423,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c711",
-   "start": 575.793,
+   "start": 597.893,
    "dur": 6.167,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c712",
-   "start": 583.96,
+   "start": 606.06,
    "dur": 4.781,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c713",
-   "start": 589.941,
+   "start": 612.041,
    "dur": 3.219,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c714",
-   "start": 594.06,
+   "start": 616.16,
    "dur": 5.48,
    "scene": "s07_honest",
    "real": false
   },
   {
    "clip": "c801",
-   "start": 607.04,
+   "start": 629.14,
    "dur": 2.482,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c802",
-   "start": 610.822,
+   "start": 632.922,
    "dur": 2.352,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c803",
-   "start": 614.074,
+   "start": 636.174,
    "dur": 2.625,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c804",
-   "start": 617.599,
+   "start": 639.699,
    "dur": 2.628,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c805",
-   "start": 621.127,
+   "start": 643.227,
    "dur": 4.981,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c806",
-   "start": 628.508,
+   "start": 650.608,
    "dur": 2.393,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c807",
-   "start": 631.901,
+   "start": 654.001,
    "dur": 5.908,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c808",
-   "start": 639.209,
-   "dur": 9.058,
+   "start": 661.309,
+   "dur": 10.072,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c809",
-   "start": 650.867,
+   "start": 673.981,
    "dur": 9.316,
    "scene": "s08_changes",
    "real": false
   },
   {
    "clip": "c810",
-   "start": 661.083,
+   "start": 684.197,
    "dur": 5.793,
    "scene": "s08_changes",
    "real": false
   },
   {
-   "clip": "c811",
-   "start": 670.076,
-   "dur": 4.613,
-   "scene": "s08_changes",
-   "real": false
-  },
-  {
-   "clip": "c812",
-   "start": 675.889,
-   "dur": 4.826,
-   "scene": "s08_changes",
-   "real": false
-  },
-  {
-   "clip": "c813",
-   "start": 681.915,
-   "dur": 2.857,
-   "scene": "s08_changes",
-   "real": false
-  },
-  {
-   "clip": "c814",
-   "start": 685.972,
-   "dur": 3.873,
-   "scene": "s08_changes",
-   "real": false
-  },
-  {
    "clip": "c901",
-   "start": 697.845,
+   "start": 699.99,
    "dur": 3.036,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c902",
-   "start": 701.881,
+   "start": 704.026,
    "dur": 3.769,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c903",
-   "start": 707.85,
+   "start": 709.995,
    "dur": 1.424,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c904",
-   "start": 710.874,
+   "start": 713.019,
    "dur": 1.612,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c905",
-   "start": 714.086,
+   "start": 716.231,
    "dur": 2.297,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c906",
-   "start": 718.783,
+   "start": 720.928,
    "dur": 3.679,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c907",
-   "start": 739.462,
+   "start": 741.607,
    "dur": 4.604,
    "scene": "s09_look",
    "real": false
   },
   {
    "clip": "c908",
-   "start": 745.366,
+   "start": 747.511,
    "dur": 3.225,
    "scene": "s09_look",
    "real": false

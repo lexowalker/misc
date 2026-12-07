@@ -3,7 +3,7 @@
 A short contemplative film on personal identity: what David Hume found when he looked
 for himself, what the monk Nāgasena told King Milinda about a chariot, the Buddha's five
 heaps, and a lamp that burns all night. It is meant as an aid to looking, not as a
-lecture. About twelve minutes, 1920×1080, 30 fps.
+lecture. About thirteen minutes, 1920×1080, 30 fps.
 
 Everything on screen is drawn by code. Every shape in the film (a seated figure, a
 chariot, a theatre, a flame) is made of the same motes of light, and a single bright mote
@@ -77,5 +77,5 @@ re-record a line, rebuild the timeline, and picture and music follow.
 
 See `script/SOURCES.md`. Hume is quoted exactly from the *Treatise* (1739 to 1740).
 "Neither the same nor another" is T. W. Rhys Davids's 1890 translation of the
-Milindapañha. The verse of the nun Vajirā and the formula "This is not mine. This I am
-not. This is not my self." are rendered from the Pali for this film.
+Milindapañha. The verse of the nun Vajirā and the formula "This is not mine. This is not
+what I am. This is not my self." are rendered from the Pali for this film.

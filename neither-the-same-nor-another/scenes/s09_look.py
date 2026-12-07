@@ -15,7 +15,7 @@ frame to the last. Nothing is added and nothing is taken away.
 
 Cues (scene-local defaults in brackets):
   lo.once [1.5]        "So look once more."            (the mote brightens a little)
-  lo.answer [4]        "Not for an answer."
+  lo.answer [4]        "Not for an answer."            (and eases again)
   lo.sound [7]         "Here is a sound."              (ripples)
   lo.sensation [11]    "Here is a sensation."          (the warm bloom)
   lo.thought [15]      "Here is a thought,"            (the dust begins to gather)
@@ -80,6 +80,7 @@ I_C = _w(*LETTER_AT)
 SOUND_COL = Pal.gold
 BLOOM_COLS = (Pal.ember, Pal.rose)
 I_COL = Pal.bone
+CREDIT_COL = mix(Pal.gold, Pal.bone, 0.55) * 0.78
 
 RINGS = 5
 RING_R = 0.86
@@ -258,9 +259,9 @@ def _bloom(fr, cam, C, t, u):
     loose = float(smooth((u - 0.42) / 0.58))
     P = P + flow(P * 2.2, t, speed=0.4, octaves=2, seed=7.0) * (0.02 + 0.10 * loose)
     P[:, 1] += (0.04 + 0.16 * C['bl_ph']) * loose ** 2
-    k = np.clip(r / 2.4, 0.0, 1.0)[:, None]
+    k = np.clip(r / 2.4, 0.0, 0.75)[:, None]
     col = BLOOM_COLS[0][None, :] * (1 - k) + BLOOM_COLS[1][None, :] * k
-    fr.points(cam, P, col, energy=0.50 * env * C['bl_tw'] * np.exp(-r * r / 7.0), px=0.6)
+    fr.points(cam, P, col, energy=0.52 * env * C['bl_tw'] * np.exp(-r * r / 5.0), px=0.6)
     G = BLOOM_AT + C['bl_G'] * (np.array([0.22, 0.13, 0.02]) * swell)
     fr.points(cam, G, mix(BLOOM_COLS[0], BLOOM_COLS[1], 0.3), energy=36.0 * env ** 1.5, px=36.0, kind=0)
 
@@ -271,10 +272,10 @@ def _bloom(fr, cam, C, t, u):
 def _carry(P, t, c):
     """Where the slow current has taken a mote whose home is P (an offset, world units)."""
     return (flow(P * 0.5, t, freq=0.9, speed=0.20, octaves=2, seed=3.0) * FLOW_AMP
-            + DRIFT * (t - c['silence_end']))
+            + DRIFT * (40.0 * math.tanh((t - c['silence_end']) / 40.0)))
 
 
-def _dust(fr, cam, C, c, t):
+def _dust(fr, cam, C, c, t, quiet):
     F = C['F']
     Fp = F + _carry(F, t, c)
     span = c['formed'] - c['in']
@@ -284,7 +285,7 @@ def _dust(fr, cam, C, c, t):
     form = k * (1.0 - rr)                              # 0 dust, 1 in its place in the letter
 
     lvl = 0.16 * float(ramp(t, -1.0, 2.5)) + 0.84 * float(ramp(t, c['rel'] + 0.1 * span2, c['gone'] + 2.0))
-    lvl *= 1.0 - 0.25 * float(ramp(t, c['t0'] - 1.5, c['t0'] + 2.0))        # quieter behind the words
+    lvl *= quiet
     x, y, z = F[:, 0], F[:, 1], F[:, 2]
     wave = 0.72 + 0.28 * (np.sin(0.42 * x + 0.33 * y - 0.20 * t + 1.1 * np.sin(0.31 * y - 0.27 * x + 0.11 * t))
                           * np.cos(0.36 * y - 0.22 * x + 0.30 * z + 0.15 * t))
@@ -310,7 +311,7 @@ def _dust(fr, cam, C, c, t):
 # --------------------------------------------------------------------------
 # the single mote
 # --------------------------------------------------------------------------
-def _seeker(fr, cam, C, c, t):
+def _seeker(fr, cam, C, c, t, quiet):
     lean_s = (SOUND_AT - HOME) / np.linalg.norm(SOUND_AT - HOME) * 0.22
     lean_b = (BLOOM_AT - HOME) / np.linalg.norm(BLOOM_AT - HOME) * 0.20
     pts = [(c['snd'][0] - 8.0, HOME), (c['snd'][0] + 2.4, HOME + lean_s), (c['sens'][0] + 2.7, HOME + lean_b),
@@ -335,15 +336,16 @@ def _seeker(fr, cam, C, c, t):
             q = q + _carry(rest, tt, c)[0] * v
         return q
 
-    look = float(ramp(t, c['once'] - 0.4, c['once'] + 1.6))
+    look = float(ramp(t, c['once'] - 0.4, c['once'] + 1.6) * (1.0 - 0.6 * ramp(t, c['answer'], c['answer'] + 2.5)))
     alive = 1.0 + 0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0)
     d = float(ramp(t, d0, d1))
     g_in = float(ramp(t, -0.6, 2.2))
-    motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=(25.0 + 9.0 * look) * alive * (1.0 - d) ** 2.4,
-                       px=2.2 - 1.3 * d, gain=g_in)
+    if d < 1.0:
+        motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=(25.0 + 10.0 * look) * alive * (1.0 - d) ** 2.4,
+                           px=2.2 - 1.3 * d, gain=g_in)
     if d > 0:                                      # what is left of it is drawn exactly as the field is drawn
         tw = 0.65 + 0.35 * math.sin(0.23 * 6.2832 * t + 1.3)
-        fr.points(cam, seek(t)[None, :], mix(Pal.gold, Pal.bone, 0.5 * (1.0 - d)), energy=E_F * 1.9 * tw * d,
+        fr.points(cam, seek(t)[None, :], mix(Pal.gold, Pal.bone, 0.5 * (1.0 - d)), energy=E_F * 1.9 * tw * d * quiet,
                   px=0.6, kind=1, max_px=28.0)
 
 
@@ -355,7 +357,8 @@ def render(fr, t, T, ctx):
     c = _cues(ctx, T)
     cam = _camera(t, T, c)
 
-    _dust(fr, cam, C, c, t)
+    quiet = 1.0 - 0.25 * float(ramp(t, c['t0'] - 1.5, c['t0'] + 2.0))      # the field is quieter behind the words
+    _dust(fr, cam, C, c, t, quiet)
 
     a, b = c['snd']
     if a < t < b:
@@ -364,7 +367,7 @@ def render(fr, t, T, ctx):
     if a < t < b:
         _bloom(fr, cam, C, t, (t - a) / (b - a))
 
-    _seeker(fr, cam, C, c, t)
+    _seeker(fr, cam, C, c, t, quiet)
 
     # ---- the question, small, in the lower third; it fades as the silence begins
     q1 = max(c['silence'] + 1.8, c['whom'] + 3.0)
@@ -374,7 +377,7 @@ def render(fr, t, T, ctx):
     # ---- end card: the title, then the sources in its place
     t0, t1 = c['t0'], c['t1']
     ui.quote(fr, t, TITLE, t0, t1, cy=TITLE_Y, size=common.TITLE, style='title',
-             fade_in=min(2.6, 0.4 * (t1 - t0)), fade_out=min(2.0, 0.35 * (t1 - t0)), dim=0.7, rise=0.0)
+             fade_in=min(2.6, 0.4 * (t1 - t0)), fade_out=min(2.0, 0.35 * (t1 - t0)), dim=0.6, rise=0.0)
     size, trk = C['credit']
     n = len(CREDITS)
     k1 = c['k1']
@@ -384,7 +387,7 @@ def render(fr, t, T, ctx):
         head = i < CREDITS_HEADING
         ti = t1 - 0.3 + min(0.45, 0.12 * (k1 - t1)) * i
         ui.label(fr, t, s, 960.0, y, ti, k1, size=size, tracking=trk, fade=fade, dim=0.6,
-                 color=Pal.gold * 0.50 if head else mix(Pal.gold, Pal.bone, 0.55) * 0.74)
+                 color=ui.LABEL_COL if head else CREDIT_COL)
         y += CREDIT_GAP + (CREDIT_HEAD_GAP if i == CREDITS_HEADING - 1 else 0.0)
 
     return dict(dust=0.4 + 0.6 * float(ramp(t, c['rel'], c['gone'])))

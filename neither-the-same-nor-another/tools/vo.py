@@ -33,8 +33,10 @@ EXTRA = {
     'milindapanha': 'M IH L IH N D AH P AH N Y AH', 'vacchagotta': 'V AH CH AH G OW T AH',
     'fleche': 'F L EH SH', 'la': 'L AA', 'treatise': 'T R IY T AH S', 'nonself': 'N AA N S EH L F',
     'unowned': 'AH N OW N D', 'repass': 'R IY P AE S', 'ananda': 'AA N AH N D AH', 'pali': 'P AA L IY',
-    'sagala': 'S AA G AH L AH', 'unbidden': 'AH N B IH D AH N',
+    'sagala': 'S AA G AH L AH', 'unbidden': 'AH N B IH D AH N', 're': 'R IY',
+    'conjuror': 'K AH N JH ER ER', 'scotsman': 'S K AA T S M AH N',
 }
+SPOKEN = {'1739': 'seventeen thirty nine'}
 NUM = {'0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven',
        '8': 'eight', '9': 'nine'}
 
@@ -123,6 +125,10 @@ def words_of(text):
     out = []
     import unicodedata
     for w in raw:
+        if w in SPOKEN:                               # numbers the narration spells out for the voice
+            for k in SPOKEN[w].split():
+                out.append((k, w))
+            continue
         if w.isdigit():
             for ch in w:
                 out.append((NUM[ch], w))

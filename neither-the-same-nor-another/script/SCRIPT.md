@@ -22,7 +22,7 @@ That self is what we are going to look for.
 
 ## 2. The search
 
-In 1739, a Scotsman of twenty-seven published an account of just such a search. David Hume held that every real idea must come from some experience. So he turned his attention around, to catch himself in the act of being himself. He wrote:
+In 1739, a Scotsman of twenty-seven, David Hume, published an account of just such a search. Every real idea, he held, must come from some experience. So he turned his attention around, to catch himself in the act of being himself. He wrote:
 
 “For my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure. I never can catch myself at any time without a perception, and never can observe anything but the perception.”
 
@@ -36,11 +36,11 @@ Perhaps you found something. A sense of presence in the head. A slight effort ar
 
 But whatever you found, you found as something noticed. It is one more thing in view.
 
-An eye cannot see itself, you may say. Then look at the noticing. Does it stay, or does it come and go with what it notices?
+An eye cannot see itself, you may say. Then look at the noticing. Does it stay, or come and go with what it notices?
 
 ## 3. The bundle and the theatre
 
-Hume ventured that the rest of mankind are “nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.”
+If you find more, Hume allowed, you may be right. But the rest of mankind, he ventured, are “nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.”
 
 He reached for an image. “The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away”.
 
@@ -50,9 +50,9 @@ He could find no stage, and no one in the seats. Only the play.
 
 ## 4. The chariot
 
-Nearly nineteen centuries before Hume, as an old Buddhist dialogue tells it, a Greek king named Milinda questions a monk. He begins by asking his name.
+Go back nearly nineteen centuries before Hume. In an old Buddhist dialogue, a Greek king named Milinda asks a monk his name.
 
-I am called Nāgasena, says the monk. But that is only a name, a designation in common use. No person is found here.
+I am called Nāgasena, says the monk. But that is only a name. No person is found here.
 
 The king protests. Then who keeps your vows? And if a man killed you, would there be no murder?
 
@@ -64,9 +64,9 @@ Then, ask as I may, I find no chariot. So what did you come in?
 
 The king sees it. Because of the pole, the axle, the wheels, the word “chariot” comes into use. Just so, says Nāgasena, with my name.
 
-He quotes a nun, Vajirā. Her word for the parts of a person means “heaps”. Just as, when the parts come together, the word “chariot” is used, so, when the heaps are there, we speak, by convention, of “a being”.
+He quotes a nun, Vajirā. Her word for the parts of a person means “heaps”. When the parts come together, the word “chariot” is used. So too, when the heaps are there, by convention we say “a being”.
 
-Notice what is not being said. The chariot is not an illusion. It still carries the king home. The vows are still kept, and a killing is still a murder. The name still works. It only does not point to one more thing, hidden among the parts or apart from them.
+The chariot is not an illusion. It still carries the king home. The vows are still kept, and a killing is still a murder. The name still works. It simply does not point to one more thing, hidden among the parts or beyond them.
 
 ## 5. The five heaps
 
@@ -78,9 +78,9 @@ The tone of each moment: pleasant, painful, or neither.
 
 Recognition: this is a face, that is a bell.
 
-The intentions, that lean toward one thing and away from another.
+Intentions, leaning toward one thing and away from another.
 
-And the knowing itself: of a sight, a sound, a thought, as each comes.
+And the knowing itself: of a sight, a sound, a thought.
 
 Notice that even the knowing is on the list.
 
@@ -88,7 +88,7 @@ Of each one he asked: does it last? Can it satisfy? Does it obey you? If it were
 
 [silence, 6 s]
 
-And of each he said: “This is not mine. This I am not. This is not my self.”
+And of each he said: “This is not mine. This is not what I am. This is not my self.”
 
 He gave each a picture. The body, a lump of foam. The tone of the moment, a bubble on the water. Recognition, a mirage. Intentions, the trunk of a banana tree: peel away layer after layer, and there is no core. And the knowing, a conjuror’s trick.
 
@@ -100,23 +100,23 @@ Then why does it feel like one thing, the same from childhood until now?
 
 Hume’s answer: each memory resembles the moment it recalls, and each moment gives rise to the next. Memory shows us the chain, and the mind glides along it so smoothly that it takes the many links for a single thing.
 
-King Milinda asks whether one who is born stays the same, or becomes another. Nāgasena points to a lamp, burning all night. Is the flame near dawn the same as the flame at dusk? It is not. Then were there two lamps? No. One lamp, alight all night through.
+King Milinda asks whether a person, once born, stays the same, or becomes another. Nāgasena points to a lamp, burning all night. The flame at dusk, the flame at midnight, the flame near dawn: is it the same flame? It is not. Then were there three lamps? No. One lamp, all night through.
 
 “Neither the same nor another.”
 
-Less like a stone, then, than like that flame. Not a thing that lasts. A burning that continues.
+Less like a stone. More like that flame. Not a thing that lasts. A burning that continues.
 
 ## 7. The honest part
 
-It would be easy to stop here, and call it a doctrine: there is no self. Neither man leaves it there.
+It would be easy to stop here, and call it a doctrine: there is no self. Neither Hume nor the Buddha leaves it there.
 
-Within two years, Hume went back over his account. He stood by what he had found. But he confessed that he could not explain what binds the passing perceptions into one mind. “I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.”
+Within two years, Hume went back over his account. He stood by what he had found. But he could not explain what binds the passing perceptions into one mind, and he said so. “I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.”
 
 A wandering ascetic, Vacchagotta, once asked the Buddha outright: Is there a self? The Buddha was silent. Then is there no self? Silent again.
 
 [silence, 4 s]
 
-When the man had gone, he explained. To say yes would have gone against what he knew: of all things, not one is self. To say no would have left a confused man thinking he once had a self, and had lost it.
+When the man had left, the Buddha explained. To say yes would have gone against what he knew: of all things, not one is self. To say no would have left a confused man thinking he once had a self, and had lost it.
 
 What he did say, he said of each thing in turn: this is not self. It is meant to be seen, not only believed. Look at each thing you take yourself to be, and see whether it really is you.
 
@@ -132,7 +132,7 @@ Hume claimed no such release. His doubts about reason itself had left him low, a
 
 ## 9. Look again
 
-So look once more. Not for an answer. And not on Hume’s word, or the Buddha’s, or mine.
+So look once more. Not for an answer. Take nothing on Hume’s word, or the Buddha’s, or mine. And do not decide in advance what you will find.
 
 Here is a sound. Here is a sensation. Here is a thought, saying “I”.
 
@@ -150,4 +150,4 @@ Now take them back. Your name. Your face. Your history. And feel your weight, wh
 
 ---
 
-1308 spoken words.
+1313 spoken words.
