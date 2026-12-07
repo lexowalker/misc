@@ -379,7 +379,9 @@ def _stream(fr, cam, t, c, S):
     se = smooth(a / 1.2)
     e = np.zeros(m)
     if t < c['left'] + 1.3:
-        L = shapes.lit(N, cam.pos, Pb)
+        with np.errstate(invalid='ignore'):
+            L = shapes.lit(N, cam.pos, Pb)
+        L = np.nan_to_num(L, nan=0.5)        # lit() gives NaN for a normal that faces the camera exactly
         e += 0.15 * tw * L * ef * (1.0 - se)
     if t > c['go']:
         tp = t + 1.3 * 2.5 * _fint((t - c['rapidity']) / 2.5)

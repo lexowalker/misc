@@ -42,7 +42,7 @@ WATCHES = ['First watch', 'Middle watch', 'Last watch']
 RELATIONS = ['resemblance', 'causation', 'memory']     # Hume's three; set to [] to drop the labels
 
 # where the words sit (design px)
-QUOTE_Y = 232
+QUOTE_Y = 220
 WATCH_X = [520, 960, 1400]
 WATCH_Y = 958
 MARK_Y = 912
@@ -271,7 +271,7 @@ def _init():
     C['fl'] = dict(
         lay=lay, ph=rng.random(n), al=rng.random(n) * 2 * np.pi, rho=rho * tab([1.0, 0.84, 0.44, 1.0, 0.9]),
         rate=tab([0.46, 0.46, 0.58, 0.80, 0.22]) * (1.0 + 0.5 * rng.random(n)),
-        s0=tab([0.0, 0.0, 0.03, 0.0, 0.62]), s1=tab([1.0, 0.94, 0.56, 0.20, 1.5]),
+        s0=tab([0.0, 0.0, 0.03, 0.0, 0.62]), s1=tab([1.0, 0.94, 0.56, 0.20, 0.6]),
         pw=tab([1.15, 1.10, 1.0, 1.0, 1.0]), sn=tab([1.0, 1.0, 0.60, 1.0, 1.0]),
         x0=tab([0.24, 0.06, 0.0, 0.3, 0.75]), x1=tab([0.76, 0.84, 0.45, 0.3, 0.25]),
         E=tab([0.85, 0.52, 0.85, 1.1, 1.0]) * np.where((lay == 4) & (rng.random(n) > 0.3), 0.0, 1.0),
@@ -311,8 +311,8 @@ def _init():
 # --------------------------------------------------------------------------
 def _times(ctx, T):
     c = {k: ctx.cue('fl.' + k, d) for k, d in CUES}
-    # the row gathers left to right, child first, and is whole before Hume answers
-    g0 = -1.6
+    # the row gathers left to right, child first (there by "why"), and is whole before Hume answers
+    g0 = min(max(c['why'] - FIG_SPAN, -2.0), -1.0)
     done = max(g0 + FIG_SPAN + 1.0, min(c['childhood'] + 2.8, c['answer'] - 0.3, c['resembles'] - 0.5))
     c['fig_in'] = [g0 + (done - FIG_SPAN - g0) * i / (ROW - 1.0) for i in range(ROW)]
     c['row_done'] = done
@@ -357,7 +357,7 @@ def _camera(t, c, T):
     u_s = float(smoother((t - (c['stone'] - 1.0)) / 3.2)) * (1.0 - u_p)                     # room for the stone
     tgt = mix(TGT_ROW, TGT_LAMP, u_l) + np.array([-STONE_SHIFT * u_s, 0.0, 0.0])
     tgt = mix(tgt, TGT_FIG, u_p)
-    dist = mix(D_ROW, D_LAMP, u_l) - 0.35 * float(ramp(t, c['fk1'], c['neither']))
+    dist = mix(D_ROW, D_LAMP, u_l) - 0.35 * float(ramp(t, c['fk1'], max(c['neither'], c['fk1'] + 3.0)))
     dist = mix(dist, D_FIG, u_p)
     yaw = -0.045 + 0.09 * t / max(T, 1.0)
     return Camera(pos=orbit(tgt, dist, yaw, mix(0.08, 0.23, u_l)), target=tgt, fov=30, aperture=0.015)
@@ -541,7 +541,7 @@ def _flame(fr, cam, t, c, C):
         G = G * FIG_S + FIG_AT
         Lr = shapes.lit(F['NA'], cam.pos, A * FIG_S + FIG_AT, amb=0.30, k_rim=1.5, k_key=0.3)
         # hottest in the belly, cooling toward the head, the knees and the skin
-        xg = np.where(tg, 0.50 + 0.45 * b, 0.10 + 0.18 * b + 0.62 * F['far'] ** 1.4 - 0.14 * F['core'])
+        xg = np.where(tg, 0.50 + 0.45 * b, 0.17 + 0.18 * b + 0.62 * F['far'] ** 1.4 - 0.14 * F['core'])
         k1 = smooth((xg - 0.12) / 0.35)[:, None]
         k2 = smooth((xg - 0.50) / 0.40)[:, None]
         cg = (mix(Pal.bone, Pal.gold, 0.3) * (1 - k1) + Pal.gold * k1) * (1 - k2) + Pal.ember * k2
@@ -572,7 +572,7 @@ def _stars(fr, cam, t, c, C):
     sx, sy, _, _ = cam.project((FB + np.array([0.0, 0.5 * FLAME_H, 0.0]))[None, :])
 
     def turn(tt):       # one slow turn of the sky, most of it while the watches pass
-        return 0.55 * float(smoother((tt - c['st_a']) / (c['neither'] + 0.5 - c['st_a']))) + 0.006 * (tt - c['st_a'])
+        return 0.55 * float(smoother((tt - c['st_a']) / max(c['neither'] + 0.5 - c['st_a'], 4.0))) + 0.006 * (tt - c['st_a'])
     js = np.arange(STAR_TRAIL)
     ang = np.array([turn(t - 0.045 * j) for j in js])
     A = St['a'][:, None] + ang[None, :]

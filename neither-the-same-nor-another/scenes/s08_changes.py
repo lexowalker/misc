@@ -82,11 +82,13 @@ YAW0, YAW1 = -0.52, -0.30
 YAW_BREATH = -0.36      # about where the camera is for the breath
 PULL = 3.8              # how far the camera eases back at the end
 
-# ---- the weight: a faceted stone in three layers. The core arrives with
-# "a weight"; a layer is added at "defended" and another at "the same".
-MASS_R = np.array([0.56, 0.40, 0.44])
+# ---- the weight: a heavy, lumpy mass that lies across the shoulders and sags
+# over them. In three layers: the core arrives with "a weight", a layer is
+# added at "defended" and another at "the same".
+MASS_R = np.array([0.54, 0.30, 0.31])
 MASS_LAYERS = [(0.0, 0.80, 0.5), (0.80, 0.92, 0.24), (0.92, 1.04, 0.26)]     # (inner, outer, share of motes)
-MASS_BASE = 0.72        # the flat underside, as a fraction of the vertical radius
+MASS_FLAT = 0.6         # its underside is flatter than its top
+MASS_SAG = 0.36         # how far its ends hang down over the shoulders
 
 # ---- the backgammon board, in its own plane (x across, z toward the player, y up)
 BW = 0.2                # width of one point
@@ -109,7 +111,7 @@ MOVES = [((13, 4), (7, 0)), ((8, 2), (7, 1))]   # a six and a one: make the bar 
 DICE = [dict(at=(0.56, 0.02), turn=0.25, was=4, now=6), dict(at=(0.93, -0.03), turn=-0.4, was=2, now=1)]
 
 # ---- breath
-NOSE = np.array([0.0, 0.955, 0.135])
+NOSE = np.array([0.0, 0.94, 0.13])
 THROAT = np.array([0.0, 0.74, 0.03])
 S_NOSE = 0.5            # fraction of an air mote's path that lies outside the body
 TRAVEL = 0.55           # how far along its path one breath carries it
@@ -219,32 +221,25 @@ def _build_board():
 
 
 def _build_mass():
-    """A stone: a convex block cut by random planes, flat underneath, its faces
-    lit like a solid thing and its edges a little brighter. In three layers."""
+    """A dense, lumpy mass of packed motes, most of them in its skin, with
+    normals so that it can be lit like a solid thing."""
     rng = np.random.default_rng(823)
-    K = 22
-    nk = rng.standard_normal((K, 3))
-    nk /= np.linalg.norm(nk, axis=1, keepdims=True)
-    hk = 1.0 + 0.13 * (rng.random(K) * 2 - 1)
-    nk = np.vstack([nk, [[0.0, -1.0, 0.0]], [[0.1, 1.0, 0.0]]])
-    hk = np.append(hk, [MASS_BASE, 0.86])
-    n = 40000
+    n = 42000
     d = rng.standard_normal((n, 3))
     d /= np.linalg.norm(d, axis=1, keepdims=True)
-    rk = hk[None, :] / np.maximum(d @ nk.T, 1e-3)
-    order = np.argsort(rk, axis=1)
-    face = order[:, 0]
-    rho = rk[np.arange(n), face]
-    edge = np.exp(-((rk[np.arange(n), order[:, 1]] / rho - 1.0) / 0.035) ** 2)      # near where two faces meet
+    lump = (0.11 * np.sin(3.1 * d[:, 0] + 1.3) * np.cos(2.3 * d[:, 1] - 0.4) + 0.09 * np.sin(4.2 * d[:, 2] + 2.0 * d[:, 0] + 0.7)
+            + 0.06 * np.cos(5.0 * d[:, 1] + 3.0 * d[:, 2]) + 0.05 * np.sin(7.0 * d[:, 0] - 4.0 * d[:, 2] + 1.0))
     part = rng.choice(len(MASS_LAYERS), n, p=[m[2] for m in MASS_LAYERS])
     lo = np.array([m[0] for m in MASS_LAYERS])[part]
     hi = np.array([m[1] for m in MASS_LAYERS])[part]
-    on_face = rng.random(n) < 0.62
-    r = np.where(on_face, hi * (1.0 - 0.02 * rng.random(n)), (lo ** 3 + (hi ** 3 - lo ** 3) * rng.random(n)) ** (1 / 3))
-    N = nk[face] / MASS_R
+    skin = rng.random(n) < 0.6
+    r = np.where(skin, hi * (1.0 - 0.035 * rng.random(n)), (lo ** 3 + (hi ** 3 - lo ** 3) * rng.random(n)) ** (1 / 3))
+    P = d * ((1.0 + lump) * r)[:, None] * MASS_R
+    P[:, 1] *= np.where(d[:, 1] < 0, MASS_FLAT, 1.0)
+    N = d / (MASS_R * np.where(d[:, 1:2] < 0, np.array([[1.0, MASS_FLAT, 1.0]]), 1.0))
     N /= np.linalg.norm(N, axis=1, keepdims=True)
-    return dict(P=d * (rho * r)[:, None] * MASS_R, N=N, part=part,
-                tw=(0.6 + 0.8 * rng.random(n) ** 2) * (1.0 + 1.6 * edge * on_face) * np.where(on_face, 1.0, 0.45))
+    return dict(P=P, N=N, part=part, sag=(P[:, 0] / MASS_R[0]) ** 2,
+                tw=(0.6 + 0.8 * rng.random(n) ** 2) * np.where(skin, 1.0, 0.5))
 
 
 def _build_patch():
@@ -269,12 +264,12 @@ def _build_breath():
     n = 6500
     # the air of the room: one broad, loose stream from screen left that
     # narrows as it nears the face, and comes in at the front
-    src = core.rot_y(np.array([[-1.95, 0.22, 0.25]]), YAW_BREATH)[0]
-    sag = core.rot_y(np.array([[0.0, -0.3, 0.1]]), YAW_BREATH)[0]
-    A = NOSE + src + rng.standard_normal((n, 3)) * np.array([0.36, 0.32, 0.3])
-    C1 = NOSE + src * 0.5 + sag + rng.standard_normal((n, 3)) * 0.13
-    C2 = NOSE + np.array([0.0, -0.01, 0.17]) + src * 0.06 + rng.standard_normal((n, 3)) * 0.03
-    nose = NOSE + rng.standard_normal((n, 3)) * 0.013
+    src = core.rot_y(np.array([[-1.75, 0.02, 0.3]]), YAW_BREATH)[0]
+    sag = core.rot_y(np.array([[0.0, -0.26, 0.1]]), YAW_BREATH)[0]
+    A = NOSE + src + rng.standard_normal((n, 3)) * np.array([0.4, 0.38, 0.32])
+    C1 = NOSE + src * 0.5 + sag + rng.standard_normal((n, 3)) * 0.16
+    C2 = NOSE + np.array([0.0, -0.04, 0.16]) + src * 0.05 + rng.standard_normal((n, 3)) * 0.035
+    nose = NOSE + rng.standard_normal((n, 3)) * 0.016
     throat = THROAT + rng.standard_normal((n, 3)) * 0.018
     side = np.where(rng.random(n) < 0.5, -1.0, 1.0)
     L = shapes.ball((0, 0, 0), 1.0, n, rng) * np.array([0.078, 0.145, 0.06]) + np.stack(
@@ -327,9 +322,9 @@ def _build_web():
         R = REGIONS[i]
         d = (R - HEAD) / np.linalg.norm(R - HEAD)
         add(R, HEAD + d * 0.10 + rng.standard_normal(3) * 0.01, bends[i], 1900, 0, 0.5 * i)
-    for i, R in enumerate(REGIONS):      # leaning: from the body, out to everything else
-        add(np.array([0.0, 0.48, 0.0]) + rng.standard_normal(3) * np.array([0.14, 0.18, 0.05]), R,
-            -0.8 * bends[i], 1700, 1, 0.3 * i)
+    for i in range(N_WORDS, len(REGIONS)):      # leaning: from the body, out to the rest
+        add(np.array([0.0, 0.42, 0.0]) + rng.standard_normal(3) * np.array([0.14, 0.14, 0.05]), REGIONS[i],
+            bends[i], 1700, 1, 0.6 * (i - N_WORDS))
     n = len(np.concatenate(S))
     return dict(P=np.vstack(P), s=np.concatenate(S), L=np.concatenate(LEN), kind=np.concatenate(kind),
                 delay=np.concatenate(delay), ph=np.concatenate(ph), tw=0.4 + 1.2 * rng.random(n) ** 2)
@@ -627,14 +622,15 @@ def _seeing(fr, cam, t, c):
     P = o + A['u'][:, None] * (R * 0.9) + A['v'][:, None] * (R * 0.4 + U * 0.98)
     P = P + flow(P * 2.0, t, speed=0.3, octaves=2, seed=2.0) * 0.012
     sh = motion.shimmer(len(P), t, seed=41, rate=1.0, depth=0.7)
-    grad = 0.55 + 0.45 * A['v']
-    fr.points(cam, P, COL_SEEING, energy=0.5 * k * A['soft'] * A['tw'] * sh * grad, px=0.6)
+    lit = k * A['soft'] * (0.5 + 0.5 * A['v'])
+    fr.points(cam, P, COL_SEEING, energy=0.6 * lit, px=2.2, kind=0)               # the soft light itself
+    fr.points(cam, P, COL_SEEING, energy=0.4 * lit * A['tw'] * sh, px=0.6)        # dust turning in it
     # the shaft: the same motes strung back along the light, thinning
     beam = R * -0.42 + U * 0.8 - cs.fwd * 0.3
     m = slice(0, 7000)
     lam = A['lam'][m]
-    Pb = P[m] + lam[:, None] * beam * 1.3
-    fr.points(cam, Pb, COL_SEEING, energy=0.2 * k * A['soft'][m] * A['tw'][m] * (1.0 - lam) ** 1.3 * sh[m], px=0.6)
+    fr.points(cam, P[m] + lam[:, None] * beam * 1.3, COL_SEEING, energy=0.4 * lit[m] * (1.0 - lam) ** 1.3 * sh[m],
+              px=1.3, kind=0)
 
 
 def _rings(fr, cam, t, center, R, U, t0, count, gap, life, rmax, col, energy, seed, toward=None, half=3.1416):
@@ -687,24 +683,26 @@ def _weight(fr, cam, t, c):
     M = _C['mass']
     press = _press(t, c)
     arrive = 1.0 - float(ramp(t, c['weight'] - 0.5, c['weight'] + 2.2))
-    base = MASS_BASE * MASS_R[1]
-    # on the shoulders: its underside comes down from the crown to the bowed back
-    p0 = np.array([0.0, 1.10 + 0.8 * base - 0.33 * press + 0.3 * arrive, -0.05 + 0.1 * press])
+    # on the shoulders, behind the bowed head; it follows the back down
+    p0 = np.array([0.0, 1.05 - 0.17 * press + 0.32 * arrive, -0.17 + 0.17 * press])
     # laid down: up off the shoulders, across, and slowly to the ground at screen right
-    rest = _camera(c['burden'], c)[0].right * 1.3 + np.array([0.0, MASS_LAYERS[-1][1] * base, 0.0])
+    rest = _camera(c['burden'], c)[0].right * 1.3 + np.array([0.0, MASS_LAYERS[-1][1] * MASS_FLAT * MASS_R[1], 0.05])
     m = float(smoother((t - c['burden']) / c['lay']))
-    p1, p2 = 0.4 * rest + np.array([0.0, 1.3, 0.0]), rest + np.array([0.0, 0.85, 0.0])
+    p1, p2 = 0.4 * rest + np.array([0.0, 1.32, 0.0]), rest + np.array([0.0, 0.85, 0.0])
     C = ((1 - m) ** 3) * p0 + 3 * ((1 - m) ** 2) * m * p1 + 3 * (1 - m) * m * m * p2 + (m ** 3) * rest
+    sag = MASS_SAG * (1.0 - 0.6 * arrive) * (1.0 - float(ramp(m, 0.1, 0.9)))     # on the ground it lies flat
     P = M['P'] + C
-    P = P + flow(P * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.006
-    L = shapes.lit(M['N'], cam.pos, P, key=(-0.5, 0.8, 0.45), amb=0.1, k_rim=0.35, k_key=1.25)
+    P[:, 1] -= sag * M['sag']
+    P[:, 2] += 0.3 * sag * M['sag']
+    P = P + flow(P * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.008
+    L = shapes.lit(M['N'], cam.pos, P, key=(-0.5, 0.8, 0.45), amb=0.1, k_rim=0.7, k_key=1.2)
     for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # each layer arrives when it is named
         if t < t_in - 0.9:
             continue
         sel = M['part'] == i
         Q, k, e = motion.gather(P[sel], t, t_in - 0.9, t_in + 2.0, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.4,
                                 lift=(0.15, 1.2, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.3)
-        fr.points(cam, Q, COL_WEIGHT, energy=0.12 * M['tw'][sel] * L[sel] * e, px=0.55)
+        fr.points(cam, Q, COL_WEIGHT, energy=0.15 * M['tw'][sel] * L[sel] * e, px=0.55)
 
 
 def _board(fr, cam, t, c):
@@ -804,7 +802,7 @@ def _crossing(fr, cam, t, c, fin):
 
 def _air(fr, cam, t, c, back, fin):
     """The air of the room goes in at the face, down into the chest, and out."""
-    k = float(ramp(t, c['breath'] - 0.6, c['breath'] + 1.2)) * fin * (1.0 - 0.5 * back)
+    k = float(ramp(t, c['breath'] - 0.6, c['breath'] + 1.2)) * fin * (1.0 - 0.7 * back)
     if k <= 0:
         return
     B = _C['breath']
@@ -814,7 +812,7 @@ def _air(fr, cam, t, c, back, fin):
     P = P + flow(P * 1.6, t, speed=0.3, octaves=2, seed=8.0) * np.where(out, 0.035, 0.005)[:, None]
     u = np.clip(s / S_NOSE, 0.0, 1.0)
     v = np.clip((s - S_NOSE) / (1.0 - S_NOSE), 0.0, 1.0)
-    en = np.where(out, 0.14 + 0.3 * u * (1.0 - u) * 4.0 * (1.0 - 0.6 * u), 0.07 + 0.36 * v ** 1.2)
+    en = np.where(out, (0.12 + 0.3 * np.sin(np.pi * u) ** 0.7) * (1.0 - 0.6 * u * u), 0.07 + 0.36 * v ** 1.2)
     fr.points(cam, P, COL_AIR, energy=en * k * B['tw'], px=0.6)
 
 
@@ -831,7 +829,7 @@ def _web(fr, cam, t, c, fin):
                    np.clip((pl - s) / 0.03, 0, 1) * np.clip(s / 0.05, 0, 1))
     lam = 1.3
     bead = np.exp(-(((s * Wb['L'] / lam - np.where(words, 0.45, -0.45) * t / lam + Wb['ph']) % 1.0 - 0.5) / 0.045) ** 2)
-    en = (0.075 + 0.55 * bead) * vis * Wb['tw'] * fin
+    en = (0.085 + 0.7 * bead) * vis * Wb['tw'] * fin
     fr.points(cam, Wb['P'], COL_THREAD, energy=en, px=0.6)
 
 

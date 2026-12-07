@@ -28,7 +28,7 @@ EXPLODE = 0.95
 FAR = dict(spokes=1.9)          # parts that must travel further to stand clear
 CENTER = np.array([0.0, 0.42, 0.75])
 
-VERSE = "Just as, when the parts are assembled,\nthe word \u201cchariot\u201d is used,\nso, when the heaps are present,\nwe speak, by convention, of \u201ca being\u201d."
+VERSE = "Just as, when the parts come together,\nthe word \u201cchariot\u201d is used,\nso, when the heaps are there,\nwe speak, by convention, of \u201ca being\u201d."
 VERSE_BY = 'The nun Vajir\u0101 \u00b7 Sa\u1e43yutta Nik\u0101ya 5.10 \u00b7 from the Pali'
 
 _C = {}
