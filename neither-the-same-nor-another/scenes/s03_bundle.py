@@ -8,8 +8,8 @@ blooms, perceptions, flare and fade, and the mote is carried off in it like
 the rest. With "nothing but a bundle" the current draws together into a
 sheaf: straight strands of differently tinted motes passing close together
 through a waist, light racing along each one. Many things held together, not
-one thing. The sheaf loosens and a proscenium gathers around the flux: arch,
-swagged curtains, a floor with footlights. Blooms enter from the wing, pass,
+one thing. The sheaf loosens and a proscenium draws itself around the flux, line
+by line on the dark: arch, swagged curtains, a floor with footlights. Blooms enter from the wing, pass,
 re-pass, glide away. Then the theatre lets go into dust and the blooms go on
 appearing in the open dark. The mote comes back to look: a faint trace of the
 floor comes up where the boards were, and it comes apart wherever the mote goes
@@ -21,28 +21,30 @@ Cues (scene-local times on the recorded timeline in brackets; they are also the 
   bu.conclusion [2.00]  "If you find more, Hume allowed, you may be right."   (the mote returns and stays)
   bu.rest [6.34]        "But the rest of mankind, he ventured, are"  (the figure is combed out into a current)
   bu.bundle [8.90]      "nothing but a bundle or collection"   (sheaf; quotation on screen)
-  bu.rapidity [13.73]   "inconceivable rapidity"               (the light on the strands quickens)
-  bu.flux [16.22]       "perpetual flux and movement"          (the sheaf sways and turns)
+  bu.rapidity [13.73]   "inconceivable rapidity"               (the flow along the strands surges, then runs on quicker)
+  bu.flux [16.22]       "perpetual flux and movement"          (the sheaf sways and turns; a few strands swing
+                        through the crossing onto the other diagonal)
   bu.image [20.58]      "He reached for an image."             (the quotation has left; the sheaf loosens)
   bu.theatre [22.82]    "The mind is a kind of theatre"        (proscenium gathers)
   bu.appear [25.01]     "where several perceptions successively make their appearance; pass, re-pass,
                         glide away"                            (the players come on, one after another)
   bu.away [33.04]       "And then he took the theatre away."   (arch, curtains, floor let go)
-  bu.mislead [35.92]    "The comparison of the theatre must not mislead us."  (quotation)
+  bu.mislead [35.92]    "The comparison of the theatre must not mislead us."  (quotation, with its attribution)
   bu.only [38.96]       "They are the successive perceptions only"   (a second run of appearances begins
                         on the words, and from here they come at full strength)
   bu.nostage [44.84]    "He could find no stage,"              (the quotation has left; a trace of the floor
                         comes up, and comes apart as the mote goes along it)
   bu.noseats [46.65]    "no one in the seats."                 (empty seats; the mote passes over them)
   bu.onlyplay [49.02]   "Only the play."                       (a third run of appearances begins on the words;
-                        the seats let go once "play" has been said; the mote rises and ends as one of them)
+                        the seats let go on them and are gone as "play" ends; the mote lifts off the seat
+                        backs on "Only", rises and ends as one of them)
 
 Moments inside a clip that have no cue of their own are placed from the nearest
 cue by the measured time of the word (see _times).
 """
 import math
 import numpy as np
-from engine import core, shapes, ui, motion
+from engine import core, shapes, ui, motion, text
 from engine.core import Camera, Pal, flow, orbit, rand, ramp, pulse, smooth, smoother, mix, ease_out
 from . import common
 
@@ -52,7 +54,10 @@ from . import common
 BUNDLE = "\u201cnothing but a bundle or collection\nof different perceptions\u201d"
 BUNDLE_BY = 'David Hume \u00b7 A Treatise of Human Nature, 1739'       # the same form as in the scene before
 MISLEAD = "\u201cThe comparison of the theatre\nmust not mislead us.\u201d"
+MISLEAD_BY = BUNDLE_BY  # the same passage of the Treatise
 CARD_IN = 0.9           # seconds a line takes to come up
+CARD_Y = 726            # centre of both cards: the foot of the attribution stays above 80% of the frame (y 864)
+LIFT = 0.19             # how far (world units) the picture rides up while the first card is on screen
 
 # ---- the single mote
 REST = np.array([0.47, 0.86, 0.40])      # beside the figure, clear of the body: where the search left it
@@ -73,6 +78,10 @@ BETA = 0.30             # how fast the strands fan out away from the waist
 SIG = (0.009, 0.0082)   # thickness of a strand: loose, drawn tight
 QUICK = 1.6             # seconds the light on the strands takes to quicken
 REED = (1.65, 2.25)      # half length of the strands while they are a sheaf
+SURGE = (2.2, 1.6, 2.6)  # "inconceivable rapidity": seconds the surge lasts; extra speed of the motes, of the light
+TWIST = {6: 1.2, 10: 1.2, 11: 1.5, 13: -1.2}    # "perpetual flux": a few strands inside the outline turn about
+TWIST_AT = {6: 0.0, 10: 0.5, 11: 0.25, 13: 0.8}  # the axis (radians), so each swings through the crossing onto
+TWIST_SPAN = 2.8         # the other diagonal; seconds after the cue each starts, and seconds each takes
 
 # ---- the theatre (proscenium plane at z = 0, stage running back from it)
 YF = -0.34              # stage floor
@@ -250,6 +259,37 @@ def _build_seats():
     return _pack(Sx, 414, TH_COL)
 
 
+def _arrival_plan(name, P, seed):
+    """How the theatre draws itself out of the flux. Each mote sets out a short way from its place,
+    on the side of the strand band (so nothing starts out in the empty dark around the picture),
+    and the lines come in order: the pillars up from the floor and over the arch to the keystone,
+    the floor from the footlights back and out, the drapes down from the rail."""
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    rng = np.random.default_rng(seed + 900)
+    band = np.stack([x, np.full_like(y, YC), 0.3 * z], 1)
+    D = (band - P) * 0.30 + rng.standard_normal(P.shape) * np.array([0.045, 0.045, 0.03])
+    if name == 'arch':
+        g = np.where(y < YS, 0.5 * (y - YF) / (YS - YF),
+                     0.5 + np.arctan2((y - YS) / RO, np.abs(x) / XO) / math.pi)
+    elif name == 'floor':
+        g = 0.6 * (ZA + 0.12 - z) / (ZA + 0.12 + 1.7) + 0.4 * np.abs(x) / XA
+    else:
+        g = (YS + RI - y) / (YS + RI - YF)
+    g = np.clip(g, 0.0, 1.0)
+    return dict(D=D, order=0.6 * g + 0.4 * rand(len(P), seed + 950))
+
+
+def _arrive(p, t, t_in, t_formed):
+    """Positions and formedness (0 far, 1 in place) of a part of the theatre while it gathers.
+    The order of arrival takes 55% of the time, the flight of each mote the rest, so every
+    mote is in place by t_formed."""
+    span = max(t_formed - t_in, 1e-3)
+    k = smoother((t - t_in - p['order'] * span * 0.55) / (span * 0.45))
+    inv = (1.0 - k)[:, None]
+    Q = p['P'] + (p['D'] + flow(p['P'] * 1.5, t, speed=0.3, octaves=1, seed=2.0) * 0.03) * inv
+    return Q, k
+
+
 def _init():
     P, N, tw = common.figure_cloud()
     n = len(P)
@@ -264,6 +304,10 @@ def _init():
     hs = np.clip(((P[:, 1] + 0.035 * rng.standard_normal(n)) / 1.10 * K).astype(int), 0, K - 1)
     sj = by_height[hs]
     S['rho'], S['phi'] = rho[sj], phi[sj]
+    tw_a, tw_at = np.zeros(K), np.zeros(K)
+    for jj, v in TWIST.items():
+        tw_a[jj], tw_at[jj] = v, TWIST_AT[jj]
+    S['twist'], S['twist_at'] = tw_a[sj], tw_at[sj]
     S['jit'] = rng.standard_normal((n, 2))
     S['even'] = np.clip((n / float(K)) / np.maximum(np.bincount(sj, minlength=K), 1), 0.45, 2.6)[sj]
     # where along the current each mote is headed (left of the body goes left)
@@ -290,6 +334,8 @@ def _init():
     S['len'] = (REED[0] + (REED[1] - REED[0]) * rng.random(K))[sj]
     _C['S'] = S
     _C['th'] = _build_theatre()
+    for name, seed in (('arch', 31), ('floor', 33), ('drape', 32)):
+        _C['th'][name].update(_arrival_plan(name, _C['th'][name]['P'], seed))
     _C['seats'] = _build_seats()
     return _C
 
@@ -297,6 +343,12 @@ def _init():
 # --------------------------------------------------------------------------
 # timing: everything is derived from the cues
 # --------------------------------------------------------------------------
+def _bump(t, t0, d):
+    """A sin^2 bump of height 1 over [t0, t0 + d], and its integral (which ends at d/2)."""
+    u = min(max((t - t0) / d, 0.0), 1.0)
+    return math.sin(math.pi * u) ** 2, d * (u / 2.0 - math.sin(2.0 * math.pi * u) / (4.0 * math.pi))
+
+
 def _fint(u):
     """Integral of smoothstep: 0 below 0, u^3 - u^4/2 on 0..1, then u - 1/2."""
     u = max(u, 0.0)
@@ -344,11 +396,11 @@ def _times(ctx, T):
     c['pgap'] = float(np.clip((c['away'] - c['appear']) / 4.5, 0.8, 1.7))
     c['pdur'] = float(np.clip((c['away'] - c['appear']) * 1.05, 5.0, 8.5))
     # the seats: there for "no one in the seats", formed quickly so they hold a while;
-    # they let go once "Only the play" has been said
+    # they let go on "Only the play": mostly broken up by "play" and gone as it ends
     c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
     c['s1'] = c['s0'] + 0.85
-    c['s2'] = max(c['s1'] + 1.2, c['onlyplay'] + 0.85)    # at the end of "play"
-    c['s3'] = c['s2'] + 2.4
+    c['s2'] = max(c['s1'] + 0.8, c['onlyplay'] - 0.1)     # the first motes stir as "Only" is said
+    c['s3'] = c['s2'] + 1.05
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
     c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.1)          # it has gone along the line of the boards
@@ -357,7 +409,7 @@ def _times(ctx, T):
     c['ns0'] = max(c['nostage'], c['q2b'])
     c['ns1'] = max(c['k1'], c['s0']) + 0.4
     c['k2'] = c['k1'] + 1.1                               # over the seats
-    c['k3'] = max(c['k2'] + 1.0, c['s2'])                 # along the row
+    c['k3'] = max(c['k2'] + 1.0, c['onlyplay'] + 0.05)    # along the row; it lifts off the backs on "Only"
     c['k4'] = c['k3'] + 2.0                               # among the blooms
     return c
 
@@ -369,7 +421,10 @@ def _camera(t, c):
     wide = float(ramp(t, c['rest'], c['bundle'] + 2.6))
     house = float(ramp(t, c['th0'], c['th1']) * (1.0 - ramp(t, c['th2'], c['th3'] + 2.0)))
     close = float(ramp(t, c['onlyplay'], c['onlyplay'] + 7.0))
-    tgt = np.array([0.0, 0.60 + 0.02 * wide, 0.0])
+    # while the first quotation is up, the picture rides a little higher so the strands keep clear
+    # of the words; it settles again before the theatre gathers
+    lift = float(ramp(t, c['rest'], c['bundle'] + 1.0) * (1.0 - ramp(t, c['q1b'] - 0.4, c['th0'] + 0.3)))
+    tgt = np.array([0.0, 0.60 + 0.02 * wide - LIFT * lift, 0.0])
     dist = 3.905 + 0.80 * wide + 0.28 * house - 0.30 * close
     return Camera(pos=orbit(tgt, dist, 0.0021 * t, 0.0512 - 0.008 * wide), target=tgt, fov=35, aperture=0.013)
 
@@ -396,14 +451,20 @@ def _stream(fr, cam, t, c, S):
     a = t - tau
     s = smoother(a / c['join'])
     g = float(ramp(t, c['sh0'], c['sh1']) * (1.0 - ramp(t, c['sh2'], c['sh3'])))
-    te = t + 0.9 * QUICK * _fint((t - c['rapidity']) / QUICK)      # the current quickens at "inconceivable rapidity"
+    # at "inconceivable rapidity" the flow along the strands surges for a couple of seconds,
+    # then runs on a little quicker than before
+    surge, surged = _bump(t, c['rapidity'], SURGE[0])
+    te = t + 0.9 * QUICK * _fint((t - c['rapidity']) / QUICK) + SURGE[1] * surged
     X = S['xs'][:m] + S['v'][:m] * (te - tau)
     x = Qf[:, 0] + (X - Qf[:, 0]) * s
     x = (x + W) % (2 * W) - W
 
     # each strand is a straight line through the waist; loose, they run side by side
     spin = 0.05 * max(0.0, t - c['sh0']) + 0.22 * math.sin(0.6 * max(0.0, t - c['flux'])) * float(ramp(t, c['flux'], c['flux'] + 1.2))
-    ang = S['phi'][:m] + g * (np.arctan(BETA * x / RW) + spin)
+    phi = S['phi'][:m]
+    if t > c['flux']:                         # "perpetual flux": a few strands slowly change their angle
+        phi = phi + S['twist'][:m] * smooth((t - c['flux'] - S['twist_at'][:m]) / TWIST_SPAN)
+    ang = phi + g * (np.arctan(BETA * x / RW) + spin)
     A = np.sqrt(RW * RW + (BETA * x) ** 2)
     sig = SIG[0] * (SIG[1] / SIG[0]) ** g
     ly = S['rho'][:m] * np.cos(ang) * mix(BAND[0], A, g) + S['jit'][:m, 0] * sig
@@ -425,12 +486,12 @@ def _stream(fr, cam, t, c, S):
         L = np.nan_to_num(L, nan=0.5)        # lit() gives NaN for a normal that faces the camera exactly
         e += 0.15 * tw * L * ef * (1.0 - se)
     if t > c['go']:
-        tp = t + 1.3 * QUICK * _fint((t - c['rapidity']) / QUICK)
+        tp = t + 1.3 * QUICK * _fint((t - c['rapidity']) / QUICK) + SURGE[2] * surged
         run = np.exp(5.0 * (np.cos(S['kx'][:m] * x - S['wp'][:m] * tp + S['ph'][:m]) - 1.0))
         es = 0.21 * S['tw2'][:m] * S['even'][:m] * (0.5 + 1.3 * run)
         if g > 0.0:
             reed = 1.0 - smooth((np.abs(x) - S['len'][:m] + 0.55) / 0.55)      # a sheaf has ends
-            es = es * (1.0 - g) + 0.34 * S['tw2'][:m] * S['even'][:m] * S['tg'][:m] * (0.35 + 2.0 * run) * reed * g
+            es = es * (1.0 - g) + 0.34 * S['tw2'][:m] * S['even'][:m] * S['tg'][:m] * (0.35 + (2.0 + 0.8 * surge) * run) * reed * g
         e += es * se
         house = float(ramp(t, c['th0'], c['th0'] + 2.5))
         if house > 0.0:                      # inside the proscenium the flux keeps to the stage
@@ -549,6 +610,7 @@ def _mote_looks(c):
     ps = np.array([LOOK_A, LOOK_B, LOOK_C, LOOK_D, LOOK_E])
     m = np.zeros_like(ps)
     m[1:-1] = (ps[2:] - ps[:-2]) / (ts[2:] - ts[:-2])[:, None]
+    m[3, 0] = 0.0          # at the end of the row it stops going along it, and lifts off without a hook
 
     def path(tt):
         if tt <= ts[0]:
@@ -564,6 +626,22 @@ def _mote_looks(c):
                  + (3 * u2 - 2 * u3) * ps[i + 1] + (u3 - u2) * h * m[i + 1])
         return q + 0.006 * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
     return path
+
+
+def _attribution(fr, t, by, lines, t_last, t1, fade_out):
+    """The attribution under a card, drawn as ui.quote draws it (same type, colour, place), but coming
+    up with the last line a little sooner than ui.quote brings it, so that a card with little time
+    before the next words still holds its attribution long enough to read."""
+    if t < t_last or t > t1 + 0.05:
+        return
+    k = float(ramp(t, t_last + 0.35, t_last + 1.3)) * (1.0 - float(ramp(t, t1 - fade_out, t1)))
+    if k <= 0.0:
+        return
+    size, leading = common.QUOTE, 1.3                    # as the card above it
+    n = len(lines.split('\n'))
+    a, _ = text.sprite(by, style='label', size=common.LABEL, S=fr.S, tracking=common.LABEL * 0.24, upper=True)
+    yb = CARD_Y + (n - 1) / 2.0 * size * leading + 62 + size * 0.35
+    fr.sprite(a, 960.0, yb, color=ui.ATTR_COL, opacity=k, dim=0.55 * 0.6)
 
 
 # --------------------------------------------------------------------------
@@ -596,10 +674,16 @@ def render(fr, t, T, ctx):
         floor_gone = c['th2'] + 0.8 * (c['th3'] - c['th2'])
         for name, dt, seed in (('arch', 0.0, 31), ('floor', 0.25, 33), ('drape', 0.5, 32)):
             p = th[name]
-            Q, k, e = motion.gather(p['P'], t, c['th0'] + dt, c['th1'] + 0.5 * dt, c['th2'],
-                                    floor_gone if name == 'floor' else c['th3'], seed=seed, spread=1.7, lift=(0.15, 0.4, 0.0))
-            if t < c['th2']:                  # its dust is there at once, on the words
-                e = (0.32 + 0.68 * k) * float(ramp(t, c['th0'] + dt, c['th0'] + dt + 0.5))
+            if t < c['th2']:
+                # it draws itself on the dark: a mote is all but unseen until it is nearly in place,
+                # then comes up quickly, so the lines appear and no dust fills the frame
+                # (their unseen flight starts a little before the words, so the first lines show on them)
+                Q, k = _arrive(p, t, c['th0'] + dt - 0.5, c['th1'] + 0.5 * dt)
+                e = 0.008 + 0.992 * smooth((k - 0.72) / 0.24)
+            else:                             # taken away: it lets go into dust, as before
+                Q, k, e = motion.gather(p['P'], t, c['th0'] + dt, c['th1'] + 0.5 * dt, c['th2'],
+                                        floor_gone if name == 'floor' else c['th3'], seed=seed, spread=1.7,
+                                        lift=(0.15, 0.4, 0.0))
             if name == 'drape':
                 Q[:, 0] += 0.012 * np.sin(0.7 * t + 3.0 * p['P'][:, 1]) * k
             Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.006
@@ -639,8 +723,9 @@ def render(fr, t, T, ctx):
     # ---- no one in the seats
     if c['s0'] < t < c['s3'] + 0.5:
         p = C['seats']
+        # a quick letting go, so a gentle one: they lift a little and loosen where they stand
         Q, k, e = motion.gather(p['P'], t, c['s0'], c['s1'], c['s2'], c['s3'], seed=41, spread=1.2,
-                                lift=(0.1, 0.35, 0.0), flatten=(1.0, 0.5, 0.6))
+                                lift=(0.03, 0.22, 0.0), flatten=(1.0, 0.5, 0.6), turbulence=0.45)
         if t < c['s2']:                       # their dust is there at once, on the words
             e = (0.32 + 0.68 * k) * float(ramp(t, c['s0'], c['s0'] + 0.4))
         fr.points(cam, Q, p['col'], energy=0.5 * p['w'] * e, px=0.55)
@@ -676,8 +761,9 @@ def render(fr, t, T, ctx):
     _bloom(fr, cam, t, c['k4'] - 0.1, LOOK_E, np.zeros(3), 2, 9, life=3.4, r=0.26, m=1300)
 
     # ---- the words (lower third), each line on its own words
-    ui.quote(fr, t, BUNDLE, c['q1'][0], c['q1b'], cy=820, size=common.QUOTE, times=c['q1'], fade_in=CARD_IN,
+    ui.quote(fr, t, BUNDLE, c['q1'][0], c['q1b'], cy=CARD_Y, size=common.QUOTE, times=c['q1'], fade_in=CARD_IN,
              fade_out=1.6, attribution=BUNDLE_BY, attr_size=common.LABEL)
-    ui.quote(fr, t, MISLEAD, c['q2'][0], c['q2b'], cy=850, size=common.QUOTE, times=c['q2'], fade_in=CARD_IN,
+    ui.quote(fr, t, MISLEAD, c['q2'][0], c['q2b'], cy=CARD_Y, size=common.QUOTE, times=c['q2'], fade_in=CARD_IN,
              fade_out=1.1)
+    _attribution(fr, t, MISLEAD_BY, MISLEAD, c['q2'][1], c['q2b'], 1.1)
     return dict(dust=1.0)

@@ -1,6 +1,7 @@
 """2. The search.
 
 The seated figure, where the title left it, and the single mote, attention.
+As Hume is named, his name stands under the figure for a while.
 The mote goes once round the figure, looking it over from outside. An idea
 lights in the head and is traced back along a thread to an experience out in
 the dark; the mote is drawn out toward it, then turns round and comes back to
@@ -50,15 +51,19 @@ HUME = ("“I never can catch myself\nat any time without a perception,\n"
         "and never can observe any thing\nbut the perception.”")
 HUME_BY = 'David Hume · A Treatise of Human Nature, 1739'
 LOOK = 'Look for the one who is looking.'
+NAME = 'David Hume'             # under the figure as Hume is introduced, in scene 4's name-label style:
+PART_SIZE = 30                  # the same size, the same fine bracket as wide as the figure's lap,
+UNDER = 62                      # and the same gap below the ground it sits on
 # name, tint, brightness of its bloom
 PERCEPTS = [('heat', Pal.ember, 1.0), ('cold', Pal.ice, 0.9), ('light', Pal.bone, 0.75), ('shade', Pal.dusk, 1.5),
             ('love', Pal.rose, 1.1), ('hatred', core.srgb(0.85, 0.16, 0.12), 1.7), ('pain', Pal.violet, 1.45),
             ('pleasure', Pal.gold, 0.9)]
 
-HUME_Y = 794                    # centre of the four lines: the lower third, under the figure
-HUME_FADE_IN = 0.9
-LOOK_Y = 884
-LOOK_SIZE = 46
+HUME_Y = 676                    # centre of the four lines, under the figure: the attribution's foot is at
+HUME_FADE_IN = 0.9              # about 862, inside 80% of the frame height (864), clear of players' controls
+LOOK_Y = 790                    # the instruction: its foot at about 820, nearer the figure
+LOOK_SIZE = 51
+LOOK_FADE = (0.5, 0.8)          # it comes up on "Look" and holds 4.6 s (2.5 s + 0.3 s a word) before it fades
 
 # ---- the figure (figure coordinates: ground at y = 0, facing +z)
 HC = shapes.HEAD_CENTER
@@ -70,12 +75,15 @@ SPOTS = np.array([[-0.075, 0.50, 0.10], [0.085, 0.47, 0.10],      # heat, cold: 
                   [-0.100, 0.30, 0.15], [0.090, 0.32, 0.15]])     # pain, pleasure: low in the body
 ROW_Y = (0.475, 0.985, 0.715, 0.30)       # height of each pair's two words
 ROW_EDGE = (0.47, 0.20, 0.40, 0.57)      # how far out the words begin there: just clear of the body's outline
-FRONT = np.array([0.0, 0.74, 0.74])      # where the mote waits at first (where the title scene left it)
+EYE = np.array([0.0, 1.0, 0.04])         # the mote as "the self": in the head at eye level, where the title scene
+EYE_WOB = 0.006                          # left it, stirring this much on film time (both as in scene 1's EYE, EYE_WOB)
 BESIDE = np.array([0.44, 0.89, 0.18])    # poised beside the neck, about to go in
 CHEST = np.array([0.02, 0.70, 0.09])
 STUMBLE_AT = np.array([0.06, 0.40, 0.09])  # where it first stumbles on something
 FEET = np.array([0.0, 0.065, 0.47])
+FEET_ENDS = np.array([[-0.43, 0.0, 0.12], [0.43, 0.0, 0.12]])   # the ground the seated figure covers (as scene 4)
 REST = np.array([0.47, 0.86, 0.40])      # where it ends up after the search, clear of the body
+EYE_R, EYE_TURN = 0.07, 2.4              # "an eye cannot see itself": one small circle, this wide, this long
 ORBIT_R = 0.74
 IDEA_AT = np.array([0.0, 1.0, 0.04])     # an idea, in the head
 EXP_AT = np.array([1.38, 1.04, 0.10])    # the experience it came from, out in the dark
@@ -83,9 +91,13 @@ EXP_COL = mix(Pal.gold, Pal.bone, 0.35)
 
 # ---- the camera
 T_IN, D_IN, P_IN = np.array([0.0, 0.26, 0.0]), 4.65, 0.05        # as the title scene leaves it
-T_STUDY, D_STUDY, P_STUDY = np.array([0.0, 0.20, 0.0]), 4.45, 0.06  # the figure in the upper two thirds
+T_STUDY, D_STUDY, P_STUDY = np.array([0.0, -0.056, 0.0]), 4.6, 0.114  # the figure in the upper half (crown at
+                                # about 110, base at about 520), from the same eye height as before: room under it
+                                # for Hume's sentence and its attribution above the 80% line
 T_OUT, D_OUT, P_OUT = np.array([0.0, 0.60, 0.0]), 3.905, 0.0512  # as the next scene takes it up
 FOV_IN = 44.0                   # inside the head
+PUSH_END = 0.06                 # the push in the silence comes to rest this far in front of the head's centre
+AHEAD = 1.6                     # and the mote, once the camera is near, keeps about this far ahead of it
 AP, AP_IN = 0.012, 0.0045
 
 # ---- the sky inside
@@ -172,6 +184,8 @@ def _cues(ctx, T):
     c['exp'] = e - 10.57           # "some EXPERIENCE"
     c['turn'] = e - 8.25           # "So he TURNED his attention"
     c['around'] = e - 7.32         # "AROUND"
+    c['david'] = e - 18.62         # "DAVID Hume": his name under the figure, until just before "So he turned"
+    c['david1'] = c['turn'] - 0.6   # gone before "So he turned" begins
     c['lines'] = [c['never'] + d for d in (0.0, 1.44, 3.83, 5.50)]      # I never / at any time / and never / but the
     c['stop'] = c['care'] + 2.01   # "STOP"
     c['feel'] = c['care'] + 2.98   # "and FEEL your feet"
@@ -185,14 +199,17 @@ def _cues(ctx, T):
     # it" and leaves on "Try it now"; it has gone well before the next thing is said
     c['q_out'] = 1.1
     c['q1'] = min(max(c['try_'], c['lines'][3] + HUME_FADE_IN + 3.4) + c['q_out'], c['care'] - 0.4)
-    # the instruction: there when it is said, and for the first of the silence
-    c['look0'] = c['look'] + 0.25
-    c['look1'] = min(c['look0'] + 7.05, c['found'] - 1.0)
-    # the camera goes in during the silence, slowly, and has arrived when the voice returns
-    c['go0'] = max(c['look'] + 5.4, c['look1'] - 1.9)
-    c['go1'] = max(c['go0'] + 6.0, c['found'] - 0.4)
-    c['open0'] = c['go0'] + 0.61 * (c['go1'] - c['go0'])
-    c['open_d'] = 3.6
+    # the instruction: there as "Look" is said, at full strength 4.6 s, then gone early in the silence
+    c['look0'] = c['look'] + 0.06
+    c['look1'] = min(c['look0'] + LOOK_FADE[0] + 4.6 + LOOK_FADE[1], c['found'] - 1.0)
+    # the silence is kept calm: the camera goes in slowly, eased in and out, the figure thins into a sky in
+    # its last part, and everything is still for the last moment and a half before the voice returns
+    c['go0'] = c['look'] + 4.49
+    c['turn0'] = c['look'] + 1.0
+    c['go1'] = max(c['go0'] + 6.0, c['found'] - 1.49)
+    c['open0'] = c['go0'] + 0.65 * (c['go1'] - c['go0'])
+    c['open_d'] = c['go1'] - c['open0']
+    c['sky0'] = c['found'] - 3.59  # the phase of the mote's circling in the sky (as it was, so all after is unchanged)
     c['back'] = 5.7                # seconds the camera takes to come out again
     c['shut'] = 3.4                # seconds the dust takes to fall back into the body
     c['lights_off'] = c['eye'] - 0.15
@@ -203,32 +220,63 @@ def _unit(v):
     return v / max(float(np.linalg.norm(v)), 1e-9)
 
 
-def _camera(t, c, mote):
-    """Opens as the title scene left it and settles with the figure in the upper two thirds of
-    the frame, the lower third free for words. In the silence it goes in through the face. It
-    backs out to where the next scene begins. Returns (camera, inside 0..1)."""
+def _even(x, e=0.25):
+    """0..1 at an even pace, easing in over the first e and out over the last e of the way."""
+    x = min(max(x, 0.0), 1.0)
+    v = 1.0 / (1.0 - e)
+    if x < e:
+        return v * x * x / (2.0 * e)
+    if x > 1.0 - e:
+        return 1.0 - v * (1.0 - x) ** 2 / (2.0 * e)
+    return v * (x - e / 2.0)
+
+
+def _pose(t, c):
+    """Where the camera is and which way it looks: (pos, dir, go, back, tgt0, out, dh, turn).
+    Opens as the title scene left it and settles with the figure in the upper half of the frame, the
+    lower part free for words. In the silence it goes in to the head along the line it sees it on,
+    so the head stays where it is on the screen and grows steadily: the distance shrinks by the same
+    factor in equal times, eased in and out, and nothing rushes at the end. It comes to rest inside
+    the head, looking out through it. It backs out to where the next scene begins."""
     a = float(smoother((t - 0.6) / 9.0))
     tgt0 = mix(T_IN, T_STUDY, a)
     yaw = 0.035 + 0.001 * t - 0.17 * float(smoother((t - 1.5) / 20.0)) + 0.07 * float(smoother((t - 38.0) / 24.0))
     posA = orbit(tgt0, mix(D_IN, D_STUDY, a), yaw, mix(P_IN, P_STUDY, a))
-    go = float(smoother((t - c['go0']) / (c['go1'] - c['go0'])))
+    go = float(smooth((t - c['go0']) / (c['go1'] - c['go0'])))
     back = float(smoother((t - c['seen']) / c['back']))
-    pos = mix(posA, HC + np.array([0.0, 0.0, -0.05]), go)
-    # it turns first to the head, then looks on through it
-    d = _unit(mix(_unit(tgt0 - posA), _unit(HC - posA), float(smoother(go / 0.55))))
-    drift = 0.10 * math.sin(0.11 * (t - c['look'])) * go
+    v = posA - HC
+    D0 = float(np.linalg.norm(v))
+    out = v / D0
+    dh = D0 * (PUSH_END / D0) ** go
+    pos = HC + out * dh
+    # it turns, at an even pace through the silence, from the figure to look on out through the head
+    turn = _even((t - c['turn0']) / (c['go1'] - c['turn0']))
+    drift = 0.10 * math.sin(0.11 * (max(t, c['go1']) - c['look']))     # its slow sway inside (reached evenly, by the mix)
     d_in = np.array([math.sin(drift), 0.012 * math.sin(0.07 * t), -math.cos(drift)])
-    d = _unit(mix(d, d_in, float(smoother((go - 0.6) / 0.4))))
+    d = _unit(mix(_unit(tgt0 - posA), d_in, turn))
     posC = orbit(T_OUT, D_OUT, 0.0021 * (t - c['T']), P_OUT)
     pos = mix(pos, posC, back)
     d = _unit(mix(d, _unit(T_OUT - posC), back))
+    return pos, d, go, back, tgt0, out, dh, turn
+
+
+def _camera(t, c, mote):
+    """-> (camera, inside 0..1). Focus: the figure; on the way in and inside, the mote."""
+    pos, d, go, back, tgt0, _, _, turn = _pose(t, c)
     inside = go * (1.0 - back)
-    # focus: the figure; on the way in and inside, the mote
     fpt = mix(mix(tgt0, mote, float(smoother(go / 0.5))), T_OUT, back)
     focus = max(float(np.linalg.norm(fpt - pos)), 0.6)
     near = 1.0 - float(smooth((np.linalg.norm(pos - HC) - 0.3) / 1.2))       # close to the head, or in it
-    return Camera(pos=pos, target=pos + d * 4.0, fov=35.0 + (FOV_IN - 35.0) * inside, focus=focus,
-                  aperture=mix(AP, AP_IN, near)), inside
+    ap = mix(AP, AP_IN, near)
+    if go > 0.0 and t < c['found']:
+        # on the way in the focus stays on the head, so that it is seen to come apart into motes, not blur
+        # away; it passes to the mote, out ahead, as the head opens into the sky. Close to, the lens stops down
+        f_in = mix(max(float(np.linalg.norm(HC - pos)) + 0.12, 0.3), float(np.linalg.norm(mote - pos)),
+                   float(smooth((t - c['open0']) / c['open_d'])))
+        focus = mix(float(np.linalg.norm(tgt0 - pos)), f_in, float(smoother(go / 0.5)))
+        ap = ap * (1.0 - 0.7 * float(pulse(t, c['go0'] + 2.0, c['go1'] + 0.3, 2.0, 1.6)))
+    return Camera(pos=pos, target=pos + d * 4.0, fov=35.0 + (FOV_IN - 35.0) * turn * (1.0 - back), focus=focus,
+                  aperture=ap), inside
 
 
 # --------------------------------------------------------------------------
@@ -288,17 +336,18 @@ def _sky_way(a):
     return np.array([0.78 * math.sin(a), 0.03 + 0.17 * math.sin(0.7 * a + 1.0), -2.6 + 0.62 * math.cos(a)])
 
 
-def _mote(c):
-    """-> seek(tt): where the mote is at time tt."""
+def _mote(c, t0=0.0):
+    """-> seek(tt): where the mote is at time tt (t0: the scene's start in the film)."""
     e = c['enter']
-    # round the figure once, out toward an experience, round about and back, in at the heart
+    # out of the head, round the figure once, out toward an experience, round about and back, in at the heart
     o0 = 2.4
     o1 = max(c['idea'] - 1.0, o0 + 4.0)
-    pts = [(-5.0, FRONT, True), (o0, FRONT, True)]
+    pts = [(-5.0, EYE, True), (o0, EYE, True)]
     for j in range(1, 8):
         th = j * math.pi / 4
+        lift = 0.16 * max(0.0, 1.0 - (j - 1) / 2.0)     # it leaves from the head, at eye level, then settles lower
         pts.append((o0 + (o1 - o0) * j / 8.0,
-                    np.array([ORBIT_R * math.sin(th), 0.74 + 0.10 * (1.0 - math.cos(th)), ORBIT_R * math.cos(th)])))
+                    np.array([ORBIT_R * math.sin(th), 0.74 + 0.10 * (1.0 - math.cos(th)) + lift, ORBIT_R * math.cos(th)])))
     pts += [(o1, np.array([0.04, 0.72, 0.74])),
             (c['idea'] + 0.7, np.array([0.20, 0.66, 0.70])),
             (c['exp'] - 0.1, np.array([0.26, 0.70, 0.68])),
@@ -327,10 +376,10 @@ def _mote(c):
           (nv + 4.4, np.array([-0.05, 0.48, 0.09]), 1.8),
           (nv + 7.4, np.array([0.04, 0.78, 0.07]), 1.8),
           (min(nv + 10.9, c['try_'] - 0.6), np.array([-0.02, 0.60, 0.09]), 1.8),
-          (c['try_'] + 1.6, np.array([0.03, 0.72, 0.08]), 1.6),
-          (c['stop'], np.array([0.0, 0.64, 0.09]), 1.5),
+          (c['try_'] + 1.6, EYE, 1.6),              # "Try it now": the one who looks, in the head, at eye level
+          (c['stop'], EYE, 1.5),
           (c['floor'], FEET, c['floor'] - c['feel']),
-          (c['look'] + 2.0, HC, 1.9)]
+          (c['look'] + 2.0, EYE, 1.9)]
     for i in range(1, len(w)):
         w[i] = (max(w[i][0], w[i - 1][0] + 0.2),) + tuple(w[i][1:])
     walk = _Walk(w)
@@ -344,31 +393,49 @@ def _mote(c):
             q = flight(tt)
         else:
             q = walk(tt)
-        # never quite still (except when it is told to stop)
+        # never quite still (except when it is told to stop). While it rests in the head as the title scene
+        # left it, it stirs as it did there, on film time, so that the two scenes draw it in the same place
         still = float(pulse(tt, c['stop'] - 0.3, c['feel'] + 0.2, 0.5, 0.5))
-        q = q + (0.012 * (1.0 - 0.9 * still)) * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0),
-                                                           math.sin(0.57 * tt + 2.0)])
+        w = (0.012 * (1.0 - 0.9 * still)) * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0),
+                                                      math.sin(0.57 * tt + 2.0)])
+        w = w * (1.0 - 0.75 * float(pulse(tt, c['look'], c['found'] + 2.0, 1.5, 1.5)))    # all but still in the silence
+        hold = 1.0 - float(ramp(tt, o0 - 0.4, o0 + 0.6))
+        if hold > 0.0:
+            tg = tt + t0
+            w = mix(w, EYE_WOB * np.array([math.sin(0.83 * tg), math.sin(1.21 * tg + 1.0), math.sin(0.57 * tg + 2.0)]),
+                    hold)
+        q = q + w
         if tt > t_head - 0.5:
-            # in the head it turns round and round
-            rh = 0.036 * float(ramp(tt, t_head - 0.4, t_head + 0.9))
+            # in the head it turns round and round, and is still again before the camera begins to come in
+            rh = 0.018 * float(ramp(tt, t_head - 0.4, t_head + 0.9)) * (1.0 - float(ramp(tt, c['go0'] - 2.2, c['go0'] - 0.6)))
             ph = 2.0 * (tt - t_head)
             q = q + np.array([rh * math.sin(ph), 0.006 * math.sin(0.7 * ph), rh * math.cos(ph)])
-            # as the body opens it is out ahead of us, circling
-            u = float(smoother((tt - c['open0']) / c['open_d']))
+            if tt > c['go0'] - 2.5:
+                # the camera comes in along the line it sees the head on. The mote settles onto that line
+                # (a few px) before it starts, and as the camera comes near keeps ahead of it, further along
+                # the same line, so that it only drifts as slowly as the camera turns; inside, it rests
+                # out in front, in the sky
+                _, _, _, _, _, out, dh, _ = _pose(tt, c)
+                e0 = EYE - HC
+                q = q - (e0 - out * float(e0 @ out)) * float(ramp(tt, c['go0'] - 2.5, c['go0'] + 1.0))
+                gap = AHEAD - dh
+                q = q - out * (0.5 * (gap + math.sqrt(gap * gap + 0.09)))
+            # once something is found it goes out to circle in the sky
+            u = float(smoother((tt - c['found']) / 2.5))
             if u > 0:
-                q = q + (HC + _sky_way(0.5 * (tt - c['open0']) + 0.6) - q) * u
+                q = q + (HC + _sky_way(0.5 * (tt - c['sky0']) + 0.6) - q) * u
             # it turns to what was found, and is carried out again as we withdraw
             s = float(smoother((tt - c['seen'] - 0.15) / 1.7))
             if s > 0:
                 q = q + (face - q) * s
                 v = float(smoother((tt - c['seen'] - 1.6) / 3.9))
                 q = q + (REST - q) * v
-            # "an eye cannot see itself": it circles to face itself, closing in, and ends where it began
-            ue = (tt - c['eye'] - 0.1) / 3.0
+            # "an eye cannot see itself": it turns round to look at itself, chasing its own short trail
+            # once round a small circle that starts and ends where it is, and settles there
+            ue = (tt - c['eye'] - 0.1) / EYE_TURN
             if 0.0 < ue < 1.0:
-                r = 0.14 * float(smooth(ue / 0.16)) * (1.0 - float(smooth((ue - 0.22) / 0.78)))
-                ph = 2.0 * math.pi * 1.8 * ue + 2.2
-                q = q + np.array([r * math.cos(ph), r * math.sin(ph), 0.0])
+                ph = math.pi + 2.0 * math.pi * float(smoother(ue))
+                q = q + EYE_R * np.array([math.cos(ph) + 1.0, math.sin(ph), 0.0])
             # at the end it is wherever something is noticed
             if tt > hop2:
                 q = spot2
@@ -423,15 +490,25 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
     op = float(np.clip(min((t - c['open0']) / c['open_d'], 1.0 - (t - c['seen'] - 0.3) / c['shut']), 0.0, 1.0))
     with np.errstate(invalid='ignore'):
         L = np.nan_to_num(shapes.lit(N, cam.pos, Pb), nan=0.5)
+    nr = 0.15
+    if inside > 0.0:
+        # right up close the motes are seen from among them, from the back of the head as much as the
+        # front, so they are not dimmed by facing away; and the lens's near plane comes in with them
+        L = mix(L, 0.55, float(smooth((0.5 - np.linalg.norm(cam.pos - HC)) / 0.3)))
+        nr = mix(0.15, 0.04, float(smooth(inside / 0.6)))
     en = 0.15 * tw * L * e
     if t < 2.5:
         # the title scene leaves the figure faint; it comes back up slowly, not in the first moment
         en = en * mix(0.62, 1.0, float(smooth(t / 2.5)))
     if inside > 0.0:
         # seen from close to, the same motes stand further apart: each is a little brighter for it,
-        # so that the head comes apart into separate lights and does not simply go dim
-        z = np.maximum((Pb - cam.pos) @ cam.fwd, 0.3)
+        # so that the head comes apart into separate lights and does not simply go dim. On the way in,
+        # those the camera is about to pass through fade first, so that nothing rushes at the lens
+        zr = (Pb - cam.pos) @ cam.fwd
+        z = np.maximum(zr, 0.3)
         en = en * (1.0 + (np.clip((D_STUDY / z) ** 1.2, 1.0, 7.0) - 1.0) * math.sqrt(inside))
+        if t < c['found']:
+            en = en * smooth((zr - 0.03) / 0.14)
     # near the mote the body is lit by it (computed before any opening, so that it carries on
     # without a break into the first moments of the sky and fades only as each mote opens out)
     d2 = ((Pb - mote) ** 2).sum(1)
@@ -440,26 +517,48 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.005
         if float(hot.max()) > 0.02:
             col = Pal.ember[None, :] + (Pal.bone - Pal.ember)[None, :] * (0.4 * hot)[:, None]
-            fr.points(cam, Q, col, energy=en * (1.0 + 2.0 * hot), px=0.55, max_px=14.0)
+            fr.points(cam, Q, col, energy=en * (1.0 + 2.0 * hot), px=0.55, max_px=14.0, near=nr)
         else:
-            fr.points(cam, Q, Pal.ember, energy=en, px=0.55, max_px=14.0)
+            fr.points(cam, Q, Pal.ember, energy=en, px=0.55, max_px=14.0, near=nr)
         return op
     k = smoother((op - 0.35 * C['delay']) / 0.65)
-    hk = hot * (1.0 - k)
-    Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * (0.005 * (1.0 - k))[:, None]
-    ang = C['sky_w'] * (t - c['open0'])
+    ang = C['sky_w'] * (t - c['sky0'])
     ca, sa = np.cos(ang), np.sin(ang)
     S = C['sky']
+    twk = 0.75 + 0.25 * np.sin(t * C['tw_sp'] + C['tw_ph'])
+    if t < c['found']:
+        # the silence: the figure thins into a sky slowly. Each mote of the body lets go where it is,
+        # drifting only a little way out from the head as it fades, while its star comes up far off,
+        # where it will stay, easing out to its place; nothing flies across the view
+        b_on = k < 0.999
+        Qb = Q[b_on]
+        R = Qb - HC
+        R /= np.maximum(np.linalg.norm(R, axis=1, keepdims=True), 1e-6)
+        kb = k[b_on]
+        Qb = Qb + R * (0.08 * kb)[:, None] + flow(Qb * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.005
+        eb = (en * (1.0 + 2.0 * hot))[b_on] * (1.0 - kb) ** 1.5
+        cb = Pal.ember[None, :] + (Pal.bone - Pal.ember)[None, :] * (0.4 * hot[b_on])[:, None]
+        fr.points(cam, Qb, cb, energy=eb, px=0.55, max_px=14.0, near=nr)
+        s_on = (k > 0.0) & (C['star'] > 0.0)
+        ks, g = k[s_on], (0.86 + 0.14 * k[s_on])[:, None]
+        Ss = S[s_on]
+        Pst = np.stack([HC[0] + Ss[:, 0] * ca[s_on] + Ss[:, 2] * sa[s_on], HC[1] + Ss[:, 1],
+                        HC[2] - Ss[:, 0] * sa[s_on] + Ss[:, 2] * ca[s_on]], 1)
+        Pst = HC + (Pst - HC) * g
+        cs = Pal.ember[None, :] + (Pal.gold - Pal.ember)[None, :] * (0.5 * ks)[:, None]
+        fr.points(cam, Pst, cs, energy=C['star'][s_on] * twk[s_on] * ks ** 0.7, px=0.55, max_px=14.0 - 5.0 * ks)
+        return op
+    hk = hot * (1.0 - k)
+    Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * (0.005 * (1.0 - k))[:, None]
     Sx = HC[0] + S[:, 0] * ca + S[:, 2] * sa
     Sz = HC[2] - S[:, 0] * sa + S[:, 2] * ca
     Q = np.stack([Q[:, 0] + (Sx - Q[:, 0]) * k, Q[:, 1] + (HC[1] + S[:, 1] - Q[:, 1]) * k,
                   Q[:, 2] + (Sz - Q[:, 2]) * k], 1)
-    twk = 0.75 + 0.25 * np.sin(t * C['tw_sp'] + C['tw_ph'])
     en = en * (1.0 + 2.0 * hk) * (1.0 - k) + C['star'] * twk * k ** 0.7
     col = (Pal.ember[None, :] + (Pal.gold - Pal.ember)[None, :] * (0.5 * k)[:, None]
            + (Pal.bone - Pal.ember)[None, :] * (0.4 * hk)[:, None])
     # each mote's blur cap narrows only as it opens out, so nothing changes size on the first frame
-    fr.points(cam, Q, col, energy=en, px=0.55, max_px=14.0 - 5.0 * k)
+    fr.points(cam, Q, col, energy=en, px=0.55, max_px=14.0 - 5.0 * k, near=nr)
     return op
 
 
@@ -532,6 +631,25 @@ def _found(fr, cam, C, c, t, mote):
         fr.points(cam, E[None, :], mix(E_COL, Pal.bone, 0.3), energy=4.0 * ee, px=4.0, kind=0)
 
 
+def _named(fr, cam, t, word, pts, t0, t1, fade=1.0):
+    """A name set under the figure as scene 4 sets its names: a fine bracket as wide as the figure's
+    lap, and the word in small capitals beneath it. pts: the two ends of the ground it covers."""
+    k = float(ramp(t, t0, t0 + fade) * (1.0 - ramp(t, t1 - fade, t1)))
+    if k <= 0:
+        return
+    sx, sy, z, _ = cam.project(np.asarray(pts, dtype=np.float64))
+    if not np.all(z > 0.2):
+        return
+    x0, x1 = float(np.min(sx)), float(np.max(sx))
+    y = float(np.max(sy)) + UNDER
+    xs = np.linspace(x0, x1, max(40, int((x1 - x0) / 1.4)))
+    fr.points2d(xs, np.full_like(xs, y - 34), ui.LABEL_COL, energy=0.15 * k, px=0.6)
+    ys = np.linspace(y - 45, y - 34, 12)
+    for xe in (x0, x1):
+        fr.points2d(np.full_like(ys, xe), ys, ui.LABEL_COL, energy=0.15 * k, px=0.6)
+    ui.label(fr, t, word, 0.5 * (x0 + x1), y, t0, t1, size=PART_SIZE, fade=fade)
+
+
 def _side_word(fr, t, s, x, y, side, t0, t1, color):
     """A small-caps word that begins (side +1) or ends (side -1) at design px x."""
     k = float(ramp(t, t0, t0 + 0.3) * (1.0 - ramp(t, t1 - 0.8, t1)))
@@ -548,7 +666,7 @@ def _side_word(fr, t, s, x, y, side, t0, t1, color):
 def render(fr, t, T, ctx):
     C = _C if _C else _init()
     c = _cues(ctx, T)
-    seek = _mote(c)
+    seek = _mote(c, ctx.start)
     mote = seek(t)
     cam, inside = _camera(t, c, mote)
 
@@ -556,19 +674,22 @@ def render(fr, t, T, ctx):
     sg = 1.0                                        # it is where the title scene left it, at the same strength:
                                                     # the cross-dissolve hands it over without a dip
     if t < c['idea']:                               # dimmer while it passes behind the figure
-        sg *= 0.4 + 0.6 * float(smooth((mote[2] + 0.30) / 0.5))
+        sg *= 0.4 + 0.6 * float(smooth((mote[2] + 0.30) / 0.32))
     sg *= 1.0 + 0.5 * float(pulse(t, c['stumble'], c['stumble'] + 0.7, 0.08, 0.5))     # it stumbles on something
     n = c['noticing']
     if t > n:
         # it is looked at; it stays; it goes; and it comes back only together with something noticed
         sg *= 1.0 + 0.35 * float(pulse(t, n + 0.15, c['go'], 0.7, 0.4))
-        sg *= (1.0 - float(ramp(t, c['go'], c['go'] + 0.5))
+        sg *= (1.0 - float(smooth((t - c['go']) / 0.65))
                + float(pulse(t, c['come1'], c['come1'] + 2.15, 0.35, 0.85))
                + float(pulse(t, c['come2'], c['come2'] + 2.15, 0.35, 0.85)))
 
     # ---- the floor, the body (and the sky it opens into)
     _floor(fr, cam, C, c, t, mote)
     _body(fr, cam, C, c, t, mote, min(sg, 1.0), inside)
+
+    # ---- "In 1739, a Scotsman of twenty-seven, David Hume": the nameless figure is given his name for a while
+    _named(fr, cam, t, NAME, FEET_ENDS, c['david'], c['david1'])
 
     # ---- every real idea must come from some experience
     _idea(fr, cam, C, c, t)
@@ -601,6 +722,8 @@ def render(fr, t, T, ctx):
     # ---- the single mote
     alive = 1.0 + 0.12 * math.sin(t * 1.9) + 0.05 * math.sin(t * 4.3 + 1.0)
     trail = 0.9 if t < n else mix(0.9, 0.02, float(ramp(t, n + 0.3, n + 1.5)))
+    trail *= 1.0 - 0.85 * float(pulse(t, c['look'] + 1.0, c['found'] + 1.5, 1.5, 1.0))     # no streak in the silence
+    trail *= 1.0 - 0.4 * float(pulse(t, c['eye'], c['eye'] + 0.1 + EYE_TURN, 0.3, 0.6))  # a short trail to chase
     motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=66.0 * alive, px=2.5, trail=trail, gain=sg)
 
     # ---- Hume's sentence, under the figure, each line as it is spoken
@@ -613,6 +736,6 @@ def render(fr, t, T, ctx):
                   color=ui.ATTR_COL, opacity=ka, dim=0.33)
 
     # ---- the instruction stays on screen as the silence begins
-    ui.quote(fr, t, LOOK, c['look0'], c['look1'], cy=LOOK_Y, size=LOOK_SIZE, style='quote_i', fade_in=1.0,
-             fade_out=1.4)
+    ui.quote(fr, t, LOOK, c['look0'], c['look1'], cy=LOOK_Y, size=LOOK_SIZE, style='quote_i', fade_in=LOOK_FADE[0],
+             fade_out=LOOK_FADE[1])
     return dict(dust=1.0 - 0.6 * inside)

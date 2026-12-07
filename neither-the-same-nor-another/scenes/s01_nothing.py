@@ -1,20 +1,23 @@
 """1. Nothing granted, and the title.
 
-The film opens on nothing: black, then the faintest dust. Three words gather
+The film opens on nothing: black, then soft dust drifting up out of it, which
+thins on "Begin with nothing" to a sparse scatter that drifts in. Three words gather
 one under the other as they are spoken, name, face, history, and on "Set them
 aside" they blow away one after another. Dark. Then the single mote, attention, alone
 at the centre. Four things happen around it, one at a time, each in its own
 part of the frame: a sound (ripples, left), a patch of light (a window's light
 on a wall, right), a pressure (a cushion with a weight in it and no one to be
-seen, below: the very place where the figure will sit), a thought (a written
-wisp, above). They recur together: a field of happenings with no one in it.
-Then the seated figure gathers in the middle, on that cushion, and everything
-seems to stream toward its head. The happenings thin out and the mote brightens
-in front of the figure. The figure dims to a ghost, the title gathers beneath
-it, holds, and lets go.
+seen, below: the very place where the figure will sit), a thought (a wisp of
+light that curls, above). They recur together: a field of happenings with no one in it.
+Then the seated figure gathers in the middle, on that cushion, round the mote;
+on "somewhere behind the eyes" the mote rises into the head, at eye level, and
+everything seems to stream toward it there. The happenings thin out and the
+mote brightens in the head. The figure dims to a ghost and rises (the mote with
+it), the title gathers beneath it, holds, and lets go.
 
 Nothing begins before its words. Cues (scene-local defaults in brackets):
-  no.begin [3]        "Begin with nothing."          (the first faint dust)
+  no.begin [3]        "Begin with nothing."          (the soft dust that came up out of the black from 1 s
+                                                      thins to a sparse scatter near the centre)
   no.name [6.5]       "No name."                     (the word gathers; so with the next two)
   no.body [8]         "No face."                     (the cue has kept its old name)
   no.history [9.5]    "No history."
@@ -28,7 +31,8 @@ Nothing begins before its words. Cues (scene-local defaults in brackets):
   no.doubted [33.5]   "This much cannot be doubted while it is going on."   (the four begin to recur)
   no.occurring [37]   "Experience is occurring."     (all four are there together)
   no.someone [40]     "And it seems to be occurring to someone. To you."    (the figure gathers)
-  no.self [43.5]      "To a self, somewhere behind the eyes, that receives it all."  (streams to the head)
+  no.self [43.5]      "To a self, somewhere behind the eyes, that receives it all."  (the mote rises into the
+                      head by "eyes", 1.72 s after the cue; the streams end on it)
   no.lookfor [48]     "That self is what we are going to look for."  (the rest fades, the mote brightens)
   no.title [52.5]     the title begins to gather, the figure rises and dims
   no.title_end [61]   the title lets go
@@ -64,7 +68,10 @@ TGT = np.array([0.0, 0.44, 0.0])
 RISE = 0.18                                   # the camera sinks this far to lift the figure clear of the title
 HEAD = shapes.HEAD_CENTER
 HOME = np.array([0.0, 0.46, 0.45])            # where the mote waits: the centre of the frame
-FRONT = np.array([0.0, 0.74, 0.45])           # where it holds, in front of the figure
+FRONT = np.array([0.0, 0.74, 0.45])           # where it waits while the figure gathers round it
+EYE = np.array([0.0, 1.0, 0.04])              # "somewhere behind the eyes": in the head at eye level, two-fifths
+                                              # of the way down from the crown. Scene 2 takes it up from here.
+EYE_WOB = 0.006                               # how far it stirs once it rests there (scene 2 uses the same, on film time)
 SOUND_AT = np.array([-1.66, 0.62, -0.25])
 LIGHT_AT = np.array([1.74, 0.66, -0.5])
 PRESS_AT = np.array([0.0, 0.0, 0.13])         # the seat: the very place where the figure will be sitting
@@ -94,7 +101,13 @@ FIELD_LAST = 1.4              # nothing begins anew this close to "what we are g
 SEAT_U = 0.5                  # once someone sits there the pressure no longer comes and goes: it stays at this point of its life
 FIG_SPREAD = 1.4              # how far off (world units) the figure's dust begins
 FIG_IN = 0.6                  # and how soon after "someone" begins that dust is at its strength
-DUST_FIRST = 0.9              # the ambient dust after "Begin with nothing", before the first word (0.55 under the words)
+DUST_FIRST = 0.9              # the ambient dust before the first word (0.55 under the words)
+DUST_IN = (1.0, 3.5)          # it comes up out of the black over these seconds, with the opening's own soft motes:
+HAZE_N = 120                  # this many, larger and slower than pin-points, so that they read on a phone
+HAZE_KEEP = 16                # of which these, near the centre, stay after "Begin with nothing" and gather into "name"
+HAZE_V = (8.0, -3.0)          # their drift, design px per second (about 5 to 9 px a second on a 1600 px frame)
+HAZE_R = (8.0, 17.0)          # radius range, design px
+HAZE_E = 0.105                # brightness per square px of radius: broad peaks some 25 to 35 levels over the ground
 
 _C = {}
 
@@ -116,16 +129,15 @@ def _fit_title():
 
 
 def _wisp_curve(m=900):
-    """A quick written flourish: a cursive loop, a smaller one, and a tail."""
+    """A quick stroke of light: a long, gently rising line that curls inward once and a half at its
+    end, like a wisp of smoke. One open spiral, no repeated loops, so that it does not read as writing."""
     s = np.linspace(0.0, 1.0, m)
-    cyc = 2.6
-    phi = -math.pi + 2 * math.pi * cyc * s
-    adv = 1.16 / (2 * math.pi * cyc)
-    amp = 1.0 - 0.72 * s
-    x = adv * (phi + math.pi) - 1.75 * adv * amp * np.sin(phi)
-    y = 0.19 * amp * np.cos(phi)
-    x = x + 0.42 * y                       # the slant of a hand
-    return np.stack([x - 0.5 * (x.min() + x.max()), y + 0.06 * s], 1)
+    th = 3.4 * math.pi * s ** 1.6                       # it winds faster as it goes in
+    r = 0.30 * (1.0 - 0.80 * s ** 0.9)
+    cx = -0.26 + 0.42 * (1.0 - (1.0 - s) ** 2)          # and the centre of the curl travels to the right
+    x = cx - 1.45 * r * np.cos(th)
+    y = 0.59 * r * np.sin(th) + 0.04 * s
+    return np.stack([x - 0.5 * (x.min() + x.max()), y], 1)
 
 
 def _init():
@@ -210,7 +222,7 @@ def _init():
     C['fl_P'] = PRESS_AT + np.stack([x, CUSH_TOP - CUSH_H + rng.standard_normal(mf) * 0.004, rng.standard_normal(mf) * 0.01], 1)
     C['fl_e'] = (0.5 + 1.0 * rng.random(mf) ** 2) * (1.0 - (np.abs(x) / FLOOR_W) ** 3)
 
-    # thought: points along the written curve, spread across a broad nib
+    # thought: points along the curve, spread across a broad nib
     rng = np.random.default_rng(104)
     cv = _wisp_curve()
     seg = np.linalg.norm(np.diff(cv, axis=0), axis=1)
@@ -225,14 +237,33 @@ def _init():
     C['th_P'] = THOUGHT_AT + np.stack([xs + nib[0] * off, ys + nib[1] * off, rng.standard_normal(m) * 0.004], 1)
     C['th_tw'] = 0.5 + 1.0 * rng.random(m) ** 2
 
-    # streams toward the head: (from, control, colour, weight, which appearance)
+    # the opening's soft dust (design px): the first HAZE_KEEP lie near the centre and stay to become "name"
+    rng = np.random.default_rng(106)
+    n, kk = HAZE_N, HAZE_KEEP
+    hx = rng.uniform(-60.0, 1980.0, n)
+    hy = rng.uniform(-40.0, 1120.0, n)
+    hx[:kk] = np.clip(960.0 + rng.standard_normal(kk) * 380.0, 330.0, 1590.0)
+    hy[:kk] = np.clip(500.0 + rng.standard_normal(kk) * 150.0, 280.0, 740.0)
+    C['op0'] = np.stack([hx, hy], 1)
+    C['op_v'] = np.asarray(HAZE_V) * (0.75 + 0.5 * rng.random(n))[:, None]
+    C['op_r'] = HAZE_R[0] + (HAZE_R[1] - HAZE_R[0]) * rng.random(n)
+    C['op_e'] = HAZE_E * C['op_r'] ** 2 * (0.7 + 0.6 * rng.random(n))
+    C['op_ph'] = rng.random(n) * 6.2832
+    C['op_off'] = rng.random(n)                     # when each of the others thins away
+    cool = (rng.random(n) * 0.5)[:, None]
+    C['op_col'] = Pal.gold[None, :] * (1 - cool) + Pal.dusk[None, :] * cool
+    C['op_to'] = rng.integers(0, C['words'][0].n, kk)  # the letter-mote of "name" each keeper goes to
+    C['op_dl'] = rng.random(kk)
+
+    # streams toward the mote in the head: (from, control, colour, weight, which appearance). They come in
+    # from the sides at about eye level (the thought from above), and end on the mote itself
     rng = np.random.default_rng(105)
     S = []
-    S.append((SOUND_AT + np.array([0.25, 0.0, 0.0]), np.array([-0.7, 1.12, -0.05]), SOUND_COL, 1.0, 0))
-    S.append((LIGHT_AT + np.array([-0.3, 0.05, 0.0]), np.array([0.75, 1.16, -0.1]), LIGHT_COL, 1.0, 1))
+    S.append((SOUND_AT + np.array([0.25, 0.0, 0.0]), np.array([-0.72, 1.06, 0.0]), SOUND_COL, 1.0, 0))
+    S.append((LIGHT_AT + np.array([-0.3, 0.05, 0.0]), np.array([0.78, 1.08, -0.05]), LIGHT_COL, 1.0, 1))
     for sx in (-1.0, 1.0):
-        S.append((PRESS_AT + np.array([sx * 0.62, 0.02, 0.0]), np.array([sx * 1.12, 0.62, 0.1]), PRESS_GLOW, 0.9, 2))
-    S.append((THOUGHT_AT + np.array([0.0, -0.06, 0.0]), np.array([0.07, 1.3, 0.0]), THOUGHT_COL, 0.55, 3))
+        S.append((PRESS_AT + np.array([sx * 0.62, 0.02, 0.0]), np.array([sx * 1.02, 0.84, 0.1]), PRESS_GLOW, 0.9, 2))
+    S.append((THOUGHT_AT + np.array([0.0, -0.06, 0.0]), np.array([0.05, 1.24, 0.02]), THOUGHT_COL, 0.55, 3))
     m = 900
     C['streams'] = S
     C['st_ph'] = rng.random((len(S), m))
@@ -254,6 +285,8 @@ def _cues(ctx, T):
              thought=q('no.thought', 29.5), doubted=q('no.doubted', 33.5), occurring=q('no.occurring', 37.0),
              someone=q('no.someone', 40.0), self=q('no.self', 43.5), lookfor=q('no.lookfor', 48.0),
              title=q('no.title', 52.5), title_end=q('no.title_end', 61.0))
+    # "To a self, somewhere behind the EYES": the word, by its measured distance from the cue on "self"
+    c['eyes'] = c['self'] + 1.72
     # the figure lets go at the end of the scene (the mote stays: scene 2 takes it over)
     c['release'] = min(max(c['title_end'] + 0.5, T - 3.0), T - 1.5)
     c['gone'] = c['release'] + 3.0
@@ -363,7 +396,7 @@ def _pressure(fr, cam, C, t, u, gain):
 
 
 def _thought(fr, cam, C, t, u, gain):
-    """A quick calligraphic wisp that writes itself and is gone."""
+    """A quick wisp of light that draws itself, curls, and is gone."""
     a = C['th_a']
     age = u - 0.40 * a                    # the pen runs along the curve in the first part of the life
     live = age > 0
@@ -379,6 +412,39 @@ def _thought(fr, cam, C, t, u, gain):
 
 
 KINDS = (_sound, _light, _pressure, _thought)
+
+
+def _haze(fr, C, c, t):
+    """The opening: soft motes come up out of the black and drift. On "Begin with nothing" they thin,
+    leaving a sparse scatter near the centre that drifts in and, on "No name", goes into the word."""
+    a = float(ramp(t, DUST_IN[0], DUST_IN[1]))
+    if a <= 0.0 or t > c['name'] + WORD_IN + 0.3:
+        return
+    kk = HAZE_KEEP
+    P0 = C['op0']
+    x = P0[:, 0] + C['op_v'][:, 0] * (t - DUST_IN[0])
+    y = P0[:, 1] + C['op_v'][:, 1] * (t - DUST_IN[0])
+    w = flow(np.stack([P0[:, 0] / 350.0, P0[:, 1] / 350.0, C['op_ph']], 1), t, speed=0.25, octaves=2, seed=3.0) * 14.0
+    x, y = x + w[:, 0], y + w[:, 1]
+    e = C['op_e'] * a * (0.85 + 0.15 * np.sin(0.5 * t + C['op_ph']))
+    r = C['op_r'].copy()
+    # the others thin away, one by one, over the three seconds after "Begin with nothing"
+    t_off = c['begin'] + 0.1 + 2.6 * C['op_off'][kk:]
+    e[kk:] *= 1.0 - smooth((t - t_off) / 1.5)
+    # the keepers drift in a little toward where the word will be ...
+    mt = C['words'][0]
+    wx, wy = WORD_X, WORD_YS[0]
+    pull = 0.06 * float(smooth((t - c['begin']) / max(c['name'] - c['begin'], 0.5)))
+    x[:kk] += (wx - x[:kk]) * pull
+    y[:kk] += (wy - y[:kk]) * pull
+    # ... and on its cue go into it with the word's own dust, shrinking and fading as they arrive
+    k = smoother((t - c['name'] - C['op_dl'] * WORD_IN * 0.45) / (WORD_IN * 0.55))
+    j = C['op_to']
+    x[:kk] += (mt.tx[j] - x[:kk]) * k
+    y[:kk] += (mt.ty[j] - y[:kk]) * k
+    r[:kk] *= 1.0 - 0.8 * k
+    e[:kk] *= (1.0 - k) ** 1.5
+    fr.points2d(x, y, C['op_col'], energy=e, px=r, kind=1)
 
 
 def _field(c, i, tt):
@@ -401,19 +467,45 @@ def _happening(c, i, tt):
     return np.where(u < 1.0, smooth(u / 0.25) * (1.0 - smooth((u - 0.6) / 0.4)), 0.0)
 
 
-def _streams(fr, cam, C, c, t, gain):
-    """Faint streams from each appearance toward the figure's head. A mote sets out
-    while its appearance is happening, so each occurrence sends a wave inward."""
+def _streams(fr, cam, C, c, t, gain, end):
+    """Faint streams from each appearance to the mote in the head (`end`). A mote sets out
+    while its appearance is happening, so each occurrence sends a wave inward; each runs
+    right into the point and goes out there."""
     for k, (A, B, col, wt, kind) in enumerate(C['streams']):
         sp = C['st_sp'][k]
         u = (C['st_ph'][k] + t * sp) % 1.0
         uu = u[:, None]
-        P = (1 - uu) ** 2 * A + 2 * (1 - uu) * uu * B + uu ** 2 * HEAD
-        P = P + C['st_off'][k] * (0.010 + 0.055 * (1.0 - u) ** 1.5)[:, None]
-        P = P + flow(P * 2.5, t, speed=0.4, octaves=2, seed=11.0 + k) * 0.02
-        e = smooth(u / 0.14) * (1.0 - smooth((u - 0.88) / 0.12)) * (0.35 + 0.9 * u)
+        P = (1 - uu) ** 2 * A + 2 * (1 - uu) * uu * B + uu ** 2 * end
+        sw = (1.0 - u) ** 1.5
+        P = P + C['st_off'][k] * (0.004 + 0.061 * sw)[:, None]
+        P = P + flow(P * 2.5, t, speed=0.4, octaves=2, seed=11.0 + k) * (0.02 * sw)[:, None]
+        e = smooth(u / 0.14) * (1.0 - smooth((u - 0.93) / 0.07)) * (0.35 + 0.9 * u)
         e = e * (0.22 + 0.78 * _happening(c, kind, t - u / sp))
         fr.points(cam, P, col, energy=0.58 * wt * gain * e * C['st_tw'][k], px=0.6)
+
+
+def _mote(c, t0):
+    """-> seek(tt): where the single mote is at scene time tt. Alone at the centre, drawn a little toward
+    each thing that happens; the figure gathers round it; on "somewhere behind the eyes" it rises into
+    the head, at eye level, and rests there (scene 2 takes it up from the same place)."""
+    pts = [(c['left'], HOME)]
+    for i, st in enumerate((SOUND_AT, LIGHT_AT, PRESS_AT, THOUGHT_AT)):
+        d = (st - HOME) * np.array([1.0, 1.0, 0.0])
+        pts.append((c['first'][i][0] + 1.7, HOME + 0.2 * d / np.linalg.norm(d)))     # it follows; it does not lead
+    pts.append((min(c['doubted'] + 0.5, c['first'][3][1] + 1.2), HOME))      # "and then no thought": it comes back
+    pts.append((mix(c['someone'], c['self'], 0.8), FRONT))          # the figure gathers round it
+    pts.append((c['eyes'], EYE))                   # "somewhere behind the EYES": it rises into the head, and stays there
+    for i in range(1, len(pts)):                   # keep the waypoints in order whatever the cues do
+        pts[i] = (max(pts[i][0], pts[i - 1][0] + 0.05), pts[i][1])
+    path = motion.Path(pts, glide=1.5, wobble=0.0)
+    t_up = pts[-1][0]
+
+    def seek(tt):                                  # never quite still, and livelier once something is happening;
+        amp = 0.010 + 0.014 * float(ramp(tt, c['happening'], c['happening'] + 2.0))      # quieter in the head.
+        amp = mix(amp, EYE_WOB, float(ramp(tt, t_up - 1.5, t_up)))
+        tg = tt + t0                               # its stir runs on film time, so scene 2 can carry it on exactly
+        return path(tt) + amp * np.array([math.sin(0.83 * tg), math.sin(1.21 * tg + 1.0), math.sin(0.57 * tg + 2.0)])
+    return seek
 
 
 # --------------------------------------------------------------------------
@@ -423,6 +515,10 @@ def render(fr, t, T, ctx):
     C = _C if _C else _init()
     c = _cues(ctx, T)
     cam = _camera(t, T, c)
+    seek = _mote(c, ctx.start)
+
+    # ---- the opening's soft dust, thinning to a scatter that goes into the first word
+    _haze(fr, C, c, t)
 
     # ---- no name, no face, no history: each word gathers as it is spoken and stays, one under the other.
     #      On "Set them aside" they let go, one after another, in the order they came.
@@ -449,7 +545,7 @@ def render(fr, t, T, ctx):
                 fn(fr, cam, C, t, u, 0.62 * gB)
 
     # ---- someone: the figure gathers, there by "To you". Then "a self ... that receives it all":
-    #      everything seems to arrive at its head
+    #      everything seems to arrive at the mote, now in its head
     t_in = c['someone']
     t_formed = max(mix(c['someone'], c['self'], 0.85), t_in + 2.0)
     ghost = float(ramp(t, c['title'], c['title'] + 2.6))
@@ -461,30 +557,16 @@ def render(fr, t, T, ctx):
                            spread=FIG_SPREAD, lift=(0.1, 0.45, 0.0))
     gS = float(ramp(t, c['self'] + 0.1, c['self'] + 2.4) * (1.0 - ramp(t, c['lookfor'] + 0.2, c['lookfor'] + 2.6)))
     if gS > 0:
-        _streams(fr, cam, C, c, t, gS)
+        _streams(fr, cam, C, c, t, gS, seek(t))
 
-    # ---- the single mote: alone at the centre, drawn a little toward each thing that happens,
-    #      and at last bright in front of the figure
-    pts = [(c['left'], HOME)]
-    for i, st in enumerate((SOUND_AT, LIGHT_AT, PRESS_AT, THOUGHT_AT)):
-        d = (st - HOME) * np.array([1.0, 1.0, 0.0])
-        pts.append((c['first'][i][0] + 1.7, HOME + 0.2 * d / np.linalg.norm(d)))     # it follows; it does not lead
-    pts.append((min(c['doubted'] + 0.5, c['first'][3][1] + 1.2), HOME))      # "and then no thought": it comes back
-    pts.append((mix(c['someone'], c['self'], 0.8), FRONT))          # it makes room as the figure gathers
-    pts.append((c['lookfor'] + 1.6, FRONT + np.array([0.0, 0.0, 0.3])))
-    for i in range(1, len(pts)):                   # keep the waypoints in order whatever the cues do
-        pts[i] = (max(pts[i][0], pts[i - 1][0] + 0.05), pts[i][1])
-    path = motion.Path(pts, glide=1.5, wobble=0.0)
-
-    def seek(tt):                                  # never quite still, and livelier once something is happening
-        amp = 0.010 + 0.014 * float(ramp(tt, c['happening'], c['happening'] + 2.0))
-        return path(tt) + amp * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+    # ---- the single mote (see _mote)
     look = float(ramp(t, c['lookfor'], c['lookfor'] + 2.5))
     aside = float(ramp(t, c['someone'], c['someone'] + 2.0)) * (1.0 - look)      # quieter while the figure arrives
     alive = 1.0 + 0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0)
     stir = float(ramp(t, c['happening'], c['happening'] + 0.7)                   # "Something is happening": it swells once
                  * (1.0 - ramp(t, c['happening'] + 0.7, c['happening'] + 2.2)))
-    en = (26.0 + 8.0 * float(ramp(t, c['happening'], c['happening'] + 1.5)) + 24.0 * stir + 44.0 * look) * alive
+    # it brightens as it is named the thing we will look for, to the strength scene 2 takes it up at (66)
+    en = (26.0 + 8.0 * float(ramp(t, c['happening'], c['happening'] + 1.5)) + 24.0 * stir + 32.0 * look) * alive
     # it stays at its strength to the end: the cross-dissolve hands it to scene 2, which has it in the same place
     sg = float(ramp(t, c['left'] + 0.2, c['left'] + 2.6))
     motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=en * (1.0 - 0.4 * aside), px=2.0 + 0.6 * look, gain=sg)
@@ -494,9 +576,9 @@ def render(fr, t, T, ctx):
     t_go = max(c['title_end'], t_set)
     C['title'].draw(fr, t, c['title'], t_set, t_go, max(min(t_go + 3.0, T + 0.6), t_go + 1.6), energy=0.5)
 
-    # ---- no ambient dust at all before "Begin with nothing", then the first faint dust: just enough to be seen
-    #      until the first word is whole, then quieter under the words; more once things begin to happen
-    first = float(ramp(t, c['begin'], c['begin'] + 2.5))
-    first = first * mix(DUST_FIRST, 0.55, float(ramp(t, c['begin'] + 2.5, max(c['name'] + WORD_IN, c['begin'] + 3.0))))
+    # ---- the ambient dust comes up out of the black with the opening's own (DUST_IN); it thins from "Begin
+    #      with nothing" until the first word is whole, and stays quieter under the words; more once things happen
+    first = float(ramp(t, DUST_IN[0], DUST_IN[1]))
+    first = first * mix(DUST_FIRST, 0.55, float(ramp(t, c['begin'], max(c['name'] + WORD_IN, c['begin'] + 1.0))))
     dust = first + 0.45 * float(ramp(t, c['happening'], c['occurring']))
     return dict(dust=dust)

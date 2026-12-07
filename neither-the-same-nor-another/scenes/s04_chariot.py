@@ -40,6 +40,7 @@ Lines that have no cue of their own are placed from the nearest one: "Just so, s
 with my name" and the two sentences after the verse hang on ch.word and ch.deeds, see _times().
 """
 import math
+import os
 import numpy as np
 from engine import core, shapes, ui, motion
 from engine.core import Camera, Pal, flow, orbit, rand, rand3, ramp, pulse, smooth, smoother, mix
@@ -60,7 +61,7 @@ NAME_SIZE = 132                 # the name made of motes
 NAME_RISE = 150                 # its centre stands this far above the crown of the monk's head
 NAME_FORM = 1.1                 # seconds it takes to form, so that it reads as the word "Nagasena" ends
 PART_SIZE = 30                  # labels on the parts and under the things that have names
-VERSE_Y = 792                   # centre of the four lines: the lower third
+VERSE_Y = 666                   # centre of the four lines: below the picture, the credit ending above 80% of the height
 UNDER = 62                      # a word under a thing sits this far below the ground it stands on
 
 # ---- the world: the chariot stands at the origin, its pole toward +z, the road at y = GROUND
@@ -89,27 +90,297 @@ def _scr(dx, dy, dz=0.0):
     return R0 * dx + UP * dy + F0 * dz
 
 
+# ---- the chariot itself. It is built in its own frame (axle along x, pole toward +z, origin at the
+# middle of the axle, the road at y = GROUND) and stood on the road turned so that the camera sees it
+# from the side and a little from in front: the near wheel an upright ellipse, the far wheel mostly
+# behind the car and the near one, the pole running off to the right at right angles to the axle.
+FACE_ON = 0.30                  # radians the pole is turned toward the camera from straight across the screen
+PSI = EX_YAW + 0.5 * math.pi - FACE_ON
+HEAD = np.array([math.sin(PSI), 0.0, math.cos(PSI)])        # the way the pole points, on the road
+BACK_L = np.array([-math.sin(PSI), 0.0, math.cos(PSI)])     # the world's +z, in the chariot's frame
+WHEEL_X = 0.80                  # the wheels stand this far either side of the middle of the axle
+HW = 0.50                       # the car: half its width,
+ZB, ZS, BULGE = -0.14, 0.28, 0.38   # its open back, where its sides meet the curved front, how far that bulges
+FLOOR, RAIL, RAIL_MID = 0.10, 1.00, 0.55    # floor, top rail (a standing man's hips), middle rail
+YOKE_Z = 2.75                   # the yoke, at the front end of the pole
+FLAG_AT = (0.30, 0.584)         # the flag's short staff, in the far front of the car
+FLAG_TOP = 1.80
+GOAD_AT = np.array([-0.30, FLOOR + 0.02, 0.56])             # the goad stands in the near front corner,
+GOAD_DIR = np.array([-0.07, math.cos(0.52), math.sin(0.52)])  # leaning forward about 30 degrees
+GOAD_LEN = 1.42
+KING_Z = 0.06                   # where the king stands in the car, and his size
+KING_SCALE = 1.03
+RING_E = 1.3                    # how much brighter than his figure the king's circlet is
+FAR_DIM = 0.60                  # the far wheel, further off, is a little dimmer even where nothing hides it
+
+
+def _w(P):
+    """Chariot frame -> world."""
+    return core.rot_y(np.atleast_2d(np.asarray(P, dtype=np.float64)), PSI)
+
+
+def _outline(y, n=64):
+    """The rim of the car at height y: from the open back up the near side, round the curved front,
+    and back down the far side."""
+    a = np.linspace(0.0, math.pi, n)
+    front = np.stack([-HW * np.cos(a), np.full(n, y), ZS + BULGE * np.sin(a)], 1)
+    return np.vstack([[[-HW, y, ZB]], front, [[HW, y, ZB]]])
+
+
+def _front_z(x):
+    return ZS + BULGE * math.sqrt(max(0.0, 1.0 - (x / HW) ** 2))
+
+
+def _pole_curve():
+    return shapes.bezier((0, 0.02, -0.05), (0, 0.02, 1.0), (0, 0.30, 1.95), (0, 0.72, YOKE_Z))
+
+
+def _build_chariot(density=2.4, seed=11):
+    """The chariot as named parts, in its own frame: two wheels on one axle under the rear of the car,
+    the pole running forward from the middle of the axle and rising to the yoke, a car with sides at a
+    standing man's hips, a flag on a short staff and a goad in the front corners. (The reins are drawn
+    each frame, see _reins.)"""
+    S = shapes
+    rng = np.random.default_rng(seed)
+    d = density
+    X, R = WHEEL_X, R_WHEEL
+    parts = {}
+    Pw = []
+    for sx in (-1, 1):
+        c = (sx * X, 0, 0)
+        Pw.append(S.circle(c, R, int(2600 * d), rng, axis='x', tube=0.006))
+        Pw.append(S.circle(c, R - 0.055, int(1700 * d), rng, axis='x', tube=0.005))
+        Pw.append(S.circle(c, 0.085, int(500 * d), rng, axis='x', tube=0.006))
+        Pw.append(S.circle((sx * (X + 0.05), 0, 0), 0.05, int(260 * d), rng, axis='x', tube=0.004))
+    parts['wheels'] = np.vstack(Pw)
+    Ps = []
+    for sx in (-1, 1):
+        for k in range(8):
+            a = k * math.pi / 4 + 0.2
+            Ps.append(S.line((sx * X, math.cos(a) * 0.085, math.sin(a) * 0.085),
+                             (sx * X, math.cos(a) * (R - 0.055), math.sin(a) * (R - 0.055)), int(300 * d), rng, tube=0.005))
+    parts['spokes'] = np.vstack(Ps)
+    parts['axle'] = S.line((-X - 0.1, 0, 0), (X + 0.1, 0, 0), int(1500 * d), rng, tube=0.008)
+
+    Pb = [S.polyline(_outline(RAIL), int(1500 * d), rng, tube=0.006),
+          S.polyline(_outline(RAIL_MID), int(950 * d), rng, tube=0.005),
+          S.polyline(_outline(FLOOR), int(900 * d), rng, tube=0.004),
+          S.line((-HW, FLOOR, ZB), (HW, FLOOR, ZB), int(230 * d), rng, tube=0.004)]
+    for xx in np.linspace(-HW, HW, 5)[1:-1]:            # floor boards, back to front
+        zf = _front_z(xx)
+        Pb.append(S.line((xx, FLOOR, ZB), (xx, FLOOR, zf), int(260 * d * (zf - ZB)), rng, tube=0.004))
+    for zz in (ZS,):                                    # and across
+        Pb.append(S.line((-HW, FLOOR, zz), (HW, FLOOR, zz), int(230 * d), rng, tube=0.004))
+    posts = [(sx * HW, zz) for sx in (-1, 1) for zz in (ZB, ZS)]
+    for k in range(1, 4):
+        a = k * math.pi / 4
+        posts.append((-HW * math.cos(a), ZS + BULGE * math.sin(a)))
+    for (xx, zz) in posts:
+        Pb.append(S.line((xx, FLOOR, zz), (xx, RAIL, zz), int(240 * d), rng, tube=0.004))
+    parts['body'] = np.vstack(Pb)
+
+    fx, fz = FLAG_AT
+    Pf = [S.line((fx, FLOOR, fz), (fx, FLAG_TOP, fz), int(560 * d), rng, tube=0.004)]
+    m = int(420 * d)
+    r1, r2 = rng.random(m), rng.random(m)
+    flip = r1 + r2 > 1.0
+    r1[flip], r2[flip] = 1.0 - r1[flip], 1.0 - r2[flip]
+    A = np.array([fx, FLAG_TOP, fz])
+    B = np.array([fx, FLAG_TOP - 0.25, fz])
+    Ct = np.array([fx, FLAG_TOP - 0.09, fz - 0.33])                   # the pennant flies back, over the car
+    pen = A + r1[:, None] * (B - A) + r2[:, None] * (Ct - A)
+    pen[:, 0] += 0.018 * np.sin(r2 * 9.0)
+    Pf.append(pen)
+    parts['flagstaff'] = np.vstack(Pf)
+    pennant = np.concatenate([np.zeros(len(Pf[0])), r2])               # 0 at the staff, 1 at the tip
+
+    parts['pole'] = S.polyline(_pole_curve(), int(1900 * d), rng, tube=0.008)
+    Py = [S.line((-0.72, 0.74, YOKE_Z), (0.72, 0.74, YOKE_Z), int(900 * d), rng, tube=0.008)]
+    for sx in (-1, 1):
+        fork = S.bezier((sx * 0.3, 0.74, YOKE_Z), (sx * 0.3, 0.44, YOKE_Z + 0.02), (sx * 0.58, 0.44, YOKE_Z + 0.02),
+                        (sx * 0.58, 0.74, YOKE_Z))
+        Py.append(S.polyline(fork, int(420 * d), rng, tube=0.006))
+    parts['yoke'] = np.vstack(Py)
+    parts['goad'] = S.line(GOAD_AT, GOAD_AT + GOAD_DIR * GOAD_LEN, int(560 * d), rng, tube=0.004)
+
+    nr = int(700 * d)                                   # the reins: where along each one, and a little jitter
+    reins = dict(u=np.concatenate([(np.arange(nr) + rng.random(nr)) / nr] * 2),
+                 side=np.repeat([-1.0, 1.0], nr), jit=rng.standard_normal((2 * nr, 3)) * 0.004)
+    return parts, pennant, reins
+
+
+# ---- the king: seated in the dialogue (the film's seated figure, a little broader in the shoulders),
+# standing in the car at the end; both wear the same thin circlet of brighter motes
+STAND_UP = 0.75                 # the standing figure is the seated one's upper body raised this much on legs
+N_KING = 60000
+_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'cache')
+
+
+def _standing_sdf(P):
+    """A man standing, feet on y = 0, crown near 1.84, facing +z, the upper arms hanging and the
+    forearms held forward with the hands together in front of him at the height of the elbows:
+    a charioteer holding the reins. Broad in the shoulders."""
+    from engine.shapes import sd_capsule, sd_capsule2, sd_ellipsoid, smin
+    U = STAND_UP
+    d = sd_ellipsoid(P, (0, 0.16 + U, 0.0), (0.19, 0.15, 0.135))                          # pelvis
+    d = smin(d, sd_ellipsoid(P, (0, 0.45 + U, -0.015), (0.165, 0.27, 0.115)), 0.06)      # belly
+    d = smin(d, sd_ellipsoid(P, (0, 0.645 + U, -0.01), (0.215, 0.15, 0.12)), 0.05)       # chest
+    d = smin(d, sd_capsule(P, (-0.22, 0.74 + U, -0.015), (0.22, 0.74 + U, -0.015), 0.062), 0.04)    # shoulders
+    for sx in (-1.0, 1.0):
+        d = smin(d, sd_capsule2(P, (sx * 0.03, 0.835 + U, -0.02), (sx * 0.2, 0.755 + U, -0.02), 0.05, 0.045), 0.04)
+    d = smin(d, sd_capsule2(P, (0, 0.78 + U, -0.012), (0, 0.885 + U, 0.004), 0.058, 0.05), 0.03)     # neck
+    hy = 0.985 + U
+    hd = sd_ellipsoid(P, (0, hy, 0.01), (0.097, 0.118, 0.11))
+    hd = smin(hd, sd_ellipsoid(P, (0, hy - 0.062, 0.042), (0.072, 0.075, 0.076)), 0.03)
+    hd = smin(hd, sd_ellipsoid(P, (0, hy - 0.02, 0.118), (0.016, 0.03, 0.022)), 0.018)
+    hd = smin(hd, sd_ellipsoid(P, (0, hy + 0.02, 0.098), (0.06, 0.016, 0.02)), 0.02)
+    d = smin(d, hd, 0.02)
+    for sx in (-1.0, 1.0):
+        sh = (sx * 0.255, 0.725 + U, -0.015)
+        el = (sx * 0.285, 0.47 + U, 0.05)
+        ha = (sx * 0.17, 0.52 + U, 0.34)
+        d = smin(d, sd_capsule2(P, sh, el, 0.058, 0.047), 0.035)                         # upper arm
+        d = smin(d, sd_capsule2(P, el, ha, 0.046, 0.036), 0.03)                          # forearm, held forward
+        d = smin(d, sd_ellipsoid(P, (sx * 0.16, 0.525 + U, 0.385), (0.042, 0.045, 0.06)), 0.02)   # the hand on the rein
+        hip = (sx * 0.1, 0.86, 0.0)
+        kn = (sx * 0.11, 0.47, 0.035)
+        an = (sx * 0.11, 0.075, -0.01)
+        d = smin(d, sd_capsule2(P, hip, kn, 0.09, 0.062), 0.05)                          # thigh
+        d = smin(d, sd_capsule2(P, kn, an, 0.058, 0.04), 0.03)                           # shin
+        d = smin(d, sd_ellipsoid(P, (sx * 0.11, 0.035, 0.05), (0.045, 0.035, 0.105)), 0.02)   # foot
+    return d
+
+
+def _standing_cloud(n=N_KING, seed=9):
+    """(P, N): the standing figure, sampled once and kept on disk like the seated one (sampling takes
+    a few seconds; loading it, milliseconds)."""
+    path = os.path.join(_CACHE, 's04_standing_v1_%d_%d.npz' % (n, seed))
+    if os.path.exists(path):
+        try:
+            z = np.load(path)
+            return z['P'].astype(np.float64), z['N'].astype(np.float64)
+        except Exception:
+            pass
+    rng = np.random.default_rng(seed)
+    P = shapes.sample_sdf(_standing_sdf, (-0.42, -0.01, -0.2), (0.42, 1.87, 0.5), n, rng, shell_frac=0.62)
+    N = shapes.sdf_normals(_standing_sdf, P)
+    try:
+        os.makedirs(_CACHE, exist_ok=True)
+        tmp = '%s.%d.tmp.npz' % (path[:-4], os.getpid())
+        np.savez(tmp, P=P.astype(np.float32), N=N.astype(np.float32))
+        os.replace(tmp, path)
+    except OSError:
+        pass
+    return P, N
+
+
+def _circlet(hy, n, rng):
+    """A thin circlet round a head whose centre is at height hy (figure units), a little lower in front."""
+    a = (np.arange(n) + rng.random(n)) / n * 2.0 * math.pi
+    band = rng.random(n) * 0.014
+    P = np.stack([0.099 * np.sin(a), hy + 0.040 + band - 0.016 * np.cos(a), 0.012 + 0.112 * np.cos(a)], 1)
+    P = P + rng.standard_normal((n, 3)) * 0.0035
+    N = np.stack([np.sin(a), np.zeros(n), np.cos(a)], 1)
+    return P, N
+
+
+def _king_cloud(standing):
+    """(P, N, tw, ring): the king's figure with his circlet; ring marks the circlet's motes."""
+    key = 'king_stand' if standing else 'king_seat'
+    if key in _C:
+        return _C[key]
+    rng = np.random.default_rng(31 if standing else 32)
+    if standing:
+        P, N = _standing_cloud()
+        hy = 0.985 + STAND_UP
+    else:
+        P, N, _ = common.figure_cloud(N_FIG)
+        P = P.copy()
+        # a little broader in the shoulders than the monk
+        w = smooth((P[:, 1] - 0.50) / 0.14) * (1.0 - smooth((P[:, 1] - 0.79) / 0.07))
+        P[:, 0] *= 1.0 + 0.08 * w
+        hy = 0.985
+    Pc, Nc = _circlet(hy, 1700, rng)
+    P = np.vstack([P, Pc])
+    N = np.vstack([N, Nc])
+    n = len(P)
+    tw = 0.55 + 0.9 * rng.random(n) ** 2
+    ring = np.zeros(n, dtype=bool)
+    ring[-len(Pc):] = True
+    _C[key] = (P, N, tw, ring)
+    return _C[key]
+
+
+def _behind(Pl, cam_l):
+    """0..1 for each point in the chariot's frame: how far it is hidden from the camera (at cam_l, same
+    frame) behind the near wheel or the near side of the car. Used for the far wheel only."""
+    v = Pl - cam_l[None, :]
+    vx = np.where(np.abs(v[:, 0]) > 1e-6, v[:, 0], 1e-6)
+    h = np.zeros(len(Pl))
+    for xp in (-WHEEL_X, -HW):
+        s = (xp - cam_l[0]) / vx
+        ok = (s > 0.0) & (s < 1.0)
+        qy = cam_l[1] + s * v[:, 1]
+        qz = cam_l[2] + s * v[:, 2]
+        if xp == -WHEEL_X:      # the near wheel: its spokes let some of it through
+            r = np.sqrt(qy * qy + qz * qz)
+            hk = 0.70 * (1.0 - smooth((r - R_WHEEL + 0.03) / 0.06))
+        else:                   # the near side of the car, and its curved front
+            zf = ZS + BULGE
+            hk = (smooth((qy - FLOOR + 0.02) / 0.05) * (1.0 - smooth((qy - RAIL + 0.03) / 0.05))
+                  * smooth((qz - ZB + 0.02) / 0.05) * (1.0 - smooth((qz - zf + 0.05) / 0.08)))
+        h = np.maximum(h, np.where(ok, hk, 0.0))
+    return h
+
+
+def _hands():
+    """The king's two hands, in the chariot's frame (see _standing_sdf)."""
+    k = KING_SCALE
+    return [np.array([sx * 0.16 * k, FLOOR + (0.525 + STAND_UP) * k, KING_Z + 0.40 * k]) for sx in (-1.0, 1.0)]
+
+
+def _reins(R, hold):
+    """The two reins, in the chariot's frame: from the yoke back over the front rail, where they lie
+    while the car is empty, or up into the king's hands (hold = 1)."""
+    u, sx = R['u'], R['side']
+    hands = _hands()
+    p3 = np.stack([sx * 0.44, np.full_like(u, 0.76), np.full_like(u, YOKE_Z)], 1)
+    rest = np.stack([sx * 0.14, np.full_like(u, RAIL + 0.012), np.full_like(u, _front_z(0.14))], 1)
+    held = np.where((sx < 0)[:, None], hands[0][None, :], hands[1][None, :])
+    p0 = rest + (held - rest) * hold
+    c1 = p0 + np.array([0.0, -0.22 + 0.08 * hold, 0.55])
+    c1[:, 0] += sx * 0.04
+    c2 = np.stack([sx * 0.34, np.full_like(u, 0.60), np.full_like(u, YOKE_Z - 0.75)], 1)
+    w = u[:, None]
+    P = ((1 - w) ** 3) * p0 + 3 * ((1 - w) ** 2) * w * c1 + 3 * (1 - w) * w * w * c2 + (w ** 3) * p3
+    return P + R['jit']
+
+
 # ---- the chariot in pieces: how far each part is lifted away (screen right, up), where its
 # label is pinned (a point on the part, chariot coordinates) and where the label sits (px)
 APART = dict(
-    pole=dict(d=(0.42, -0.82), at=(0.0, 0.07, 1.25), lab=(44, 58)),
-    axle=dict(d=(-0.62, -1.28), at=(0.9, 0.0, 0.0), lab=(44, 44)),
-    wheels=dict(d=(-0.80, -0.50), d_far=(-0.45, -0.50), at=(-0.8, 0.0, -0.55), lab=(-44, 26)),
-    body=dict(d=(0.0, 1.0), at=(-0.52, 0.86, -0.36), lab=(26, -50)),
-    flagstaff=dict(d=(-1.45, 0.0), at=(-0.5, 0.75, -0.34), lab=(46, 40)),
-    yoke=dict(d=(0.57, 0.05), at=(0.3, 0.74, 2.7), lab=(40, -62)),
-    reins=dict(d=(1.0, 0.8, -1.2), at=(0.34, 0.6, 2.0), lab=(40, 50)),
-    goad=dict(d=(0.60, 0.30), at=(0.66, 1.62, -0.22), lab=(48, -30)),
+    pole=dict(d=(0.62, -0.70), at=(0.0, 0.25, 1.58), lab=(44, 52)),
+    axle=dict(d=(-0.15, -1.12), at=(-0.9, 0.0, 0.0), lab=(50, 30), turn=-0.7),
+    wheels=dict(d=(-1.10, -0.38), d_far=(-0.62, -0.38), at=(-WHEEL_X, 0.0, -R_WHEEL), lab=(-44, 26)),
+    body=dict(d=(-0.05, 0.80), at=(-HW, RAIL, ZB), lab=(26, -50)),
+    flagstaff=dict(d=(-2.05, 0.30), at=(FLAG_AT[0], 1.25, FLAG_AT[1]), lab=(-46, 40)),
+    yoke=dict(d=(0.05, 0.42), at=(-0.5, 0.74, YOKE_Z), lab=(40, 96), turn=-1.25),
+    reins=dict(d=(1.0, 0.8, -1.2), at=(-0.27, 0.74, 1.62), lab=(40, -46)),
+    goad=dict(d=(0.30, -0.25), at=tuple(GOAD_AT + GOAD_DIR * 1.1), lab=(48, -30)),
 )
+# (the yoke and the axle, which the camera sees end on, turn to show themselves while they stand apart)
+SAID = 0.55                     # how much brighter the chariot, and then the monk, become in the verse
 HOT = dict(wheels=0.8, spokes=0.8, body=0.9)    # the dense parts need less to stand out when named
-LABEL_AFTER = dict(axle=1.3)    # seconds after its cue a part's label comes (others: 0.3, or 1.0 if unspoken)
+LABEL_AFTER = dict(axle=1.3, reins=1.0, flagstaff=0.8, goad=0.6)   # seconds after its cue a part's label comes
+                                # (others: 0.3; the reins' waits until they have lifted clear of the yoke)
 LIFT = 2.0                      # seconds a part takes to be lifted away
+LIFT_OF = dict(flagstaff=1.5, goad=1.4)     # (the two the voice leaves out go quicker, to be out before "All of them")
 HOME = 1.7                      # and to come home
 RETURN = dict(pole=0.46, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
 STIR = 0.10                     # "Because of ...": all the parts start for home by this much, at once
-SQUEEZE = 0.15                  # "all of them together": how far the parts lean in
+SQUEEZE = 0.27                  # "all of them together": how far the parts lean in
 MID = _scr(0.10, 0.50)          # the empty middle, where the chariot stood
-AWAY = _scr(3.30, -0.85)        # a place apart from all of them
+AWAY = _scr(3.62, -1.33)        # a place apart from all of them
 
 # ---- framings (target, distance)
 CH_TGT = _scr(0.82, 0.50)       # the whole chariot
@@ -118,13 +389,14 @@ EX_TGT = _scr(0.50, 0.36)       # the chariot in pieces
 EX_DIST = 8.4
 PAIR_TGT = _scr(0.0, 0.40)    # the monk and the chariot, side by side
 PAIR_DIST = 8.1
-VERSE_TGT = _scr(0.02, -0.26)  # the same two, in the upper half, above the verse
-VERSE_DIST = 10.9
-LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from a little further off, as the chariot pulls away
-LEAVE_DIST = 11.8               # (wide enough to hold the monk and the yoke inside the frame until the catch)
+VERSE_TGT = _scr(0.02, -0.81)  # the same two, in the upper half, above the verse
+VERSE_DIST = 12.2
+LEAVE_TGT = _scr(0.20, 0.40)    # the same two, from a little further off, as the chariot pulls away
+LEAVE_DIST = 13.0               # (wide enough to hold the monk and the yoke inside the frame until the catch)
 TRACK = 0.50                    # the camera goes with it only this much at first, so the monk stays in view
 END_TGT = _scr(0.95, 0.50)      # then it catches the chariot up: the chariot rolling on
 CATCH = 5.6                     # seconds the catching up takes
+CATCH_AFTER = 4.3               # it begins this long after "The name still works", once his name has been read
 END_DIST = 8.8
 TALK_C = _scr(0.60, GROUND)     # the two sit either side of this point on the ground
 TALK_DIST = (6.1, 5.6)          # a slow move in while they talk
@@ -139,8 +411,6 @@ FIG_X = 1.42                    # each sits this far from the middle
 FIG_SCALE = 1.15
 FIG_TURN = 0.38                 # turned this much toward the viewer from pure profile
 MONK_AT = _scr(-2.25, GROUND)   # where the monk sits when he comes back, beside the chariot
-SEAT = np.array([0.0, 0.26, -0.03])     # where the king sits in the chariot
-SEAT_SCALE = 0.98
 EARLY = 1.6                     # how much brighter than usual the gathering dust is
 FIG_FADE = 1.6                  # seconds the two who talked take to fade as they let go
 ONSET = 0.45                    # seconds for gathering dust to come up after its cue
@@ -148,9 +418,9 @@ N_SPEECH = 260                  # motes in what one says to the other
 SPEECH_FLIGHT = 3.2             # seconds they take to cross
 
 # ---- the road
-N_GROUND = 9000
+N_GROUND = 10100
 BACK_V = 1.5                    # "go back": the road streams forward at this pace, slowing to rest
-ROLL_V = 0.42                   # the chariot rolls at a walk, world units per second
+ROLL_V = 0.36                   # the chariot rolls at a walk, world units per second
 ROLL_EASE = 2.0                 # seconds to come up to that pace
 N_TRACK = 1400                  # motes in each wheel track
 N_KICK = 500                    # dust lifted behind each wheel
@@ -161,23 +431,35 @@ _C = {}
 
 
 def _init():
-    ch = shapes.chariot(density=2.4)
-    for i, (name, p) in enumerate(ch.items()):
-        n = len(p['P'])
+    parts, pennant, reins = _build_chariot(density=2.4)
+    ch = {}
+    for i, name in enumerate(ORDER):
+        if name == 'reins':
+            L = _reins(reins, 0.0)
+        else:
+            L = parts[name]
+        n = len(L)
+        p = dict(L=L, P=_w(L))
         p['tw'] = 0.5 + 1.0 * rand(n, 40 + len(name)) ** 2
         a = APART['wheels' if name == 'spokes' else name]
         p['d'] = _scr(*a['d'])
         if 'd_far' in a:        # the two wheels part company: the near one goes further
-            p['near'] = (p['P'][:, 0] < 0)[:, None]
+            p['near'] = (L[:, 0] < 0)[:, None]
             p['d_far'] = _scr(*a['d_far'])
-        p['at'] = np.asarray(a['at'], dtype=np.float64)
+            p['far'] = (L[:, 0] > 0).astype(np.float64)
+        p['at'] = _w(a['at'])[0]
+        if 'turn' in a:
+            p['turn'] = a['turn']
+            p['pivot'] = p['P'].mean(0)
+        ch[name] = p
     _C['ch'] = ch
-    # the pennant, so that it can stream behind when the chariot rolls
-    Pf = ch['flagstaff']['P']
-    _C['pennant'] = np.clip((-Pf[:, 0] - 0.5) / 0.5, 0.0, 1.0)
+    _C['pennant'] = pennant     # so that the pennant can ripple when the chariot rolls
+    _C['reins'] = reins
     _C['name'] = None           # built on first use: its place depends on the camera
     rng = np.random.default_rng(77)
-    g = np.stack([(rng.random(N_GROUND) * 2 - 1) * 8.0, np.full(N_GROUND, GROUND),
+    # the road, laid out in the chariot's frame (x across, z along the pole) so that it can slide both
+    # ways: along the world's z while we go back, and under the wheels while the chariot rolls
+    g = np.stack([(rng.random(N_GROUND) * 2 - 1) * 9.0, np.full(N_GROUND, GROUND),
                   (rng.random(N_GROUND) * 2 - 1) * 9.0], 1)
     _C['ground'] = g
     _C['ground_tw'] = 0.35 + 1.3 * rng.random(N_GROUND) ** 2
@@ -226,13 +508,14 @@ def _times(ctx):
     for i, k in enumerate(SPOKEN):
         tp[k] = cue('ch.' + k, c['parts'] + 0.35 + i * (c['together'] - 2.6 - c['parts']) / 5.0)
     gap = max(c['together'] - tp['reins'], 0.5)
-    tp['flagstaff'] = tp['reins'] + min(1.15, 0.40 * gap)     # after the "No", before "All of them"
-    tp['goad'] = tp['reins'] + min(1.70, 0.60 * gap)
+    tp['flagstaff'] = tp['reins'] + min(0.45, 0.16 * gap)     # out and labelled before "All of them"
+    tp['goad'] = tp['reins'] + min(0.85, 0.30 * gap)
     tp['spokes'] = tp['wheels']                 # the spokes stay in their wheels (the Pali list has none)
     c['part'] = tp
     c['first'] = min(tp.values())
     c['spread'] = tp['reins'] + 1.5             # the camera has widened by now
     c['home'] = {k: c['word'] + RETURN['wheels' if k == 'spokes' else k] for k in ORDER}
+    c['lab_off'] = c['word'] + 1.95             # every part's label has gone by now, all of them together
     c['whole'] = c['word'] + 3.2                # "the word 'chariot'": everything is home, or nearly
     c['sees'] = c['word'] - 1.45                # "The king sees it."
 
@@ -240,18 +523,22 @@ def _times(ctx):
     c['mb_in'] = c['word'] + 6.05               # "Just so, says Nagasena, with my name."
     c['mb_formed'] = c['mb_in'] + 2.8
     c['mb_label'] = c['word'] + 7.3             # "... Nagasena ..."
-    c['w_off'] = max(c['verse'] - 1.0, c['mb_label'] + 4.0)
     c['by'] = max(c['verse'] - 4.75, c['mb_label'] + 2.0)        # "He quotes a nun, Vajira."
+    c['w_off'] = max(c['by'], c['mb_label'] + 3.8)               # the two names have gone before her credit comes in
     c['cam_verse'] = c['verse'] - 4.6           # the camera makes room for the verse
     c['v_times'] = [c['verse'], min(c['verse'] + 1.45, c['verse2'] - 0.4), c['verse2'], c['verse2'] + 2.05]
     c['v_off'] = c['verse_end'] + 0.7           # the card has gone
+    # the picture shows the verse's parallel: the chariot brightens as "the word 'chariot' is used" is spoken,
+    # and settles; then the monk, the same way, on "by convention we say 'a being'"
+    c['said'] = c['v_times'][1]
+    c['being'] = c['v_times'][3]
 
     # ---- it rolls
     c['roll'] = c['verse_end']
     c['ride'] = c['carries']                    # the king gathers in the chariot
     c['ride_formed'] = c['carries'] + 2.6
     c['works'] = c['deeds'] + 4.3               # "The name still works."
-    c['catch'] = c['works'] + 1.7               # "It simply does not point ...": the camera begins to catch
+    c['catch'] = c['works'] + CATCH_AFTER              # "It simply does not point ...": the camera begins to catch
                                                 # the chariot up (the two stay in view through "The name still works")
     return c
 
@@ -262,8 +549,16 @@ def _times(ctx):
 def _out(tt, c, name):
     """0 = the part is in its place, 1 = lifted away."""
     tp = c['part'][name]
-    return float(ramp(tt, tp, tp + LIFT) * (1.0 - ramp(tt, c['home'][name], c['home'][name] + HOME))
+    return float(ramp(tt, tp, tp + LIFT_OF.get(name, LIFT)) * (1.0 - ramp(tt, c['home'][name], c['home'][name] + HOME))
                  * (1.0 - STIR * ramp(tt, c['word'], c['word'] + 0.7)))
+
+
+def _anchor(p, o):
+    """Where a part's label is pinned, with the part lifted out by o."""
+    a = p['at']
+    if o > 0 and 'turn' in p:
+        a = p['pivot'] + core.rot_y((a - p['pivot'])[None, :], p['turn'] * o)[0]
+    return a + p['d'] * o
 
 
 def _lean(tt, c):
@@ -301,7 +596,7 @@ def _camera(t, T, c):
     tgt, dist = mix(tgt, EX_TGT, k_ex), mix(dist, EX_DIST, k_ex)
     tgt, dist = mix(tgt, PAIR_TGT, k_pair), mix(dist, PAIR_DIST, k_pair)
     if k_wide > 0:
-        behind = LEAVE_TGT - np.array([0.0, 0.0, (1.0 - TRACK) * _rolled(t, c)[0]])
+        behind = LEAVE_TGT - HEAD * ((1.0 - TRACK) * _rolled(t, c)[0])
         tgt, dist = mix(tgt, mix(VERSE_TGT, behind, k_leave), k_wide), mix(dist, mix(VERSE_DIST, LEAVE_DIST, k_leave), k_wide)
         tgt, dist = mix(tgt, END_TGT, k_end), mix(dist, END_DIST, k_end)
     if k_talk > 0:
@@ -323,11 +618,19 @@ def _onset(t, t_in, span=1.5):
 
 
 def _person(fr, cam, t, at, face, scale, col, t_in, t_formed, t_rel=None, t_gone=None, seed=3, glow=1.0,
-            lift=(0.2, 0.5, 0.0), phase=0.0):
-    """A seated figure of motes with its ground at `at`, facing the ground direction `face`."""
-    P, N, tw = common.figure_cloud(N_FIG)
+            lift=(0.2, 0.5, 0.0), phase=0.0, king=None):
+    """A figure of motes with its ground at `at`, facing the ground direction `face`: the seated
+    figure, or the king (king = 'seated' or 'standing'), who wears a circlet of brighter motes."""
+    if king is None:
+        P, N, tw = common.figure_cloud(N_FIG)
+        ring, chest_y, below = None, 0.6, None
+    else:
+        P, N, tw, ring = _king_cloud(king == 'standing')
+        chest_y = 0.6 + (STAND_UP if king == 'standing' else 0.0)
+        # standing in the car, he is seen dimly below its rail
+        below = 0.42 + 0.58 * smooth((P[:, 1] - 0.80) / 0.12) if king == 'standing' else None
     b = motion.breathe(t + phase)
-    chest = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
+    chest = np.exp(-((P[:, 1] - chest_y) / 0.22) ** 2)
     P = P + N * (chest * 0.008 * b)[:, None]
     ang = math.atan2(face[0], face[2])
     Pr = core.rot_y(P, ang) * scale + at
@@ -335,7 +638,15 @@ def _person(fr, cam, t, at, face, scale, col, t_in, t_formed, t_rel=None, t_gone
     Q, k, e = motion.gather(Pr, t, t_in, t_formed, t_rel, t_gone, seed=seed, spread=1.6, lift=lift)
     e = e * (1.0 + EARLY * (1.0 - k)) * _onset(t, t_in, t_formed - t_in)   # the dust is seen from the start
     L = shapes.lit(Nr, cam.pos, Pr, key=(-0.4, 0.8, 0.6))
-    fr.points(cam, Q, col, energy=0.15 * (common.FIG_N / N_FIG) * tw * L * e * glow, px=0.55)
+    en = 0.15 * (common.FIG_N / N_FIG) * tw * L * e * glow
+    if ring is None:
+        fr.points(cam, Q, col, energy=en, px=0.55)
+        return
+    if below is not None:
+        en = en * below
+    body = ~ring
+    fr.points(cam, Q[body], col, energy=en[body], px=0.55)
+    fr.points(cam, Q[ring], mix(Pal.gold, Pal.bone, 0.3) * 1.2, energy=en[ring] * RING_E, px=0.6)
 
 
 def _feet(at, face, scale, r_now):
@@ -367,22 +678,28 @@ def _named(fr, cam, t, word, pts, t0, t1, fade=1.0, gain=1.0, foot=None):
     ui.label(fr, t, word, 0.5 * (x0 + x1), y, t0, t1, size=PART_SIZE, fade=fade, gain=gain)
 
 
-def _road(fr, cam, t, c, slid, pace, apartness, verse):
+def _road(fr, cam, t, c, rolled, pace, apartness, verse, gone=1.0):
     """The ground: faint dust that slides under us when we travel, the two tracks the wheels
-    leave, and the dust they lift."""
+    leave, and the dust they lift. Laid out in the chariot's frame: the going back slides it along
+    the world's z, the rolling along the pole. gone: how much of the tracks and the dust kicked up
+    is left as the scene ends."""
     C = _C
     k_in = float(ramp(t, c['back'], c['back'] + 1.6))
     if k_in <= 0:
         return
     g = C['ground'].copy()
-    g[:, 2] = (g[:, 2] - slid + 9.0) % 18.0 - 9.0
-    edge = np.clip((9.0 - np.abs(g[:, 2])) / 1.5, 0.0, 1.0)            # no popping where the road wraps
+    g[:, 0] = g[:, 0] + _came_back(t, c) * BACK_L[0]
+    g[:, 2] = g[:, 2] + _came_back(t, c) * BACK_L[2] - rolled
+    g[:, 0] = (g[:, 0] + 9.0) % 18.0 - 9.0
+    g[:, 2] = (g[:, 2] + 9.0) % 18.0 - 9.0
+    edge = np.clip((9.0 - np.maximum(np.abs(g[:, 0]), np.abs(g[:, 2]))) / 1.5, 0.0, 1.0)   # no popping where it wraps
+    g = _w(g)
     fall = np.exp(-(g[:, 0] ** 2 + (g[:, 2] - 0.8) ** 2) / 24.0)
     travelling = float(1.0 - ramp(t, c['king'] - 1.0, c['king'] + 2.5))
     gk = k_in * (1.0 + 1.3 * travelling) * (1.0 - 0.7 * apartness) * (1.0 - 0.45 * verse)
     fr.points(cam, g, mix(Pal.ember, Pal.gold, 0.3), energy=1.15 * gk * fall * edge * C['ground_tw'], px=0.7)
-    s = _rolled(t, c)[0]        # how far the wheels have gone (the road's own slide includes the going back)
-    if s <= 0:
+    s = rolled                  # how far the wheels have gone
+    if s <= 0 or gone <= 0:
         return
     # the tracks: laid where the wheels have been, left behind with the road
     u, j, tw = C['track']
@@ -391,20 +708,20 @@ def _road(fr, cam, t, c, slid, pace, apartness, verse):
     if laid.any():
         back = (s - zw[laid])
         for sx in (-1.0, 1.0):
-            P = np.stack([sx * 0.8 + 0.02 * j[laid], np.full(back.shape, GROUND + 0.004), -back], 1)
-            fr.points(cam, P, mix(Pal.gold, Pal.bone, 0.25),
-                      energy=1.5 * tw[laid] * np.exp(-back / 4.5) * ramp(back, 0.0, 0.12), px=0.6)
+            P = np.stack([sx * WHEEL_X + 0.02 * j[laid], np.full(back.shape, GROUND + 0.004), -back], 1)
+            fr.points(cam, _w(P), mix(Pal.gold, Pal.bone, 0.25),
+                      energy=1.5 * gone * tw[laid] * np.exp(-back / 4.5) * ramp(back, 0.0, 0.12), px=0.6)
     # the dust behind each wheel
     ph, d, tw = C['kick']
     age = (t / KICK_LIFE + ph) % 1.0
     a = age * KICK_LIFE
     born = t - a > c['roll'] + 0.3
-    e = pace * tw * (1.0 - age) ** 2 * ramp(a, 0.0, 0.1) * born
+    e = pace * gone * tw * (1.0 - age) ** 2 * ramp(a, 0.0, 0.1) * born
     for sx in (-1.0, 1.0):
-        P = np.stack([sx * 0.8 + 0.05 * d[:, 0] * (0.3 + a),
+        P = np.stack([sx * WHEEL_X + 0.05 * d[:, 0] * (0.3 + a),
                       GROUND + 0.02 + (0.16 + 0.07 * d[:, 1]) * a - 0.07 * a * a,
                       -0.12 - ROLL_V * a * (0.82 + 0.1 * d[:, 2])], 1)
-        fr.points(cam, P, mix(Pal.ember, Pal.gold, 0.6), energy=KICK_E * e, px=0.8)
+        fr.points(cam, _w(P), mix(Pal.ember, Pal.gold, 0.6), energy=KICK_E * e, px=0.8)
 
 
 def _speech(fr, cam, t, a, b, t0, t1, col, seed, gain=1.0):
@@ -480,7 +797,7 @@ def _seek_chariot(c):
         _, k, p = stops[i]
         if k is None:
             return p
-        return ch[k]['at'] + ch[k]['d'] * (_out(tt, c, k) * _lean(tt, c))
+        return _anchor(ch[k], _out(tt, c, k) * _lean(tt, c))
 
     def seek(tt):
         if tt <= ts[0]:
@@ -514,13 +831,12 @@ def render(fr, t, T, ctx):
     r_now, f_now = _basis(yaw)
 
     rolled, pace = _rolled(t, c)
-    slid = rolled - _came_back(t, c)
     theta = rolled / R_WHEEL
     apartness = float(ramp(t, c['first'], c['spread']) * (1.0 - ramp(t, c['word'], c['word'] + 3.6)))
     verse = float(pulse(t, c['cam_verse'], c['verse_end'] + 2.5, 3.0, 2.5))
-    tail = 1.0 - 0.3 * float(ramp(t, T - 3.5, T))
+    tail = 1.0 - float(ramp(t, T - 4.1, T - 0.13))     # the chariot and the king have gone as the scene ends
 
-    _road(fr, cam, t, c, slid, pace, apartness, verse)
+    _road(fr, cam, t, c, rolled, pace, apartness, verse, gone=tail)
 
     # ---- "Go back": the single mote leads the way
     sg = float(pulse(t, c['back'], c['king'] + 3.0, 0.6, 1.8))
@@ -543,7 +859,8 @@ def render(fr, t, T, ctx):
                     phase=2.0)
         if t > c['k_in']:
             _person(fr, cam, t, king_at, king_face, FIG_SCALE, Pal.ember, c['k_in'], c['k_formed'],
-                    c['f_rel'], c['f_gone'], seed=3, glow=(0.88 + 0.34 * says_k) * let_go, lift=(-0.5, 0.3, 0.3))
+                    c['f_rel'], c['f_gone'], seed=3, glow=(0.88 + 0.34 * says_k) * let_go, lift=(-0.5, 0.3, 0.3),
+                    king='seated')
         _named(fr, cam, t, KING, _feet(king_at, king_face, FIG_SCALE, r_now), c['k_label'], c['f_rel'] + 1.0)
         _named(fr, cam, t, NAME, _feet(monk_at, monk_face, FIG_SCALE, r_now), c['onlyname'] + 0.1, c['f_rel'] + 1.0)
         # the name, in the air above him
@@ -573,7 +890,7 @@ def render(fr, t, T, ctx):
     if t > c['c_in']:
         all_hot = 0.55 * float(pulse(t, c['together'] + 0.05, c['together'] + 2.5, 0.6, 1.2))
         named_hot = 0.35 * float(pulse(t, c['whole'], c['whole'] + 2.6, 0.5, 1.6))
-        said = 0.30 * float(pulse(t, c['v_times'][1], c['verse2'] + 0.4, 0.8, 1.2))       # "the word 'chariot' is used"
+        said = SAID * float(pulse(t, c['said'], c['said'] + 3.0, 0.6, 1.4))     # "the word 'chariot' is used"
         real = 0.30 * float(ramp(t, c['verse_end'], c['verse_end'] + 2.0))                 # "is not an illusion"
         lean = _lean(t, c)
         hots = {}
@@ -584,22 +901,25 @@ def render(fr, t, T, ctx):
                 h = max(h, 0.8 * float(pulse(t, c['home'][name], c['home'][name] + 1.9, 0.3, 1.1)))
             hots[name] = h
         top = sorted(hots.values())
+        cam_l = core.rot_y(cam.pos[None, :], -PSI)[0]             # the camera, in the chariot's frame
+        hold = float(smoother((t - c['ride'] - 0.5) / max(c['ride_formed'] - c['ride'] - 0.3, 0.5)))  # into his hands
         for i, name in enumerate(ORDER):
             p = ch[name]
             P = p['P']
             if name in ('wheels', 'spokes') and theta:
-                P = motion.spin_x(P, (0.0, 0.0, 0.0), theta)
-            if name == 'flagstaff' and pace > 0:                   # the pennant streams behind
+                P = _w(motion.spin_x(p['L'], (0.0, 0.0, 0.0), theta))
+            elif name == 'flagstaff' and pace > 0:                 # the pennant ripples as it goes
                 u = C['pennant']
-                P = P.copy()
-                dx = P[:, 0] + 0.5
-                phi = 0.75 * pace
-                on = u > 0
-                P[on, 0] = -0.5 + dx[on] * math.cos(phi)
-                P[on, 2] = P[on, 2] + dx[on] * math.sin(phi) + 0.035 * pace * u[on] * np.sin(8.0 * u[on] - 5.0 * t)
-                P[on, 1] = P[on, 1] + 0.012 * pace * u[on] * np.sin(6.0 * u[on] - 4.0 * t + 1.0)
-            Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=C_SPREAD)
+                L = p['L'].copy()
+                L[:, 0] += 0.035 * pace * u * np.sin(8.0 * u - 5.0 * t)
+                L[:, 1] += 0.014 * pace * u * np.sin(6.0 * u - 4.0 * t + 1.0)
+                P = _w(L)
+            elif name == 'reins' and hold > 0:                      # the reins rise into the king's hands
+                P = _w(_reins(C['reins'], hold))
             o = _out(t, c, name) * lean
+            if o > 0 and 'turn' in p:                               # it turns to show itself while it stands apart
+                P = p['pivot'] + core.rot_y(P - p['pivot'], p['turn'] * o)
+            Q, k, e = motion.gather(P, t, c['c_in'], c['c_formed'], seed=20 + i, spread=C_SPREAD)
             if o > 0:
                 if 'd_far' in p:
                     Q = Q + np.where(p['near'], p['d'][None, :], p['d_far'][None, :]) * o
@@ -609,16 +929,25 @@ def render(fr, t, T, ctx):
             hot = max(hots[name], all_hot)
             others = top[-1] if hots[name] < top[-1] else top[-2]
             level = 0.52 * (1.0 + HOT.get(name, 1.5) * hot + named_hot + said + real) * (1.0 - 0.4 * others * (1.0 - hot))
-            level *= (1.0 - 0.25 * verse * (1.0 - said / 0.30)) * tail
-            col = mix(Pal.gold, Pal.bone, 0.6 * hot)
-            fr.points(cam, Q, col, energy=level * p['tw'] * e, px=0.55)
+            level *= (1.0 - 0.25 * verse * (1.0 - said / SAID)) * tail
+            en = level * p['tw'] * e
+            if 'far' in p:          # the far wheel is mostly hidden behind the car and the near wheel, and is
+                together = 1.0 - min(1.0, 1.6 * o)              # seen clearly once it stands apart
+                if together > 0:
+                    f = p['far'] > 0
+                    hid = _behind(core.rot_y(P[f], -PSI), cam_l)
+                    vis = np.ones(len(P))
+                    vis[f] = 1.0 - together * (1.0 - FAR_DIM * (1.0 - 0.9 * hid))
+                    en = en * vis
+            col = mix(Pal.gold, Pal.bone, 0.6 * hot + 0.3 * said / SAID)
+            fr.points(cam, Q, col, energy=en, px=0.55)
             # its label, pinned to it while it stands apart
             if name in LABELS:
                 tp = c['part'][name]
                 # (the two the voice does not name wait until they have moved clear of the rest, and the
                 # axle's waits until it has passed the pole: it is marked on its cue by lighting up)
-                ui.label3d(fr, cam, t, LABELS[name], p['at'] + p['d'] * o,
-                           tp + LABEL_AFTER.get(name, 0.3 if name in SPOKEN else 1.0), c['home'][name] + 0.9,
+                ui.label3d(fr, cam, t, LABELS[name], _anchor(p, o),
+                           tp + LABEL_AFTER.get(name, 0.3), c['lab_off'],
                            offset=APART[name]['lab'], size=PART_SIZE, fade=0.8)
 
         # ---- the single mote goes looking
@@ -628,27 +957,27 @@ def render(fr, t, T, ctx):
             motion.draw_seeker(fr, cam, _seek_chariot(c), t, common.SEEK_COL, energy=70.0 * sees, px=2.6, gain=sg)
 
         # ---- one word for the whole
-        ends = [(-0.8, 0.0, -0.55), (-0.8, 0.0, 0.55), (0.8, 0.0, -0.55), (0.8, 0.0, 0.55),
-                (-0.72, 0.74, 2.7), (0.72, 0.74, 2.7)]
-        foot = [(-0.8, GROUND, 0.0), (0.8, GROUND, 0.0)]
+        ends = _w([(sx * WHEEL_X, 0.0, sz * R_WHEEL) for sx in (-1, 1) for sz in (-1, 1)]
+                  + [(-0.72, 0.74, YOKE_Z), (0.72, 0.74, YOKE_Z), (-HW, FLOOR, ZB), (HW, FLOOR, ZB)])
+        foot = _w([(-WHEEL_X, GROUND, 0.0), (WHEEL_X, GROUND, 0.0)])
         _named(fr, cam, t, WORD, ends, c['whole'], c['w_off'], fade=1.0, foot=foot)
-        _named(fr, cam, t, WORD, ends, c['works'], T - 2.4, fade=1.2, foot=foot)
+        _named(fr, cam, t, WORD, ends, c['works'], T - 3.6, fade=1.2, foot=foot)
 
     # ---- the monk, beside it; and the king, riding
     if t > c['mb_in']:
-        at = MONK_AT - np.array([0.0, 0.0, rolled])                 # he stays where he sat
+        at = MONK_AT - HEAD * rolled                                # he stays where he sat
         face = R0 * math.cos(0.55) + F0 * math.sin(0.55)
-        being = 0.30 * float(pulse(t, c['v_times'][3], c['verse_end'], 0.9, 1.5))      # "we say 'a being'"
+        being = SAID * float(pulse(t, c['being'], c['being'] + 3.0, 0.6, 1.4))     # "by convention we say 'a being'"
         kept = 0.40 * float(pulse(t, c['deeds'], c['deeds'] + 3.6, 0.6, 1.5))           # "the vows are still kept"
         _person(fr, cam, t, at, face, FIG_SCALE, Pal.gold * 1.1, c['mb_in'], c['mb_formed'], seed=5,
-                glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / 0.30)), phase=2.0)
+                glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / SAID)), phase=2.0)
         _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['mb_label'], c['w_off'], fade=1.0)
         # "The name still works": his name is set under him again, and has gone before he leaves the frame
-        _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['works'], c['catch'] + 1.0, fade=0.8)
+        _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['works'], c['catch'] + 0.6, fade=0.8)
     if t > c['ride']:
         alive = 0.40 * float(pulse(t, c['deeds'] + 1.65, c['deeds'] + 4.6, 0.6, 1.5))   # "a killing is still a murder"
-        _person(fr, cam, t, SEAT, np.array([0.0, 0.0, 1.0]), SEAT_SCALE, Pal.ember, c['ride'], c['ride_formed'],
-                seed=6, glow=(1.0 + alive) * tail)
+        _person(fr, cam, t, _w([0.0, FLOOR, KING_Z])[0], HEAD, KING_SCALE, Pal.ember, c['ride'], c['ride_formed'],
+                seed=6, glow=(1.0 + alive) * tail, king='standing')
 
     # ---- the verse
     ui.label(fr, t, VERSE_BY, 960, VERSE_Y + 1.5 * common.QUOTE_SMALL * 1.3 + 62 + common.QUOTE_SMALL * 0.35,
