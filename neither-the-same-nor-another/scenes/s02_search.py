@@ -416,8 +416,8 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
     P, N, tw = common.figure_cloud()
     b = motion.breathe(t)
     Pb = P + N * (C['chest'] * (0.006 * b))[:, None]
-    if t < 2.4:
-        Q, _, e = motion.gather(Pb, t, -2.0, 2.2, seed=7, spread=1.8)
+    if t < 1.6:
+        Q, _, e = motion.gather(Pb, t, -2.4, 1.4, seed=7, spread=1.8)
     else:
         Q, e = Pb, 1.0
     op = float(np.clip(min((t - c['open0']) / c['open_d'], 1.0 - (t - c['seen'] - 0.3) / c['shut']), 0.0, 1.0))
@@ -544,7 +544,7 @@ def render(fr, t, T, ctx):
     cam, inside = _camera(t, c, mote)
 
     # ---- how bright the mote is
-    sg = float(ramp(t, 0.2, 2.4))
+    sg = float(ramp(t, -0.5, 1.5))                  # it is where the title scene left it
     if t < c['idea']:                               # dimmer while it passes behind the figure
         sg *= 0.4 + 0.6 * float(smooth((mote[2] + 0.30) / 0.5))
     sg *= 1.0 + 0.5 * float(pulse(t, c['stumble'], c['stumble'] + 0.7, 0.08, 0.5))     # it stumbles on something

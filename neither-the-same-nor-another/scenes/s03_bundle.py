@@ -68,6 +68,7 @@ BAND = (0.44, 0.30)     # half height and half depth of the loose current
 RW = 0.18               # radius of the sheaf at its waist
 BETA = 0.30             # how fast the strands fan out away from the waist
 SIG = (0.009, 0.0082)   # thickness of a strand: loose, drawn tight
+QUICK = 1.6             # seconds the light on the strands takes to quicken
 REED = (1.65, 2.25)      # half length of the strands while they are a sheaf
 
 # ---- the theatre (proscenium plane at z = 0, stage running back from it)
@@ -226,8 +227,8 @@ def _build_seats():
     Rows alternate odd and even counts, so the seats stand staggered."""
     rng = np.random.default_rng(404)
     Sx = []
-    wd, gap, rc, top = 0.40, 0.085, 0.10, 0.05
-    for z, count, drop in ((1.50, 7, 0.30), (0.95, 8, 0.17), (0.40, 9, 0.135)):
+    wd, gap, rc, top = 0.38, 0.08, 0.10, 0.05
+    for z, count, drop in ((1.25, 7, 0.26), (0.70, 8, 0.17), (0.15, 9, 0.135)):
         for i in range(count):
             x0 = (i - (count - 1) / 2.0) * (wd + gap)
             a = np.linspace(0.0, math.pi / 2, 10)
@@ -313,22 +314,22 @@ def _times(ctx, T):
     c['m0'] = c['conclusion'] + 0.05
     # the figure loosens at "But the rest of mankind": first mote leaves, last mote leaves,
     # seconds each takes to join the current
-    c['go'] = c['rest'] + 0.05
+    c['go'] = c['rest']
     c['left'] = max(c['go'] + 1.8, c['bundle'] - 0.5)
     c['join'] = float(np.clip(c['bundle'] + 1.6 - c['left'], 2.0, 3.6))
     # the sheaf: drawn together (not before "nothing but a bundle"), held, loosened
     c['sh0'] = c['bundle']
     c['sh1'] = max(c['sh0'] + 2.4, min(c['bundle'] + 3.0, c['rapidity'] - 1.0))
     c['sh2'] = c['image']
-    c['sh3'] = max(c['sh2'] + 2.0, min(c['image'] + 3.0, c['appear'] - 0.5))
+    c['sh3'] = max(c['sh2'] + 2.0, min(c['image'] + 2.4, c['appear'] - 0.5))
     # the first quotation (lower third), each line on its own words: twelve words, so 6.1 s at
     # full strength, and gone before "He reached for an image"
     c['q1'] = [c['bundle'] + 0.05, max(c['bundle'] + 1.0, c['of'])]
     c['q1b'] = max(c['q1'][1] + CARD_IN + 6.1 + 1.6, c['image'] - 0.15)
     # the theatre gathers at "The mind is a kind of theatre" and stands when "theatre" has been said
     c['th0'] = max(c['theatre'], c['q1b'] - 1.2)
-    c['th1'] = max(c['th0'] + 2.0, min(c['theatre'] + 2.4, c['appear'] + 0.3))
-    c['th2'] = max(c['away'] + 0.1, c['th1'] + 1.0)
+    c['th1'] = max(c['th0'] + 2.0, min(c['theatre'] + 2.1, c['appear'] + 0.3))
+    c['th2'] = max(c['away'], c['th1'] + 1.0)
     c['th3'] = max(c['th2'] + 2.5, min(c['th2'] + 4.5, c['mislead'] + 0.8))
     # the second quotation waits until the floor has gone: nine words, so 5.2 s at full strength,
     # and gone before "He could find no stage"
@@ -342,8 +343,8 @@ def _times(ctx, T):
     # the seats: there for "no one in the seats", let go at "Only the play"
     c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
     c['s1'] = c['s0'] + 1.2
-    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.15)
-    c['s3'] = c['s2'] + 3.0
+    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.05)
+    c['s3'] = c['s2'] + 2.7
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
     c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.1)          # it has gone along the line of the boards
@@ -359,7 +360,7 @@ def _camera(t, c):
     open dark."""
     wide = float(ramp(t, c['rest'], c['bundle'] + 2.6))
     house = float(ramp(t, c['th0'], c['th1']) * (1.0 - ramp(t, c['th2'], c['th3'] + 2.0)))
-    close = float(ramp(t, c['onlyplay'] - 2.0, c['onlyplay'] + 7.0))
+    close = float(ramp(t, c['onlyplay'], c['onlyplay'] + 7.0))
     tgt = np.array([0.0, 0.60 + 0.02 * wide, 0.0])
     dist = 3.905 + 0.80 * wide + 0.28 * house - 0.30 * close
     return Camera(pos=orbit(tgt, dist, 0.0021 * t, 0.0512 - 0.008 * wide), target=tgt, fov=35, aperture=0.013)
@@ -383,11 +384,11 @@ def _stream(fr, cam, t, c, S):
     Pb = P + N * (chest * 0.006 * b)[:, None]
     Qf, ef = Pb, 1.0                          # the figure is there from the first frame, as the search left it
 
-    tau = c['go'] + S['lf'][:m] * (c['left'] - c['go'])
+    tau = c['go'] + S['lf'][:m] ** 1.5 * (c['left'] - c['go'])       # many leave early, the last few late
     a = t - tau
     s = smoother(a / c['join'])
     g = float(ramp(t, c['sh0'], c['sh1']) * (1.0 - ramp(t, c['sh2'], c['sh3'])))
-    te = t + 0.9 * 2.5 * _fint((t - c['rapidity']) / 2.5)          # the current quickens at "rapidity"
+    te = t + 0.9 * QUICK * _fint((t - c['rapidity']) / QUICK)      # the current quickens at "inconceivable rapidity"
     X = S['xs'][:m] + S['v'][:m] * (te - tau)
     x = Qf[:, 0] + (X - Qf[:, 0]) * s
     x = (x + W) % (2 * W) - W
@@ -416,7 +417,7 @@ def _stream(fr, cam, t, c, S):
         L = np.nan_to_num(L, nan=0.5)        # lit() gives NaN for a normal that faces the camera exactly
         e += 0.15 * tw * L * ef * (1.0 - se)
     if t > c['go']:
-        tp = t + 1.3 * 2.5 * _fint((t - c['rapidity']) / 2.5)
+        tp = t + 1.3 * QUICK * _fint((t - c['rapidity']) / QUICK)
         run = np.exp(5.0 * (np.cos(S['kx'][:m] * x - S['wp'][:m] * tp + S['ph'][:m]) - 1.0))
         es = 0.21 * S['tw2'][:m] * S['even'][:m] * (0.5 + 1.3 * run)
         if g > 0.0:
@@ -526,10 +527,10 @@ def _mote_stays(c):
     return path
 
 
-LOOK_A = np.array([-0.75, YF + 0.05, 0.30])     # along the line where the boards were
-LOOK_B = np.array([0.65, YF + 0.05, 0.30])
-LOOK_C = np.array([0.60, 0.20, 0.95])           # over the backs of the middle row
-LOOK_D = np.array([-0.55, 0.20, 0.95])
+LOOK_A = np.array([-0.95, YF + 0.05, 0.30])     # along the line where the boards were
+LOOK_B = np.array([0.75, YF + 0.05, 0.30])
+LOOK_C = np.array([0.60, 0.21, 0.70])           # over the backs of the middle row
+LOOK_D = np.array([-0.55, 0.21, 0.70])
 LOOK_E = np.array([-0.25, 0.80, -0.10])         # among the blooms
 
 
@@ -589,6 +590,8 @@ def render(fr, t, T, ctx):
             p = th[name]
             Q, k, e = motion.gather(p['P'], t, c['th0'] + dt, c['th1'] + 0.5 * dt, c['th2'],
                                     floor_gone if name == 'floor' else c['th3'], seed=seed, spread=1.7, lift=(0.15, 0.4, 0.0))
+            if t < c['th2']:                  # its dust is there at once, on the words
+                e = (0.32 + 0.68 * k) * float(ramp(t, c['th0'] + dt, c['th0'] + dt + 0.5))
             if name == 'drape':
                 Q[:, 0] += 0.012 * np.sin(0.7 * t + 3.0 * p['P'][:, 1]) * k
             Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.006
@@ -618,13 +621,15 @@ def render(fr, t, T, ctx):
                             (2 * _frac(n * 0.37 + 0.1) - 1) * 0.5 - 0.2])
             vel = np.array([0.06 * (2 * _frac(n * 0.29) - 1), 0.04, 0.0])
             _bloom(fr, cam, t, tb, pos, vel, TINT_ORDER[(n + 3) % 7], n + 5, life=3.0 + 1.6 * _frac(n * 0.53), r=r,
-                   m=int(1000 * r / 0.2), gain=0.55 + 0.45 * float(ramp(tb, full, full + 1.0)))
+                   m=int(1000 * r / 0.2), gain=0.5 + 0.5 * float(ramp(tb, full, full + 1.0)))
 
     # ---- no one in the seats
     if c['s0'] < t < c['s3'] + 0.5:
         p = C['seats']
         Q, k, e = motion.gather(p['P'], t, c['s0'], c['s1'], c['s2'], c['s3'], seed=41, spread=1.2,
                                 lift=(0.1, 0.35, 0.0), flatten=(1.0, 0.5, 0.6))
+        if t < c['s2']:                       # their dust is there at once, on the words
+            e = (0.32 + 0.68 * k) * float(ramp(t, c['s0'], c['s0'] + 0.4))
         fr.points(cam, Q, p['col'], energy=0.5 * p['w'] * e, px=0.55)
 
     # ---- the single mote
