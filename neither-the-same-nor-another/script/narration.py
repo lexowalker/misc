@@ -247,7 +247,7 @@ def build():
               'Bracketed lines are silences. Passages inside quotation marks are quotations, sourced in '
               '`SOURCES.md`: Hume\'s and Rhys Davids\'s words are exact, apart from the trims and the one '
               'spelling noted there, and the Buddha\'s formula is the film\'s own rendering from the Pali. '
-              'The single words “chariot”, “a being” and “I” are words being mentioned, not quotations. '
+              'The short terms “chariot”, “heaps”, “a being” and “I” are words being mentioned, not quotations. '
               'A few short phrases of Rhys Davids\'s are used without quotation marks and are credited in '
               '`SOURCES.md`. Everything else is the film\'s own wording.\n')
     for si, sc in enumerate(SCENES):

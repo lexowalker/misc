@@ -21,7 +21,7 @@ Primary text files used (fetched from raw.githubusercontent.com):
 | Q2 | 3 | "nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement." | Treatise 1.4.6.4 | PT. Hume's sentence begins "I may venture to affirm of the rest of mankind, that they are ..."; the narration keeps "the rest of mankind" as its subject. In Hume "the rest" means everyone apart from "some metaphysicians" who claim to perceive a simple and continued self; the film does not explain this. |
 | Q3 | 3 | "The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away" | Treatise 1.4.6.4 | PT. Trimmed at the end: the sentence continues ", and mingle in an infinite variety of postures and situations." |
 | Q4 | 3 | "The comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind" | Treatise 1.4.6.4 | PT. Second sentence trimmed at the end: it continues "; nor have we the most distant notion of the place, where these scenes are represented, or of the materials, of which it is composed." |
-| Q5 | 5 | "This is not mine. This is not what I am. This is not my self." | SN 22.59 (and many other discourses): *netaṁ mama, nesohamasmi, na meso attā* | Own, clause by clause: *na etaṁ mama, na eso aham asmi, na me eso attā*. The middle clause is literally "this I am not"; the film puts it in plain English order so that it is clear on one hearing. |
+| Q5 | 5 | "This is not mine. This is not what I am. This is not my self." | SN 22.59 (and many other discourses): *netaṁ mama, nesohamasmi, na meso attā* | Own, clause by clause: *na etaṁ mama, na eso aham asmi, na me eso attā*. The middle clause is literally "this I am not"; the film puts it in plain English order so that it is clear on one hearing. The first and last clauses are the same plain words as in Bhikkhu Bodhi's and Bhikkhu Sujato's renderings. Thanissaro Bhikkhu's rendering is believed to use all three clauses in another order ("This is not mine. This is not my self. This is not what I am."); that is from memory and was not checked this session. |
 | Q6 | 6 | "Neither the same nor another." | Milindapañha, Rhys Davids 1890, Book II ch. 2 q. 1 (mil3.2.1); Pali *na ca so, na ca añño* | PT. Also the film's title. |
 | Q7 | 7 | "I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent." | Treatise, Appendix (1740) | PT. Trimmed at the start: the sentence opens "But upon a more strict review of the section concerning personal identity,". |
 | Q8 | 8 | "I dine, I play a game of backgammon, I converse, and am merry with my friends" | Treatise 1.4.7.9 | PT. Trimmed at the end: the sentence continues after a semicolon. |
@@ -37,7 +37,8 @@ Milindapañha (mil3.1.1). "Heaps" renders *khandha* (aggregates). Status: Own. I
 slightly free: *yathā hi ... evaṁ* is "just as ... so", *aṅgasambhārā* is literally "from the
 bringing together of parts", and "we say" is supplied. The narration introduces it with
 "Her word for the parts of a person means 'heaps'". The second line, and "are there", are also Rhys Davids's wording
-(1890).
+(1890). The two openings, "When the parts" and "So too, when the", are also how Bhikkhu
+Sujato's rendering opens its two halves; the overlap is those connecting words only.
 
 ## Retold passages (no quotation marks on screen)
 
