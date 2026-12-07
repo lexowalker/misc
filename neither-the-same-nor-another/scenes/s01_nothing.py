@@ -88,8 +88,10 @@ HAZE_H = 0.30                 # how high above the hollow the weight can be felt
 FLOOR_W = 1.40                # half width of the floor line the cushion lies on
 PERIOD = 4.0                  # how often each kind of appearance recurs in the field
 LENGTHS = (3.4, 4.0, 4.0, 2.6)        # sound, light, pressure, thought: seconds on screen (at most PERIOD)
-FIELD_AT = (-0.6, -1.2, -1.4, 0.15)   # when one of each begins, relative to "Experience is occurring":
-                                      # the fourth joins on those words, and for a second all four are there
+FIELD_AT = (-0.4, -1.8, 0.0, 0.15)    # when one of each begins, relative to "Experience is occurring". They are
+                                      # staggered, so that the field is never empty: something is always going on
+FIELD_LAST = 1.4              # nothing begins anew this close to "what we are going to look for", or after it
+SEAT_U = 0.5                  # once someone sits there the pressure no longer comes and goes: it stays at this point of its life
 FIG_SPREAD = 1.4              # how far off (world units) the figure's dust begins
 FIG_IN = 0.6                  # and how soon after "someone" begins that dust is at its strength
 
@@ -258,6 +260,10 @@ def _cues(ctx, T):
     a = [c['sound'] + 0.05, c['light'], c['pressure'], c['thought'] + 0.05]
     nxt = [c['light'] + 1.3, c['pressure'] + 1.4, c['thought'] + 1.0, c['doubted'] - 0.4]
     c['first'] = [(a[i], max(a[i] + 1.4, min(a[i] + LENGTHS[i], nxt[i]))) for i in range(4)]
+    # the seat is under the figure for good from the first time, once "someone" has begun, that the recurring
+    # pressure is at its full weight
+    ph = (c['someone'] - c['occurring'] - FIELD_AT[2]) % PERIOD
+    c['seated'] = c['someone'] + (SEAT_U * LENGTHS[2] - ph) % PERIOD
     return c
 
 
@@ -376,8 +382,16 @@ KINDS = (_sound, _light, _pressure, _thought)
 
 def _field(c, i, tt):
     """Where appearance i is in its recurring life at time(s) tt: u in 0..1 while it is on screen."""
-    x = np.asarray(tt, dtype=np.float64) - (c['occurring'] + FIELD_AT[i])
-    return (x - np.floor(x / PERIOD) * PERIOD) / LENGTHS[i]
+    tt = np.asarray(tt, dtype=np.float64)
+    x = tt - (c['occurring'] + FIELD_AT[i])
+    k = np.floor(x / PERIOD)
+    u = (x - k * PERIOD) / LENGTHS[i]
+    # as "That self is what we are going to look for" comes near, nothing begins anew:
+    # what is there plays out and fades, and the field only thins
+    u = np.where(c['occurring'] + FIELD_AT[i] + k * PERIOD > c['lookfor'] - FIELD_LAST, 2.0, u)
+    if i == 2:                                     # the pressure stays once the figure is sitting on it
+        u = np.where(tt >= c['seated'], SEAT_U, u)
+    return u
 
 
 def _happening(c, i, tt):

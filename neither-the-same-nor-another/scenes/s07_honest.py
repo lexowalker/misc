@@ -126,6 +126,7 @@ GO_LAG = 0.1                    # the loosest of his motes trail this many secon
 ORB_AT = np.array([-0.5, 1.06, 0.2])        # where the questions hung
 ORB_R = 0.11                    # the white light: a ball of motes this big (world units)
 ORB_IN = 1.1                    # seconds for it to gather
+ORB_LOOSEN = 0.7                # how much wider it is once it has begun to open
 ORB_E = 0.55                    # brightness of each of its motes
 N_THINGS = 50                   # "all things": this many small lights, ten in each of the five tints
 N_PER = 72                      # motes in each
@@ -137,6 +138,7 @@ OPEN_SPREAD = 0.9               # seconds between the first small light leaving 
 OPEN_T = 2.2                    # seconds each takes to reach its place
 RING_R = 0.125                  # the empty ring, a little outside where the white light stood
 N_RING, N_GHOST = 1200, 900
+RING_IN = 1.1                   # seconds for the ring to gather
 HEAP_X = (-0.8, 0.6)            # the row of five runs from here to here (world x), body first
 HEAP_Y, HEAP_Z = 0.96, 0.35     # at the height of his heart, a little toward the viewer
 HEAP_RISE = 0.10                # the middle of the row stands this much higher
@@ -408,7 +410,7 @@ def _times(ctx, T):
     c['yes'] = max(c['yes'], c['w_go'] + 1.0)
     c['all'] = max(c['explained'] + AT_ALL, c['yes'] + ORB_IN + 0.5)
     c['no'] = max(c['explained'] + AT_NO, c['all'] + OPEN_SPREAD + OPEN_T)
-    c['once'] = max(c['explained'] + AT_ONCE, c['no'] + 1.3)
+    c['once'] = max(c['explained'] + AT_ONCE, c['no'] + RING_IN)
     c['lost'] = max(c['explained'] + AT_LOST, c['once'] + 1.2)
     c['r_rel'] = c['lost'] + 1.3                        # the ring lets go
     c['r_gone'] = max(c['r_rel'] + 0.6, min(c['r_rel'] + 1.5, c['taught'] - 0.05))
@@ -628,13 +630,15 @@ def _things(fr, cam, t, c, kg):
     rr = C['th_rr']
     k1m = _ease((t - t1[of] - 0.08 * rr) / OPEN_T, 0.6)
     k2m = _ease((t - t2[of] - 0.08 * rr) / HEAP_T, 0.75)
-    A = ORB_AT + C['th_orb']
+    # on "of all things" the white light loosens at once, before the first small light is clear of it
+    A = ORB_AT + C['th_orb'] * (1.0 + ORB_LOOSEN * float(ramp(t, c['all'], c['all'] + 0.4)))
     Q = A + (F[of] + C['th_fld'] - A) * k1m[:, None]
     Q = Q + (H[of] + C['th_heap'] - Q) * k2m[:, None]
     e = 1.0
     if t < c['yes'] + ORB_IN + 0.05:
-        G, _, e = motion.gather(A, t, c['yes'], c['yes'] + ORB_IN, seed=81, spread=0.35, wander=0.2)
+        G, k, _ = motion.gather(A, t, c['yes'], c['yes'] + ORB_IN, seed=81, spread=0.35, wander=0.2)
         Q = Q + (G - A)
+        e = (0.4 + 0.6 * k) * float(ramp(t, c['yes'], c['yes'] + 0.3))      # its dust is there on the word
     if t > c['e0']:
         Q = Q + flow(Q * 3.0, t, speed=0.5, octaves=2, seed=9.0) * (0.010 * k2m)[:, None]
     kc = smooth(k1m / 0.45)[:, None]
@@ -663,8 +667,10 @@ def _ring(fr, cam, t, c):
     C = _C
     if t < c['no'] or t > c['r_gone'] + 0.1:
         return
-    Q, _, e = motion.gather(C['ring'], t, c['no'], c['no'] + 1.3, c['r_rel'], c['r_gone'], seed=91, spread=0.2,
+    Q, k, e = motion.gather(C['ring'], t, c['no'], c['no'] + RING_IN, c['r_rel'], c['r_gone'], seed=91, spread=0.2,
                             wander=0.15, lift=(0.0, 0.3, 0.0))
+    if t < c['r_rel']:
+        e = (0.4 + 0.6 * k) * float(ramp(t, c['no'], c['no'] + 0.3))        # its dust is there on the word
     fr.points(cam, Q, mix(Pal.gold, Pal.bone, 0.6), energy=0.9 * C['ring_tw'] * e, px=0.55)
     gk = float(pulse(t, c['once'], c['lost'] + 1.0, 1.0, 1.0))
     if gk > 0:

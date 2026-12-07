@@ -76,7 +76,7 @@ PITCH = 1.03                    # spacing between neighbours, in figure widths
 HEAD_K = 0.30                   # a child's head is larger for its body
 NECK = np.array([0.0, 0.84, 0.0])
 X_OFF = -0.5 * (PITCH * (8.0 * S0 + 4.0 * (S1 - S0)) + 0.5 * S1 - 0.5 * S0)
-TH_C0, TH_C1 = -0.6, 8.55       # the thread overshoots the row a little at both ends
+TH_C0, TH_C1 = -0.6, 8.45       # the thread overshoots the row a little at both ends
 SMEAR = 0.6                     # how far (in figures) each mote slides when the row smears
 SM_DUR = 1.2
 FIG_SPAN = 3.2                  # seconds for one figure to gather
@@ -213,6 +213,9 @@ def _init():
     p = np.tile(P, (ROW, 1))
     wh = np.tile(smooth((P[:, 1] - 0.80) / 0.10), ROW)
     xi = rand(N_ROW, 601, 's')
+    # the end figures smear inward only, so the streak is no longer than the row
+    lo, hi = np.maximum(-1.0, (-0.15 - idx) / SMEAR), np.minimum(1.0, (ROW - 0.85 - idx) / SMEAR)
+    xi = lo + (xi + 1.0) * 0.5 * (hi - lo)
     Pform = _row_map(idx, p, wh)
     qs = np.linspace(0.0, 1.0, 400)
     u = (_row_c(Pform[:, 0]) - TH_C0) / (TH_C1 - TH_C0)
@@ -368,9 +371,9 @@ def _times(ctx, T):
     c['card1'] = max(c['neither_end'] + 0.6, c['card0'] + 3.0)
     # the stone, and the flame that is a person
     c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
-    c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.7, c['notthing'] - 0.3))
+    c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.4, c['notthing'] - 0.3))
     c['flare'] = max(c['flame'], c['sn_in'] + 0.8)
-    c['sn_rel'] = max(c['notthing'] + 0.1, c['sn_formed'] + 0.3)
+    c['sn_rel'] = max(c['notthing'], c['sn_formed'] + 0.3)
     c['m0'] = max(c['burning'], c['sn_rel'] + 0.4)
     c['m1'] = c['m0'] + 2.6
     c['l0'] = c['m0'] + 0.1
@@ -379,12 +382,12 @@ def _times(ctx, T):
 
 def _three(t, c):
     """(sep, gain) of the two extra lamps: how far out they stand (0..1) and how bright."""
-    sep = float(smooth((t - c['tr0']) / 1.2) * (1.0 - smoother((t - c['tr1']) / 1.5)))
-    return sep, float(smooth(sep / 0.4))
+    sep = float(smooth((t - c['tr0']) / 1.4) * (1.0 - smoother((t - c['tr1']) / 1.5)))
+    return sep, float(smooth(sep / 0.6))
 
 
 def _camera(t, c, T):
-    u_l = float(smoother((t - (c['po0'] - 0.8)) / (c['po1'] + 1.5 - (c['po0'] - 0.8))))     # row -> lamp
+    u_l = float(smoother((t - (c['po0'] + 0.4)) / (c['po1'] + 1.6 - (c['po0'] + 0.4))))     # row -> lamp
     u_p = float(smoother((t - (c['sn_rel'] + 0.2)) / 3.8))                                  # -> the figure
     u_s = float(smoother((t - (c['sn_in'] - 0.3)) / 3.2)) * (1.0 - u_p)                     # room for the stone
     u_3 = float(smoother((t - c['tr0']) / 1.7) * (1.0 - smoother((t - c['tr1'] - 0.2) / 2.4)))   # room for three lamps
@@ -443,10 +446,14 @@ def _row(fr, cam, t, c, C, lampQ, lampE):
     # "gives rise to the next": each figure flares as the one before it hands on, and stays a little brighter
     x = t - c['tau']
     fl = smooth(x / 0.2) * (0.10 + 0.90 * np.exp(-np.clip(x - 0.2, 0.0, None) / 0.5))
+    # "from childhood": the child, first in the row, warms for a moment as it is named
+    xc = t - c['childhood']
+    fl[0] = fl[0] + 0.4 * float(smooth(xc / 0.35)) * math.exp(-max(xc - 0.35, 0.0) / 0.9)
     en = R['es'] * shapes.lit(R['N'], cam.pos, R['Pform']) * (1.0 + 3.0 * np.repeat(fl, N_FIG))
     col = R['col']
-    if x[0] > 0.0 and fl.max() > 0.11:           # the flare is paler than the figure it passes through
-        col = col + (mix(Pal.bone, Pal.gold, 0.45) - col) * np.repeat(0.7 * (fl - 0.10) / 0.90, N_FIG)[:, None]
+    pale = 0.7 * np.clip((fl - 0.10) / 0.90, 0.0, 1.0)
+    if pale.max() > 0.0:                         # the flare is paler than the figure it passes through
+        col = col + (mix(Pal.bone, Pal.gold, 0.45) - col) * np.repeat(pale, N_FIG)[:, None]
     if t < c['fig_in'][-1] + FIG_SPAN:
         Q = np.empty((N_ROW, 3))
         e = np.empty(N_ROW)
@@ -541,7 +548,7 @@ def _thread_wick(fr, cam, t, c, C, glow, side):
 
 def _seeker(fr, cam, t, c, C):
     a, b = _thread(TH_C0)[0] + np.array([0.0, 0.0, 0.06]), _thread(TH_C1)[0] + np.array([0.0, 0.0, 0.06])
-    start = a + np.array([0.06, 0.42, 0.20])           # it comes down onto the near end of the thread
+    start = a + np.array([0.12, 0.42, 0.20])           # it comes down onto the near end of the thread
     t_in = c['gl'] - 0.6            # "and the mind": it is there just as it is named, and sets out on "glides"
 
     def seek(tt):
@@ -569,8 +576,11 @@ def _grow(t, c):
 
 
 def _flare(t, c):
-    """ "More like that flame": the flame draws itself up, and settles a little higher."""
-    return float(ramp(t, c['flare'], c['flare'] + 0.5)) * (0.35 + 0.65 * math.exp(-max(t - c['flare'] - 0.5, 0.0) / 1.5))
+    """ "More like that flame": the flame draws itself up, and settles a little higher.
+    It swells once more on "A burning", as it begins to take the figure's shape."""
+    a = float(ramp(t, c['flare'], c['flare'] + 0.5)) * (0.35 + 0.65 * math.exp(-max(t - c['flare'] - 0.5, 0.0) / 1.5))
+    b = float(ramp(t, c['m0'], c['m0'] + 0.3)) * math.exp(-max(t - c['m0'] - 0.3, 0.0) / 0.9)
+    return a + 0.9 * b
 
 
 def _flame(fr, cam, t, c, C, side):
@@ -751,12 +761,13 @@ def render(fr, t, T, ctx):
     _flame(fr, cam, t, c, C, side)
 
     # ---- the stone
-    if c['sn_in'] < t < c['sn_rel'] + 4.0:
+    if c['sn_in'] < t < c['sn_rel'] + 3.4:
         St = C['stone']
-        Q, k, e = motion.gather(St['P'], t, c['sn_in'], c['sn_formed'], c['sn_rel'], c['sn_rel'] + 3.6,
+        Q, k, e = motion.gather(St['P'], t, c['sn_in'], c['sn_formed'], c['sn_rel'], c['sn_rel'] + 3.0,
                                 seed=31, spread=1.5, wander=0.3, lift=(-0.25, 0.5, 0.0))
-        if t > c['sn_rel']:
+        if t > c['sn_rel']:         # "Not a thing that lasts": its light goes first, then its shape
             Q = Q + rand3(N_STONE, 32) * (0.5 * (1.0 - k) ** 2)[:, None]
+            e = e * (1.0 - 0.4 * float(ramp(t, c['sn_rel'], c['sn_rel'] + 0.5)))
         L = shapes.lit(St['N'], cam.pos, St['P'], key=(0.7, 0.62, 0.4), amb=0.07, k_rim=0.8, k_key=1.6, rim_pow=2.6)
         fr.points(cam, Q, STONE_COL, energy=0.5 * L * e * St['tw'], px=0.55)
 
@@ -766,8 +777,8 @@ def render(fr, t, T, ctx):
         ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.1, max(c['gl'] + 2.6, ti + 4.2), size=common.LABEL, fade=1.0)
     _watches(fr, t, c, T)
     # the card: the line arrives as it is spoken, its source just after; ui.quote would bring the source in later
-    ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.9, fade_out=1.2)
-    kb = float(ramp(t, c['card0'] + 0.2, c['card0'] + 1.1) * (1.0 - ramp(t, c['card1'] - 1.2, c['card1'])))
+    ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.8, fade_out=1.2)
+    kb = float(ramp(t, c['card0'] + 0.15, c['card0'] + 0.95) * (1.0 - ramp(t, c['card1'] - 1.2, c['card1'])))
     if kb > 0:
         ui.label(fr, t, NEITHER_BY, 960.0, BY_Y, -1e9, 1e9, size=common.LABEL, color=ui.ATTR_COL, dim=0.33, gain=kb)
     return dict(dust=1.0 - 0.35 * float(pulse(t, c['st_a'], c['st_b'] + 2.0, 2.5, 2.5)))
