@@ -1,14 +1,14 @@
 # Neither the Same nor Another
 
-A contemplative film on the nature of personal identity. Working title from the
+A contemplative film on the nature of personal identity. The title is the
 Milindapañha's answer to whether the one who continues is the same person or a
 different one: "neither the same nor another".
 
 ## What it is for
 
 An aid to contemplation, not a lecture. The viewer should finish having actually
-looked for the self, not having been told a conclusion about it. Eight to nine
-minutes. One calm narrator, an ambient score, sparse on-screen quotation, and
+looked for the self, not having been told a conclusion about it. Twelve and a
+half minutes. One calm narrator, an ambient score, sparse on-screen quotation, and
 abstract generative imagery. Watched mostly on a phone, sound on.
 
 ## Method: first principles
@@ -25,14 +25,16 @@ looking is.
 
 ## The spine (nine movements)
 
-1. **Nothing granted.** Darkness. Experience begins to appear. The question is posed.
+1. **Nothing granted.** Darkness. Name, face and history are set aside. Experience
+   begins to appear. The question is posed.
 2. **The search.** Look for the one who is looking. Hume's report: he never catches
    himself without a perception. The viewer tries it, in silence.
 3. **The bundle and the theatre.** What is found is a rapid succession. Hume's
    theatre, and then his removal of the theatre: there is no stage, only the scenes.
 4. **The chariot.** King Milinda and the monk Nāgasena. "Chariot" is a name for
    parts standing together. So is a person's name. The chariot still carries you.
-5. **The five heaps.** The Buddha's five aggregates, each examined: not mine, not
+5. **The five heaps.** The Buddha's five aggregates, each examined: does it last,
+   can it satisfy, does it obey you? A six-second trial with a sound. Not mine, not
    what I am, not my self. The five images of the Foam discourse.
 6. **Then why does it feel like one?** Resemblance, causation, memory. The flame
    that burns all night: neither the same nor another. A pattern that keeps
@@ -40,9 +42,10 @@ looking is.
 7. **The honest part.** Hume's own second thoughts ("such a labyrinth"). The
    Buddha's silence when asked point-blank whether there is a self. Not a
    doctrine to hold. Something to look at.
-8. **What changes.** Nothing is lost. What falls away is a burden. The edges of
-   the self turn out to be conventions; what you are made of was never only yours.
-9. **Look again.** A final guided look, and silence.
+8. **What changes.** Nothing is lost. What falls away is a burden. Hume claims no
+   such release: what rescued him was dinner, backgammon and his friends.
+9. **Look again.** A final guided look and a long silence. Then the name, the face
+   and the history are taken back.
 
 ## Rules for the words
 
@@ -56,7 +59,7 @@ looking is.
 - Quotations are exact and attributed. Paraphrase is marked as paraphrase.
 - No em-dashes anywhere in narration or on screen.
 - Leave silences. The film must include real time for the viewer to look.
-- Roughly 800 to 950 spoken words in total.
+- About 1,300 spoken words in total.
 
 ## Visual language (house style, fixed for the whole film)
 

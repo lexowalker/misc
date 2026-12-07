@@ -1036,7 +1036,7 @@ Notes on the table:
 
 ## Checks on the draft script
 
-The draft is `script/draft-director.md`, sections 4 and 6. Each of the six assertions in
+The draft was `script/draft-director.md` (an early script, since replaced by `script/narration.py`), sections 4 and 6. Each of the six assertions in
 the brief is confirmed or corrected below. Section numbers point back into this dossier.
 
 ### a. "Some two thousand years earlier, a Greek king named Milinda questioned a Buddhist monk. He began by asking his name."

@@ -1065,7 +1065,7 @@ Supporting choices, all cheap:
 
 ---
 
-## 11. Notes against the director's draft (`script/draft-director.md`, as read today)
+## 11. Notes against the director's draft (`script/draft-director.md`, an early script since replaced by `script/narration.py`)
 
 The draft is already more careful than most. It may have moved on since I read it. These
 are the places a reviewer would mark.

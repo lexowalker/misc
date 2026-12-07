@@ -3,7 +3,7 @@
 A short contemplative film on personal identity: what David Hume found when he looked
 for himself, what the monk Nāgasena told King Milinda about a chariot, the Buddha's five
 heaps, and a lamp that burns all night. It is meant as an aid to looking, not as a
-lecture. About thirteen minutes, 1920×1080, 30 fps.
+lecture. Twelve and a half minutes, 1920×1080, 30 fps.
 
 Everything on screen is drawn by code. Every shape in the film (a seated figure, a
 chariot, a theatre, a flame) is made of the same motes of light, and a single bright mote
@@ -22,6 +22,7 @@ the score is synthesised in numpy.
 | `scenes/` | One module per movement. Each is a pure function of time, so any frame renders on its own. |
 | `tools/vo.py` | Narration takes: cut into clips, level, find when each word is spoken. |
 | `tools/timeline.py` | Places the clips, turns cue phrases into times: `script/timeline.json`, `captions.srt`. |
+| `tools/cues.py`, `tools/checkcues.py` | What is spoken and which cues fire in a scene; whether every cue a scene asks for exists. |
 | `audio/score.py`, `audio/mix.py` | The score (keyed to the same cues) and the final mix. |
 | `audio/takes/`, `audio/vo/` | The recorded narration: chosen takes and the clips cut from them. |
 | `assets/fonts/` | Cormorant Garamond, EB Garamond (SIL Open Font License), Inter. |
@@ -36,6 +37,7 @@ pip install -r requirements.txt        # plus ffmpeg on the PATH
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 python3 script/narration.py            # script.json, SCRIPT.md
+python3 -m tools.vo units              # audio/vo/*.wav: clips cut from the takes named in audio/takes/chosen.json
 python3 -m tools.timeline build        # timeline.json, build/vo.wav, captions.srt
 python3 -m tools.checkcues             # every cue a scene asks for is defined
 python3 -m audio.score                 # build/music.wav
@@ -49,18 +51,22 @@ Looking at one moment or one scene:
 python3 -m engine.film info
 python3 -m engine.film still 123.4 build/still.png
 python3 -m engine.film sheet s04_chariot build/sheet.png --n 12
+python3 -m tools.cues s04_chariot       # each clip and cue of the scene, with its time
 ```
 
 ## Recording the narration again
 
 `script/script.json` lists one "unit" per movement with the exact text to send to the
 speech engine (`tts`; Pali names are given in IPA). Record each unit as one take, save it
-to `audio/takes/<unit>.mp3`, then:
+under `audio/takes/`, name the take you keep in `audio/takes/chosen.json`, then:
 
 ```
 python3 -m tools.vo check audio/takes/u4.mp3 u4     # pace, pitch, alignment, odd words
 python3 -m tools.vo unit  audio/takes/u4.mp3 u4     # cut into clips with word times
+python3 -m tools.vo units                           # or cut every chosen take at once
 ```
+
+Then rebuild the timeline, the score and the mix, as under "Build".
 
 The voice used is "Frederick Surrey" (ElevenLabs, model `eleven_v4`), unprocessed apart
 from levelling. Pauses between sentences are set in `script/narration.py`, not by the

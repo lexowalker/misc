@@ -2,6 +2,7 @@
 # Render the whole film: frames in parallel chunks, then join and add the sound.
 #   ./render.sh            full size, 4 workers
 #   JOBS=8 SCALE=0.5 ./render.sh
+#   REDO="s04_chariot" ./render.sh      after changing a scene: render again only the chunks it touches
 set -euo pipefail
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
@@ -19,6 +20,18 @@ while [ "$a" -lt "$FRAMES" ]; do
   echo "$a $b $f"
   a=$b; i=$(( i + 1 ))
 done > build/parts/jobs.txt
+# REDO="s04_chariot s07_honest" ./render.sh renders again only the chunks those scenes touch
+if [ -n "${REDO:-}" ]; then
+  python3 - $REDO <<'PY'
+import json, os, sys
+tl = json.load(open('script/timeline.json')); fps = tl['fps']
+spans = [(s['start'] - 2.5, s['end'] + 2.5) for s in tl['scenes'] if s['id'] in sys.argv[1:]]
+for line in open('build/parts/jobs.txt'):
+    a, b, f = line.split()
+    if any(float(a) / fps < z and float(b) / fps > x for x, z in spans) and os.path.exists(f):
+        os.remove(f); print('redo', f)
+PY
+fi
 # skip chunks that already exist (delete build/parts to start again)
 grep -v '^$' build/parts/jobs.txt | while read -r a b f; do [ -s "$f" ] || echo "$a $b $f"; done \
   | xargs -P "$JOBS" -L 1 bash -c 'python3 -m engine.film render "$0" "$1" "$2.tmp.mp4" --scale '"$SCALE"' --crf '"$CRF"' >/dev/null && mv "$2.tmp.mp4" "$2"'
