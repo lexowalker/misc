@@ -373,7 +373,7 @@ def _times(ctx, T):
     # the card: in on the spoken line, held through the quiet and through "Less like a stone"
     # (its gloss), and gone before "More like that flame"; the source needs ~5.8 s to read
     c['card0'] = max(c['neither'], c['w_end'] - 0.2)
-    c['card1'] = max(min(c['neither_end'] + 1.45, c['flame'] - 0.1), c['card0'] + 3.0)
+    c['card1'] = max(min(c['neither_end'] + 1.5, c['flame'] - 0.05), c['card0'] + 3.0)
     # the stone, and the flame that is a person
     c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
     c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.4, c['notthing'] - 0.3))

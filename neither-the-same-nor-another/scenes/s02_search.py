@@ -176,7 +176,7 @@ def _cues(ctx, T):
     c['stop'] = c['care'] + 2.01   # "STOP"
     c['feel'] = c['care'] + 2.98   # "and FEEL your feet"
     c['floor'] = c['care'] + 4.08  # "on the FLOOR"
-    c['effort'] = c['found'] + 3.90      # "A slight EFFORT around the eyes"
+    c['effort'] = c['found'] + 4.26      # "A slight EFFORT around the eyes"
     n = c['noticing']
     c['go'] = n + 2.80             # "Does it stay, OR come and go"
     c['come1'] = n + 3.53          # "WITH what it notices"
@@ -424,15 +424,20 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
     with np.errstate(invalid='ignore'):
         L = np.nan_to_num(shapes.lit(N, cam.pos, Pb), nan=0.5)
     en = 0.15 * tw * L * e
+    if t < 2.5:
+        # the title scene leaves the figure faint; it comes back up slowly, not in the first moment
+        en = en * mix(0.62, 1.0, float(smooth(t / 2.5)))
     if inside > 0.0:
         # seen from close to, the same motes stand further apart: each is a little brighter for it,
         # so that the head comes apart into separate lights and does not simply go dim
         z = np.maximum((Pb - cam.pos) @ cam.fwd, 0.3)
         en = en * (1.0 + (np.clip((D_STUDY / z) ** 1.2, 1.0, 7.0) - 1.0) * math.sqrt(inside))
+    # near the mote the body is lit by it (computed before any opening, so that it carries on
+    # without a break into the first moments of the sky and fades only as each mote opens out)
+    d2 = ((Pb - mote) ** 2).sum(1)
+    hot = np.exp(-d2 / (2 * 0.13 ** 2)) * glow
     if op <= 0.0:
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.005
-        d2 = ((Pb - mote) ** 2).sum(1)
-        hot = np.exp(-d2 / (2 * 0.13 ** 2)) * glow
         if float(hot.max()) > 0.02:
             col = Pal.ember[None, :] + (Pal.bone - Pal.ember)[None, :] * (0.4 * hot)[:, None]
             fr.points(cam, Q, col, energy=en * (1.0 + 2.0 * hot), px=0.55, max_px=14.0)
@@ -440,6 +445,8 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
             fr.points(cam, Q, Pal.ember, energy=en, px=0.55, max_px=14.0)
         return op
     k = smoother((op - 0.35 * C['delay']) / 0.65)
+    hk = hot * (1.0 - k)
+    Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * (0.005 * (1.0 - k))[:, None]
     ang = C['sky_w'] * (t - c['open0'])
     ca, sa = np.cos(ang), np.sin(ang)
     S = C['sky']
@@ -448,9 +455,11 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
     Q = np.stack([Q[:, 0] + (Sx - Q[:, 0]) * k, Q[:, 1] + (HC[1] + S[:, 1] - Q[:, 1]) * k,
                   Q[:, 2] + (Sz - Q[:, 2]) * k], 1)
     twk = 0.75 + 0.25 * np.sin(t * C['tw_sp'] + C['tw_ph'])
-    en = en * (1.0 - k) + C['star'] * twk * k ** 0.7
-    col = Pal.ember[None, :] + (Pal.gold - Pal.ember)[None, :] * (0.5 * k)[:, None]
-    fr.points(cam, Q, col, energy=en, px=0.55, max_px=9.0)
+    en = en * (1.0 + 2.0 * hk) * (1.0 - k) + C['star'] * twk * k ** 0.7
+    col = (Pal.ember[None, :] + (Pal.gold - Pal.ember)[None, :] * (0.5 * k)[:, None]
+           + (Pal.bone - Pal.ember)[None, :] * (0.4 * hk)[:, None])
+    # each mote's blur cap narrows only as it opens out, so nothing changes size on the first frame
+    fr.points(cam, Q, col, energy=en, px=0.55, max_px=14.0 - 5.0 * k)
     return op
 
 
@@ -544,7 +553,8 @@ def render(fr, t, T, ctx):
     cam, inside = _camera(t, c, mote)
 
     # ---- how bright the mote is
-    sg = float(ramp(t, -0.5, 1.5))                  # it is where the title scene left it
+    sg = 1.0                                        # it is where the title scene left it, at the same strength:
+                                                    # the cross-dissolve hands it over without a dip
     if t < c['idea']:                               # dimmer while it passes behind the figure
         sg *= 0.4 + 0.6 * float(smooth((mote[2] + 0.30) / 0.5))
     sg *= 1.0 + 0.5 * float(pulse(t, c['stumble'], c['stumble'] + 0.7, 0.08, 0.5))     # it stumbles on something

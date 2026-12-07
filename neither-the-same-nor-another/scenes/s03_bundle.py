@@ -11,10 +11,11 @@ through a waist, light racing along each one. Many things held together, not
 one thing. The sheaf loosens and a proscenium gathers around the flux: arch,
 swagged curtains, a floor with footlights. Blooms enter from the wing, pass,
 re-pass, glide away. Then the theatre lets go into dust and the blooms go on
-appearing in the open dark. The mote comes back to look: it goes along the
-line where the boards were and meets nothing; rows of empty seats gather and
-it passes over them; then the seats let go, it rises among the blooms, and
-where it comes to rest a bloom opens round it. Only the appearances are left.
+appearing in the open dark. The mote comes back to look: a faint trace of the
+floor comes up where the boards were, and it comes apart wherever the mote goes
+along it; rows of empty seats gather and the mote passes over them; then the
+seats let go, it rises among the blooms, and where it comes to rest a bloom
+opens round it. Only the appearances are left.
 
 Cues (scene-local times on the recorded timeline in brackets; they are also the defaults):
   bu.conclusion [2.00]  "If you find more, Hume allowed, you may be right."   (the mote returns and stays)
@@ -30,11 +31,11 @@ Cues (scene-local times on the recorded timeline in brackets; they are also the 
   bu.mislead [35.92]    "The comparison of the theatre must not mislead us."  (quotation)
   bu.only [38.96]       "They are the successive perceptions only"   (a second run of appearances begins
                         on the words, and from here they come at full strength)
-  bu.nostage [44.84]    "He could find no stage,"              (the quotation has left; the mote looks along
-                        where the boards were)
+  bu.nostage [44.84]    "He could find no stage,"              (the quotation has left; a trace of the floor
+                        comes up, and comes apart as the mote goes along it)
   bu.noseats [46.65]    "no one in the seats."                 (empty seats; the mote passes over them)
   bu.onlyplay [49.02]   "Only the play."                       (a third run of appearances begins on the words;
-                        the seats let go as "play" is said; the mote rises and ends as one of them)
+                        the seats let go once "play" has been said; the mote rises and ends as one of them)
 
 Moments inside a clip that have no cue of their own are placed from the nearest
 cue by the measured time of the word (see _times).
@@ -650,11 +651,14 @@ def render(fr, t, T, ctx):
         look = _mote_looks(c)
         mx = max(look(tt)[0] for tt in np.linspace(c['k0'], min(t, c['k2']), 16))   # the furthest it has come
         X = p['P'][:, 0]
+        jit = rand(len(X), 61)
         lead = smooth((X - LOOK_A[0] + 0.4) / 0.4)           # the boards from where it sets out
-        rest = smooth(((t - c['ns1'] + 0.8) / 0.8 - 0.35 * rand(len(X), 61)) / 0.65)   # those it never reaches
-        gone = np.maximum(lead * smooth((mx - X) / 0.35), rest)
-        Q = p['P'] + flow(p['P'] * 2.0, t, speed=0.4, octaves=2, seed=6.0) * (0.15 * gone)[:, None]
-        e = 0.16 * p['w'] * float(ramp(t, c['ns0'], c['ns0'] + 0.5)) * (1.0 - gone)
+        behind = smooth((t - c['k0'] - 0.6 - 0.45 * (LOOK_A[0] - X) - 0.25 * jit) / 0.6)   # those behind it
+        rest = smooth(((t - c['ns1'] + 0.8) / 0.8 - 0.35 * jit) / 0.65)                 # those it never reaches
+        passed = smooth((mx - X - 0.2 * jit) / 0.45)           # those it has gone over
+        gone = np.maximum(np.maximum(lead * passed, (1.0 - lead) * behind), rest)
+        Q = p['P'] + (flow(p['P'] * 2.0, t, speed=0.4, octaves=2, seed=6.0) * 0.2 + np.array([0.0, 0.06, 0.0])) * gone[:, None]
+        e = 0.16 * p['w'] * float(ramp(t, c['ns0'], c['ns0'] + 0.5)) * (1.0 - gone ** 1.5)
         fr.points(cam, Q, p['col'], energy=e, px=0.55)
 
     # ---- the single mote

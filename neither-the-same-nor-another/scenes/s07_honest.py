@@ -111,7 +111,7 @@ FIG_SCALE = 1.2
 FIG_TURN = 0.30                 # turned this much toward the viewer (radians) from pure profile
 FIG_TGT = np.array([0.0, 0.62, 0.0])
 FIG_DIST, FIG_PITCH = 6.3, 0.06
-END_TGT = np.array([1.02, 0.70, 0.0])       # the last framing: the one who stayed, the five lights, the mote
+END_TGT = np.array([0.85, 0.70, 0.0])       # the last framing: the one who stayed, the five lights, the mote
 END_DIST = 5.1
 BREATH_DEPTH = 0.02             # how far the chest of the one who is asked moves, in figure units
 HERE = 0.42                     # how much brighter he is for a breath when the voice says he is silent
@@ -121,6 +121,8 @@ TURN_T = 1.5                    # seconds for him to turn from the one he asked
 GO_EASE = 1.0                   # seconds to get under way
 GO_FAR = 2.3                    # how far he has to go to be out of the frame, world units
 GO_LAG = 0.1                    # the loosest of his motes trail this many seconds behind him
+GO_RISE = 0.06                  # he rises this much as he turns (world units): he gets up
+GO_AWAY = 0.35                  # and goes this far back from the viewer as he walks off
 
 # ---- what is explained: one white light, the many things, the empty ring, the five
 ORB_AT = np.array([-0.5, 1.06, 0.2])        # where the questions hung
@@ -387,7 +389,7 @@ def _times(ctx, T):
     total = _C['path'][1][-1]
     c['v'] = min(V_MOTE, 0.97 * total / (c['m1'] - c['m0'] - 1.75))
     # the two who sit: the one who asks gathers on "A wandering ascetic", the other is there on "the Buddha"
-    c['f_in'] = c['l_rel']
+    c['f_in'] = c['l_rel'] + 0.8                        # a beat after the walls let go, so he is not seen inside them
     c['f_formed'] = max(c['f_in'] + 2.6, min(c['f_in'] + 3.2, c['q1'] - 0.6))
     c['b_in'] = max(c['f_in'] + 0.5, min(c['wanderer'] + AT_BUDDHA, c['q1'] - 1.5))
     c['b_formed'] = max(c['b_in'] + 1.3, c['q1'] - 0.2)
@@ -516,7 +518,7 @@ def _labyrinth(fr, cam, t, c):
             e[i0:i1] = (0.4 + 0.6 * k) * float(ramp(t, g_in, g_in + 0.6))
     # the mote and where it is now
     m0, m1, v = c['m0'], c['m1'], c['v']
-    sg = float(ramp(t, m0 - 1.2, m0 + 0.3) * (1.0 - ramp(t, c['l_rel'] + 0.8, c['l_rel'] + 3.0)))
+    sg = float(ramp(t, m0 - 1.2, m0 + 0.3) * (1.0 - ramp(t, c['l_rel'] + 0.4, c['l_rel'] + 1.6)))
     pm = _on_path(_walked(t, m0, m1, v))
     # its light falls on the walls beside it
     d2 = (P[:, 0] - pm[0]) ** 2 + (P[:, 2] - pm[2]) ** 2
@@ -552,7 +554,7 @@ def _asker(fr, cam, t, c):
     P = P + N * (chest * ASK_DEPTH * b)[:, None]
     turn = float(smoother((t - c['w_rel']) / TURN_T))
     ang = (math.pi / 2 - FIG_TURN) * (1.0 - 2.0 * turn)
-    home = np.array([-FIG_X, 0.0, 0.0])
+    home = np.array([-FIG_X, GO_RISE * turn, 0.0])     # as he turns he rises a little: he is getting up
     Pr = core.rot_y(P, ang) * FIG_SCALE + home
     Nr = core.rot_y(N, ang)
     if t < c['f_formed']:
@@ -561,14 +563,16 @@ def _asker(fr, cam, t, c):
         e = (0.4 + 0.6 * k) * float(ramp(t, c['f_in'], c['f_in'] + 0.6))
     else:
         Q, e = Pr.copy(), 1.0
-    gone = 0.0
+    gone, away = 0.0, 0.0
     if t > c['w_go']:
         def far(tau):
             tau = np.maximum(tau, 0.0)
             return c['w_v'] * np.where(tau < GO_EASE, tau * tau / (2.0 * GO_EASE), tau - GO_EASE / 2.0)
         gone = float(far(t - c['w_go']))
+        away = GO_AWAY * min(1.0, gone / GO_FAR)
         Q[:, 0] -= far(t - c['w_go'] - _C['ask_lag'])      # the loosest motes trail a little behind him
-    L = shapes.lit(Nr, cam.pos, Pr - np.array([gone, 0.0, 0.0]), key=(0.3, 0.8, 0.7))
+        Q[:, 2] -= away                                     # and he walks off, away from the viewer
+    L = shapes.lit(Nr, cam.pos, Pr - np.array([gone, 0.0, away]), key=(0.3, 0.8, 0.7))
     fr.points(cam, Q, Pal.ember, energy=0.15 * (common.FIG_N / N_ASKS) * tw * L * e, px=0.55)
 
 

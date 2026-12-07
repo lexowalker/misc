@@ -12,7 +12,7 @@ chariot there. Then the parts come home, one word is set under the whole, and
 the monk sits beside it with his own name under him in the same small letters.
 The verse stands beneath the two of them. The chariot is not an illusion: it
 rolls, the king rides in it, the monk stays where he sat, and the word goes
-along underneath.
+along underneath; on "The name still works" his own name is under him again.
 
 Cues (scene-local defaults in brackets; every other time is derived from these in _times()):
   ch.back [2.5]        "Go back nearly nineteen centuries before Hume."   (the road streams, and slows)
@@ -102,7 +102,7 @@ APART = dict(
     goad=dict(d=(0.60, 0.30), at=(0.66, 1.62, -0.22), lab=(48, -30)),
 )
 HOT = dict(wheels=0.8, spokes=0.8, body=0.9)    # the dense parts need less to stand out when named
-LABEL_AFTER = dict(axle=1.2)    # seconds after its cue a part's label comes (others: 0.3, or 1.0 if unspoken)
+LABEL_AFTER = dict(axle=1.3)    # seconds after its cue a part's label comes (others: 0.3, or 1.0 if unspoken)
 LIFT = 2.0                      # seconds a part takes to be lifted away
 HOME = 1.7                      # and to come home
 RETURN = dict(pole=0.46, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
@@ -120,8 +120,8 @@ PAIR_TGT = _scr(0.0, 0.40)    # the monk and the chariot, side by side
 PAIR_DIST = 8.1
 VERSE_TGT = _scr(0.02, -0.26)  # the same two, in the upper half, above the verse
 VERSE_DIST = 10.9
-LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from as far off, as the chariot pulls away
-LEAVE_DIST = 11.8
+LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from a little further off, as the chariot pulls away
+LEAVE_DIST = 11.8               # (wide enough to hold the monk and the yoke inside the frame until the catch)
 TRACK = 0.50                    # the camera goes with it only this much at first, so the monk stays in view
 END_TGT = _scr(0.95, 0.50)      # then it catches the chariot up: the chariot rolling on
 CATCH = 5.6                     # seconds the catching up takes
