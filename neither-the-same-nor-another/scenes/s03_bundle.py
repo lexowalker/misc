@@ -279,6 +279,16 @@ def _arrival_plan(name, P, seed):
     return dict(D=D, order=0.6 * g + 0.4 * rand(len(P), seed + 950))
 
 
+def _seat_plan(P, seed):
+    """How the seats draw themselves: each mote sets out a little below its place, toward
+    where the boards were, and the rows come in from the front back."""
+    rng = np.random.default_rng(seed + 900)
+    D = np.stack([np.zeros(len(P)), YF - P[:, 1], np.zeros(len(P))], 1) * 0.30 \
+        + rng.standard_normal(P.shape) * 0.04
+    g = np.clip((P[:, 2] - 0.15) / 1.1, 0.0, 1.0)
+    return dict(D=D, order=0.6 * g + 0.4 * rand(len(P), seed + 950))
+
+
 def _arrive(p, t, t_in, t_formed):
     """Positions and formedness (0 far, 1 in place) of a part of the theatre while it gathers.
     The order of arrival takes 55% of the time, the flight of each mote the rest, so every
@@ -337,6 +347,7 @@ def _init():
     for name, seed in (('arch', 31), ('floor', 33), ('drape', 32)):
         _C['th'][name].update(_arrival_plan(name, _C['th'][name]['P'], seed))
     _C['seats'] = _build_seats()
+    _C['seats'].update(_seat_plan(_C['seats']['P'], 41))
     return _C
 
 
@@ -683,7 +694,8 @@ def render(fr, t, T, ctx):
             else:                             # taken away: it lets go into dust, as before
                 Q, k, e = motion.gather(p['P'], t, c['th0'] + dt, c['th1'] + 0.5 * dt, c['th2'],
                                         floor_gone if name == 'floor' else c['th3'], seed=seed, spread=1.7,
-                                        lift=(0.15, 0.4, 0.0))
+                                        lift=(0.15, 0.4, 0.0), turbulence=0.65)
+                e = e * (1.0 - 0.5 * float(ramp(t, c['th2'] + 0.2, c['th2'] + 1.0)))   # (no haze over the frame)
             if name == 'drape':
                 Q[:, 0] += 0.012 * np.sin(0.7 * t + 3.0 * p['P'][:, 1]) * k
             Q = Q + flow(Q * 3.0, t, speed=0.4, octaves=2, seed=1.0) * 0.006
@@ -723,11 +735,12 @@ def render(fr, t, T, ctx):
     # ---- no one in the seats
     if c['s0'] < t < c['s3'] + 0.5:
         p = C['seats']
-        # a quick letting go, so a gentle one: they lift a little and loosen where they stand
-        Q, k, e = motion.gather(p['P'], t, c['s0'], c['s1'], c['s2'], c['s3'], seed=41, spread=1.2,
-                                lift=(0.03, 0.22, 0.0), flatten=(1.0, 0.5, 0.6), turbulence=0.45)
-        if t < c['s2']:                       # their dust is there at once, on the words
-            e = (0.32 + 0.68 * k) * float(ramp(t, c['s0'], c['s0'] + 0.4))
+        if t < c['s2']:                       # they draw themselves on the dark, front row first, as the theatre did
+            Q, k = _arrive(p, t, c['s0'] - 0.3, c['s1'])
+            e = 0.008 + 0.992 * smooth((k - 0.72) / 0.24)
+        else:                                 # a quick letting go, so a gentle one: they lift a little and loosen
+            Q, k, e = motion.gather(p['P'], t, c['s0'], c['s1'], c['s2'], c['s3'], seed=41, spread=1.2,
+                                    lift=(0.03, 0.22, 0.0), flatten=(1.0, 0.5, 0.6), turbulence=0.45)
         fr.points(cam, Q, p['col'], energy=0.5 * p['w'] * e, px=0.55)
 
     # ---- no stage: a faint trace of the old floor, which comes apart where the mote passes
