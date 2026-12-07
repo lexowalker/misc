@@ -122,6 +122,7 @@ LEAVE_TGT = _scr(0.50, 0.40)    # the same two, from as far off, as the chariot 
 LEAVE_DIST = 10.9
 TRACK = 0.50                    # the camera goes with it only this much at first, so the monk stays in view
 END_TGT = _scr(0.95, 0.50)      # then it catches the chariot up: the chariot rolling on
+CATCH = 5.6                     # seconds the catching up takes
 END_DIST = 8.8
 TALK_C = _scr(0.60, GROUND)     # the two sit either side of this point on the ground
 TALK_DIST = (6.1, 5.6)          # a slow move in while they talk
@@ -243,7 +244,7 @@ def _times(ctx):
     c['ride'] = c['carries']                    # the king gathers in the chariot
     c['ride_formed'] = c['carries'] + 2.6
     c['works'] = c['deeds'] + 4.3               # "The name still works."
-    c['catch'] = c['deeds'] + 2.6               # the camera begins to catch the chariot up
+    c['catch'] = c['deeds'] + 1.6               # the camera begins to catch the chariot up
     return c
 
 
@@ -286,7 +287,7 @@ def _camera(t, T, c):
     k_pair = float(ramp(t, c['mb_in'] - 0.6, c['mb_in'] + 3.2))
     k_wide = float(smoother((t - c['cam_verse']) / 4.4))
     k_leave = float(smoother((t - c['verse_end'] - 0.1) / 4.0))
-    k_end = float(ramp(t, c['catch'], c['catch'] + 6.5))
+    k_end = float(ramp(t, c['catch'], c['catch'] + CATCH))
     k_talk = 1.0 - float(smoother((t - c['howcome']) / 4.6))
     tgt, dist = CH_TGT, CH_DIST
     tgt, dist = mix(tgt, EX_TGT, k_ex), mix(dist, EX_DIST, k_ex)
@@ -430,12 +431,12 @@ def _seek_back(t, c):
 
 
 def _seek_person(c, monk_at, face, toward):
-    """The mote looks the monk over: down past the head to the heart, once around him, away."""
+    """The mote looks the monk over: from under his name down past the head to the heart, once around him."""
     h = FIG_SCALE
     t0 = c['look']
     crown = monk_at + UP * (1.1 * h)
     heart = monk_at + UP * (0.62 * h)
-    path = motion.Path([(t0, crown + UP * 0.55 + toward * 0.2),
+    path = motion.Path([(t0, crown + UP * 0.20 + toward * 0.2),       # from just under the name
                         (t0 + 1.0, crown + UP * 0.02 + toward * 0.22),
                         (t0 + 1.9, heart + toward * 0.3 + face * 0.1)], glide=1.0, wobble=0.012)
     ts = t0 + 1.9
@@ -562,7 +563,7 @@ def render(fr, t, T, ctx):
     if t > c['c_in']:
         all_hot = 0.55 * float(pulse(t, c['together'] + 0.05, c['together'] + 2.5, 0.6, 1.2))
         named_hot = 0.35 * float(pulse(t, c['whole'], c['whole'] + 2.6, 0.5, 1.6))
-        said = 0.30 * float(pulse(t, c['verse'] + 1.2, c['verse2'] + 0.4, 0.8, 1.2))      # "the word 'chariot' is used"
+        said = 0.30 * float(pulse(t, c['v_times'][1], c['verse2'] + 0.4, 0.8, 1.2))       # "the word 'chariot' is used"
         real = 0.30 * float(ramp(t, c['verse_end'], c['verse_end'] + 2.0))                 # "is not an illusion"
         lean = _lean(t, c)
         hots = {}
@@ -606,7 +607,9 @@ def render(fr, t, T, ctx):
             # its label, pinned to it while it stands apart
             if name in LABELS:
                 tp = c['part'][name]
-                ui.label3d(fr, cam, t, LABELS[name], p['at'] + p['d'] * o, tp + 0.3, c['home'][name] + 0.9,
+                # (the two the voice does not name wait until they have moved clear of the rest)
+                ui.label3d(fr, cam, t, LABELS[name], p['at'] + p['d'] * o,
+                           tp + (0.3 if name in SPOKEN else 1.0), c['home'][name] + 0.9,
                            offset=APART[name]['lab'], size=PART_SIZE, fade=0.8)
 
         # ---- the single mote goes looking
@@ -626,13 +629,13 @@ def render(fr, t, T, ctx):
     if t > c['mb_in']:
         at = MONK_AT - np.array([0.0, 0.0, rolled])                 # he stays where he sat
         face = R0 * math.cos(0.55) + F0 * math.sin(0.55)
-        being = 0.30 * float(pulse(t, c['verse2'] + 1.6, c['verse_end'], 0.9, 1.5))    # "we say 'a being'"
+        being = 0.30 * float(pulse(t, c['v_times'][3], c['verse_end'], 0.9, 1.5))      # "we say 'a being'"
         kept = 0.40 * float(pulse(t, c['deeds'], c['deeds'] + 3.6, 0.6, 1.5))           # "the vows are still kept"
         _person(fr, cam, t, at, face, FIG_SCALE, Pal.gold * 1.1, c['mb_in'], c['mb_formed'], seed=5,
                 glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / 0.30)), phase=2.0)
         _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['mb_label'], c['w_off'], fade=1.0)
     if t > c['ride']:
-        alive = 0.40 * float(pulse(t, c['deeds'] + 1.5, c['deeds'] + 4.6, 0.6, 1.5))    # "a killing is still a murder"
+        alive = 0.40 * float(pulse(t, c['deeds'] + 1.65, c['deeds'] + 4.6, 0.6, 1.5))   # "a killing is still a murder"
         _person(fr, cam, t, SEAT, np.array([0.0, 0.0, 1.0]), SEAT_SCALE, Pal.ember, c['ride'], c['ride_formed'],
                 seed=6, glow=(1.0 + alive) * tail)
 

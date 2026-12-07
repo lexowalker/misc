@@ -154,7 +154,7 @@ GROUND_R = 1.05                      # the warm pool on the ground (world units)
 OTHERS = (
     (np.array([-0.60, 0.16, 0.0]), np.array([-2.5, 0.62, -1.2]), mix(Pal.ice, Pal.bone, 0.45)),
     (np.array([0.60, 0.20, 0.0]), np.array([2.5, 0.75, -1.2]), Pal.gold),
-    (np.array([0.03, -0.52, 0.15]), np.array([0.25, -1.8, 0.55]), mix(Pal.ember, Pal.gold, 0.45)),
+    (np.array([0.03, -0.52, 0.15]), np.array([0.22, -1.28, 0.42]), mix(Pal.ember, Pal.gold, 0.45)),
 )
 OTHERS_AT = (0.0, 0.40, 0.60)        # when each sets out, as fractions of lo.word .. lo.advance: at the start of
                                      # the sentence, on "or the Buddha's", on "or mine"
@@ -507,7 +507,7 @@ def _others(fr, cam, c, t):
     for i, (stand, frm, col) in enumerate(OTHERS):
         t0 = c['others'][i]
         t1 = c['advance'] + 0.35 * i
-        g = float(ramp(t, t0, t0 + 0.9) * (1.0 - ramp(t, t1, t1 + 3.2)))
+        g = float(ramp(t, t0, t0 + 0.5) * (1.0 - ramp(t, t1, t1 + 3.2)))
         if g <= 0:
             continue
 
@@ -551,8 +551,8 @@ def _seeker(fr, cam, C, c, t, quiet):
     d = float(ramp(t, d0, d1))
     g_in = float(ramp(t, -0.6, 2.2))
     if d < 1.0:
-        motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=(25.0 + 10.0 * look) * alive * (1.0 - d) ** 2.4,
-                           px=2.2 - 1.3 * d, gain=g_in)
+        motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=(25.0 + 20.0 * look) * alive * (1.0 - d) ** 2.4,
+                           px=2.2 + 0.45 * look - 1.3 * d, gain=g_in)
     if d > 0:                                      # what is left of it is drawn exactly as the field is drawn
         tw = 0.65 + 0.35 * math.sin(0.23 * 6.2832 * t + 1.3)
         fr.points(cam, seek(t)[None, :], mix(Pal.gold, Pal.bone, 0.5 * (1.0 - d)), energy=E_F * 1.9 * tw * d * quiet,

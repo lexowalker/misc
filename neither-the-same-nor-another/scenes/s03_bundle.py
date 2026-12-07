@@ -1,29 +1,41 @@
 """3. The bundle and the theatre.
 
-The seated figure loosens. Its motes are combed out sideways into a wide
-current in which small tinted blooms, perceptions, flare and fade. The
-current draws together into a sheaf: straight strands of differently tinted
-motes passing close together through a waist, light racing along each one.
-Many things held together, not one thing. The sheaf loosens and a proscenium
-gathers around the flux: arch, swagged curtains, a floor with footlights.
-Blooms enter from the wing, pass, re-pass, glide away. Then the theatre lets
-go into dust and the blooms go on appearing in the open dark. A few rows of
-empty seats gather for a moment and disperse. Only the appearances are left.
+The seated figure sits as the search left it. At "If you find more" the single
+mote comes back beside it, alone, and stays: for the first sentence that is
+all there is to look at. At "But the rest of mankind" the figure loosens. Its
+motes are combed out sideways into a wide current in which small tinted
+blooms, perceptions, flare and fade, and the mote is carried off in it like
+the rest. With "nothing but a bundle" the current draws together into a
+sheaf: straight strands of differently tinted motes passing close together
+through a waist, light racing along each one. Many things held together, not
+one thing. The sheaf loosens and a proscenium gathers around the flux: arch,
+swagged curtains, a floor with footlights. Blooms enter from the wing, pass,
+re-pass, glide away. Then the theatre lets go into dust and the blooms go on
+appearing in the open dark. The mote comes back to look: it goes along the
+line where the boards were and meets nothing; rows of empty seats gather and
+it passes over them; then the seats let go and it rises among the blooms and
+is one of them. Only the appearances are left.
 
-Cues (scene-local defaults in brackets):
-  bu.conclusion [1.5]   "From this, Hume drew a conclusion"   (the figure loosens)
-  bu.bundle [8]         "nothing but a bundle or collection"   (sheaf; quotation on screen)
-  bu.rapidity [14]      "with an inconceivable rapidity"       (the light on the strands quickens)
-  bu.flux [17.5]        "in a perpetual flux and movement"     (the sheaf sways and turns)
-  bu.image [21.5]       "He reached for an image."             (sheaf loosens, quotation leaves)
-  bu.theatre [23.5]     "The mind is a kind of theatre"        (proscenium gathers)
-  bu.appear [27]        "make their appearance, pass, re-pass, glide away"
-  bu.away [33]          "And then he took the theatre away."   (arch, curtains, floor let go)
-  bu.mislead [36.5]     "The comparison of the theatre must not mislead us."  (quotation)
-  bu.only [41]          "They are the successive perceptions only"
-  bu.nostage [46.5]     "No stage."
-  bu.noseats [48]       "No one in the seats."                 (empty seats, for a moment)
-  bu.onlyplay [50.5]    "Only the play."
+Cues (scene-local times on the recorded timeline in brackets; they are also the defaults):
+  bu.conclusion [2.00]  "If you find more, Hume allowed, you may be right."   (the mote returns and stays)
+  bu.rest [6.34]        "But the rest of mankind, he ventured, are"  (the figure is combed out into a current)
+  bu.bundle [8.90]      "nothing but a bundle or collection"   (sheaf; quotation on screen)
+  bu.rapidity [13.73]   "with an inconceivable rapidity"       (the light on the strands quickens)
+  bu.flux [16.22]       "in a perpetual flux and movement"     (the sheaf sways and turns)
+  bu.image [20.58]      "He reached for an image."             (the quotation has left; the sheaf loosens)
+  bu.theatre [22.82]    "The mind is a kind of theatre"        (proscenium gathers)
+  bu.appear [25.01]     "where several perceptions successively make their appearance; pass, re-pass,
+                        glide away"                            (the players come on, one after another)
+  bu.away [33.04]       "And then he took the theatre away."   (arch, curtains, floor let go)
+  bu.mislead [35.92]    "The comparison of the theatre must not mislead us."  (quotation)
+  bu.only [38.96]       "They are the successive perceptions only"   (the appearances in the open dark
+                        come to their full strength)
+  bu.nostage [44.84]    "He could find no stage,"              (the mote looks along where the boards were)
+  bu.noseats [46.65]    "and no one in the seats."             (empty seats; the mote passes over them)
+  bu.onlyplay [49.02]   "Only the play."                       (the seats let go; more appearances)
+
+Moments inside a clip that have no cue of their own are placed from the nearest
+cue by the measured time of the word (see _times).
 """
 import math
 import numpy as np
@@ -31,9 +43,16 @@ from engine import core, shapes, ui, motion
 from engine.core import Camera, Pal, flow, orbit, rand, ramp, pulse, smooth, smoother, mix, ease_out
 from . import common
 
+# ---- the words on screen (Hume, Treatise 1.4.6.4; see script/SOURCES.md Q2 and Q4)
+# The first is cut short where the source has a comma, so nothing stands before its closing mark.
+# The second is a whole sentence of Hume's, so its full stop is inside the mark.
 BUNDLE = "\u201cnothing but a bundle or collection\nof different perceptions\u201d"
-BUNDLE_BY = 'David Hume \u00b7 Treatise 1.4.6'
+BUNDLE_BY = 'David Hume \u00b7 A Treatise of Human Nature, 1739'       # the same form as in the scene before
 MISLEAD = "\u201cThe comparison of the theatre\nmust not mislead us.\u201d"
+CARD_IN = 0.9           # seconds a line takes to come up
+
+# ---- the single mote
+REST = np.array([0.47, 0.86, 0.40])      # beside the figure, clear of the body: where the search left it
 
 # heat, cold, light, shade, love, pain, pleasure
 TINTS = np.array([Pal.ember, Pal.ice, Pal.bone, Pal.dusk, Pal.rose, Pal.violet, Pal.gold])
@@ -61,8 +80,11 @@ XA = XO + 0.03          # half width of the apron
 TH_COL = Pal.gold
 DRAPE_COL = mix(Pal.gold, Pal.ember, 0.55)
 
-ORDER = ['conclusion', 'bundle', 'rapidity', 'flux', 'image', 'theatre', 'appear', 'away', 'mislead', 'only',
+# cue names (each is asked for as 'bu.' + name), with their scene-local times on the recorded timeline
+ORDER = ['conclusion', 'rest', 'bundle', 'rapidity', 'flux', 'image', 'theatre', 'appear', 'away', 'mislead', 'only',
          'nostage', 'noseats', 'onlyplay']
+RECORDED = dict(conclusion=2.00, rest=6.34, bundle=8.90, rapidity=13.73, flux=16.22, image=20.58, theatre=22.82,
+                appear=25.01, away=33.04, mislead=35.92, only=38.96, nostage=44.84, noseats=46.65, onlyplay=49.02)
 
 _C = {}
 
@@ -278,51 +300,64 @@ def _fint(u):
 
 
 def _times(ctx, T):
-    def q(name, default):
-        return ctx.cue('bu.' + name, default)
-    c = dict(conclusion=q('conclusion', 1.5), bundle=q('bundle', 8.0), rapidity=q('rapidity', 14.0),
-             flux=q('flux', 17.5), image=q('image', 21.5), theatre=q('theatre', 23.5), appear=q('appear', 27.0),
-             away=q('away', 33.0), mislead=q('mislead', 36.5), only=q('only', 41.0), nostage=q('nostage', 46.5),
-             noseats=q('noseats', 48.0), onlyplay=q('onlyplay', 50.5), T=T)
+    c = dict((k, ctx.cue('bu.' + k, RECORDED[k])) for k in ORDER)
+    c['T'] = T
     prev = 0.0                                # whatever the timeline says, the beats stay in order
     for k in ORDER:
         prev = c[k] = max(c[k], prev + 0.2)
-    # the figure loosens: first mote leaves, last mote leaves, seconds each takes to join
-    c['go'] = c['conclusion'] + 0.6
-    c['left'] = max(c['go'] + 2.0, c['bundle'] - 2.2)
-    c['join'] = float(np.clip(c['bundle'] + 0.8 - c['left'], 2.0, 3.6))
-    # the sheaf: drawn together, held, loosened
-    c['sh0'] = c['bundle'] - 0.6
-    c['sh1'] = max(c['sh0'] + 2.5, min(c['bundle'] + 3.4, c['rapidity'] - 1.0))
-    c['sh2'] = c['image'] - 0.2
+    # words without a cue of their own, by their measured distance from the nearest cue
+    c['right'] = c['conclusion'] + 2.32       # "YOU may be right"
+    c['of'] = c['bundle'] + 1.94              # "OF different perceptions"
+    c['must'] = c['mislead'] + 1.35           # "MUST not mislead us"
+    # the single mote comes back at "If you find more" and stays
+    c['m0'] = c['conclusion'] + 0.05
+    # the figure loosens at "But the rest of mankind": first mote leaves, last mote leaves,
+    # seconds each takes to join the current
+    c['go'] = c['rest'] + 0.05
+    c['left'] = max(c['go'] + 1.8, c['bundle'] - 0.5)
+    c['join'] = float(np.clip(c['bundle'] + 1.6 - c['left'], 2.0, 3.6))
+    # the sheaf: drawn together (not before "nothing but a bundle"), held, loosened
+    c['sh0'] = c['bundle']
+    c['sh1'] = max(c['sh0'] + 2.4, min(c['bundle'] + 3.0, c['rapidity'] - 1.0))
+    c['sh2'] = c['image']
     c['sh3'] = max(c['sh2'] + 2.0, min(c['image'] + 3.0, c['appear'] - 0.5))
-    # quotations (lower third): the first leaves before the stage floor arrives,
-    # the second waits until the floor has gone
-    c['q1a'] = c['bundle'] + 0.3
-    c['q1b'] = max(c['q1a'] + 4.5, c['image'] + 0.3)
-    # the theatre
-    c['th0'] = max(c['image'] + 0.3, c['q1b'] - 1.2)
-    c['th1'] = max(c['th0'] + 2.2, min(c['theatre'] + 2.6, c['appear'] - 0.2))
-    c['th2'] = max(c['away'] + 0.2, c['th0'] + 1.0)
+    # the first quotation (lower third), each line on its own words: twelve words, so 6.1 s at
+    # full strength, and gone before "He reached for an image"
+    c['q1'] = [c['bundle'] + 0.05, max(c['bundle'] + 1.0, c['of'])]
+    c['q1b'] = max(c['q1'][1] + CARD_IN + 6.1 + 1.6, c['image'] - 0.15)
+    # the theatre gathers at "The mind is a kind of theatre" and stands when "theatre" has been said
+    c['th0'] = max(c['theatre'], c['q1b'] - 1.2)
+    c['th1'] = max(c['th0'] + 2.0, min(c['theatre'] + 2.4, c['appear'] + 0.3))
+    c['th2'] = max(c['away'] + 0.1, c['th1'] + 1.0)
     c['th3'] = max(c['th2'] + 2.5, min(c['th2'] + 4.5, c['mislead'] + 0.8))
-    c['q2a'] = max(c['mislead'], c['th2'] + 1.2)
-    c['q2b'] = max(c['q2a'] + 4.0, min(c['only'] + 4.2, c['nostage'] - 1.0))
+    # the second quotation waits until the floor has gone: nine words, so 5.2 s at full strength,
+    # and gone before "He could find no stage"
+    q2a = max(c['mislead'] + 0.05, c['th2'] + 1.2)
+    c['q2'] = [q2a, max(q2a + 1.0, c['must'])]
+    c['q2b'] = max(c['q2'][1] + CARD_IN + 5.2 + 1.1, c['nostage'] - 0.2)
     # the players on the stage
-    c['p0'] = c['appear'] - 0.5
+    c['p0'] = c['appear']
     c['pgap'] = float(np.clip((c['away'] - c['appear']) / 4.5, 0.8, 1.7))
     c['pdur'] = float(np.clip((c['away'] - c['appear']) * 1.05, 5.0, 8.5))
-    # the seats
-    c['s0'] = max(c['nostage'] - 1.3, c['q2b'] - 0.8)
-    c['s1'] = max(c['s0'] + 1.6, c['noseats'] + 0.3)
-    c['s2'] = max(c['s1'] + 0.6, 0.5 * (c['noseats'] + c['onlyplay']))
-    c['s3'] = max(c['s2'] + 1.8, c['onlyplay'] + 1.2)
+    # the seats: there for "no one in the seats", let go at "Only the play"
+    c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
+    c['s1'] = c['s0'] + 1.2
+    c['s2'] = max(c['s1'] + 0.6, c['onlyplay'] + 0.15)
+    c['s3'] = c['s2'] + 3.0
+    # the mote comes back to look: along where the boards were, over the seats, up among the blooms
+    c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
+    c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.1)          # it has gone along the line of the boards
+    c['k2'] = c['k1'] + 1.1                               # over the seats
+    c['k3'] = max(c['k2'] + 1.0, c['s2'])                 # along the row
+    c['k4'] = c['k3'] + 2.0                               # among the blooms
     return c
 
 
 def _camera(t, c):
-    """Opens where the search ended. Draws back as the figure becomes a current,
-    a little further for the theatre, and comes in again for the open dark."""
-    wide = float(ramp(t, c['conclusion'], c['bundle'] + 2.0))
+    """Opens where the search ended and holds there through the first sentence. Draws back as
+    the figure becomes a current, a little further for the theatre, and comes in again for the
+    open dark."""
+    wide = float(ramp(t, c['rest'], c['bundle'] + 2.6))
     house = float(ramp(t, c['th0'], c['th1']) * (1.0 - ramp(t, c['th2'], c['th3'] + 2.0)))
     close = float(ramp(t, c['onlyplay'] - 2.0, c['onlyplay'] + 7.0))
     tgt = np.array([0.0, 0.60 + 0.02 * wide, 0.0])
@@ -338,7 +373,7 @@ def _stream(fr, cam, t, c, S):
     gain = 1.0 - float(ramp(t, c['th1'] - 1.5, max(c['appear'] + 1.0, c['th1'] - 0.3)))
     if gain <= 0.0:
         return
-    keep = 1.0 - 0.6 * float(ramp(t, c['sh2'] - 0.5, c['sh2'] + 1.2))
+    keep = 1.0 - 0.6 * float(ramp(t, c['sh2'], c['sh2'] + 1.7))
     P, N, tw = common.figure_cloud()
     n = S['n']
     m = min(n, int(math.ceil((keep + 0.1) * n)))
@@ -346,10 +381,7 @@ def _stream(fr, cam, t, c, S):
     b = motion.breathe(t)
     chest = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
     Pb = P + N * (chest * 0.006 * b)[:, None]
-    if t < 1.3:
-        Qf, _, ef = motion.gather(Pb, t, -1.0, 1.0, seed=7, spread=1.8)
-    else:
-        Qf, ef = Pb, 1.0
+    Qf, ef = Pb, 1.0                          # the figure is there from the first frame, as the search left it
 
     tau = c['go'] + S['lf'][:m] * (c['left'] - c['go'])
     a = t - tau
@@ -361,7 +393,7 @@ def _stream(fr, cam, t, c, S):
     x = (x + W) % (2 * W) - W
 
     # each strand is a straight line through the waist; loose, they run side by side
-    spin = 0.05 * max(0.0, t - c['sh0']) + 0.22 * math.sin(0.45 * (t - c['flux'])) * float(ramp(t, c['flux'] - 1.5, c['flux'] + 2.5))
+    spin = 0.05 * max(0.0, t - c['sh0']) + 0.22 * math.sin(0.6 * max(0.0, t - c['flux'])) * float(ramp(t, c['flux'], c['flux'] + 1.2))
     ang = S['phi'][:m] + g * (np.arctan(BETA * x / RW) + spin)
     A = np.sqrt(RW * RW + (BETA * x) ** 2)
     sig = SIG[0] * (SIG[1] / SIG[0]) ** g
@@ -394,7 +426,7 @@ def _stream(fr, cam, t, c, S):
         house = float(ramp(t, c['th0'], c['th0'] + 2.5))
         if house > 0.0:                      # inside the proscenium the flux keeps to the stage
             e *= 1.0 - house * smooth((np.abs(x) - 1.25) / 0.6)
-    cg = float(ramp(t, c['sh0'] - 1.0, c['sh1'] - 0.5))
+    cg = float(ramp(t, c['sh0'], c['sh1'] - 0.4))
     col = Pal.ember[None, :] + (S['tint'][:m] - Pal.ember[None, :]) * cg
     e *= np.clip((keep + 0.1 - S['uc'][:m]) / 0.1, 0.0, 1.0) * (gain / keep ** 0.6)
     fr.points(cam, Q, col, energy=e, px=0.55)
@@ -444,9 +476,9 @@ def _player(fr, cam, t, c, i, stage):
         return
     tint = PLAY_TINT[i % 6]
     y0 = PLAY_Y[i]
-    if t0 + dur > c['q2a'] - 0.5:            # it will still be about when the words come: keep it high
+    if t0 + dur > c['q2'][0] - 0.5:          # it will still be about when the words come: keep it high
         y0 = max(y0, 0.56)
-    ts = t0 + dur * np.array([0.0, 0.36, 0.66, 1.0])
+    ts = t0 + dur * np.array([0.0, 0.36, 0.62, 1.0])
     kx = np.array([-1.9, PLAY_X1[i], PLAY_X2[i], 2.1])
     ky = np.array([y0, y0 + 0.07, y0 - 0.04, y0 + 0.45])
     kz = np.array([PLAY_Z[i] - 0.1, PLAY_Z[i], PLAY_Z[i] + 0.15, PLAY_Z[i] - 0.2])
@@ -479,6 +511,53 @@ def _frac(x):
 
 
 # --------------------------------------------------------------------------
+# the single mote
+# --------------------------------------------------------------------------
+def _mote_stays(c):
+    """Beside the figure, where the search left it: it stays. When the figure loosens it is
+    carried off in the current like the rest."""
+    def path(tt):
+        q = REST + 0.006 * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+        a = tt - c['go'] - 0.25
+        if a > 0.0:
+            k = float(smooth(a / 2.4))
+            q = q + np.array([0.62 * 1.4 * _fint(a / 1.4), -0.10 * k, -0.25 * k])
+        return q
+    return path
+
+
+LOOK_A = np.array([-0.75, YF + 0.05, 0.30])     # along the line where the boards were
+LOOK_B = np.array([0.65, YF + 0.05, 0.30])
+LOOK_C = np.array([0.60, 0.20, 0.95])           # over the backs of the middle row
+LOOK_D = np.array([-0.55, 0.20, 0.95])
+LOOK_E = np.array([-0.25, 0.80, -0.10])         # among the blooms
+
+
+def _mote_looks(c):
+    """The mote comes back to look for the stage and for someone in the seats: a smooth
+    flight through timed points (cubic Hermite), at rest at both ends."""
+    ts = np.array([c['k0'], c['k1'], c['k2'], c['k3'], c['k4']])
+    ps = np.array([LOOK_A, LOOK_B, LOOK_C, LOOK_D, LOOK_E])
+    m = np.zeros_like(ps)
+    m[1:-1] = (ps[2:] - ps[:-2]) / (ts[2:] - ts[:-2])[:, None]
+
+    def path(tt):
+        if tt <= ts[0]:
+            q = ps[0]
+        elif tt >= ts[-1]:
+            q = ps[-1]
+        else:
+            i = int(np.searchsorted(ts, tt, side='right')) - 1
+            h = ts[i + 1] - ts[i]
+            u = (tt - ts[i]) / h
+            u2, u3 = u * u, u * u * u
+            q = ((2 * u3 - 3 * u2 + 1) * ps[i] + (u3 - 2 * u2 + u) * h * m[i]
+                 + (3 * u2 - 2 * u3) * ps[i + 1] + (u3 - u2) * h * m[i + 1])
+        return q + 0.006 * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+    return path
+
+
+# --------------------------------------------------------------------------
 def render(fr, t, T, ctx):
     C = _C if _C else _init()
     c = _times(ctx, T)
@@ -489,7 +568,7 @@ def render(fr, t, T, ctx):
     _stream(fr, cam, t, c, S)
 
     # ---- perceptions flaring along the current, in quick succession
-    b0 = c['go'] + 1.0
+    b0 = c['go'] + 0.8
     step = 0.3
     nb = int(max(0.0, c['sh0'] + 1.6 - b0) / step) + 1
     for i in range(max(0, int((t - 2.0 - b0) / step)), min(nb, int((t - b0) / step) + 1)):
@@ -526,7 +605,8 @@ def render(fr, t, T, ctx):
 
     # ---- and in the open dark they go on appearing
     #      (kept clear of the lower third until the words and the seats have gone)
-    for o0, step, salt in ((c['away'] + 0.6, 0.62, 0), (c['onlyplay'] - 0.8, 1.05, 31)):
+    #      at "the successive perceptions only" they come to their full strength; at "Only the play" there are more
+    for o0, step, salt, full in ((c['away'] + 0.6, 0.62, 0, c['only']), (c['onlyplay'], 1.05, 31, c['onlyplay'])):
         for i in range(max(0, int((t - 4.8 - o0) / step)), int((t - o0) / step) + 1):
             tb = o0 + i * step
             if tb > c['T'] - 0.2 or t < tb:
@@ -538,7 +618,7 @@ def render(fr, t, T, ctx):
                             (2 * _frac(n * 0.37 + 0.1) - 1) * 0.5 - 0.2])
             vel = np.array([0.06 * (2 * _frac(n * 0.29) - 1), 0.04, 0.0])
             _bloom(fr, cam, t, tb, pos, vel, TINT_ORDER[(n + 3) % 7], n + 5, life=3.0 + 1.6 * _frac(n * 0.53), r=r,
-                   m=int(1000 * r / 0.2), gain=0.6 + 0.4 * float(ramp(tb, o0, o0 + 2.5)))
+                   m=int(1000 * r / 0.2), gain=0.55 + 0.45 * float(ramp(tb, full, full + 1.0)))
 
     # ---- no one in the seats
     if c['s0'] < t < c['s3'] + 0.5:
@@ -547,8 +627,22 @@ def render(fr, t, T, ctx):
                                 lift=(0.1, 0.35, 0.0), flatten=(1.0, 0.5, 0.6))
         fr.points(cam, Q, p['col'], energy=0.5 * p['w'] * e, px=0.55)
 
-    # ---- the words
-    ui.quote(fr, t, BUNDLE, c['q1a'], c['q1b'], cy=820, size=common.QUOTE, stagger=1.7,
-             attribution=BUNDLE_BY, attr_size=common.LABEL)
-    ui.quote(fr, t, MISLEAD, c['q2a'], c['q2b'], cy=850, size=common.QUOTE, stagger=1.6, fade_out=1.8)
+    # ---- the single mote
+    alive = 1.0 + 0.12 * math.sin(t * 1.9) + 0.05 * math.sin(t * 4.3 + 1.0)
+    #      "If you find more": it comes back beside the figure, alone, and stays; then the current takes it
+    g1 = float(ramp(t, c['m0'], c['m0'] + 0.9) * (1.0 - ramp(t, c['go'] + 0.5, c['go'] + 2.7)))
+    if g1 > 0.0:
+        g1 *= 1.0 + 0.3 * float(pulse(t, c['right'], c['right'] + 1.9, 0.5, 0.9))
+        motion.draw_seeker(fr, cam, _mote_stays(c), t, common.SEEK_COL, energy=66.0 * alive, px=2.5, gain=g1)
+    #      "He could find no stage, and no one in the seats": it looks, and ends as one more appearance
+    g2 = float(ramp(t, c['k0'], c['k0'] + 0.45) * (1.0 - ramp(t, c['k4'] - 0.9, c['k4'] + 0.3)))
+    if g2 > 0.0:
+        motion.draw_seeker(fr, cam, _mote_looks(c), t, common.SEEK_COL, energy=66.0 * alive, px=2.5, gain=g2)
+    _bloom(fr, cam, t, c['k4'] - 0.5, LOOK_E, np.zeros(3), 2, 9, life=3.4, r=0.26, m=1300)
+
+    # ---- the words (lower third), each line on its own words
+    ui.quote(fr, t, BUNDLE, c['q1'][0], c['q1b'], cy=820, size=common.QUOTE, times=c['q1'], fade_in=CARD_IN,
+             fade_out=1.6, attribution=BUNDLE_BY, attr_size=common.LABEL)
+    ui.quote(fr, t, MISLEAD, c['q2'][0], c['q2b'], cy=850, size=common.QUOTE, times=c['q2'], fade_in=CARD_IN,
+             fade_out=1.1)
     return dict(dust=1.0)

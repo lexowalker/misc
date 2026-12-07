@@ -7,26 +7,26 @@ the dark; the mote is drawn out toward it, then turns round and comes back to
 the figure. It goes in at the heart and stumbles on perceptions, pair by pair,
 each named beside the body where it is met. Hume's sentence stands underneath.
 
-"Try it now": the mote stops, and goes down to the feet; the floor is there.
-"Look for the one who is looking": it rises into the head and turns round and
-round. In the silence the camera goes slowly in after it. The head comes
-apart into separate motes and the body's own dust opens into a sky: inside
-there is only more of the same, and the mote circling in it. Something does
-appear, a soft presence, and a small tight band of effort beside it. The
-mote turns to face what was found: it is in view. The camera backs out, the dust
-falls back into the body, and the presence is one more light in it among the
-eight met before. The mote circles to face itself and cannot. Then it is
-left alone: it stays; it goes; and it comes back only together with something
-noticed.
+On "Try it now" the sentence leaves. "If the looking turns unsettling, stop":
+the mote stops, and goes down to the feet; the floor is there. "Look for the
+one who is looking": it rises into the head and turns round and round. In the
+silence the camera goes slowly in after it. The head comes apart into separate
+motes and the body's own dust opens into a sky: inside there is only more of
+the same, and the mote circling in it. Something does appear, a soft presence,
+and a small tight band of effort beside it. The mote turns to face what was
+found: it is in view. The camera backs out, the dust falls back into the body
+(the figure is whole again, and stays), and the presence is one more light in
+it among the eight met before. The mote circles to face itself and cannot.
+Then it is left alone: it stays; it goes; and it comes back only together with
+something noticed.
 
 Cues (scene-local times on the recorded timeline in brackets; they are also the defaults):
   se.enter [24.41]     "when I enter most intimately into what I call myself"  (the mote goes in)
-  se.stumble [28.56]   "I always stumble"
+  se.stumble [28.56]   "I always stumble"                  (the mote stops short; a first, unnamed bloom)
   se.heat se.cold se.light se.shade se.love se.hatred se.pain se.pleasure [31.50 .. 36.53]
                        (a bloom and its word, each on its own word)
   se.never [38.58]     "I never can catch myself ..."      (quotation, line by line as spoken)
-  se.never_end [48.84] "Do not take his word for it."      (the quotation begins to leave soon after)
-  se.try [50.62]       "Try it now."                       (the quotation has gone)
+  se.try [50.62]       "Try it now."                       (the quotation leaves)
   se.care [52.86]      "If the looking turns unsettling, stop, and feel your feet on the floor."
                        (no words; the mote stops, goes down to the feet, the floor is there)
   se.look [59.62]      "Look for the one who is looking."  (the line on screen; then the camera goes in)
@@ -42,7 +42,7 @@ cue by the measured time of the word (see _cues).
 import math
 import numpy as np
 from engine import core, shapes, ui, motion, text
-from engine.core import Camera, Pal, flow, orbit, rand, rand3, ramp, pulse, smooth, smoother, mix, ease_out
+from engine.core import Camera, Pal, flow, orbit, rand, ramp, pulse, smooth, smoother, mix, ease_out
 from . import common
 
 # ---- the words on screen
@@ -73,6 +73,7 @@ ROW_EDGE = (0.47, 0.20, 0.40, 0.57)      # how far out the words begin there: ju
 FRONT = np.array([0.0, 0.74, 0.74])      # where the mote waits at first (where the title scene left it)
 BESIDE = np.array([0.44, 0.89, 0.18])    # poised beside the neck, about to go in
 CHEST = np.array([0.02, 0.70, 0.09])
+STUMBLE_AT = np.array([0.06, 0.40, 0.09])  # where it first stumbles on something
 FEET = np.array([0.0, 0.065, 0.47])
 REST = np.array([0.47, 0.86, 0.40])      # where it ends up after the search, clear of the body
 ORBIT_R = 0.74
@@ -157,7 +158,7 @@ def _init():
 def _cues(ctx, T):
     q = ctx.cue
     c = dict(enter=q('se.enter', 24.41), stumble=q('se.stumble', 28.56), never=q('se.never', 38.58),
-             never_end=q('se.never_end', 48.84), try_=q('se.try', 50.62), care=q('se.care', 52.86),
+             try_=q('se.try', 50.62), care=q('se.care', 52.86),
              look=q('se.look', 59.62), found=q('se.found', 73.60), seen=q('se.seen', 80.79),
              onemore=q('se.onemore', 84.58), eye=q('se.eye', 88.66), noticing=q('se.noticing', 92.32), T=T)
     first = c['stumble'] + 2.94
@@ -177,14 +178,13 @@ def _cues(ctx, T):
     c['floor'] = c['care'] + 4.08  # "on the FLOOR"
     c['effort'] = c['found'] + 3.90      # "A slight EFFORT around the eyes"
     n = c['noticing']
-    c['stay'] = n + 1.73           # "DOES it stay"
-    c['go'] = n + 2.80             # "OR come and go"
+    c['go'] = n + 2.80             # "Does it stay, OR come and go"
     c['come1'] = n + 3.53          # "WITH what it notices"
     c['come2'] = c['come1'] + 2.5
-    # Hume's sentence: each line on its own words; it begins to leave a little into "Do not take
-    # his word for it" and has gone when "Try it now" is said
-    c['q1'] = max(c['try_'], c['lines'][3] + HUME_FADE_IN + 4.6)
-    c['q_out'] = min(1.1, max(0.6, c['q1'] - (c['lines'][3] + HUME_FADE_IN + 3.5)))
+    # Hume's sentence: each line on its own words. It stands through "Do not take his word for
+    # it" and leaves on "Try it now"; it has gone well before the next thing is said
+    c['q_out'] = 1.1
+    c['q1'] = min(max(c['try_'], c['lines'][3] + HUME_FADE_IN + 3.4) + c['q_out'], c['care'] - 0.4)
     # the instruction: there when it is said, and for the first of the silence
     c['look0'] = c['look'] + 0.25
     c['look1'] = min(c['look0'] + 7.05, c['found'] - 1.0)
@@ -307,8 +307,8 @@ def _mote(c):
             (c['turn'] + 0.47, np.array([1.57, 1.02, 0.18])),
             (c['around'], np.array([1.40, 1.23, 0.14])),
             (c['around'] + 0.6, np.array([1.02, 1.15, 0.16])),
-            (c['around'] + 1.9, np.array([0.60, 0.96, 0.20])),
-            (c['around'] + 3.4, BESIDE, True),
+            (c['around'] + 2.2, np.array([0.62, 0.97, 0.20])),
+            (c['around'] + 4.2, BESIDE, True),
             (e + 0.05, BESIDE, True),
             (e + 1.7, CHEST, True)]
     for i in range(1, len(pts)):                   # keep the points in order whatever the cues do
@@ -319,14 +319,14 @@ def _mote(c):
     # inside: searching, stumbling on one perception after another, searching on; then the feet; then the head
     w = [(t_in, CHEST, 1.0),
          (max(t_in + 1.0, c['stumble'] - 1.26), np.array([-0.05, 0.56, 0.09]), 1.1),
-         (c['stumble'], np.array([0.06, 0.40, 0.11]), 1.0),
+         (c['stumble'], STUMBLE_AT + np.array([0.0, 0.0, 0.02]), 1.0),
          (c['stumble'] + 1.5, np.array([0.04, 0.60, 0.09]), 1.1)]
     w += [(tp, sp + np.array([0.0, 0.0, 0.03]), 0.8) for tp, sp in zip(c['p'], SPOTS)]
     nv = c['never']
     w += [(nv + 1.4, np.array([0.0, 0.62, 0.09]), 1.8),
           (nv + 4.4, np.array([-0.05, 0.48, 0.09]), 1.8),
           (nv + 7.4, np.array([0.04, 0.78, 0.07]), 1.8),
-          (c['never_end'] + 0.6, np.array([-0.02, 0.60, 0.09]), 1.8),
+          (min(nv + 10.9, c['try_'] - 0.6), np.array([-0.02, 0.60, 0.09]), 1.8),
           (c['try_'] + 1.6, np.array([0.03, 0.72, 0.08]), 1.6),
           (c['stop'], np.array([0.0, 0.64, 0.09]), 1.5),
           (c['floor'], FEET, c['floor'] - c['feel']),
@@ -366,7 +366,7 @@ def _mote(c):
             # "an eye cannot see itself": it circles to face itself, closing in, and ends where it began
             ue = (tt - c['eye'] - 0.1) / 3.0
             if 0.0 < ue < 1.0:
-                r = 0.115 * float(smooth(ue / 0.16)) * (1.0 - float(smooth((ue - 0.22) / 0.78)))
+                r = 0.14 * float(smooth(ue / 0.16)) * (1.0 - float(smooth((ue - 0.22) / 0.78)))
                 ph = 2.0 * math.pi * 1.8 * ue + 2.2
                 q = q + np.array([r * math.cos(ph), r * math.sin(ph), 0.0])
             # at the end it is wherever something is noticed
@@ -395,8 +395,8 @@ def _bloom(fr, cam, t, t0, pos, col, seed, life=2.6, r=0.2, m=800, energy=1.0):
     env = (1.0 - u) ** 1.8 * float(ramp(u, 0.0, 0.07)) * energy
     tw = 0.45 + 1.6 * rand(m, 630 + seed) ** 2
     fr.points(cam, Pp, col, energy=env * tw * (1.25 - q), px=0.6)
-    fr.points(cam, np.asarray(pos)[None, :], mix(col, Pal.bone, 0.35), energy=34.0 * (r / 0.2) * env * (1.0 - u),
-              px=6.0 + 6.0 * u, kind=0)
+    fr.points(cam, np.asarray(pos)[None, :], mix(col, Pal.bone, 0.35),
+              energy=34.0 * (r / 0.2) * env * (1.0 - u) * float(ramp(t - t0, 0.0, 0.2)), px=6.0 + 6.0 * u, kind=0)
 
 
 def _light(fr, cam, C, t, pos, col, level, r=0.03, m=220, seed=0.0, core_px=5.0):
@@ -496,7 +496,7 @@ def _floor(fr, cam, C, c, t, mote):
 def _found(fr, cam, C, c, t, mote):
     """What is found in the silence: a soft presence, and a small tight band of effort. Out in
     the sky at first; the presence is carried back into the head as the camera withdraws."""
-    g_in = c['found'] + 0.25
+    g_in = c['found'] + 0.1
     if t <= g_in or t >= c['lights_off']:
         return
     v = float(smoother((t - c['seen'] - 0.3) / c['shut']))
@@ -505,7 +505,7 @@ def _found(fr, cam, C, c, t, mote):
     G = mix(G_AT, G_HOME, v)
     rad = 0.105 * (1.0 - 0.74 * v)
     beat = 0.86 + 0.14 * math.sin((t - g_in) * 1.7)
-    ge = float(ramp(t, g_in, g_in + 2.8)) * off
+    ge = float(ease_out((t - g_in) / 2.6)) * off       # there at once, faintly, then gathering
     B = C['ball']
     Pg = G + B * (rad * 0.5 * (0.8 + 0.2 * beat))
     Pg = Pg + flow(Pg * 3.0, t, speed=0.45, octaves=2, seed=9.0) * (0.18 * rad)
@@ -547,6 +547,7 @@ def render(fr, t, T, ctx):
     sg = float(ramp(t, 0.2, 2.4))
     if t < c['idea']:                               # dimmer while it passes behind the figure
         sg *= 0.4 + 0.6 * float(smooth((mote[2] + 0.30) / 0.5))
+    sg *= 1.0 + 0.5 * float(pulse(t, c['stumble'], c['stumble'] + 0.7, 0.08, 0.5))     # it stumbles on something
     n = c['noticing']
     if t > n:
         # it is looked at; it stays; it goes; and it comes back only together with something noticed
@@ -561,6 +562,9 @@ def render(fr, t, T, ctx):
 
     # ---- every real idea must come from some experience
     _idea(fr, cam, C, c, t)
+
+    # ---- "I always stumble on some particular perception or other": the first, not yet named
+    _bloom(fr, cam, t, c['stumble'], STUMBLE_AT, EXP_COL, 30, life=2.2, r=0.13, m=500, energy=0.9)
 
     # ---- what the mote stumbles on, each on its own word, with its name beside the body
     for i, ((name, col, gain), sp) in enumerate(zip(PERCEPTS, SPOTS)):
@@ -592,7 +596,7 @@ def render(fr, t, T, ctx):
     # ---- Hume's sentence, under the figure, each line as it is spoken
     ui.quote(fr, t, HUME, c['never'], c['q1'], cy=HUME_Y, size=common.QUOTE_SMALL, times=c['lines'],
              fade_in=HUME_FADE_IN, fade_out=c['q_out'])
-    ka = float(ramp(t, c['lines'][3] - 0.2, c['lines'][3] + 0.55) * (1.0 - ramp(t, c['q1'] - c['q_out'], c['q1'])))
+    ka = float(ramp(t, c['lines'][3] + 0.15, c['lines'][3] + 0.9) * (1.0 - ramp(t, c['q1'] - c['q_out'], c['q1'])))
     if ka > 0:
         a, _ = text.sprite(HUME_BY, style='label', size=common.LABEL, S=fr.S, tracking=common.LABEL * 0.24, upper=True)
         fr.sprite(a, 960.0, HUME_Y + 1.5 * common.QUOTE_SMALL * 1.3 + 56 + common.QUOTE_SMALL * 0.35,
