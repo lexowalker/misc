@@ -1,0 +1,408 @@
+"""1. Nothing granted, and the title.
+
+The film opens on almost nothing. Three words gather and blow away: name,
+body, history. Dark. Then the single mote, attention, alone at the centre.
+Four things happen around it, one at a time, each in its own part of the
+frame: a sound (ripples, left), a patch of light (a window's light on a wall,
+right), a pressure (a weight settling into what bears it, below), a thought
+(a written wisp, above). They recur together: a field of happenings with no
+one in it. Then the seated figure gathers in the middle, and everything
+seems to stream toward its head. The mote brightens in front of it. The
+figure dims to a ghost, the title gathers beneath it, holds, and lets go.
+
+Cues (scene-local defaults in brackets):
+  no.begin [3]        "Begin with nothing."          (the first faint dust)
+  no.name [6.5]       "No name."
+  no.body [8]         "No body."
+  no.history [9.5]    "No history."
+  no.aside [11.5]     "Set them aside for a few minutes."      (dark again)
+  no.left [16.5]      "What is left?"                (then the mote appears)
+  no.happening [19.5] "Something is happening."
+  no.sound [21.5]     "A sound."
+  no.light [23.5]     "A patch of light."
+  no.pressure [26]    "A pressure, where you are sitting."
+  no.thought [29.5]   "A thought, and then no thought."
+  no.doubted [33.5]   "This much cannot be doubted while it is going on."
+  no.occurring [37]   "Experience is occurring."     (all four are there together)
+  no.someone [40]     "And it seems to be occurring to someone."   (the figure gathers)
+  no.self [43.5]      "To you. To a self that sits behind the eyes ..."
+  no.lookfor [48]     "That self is what we are going to look for."  (the mote brightens)
+  no.title [52.5]     the title begins to gather
+  no.title_end [61]   the title lets go
+The figure and the mote let go in the last three seconds before T.
+"""
+import math
+import numpy as np
+from engine import shapes, ui, motion
+from engine.core import Camera, Pal, flow, orbit, ramp, smooth, smoother, mix
+from . import common
+
+# ---- words on screen (edit here)
+WORDS = ('name', 'body', 'history')                     # shown at the cues no.name, no.body, no.history
+TITLE = 'Neither the Same nor Another'
+TITLE_TWO_LINES = 'Neither the Same\nnor Another'      # used only if one line does not fit
+
+WORD_SIZE = 132
+WORD_AT = (960.0, 520.0)
+TITLE_SIZES = (118, 110, 102, common.TITLE, 90, 84)     # the first that fits the safe area is used
+TITLE_TRACK = 0.02                                      # tracking, as a fraction of the size
+TITLE_AT = (960.0, 742.0)                               # under the ghost of the figure, clear of it
+SAFE_X = (140.0, 1780.0)
+SAFE_Y = (90.0, 990.0)
+
+# ---- the stage (world units; the figure sits at the origin, ground at y = 0)
+TGT = np.array([0.0, 0.44, 0.0])
+RISE = 0.18                                   # the camera sinks this far to lift the figure clear of the title
+HEAD = shapes.HEAD_CENTER
+HOME = np.array([0.0, 0.46, 0.45])            # where the mote waits: the centre of the frame
+FRONT = np.array([0.0, 0.74, 0.45])           # where it holds, in front of the figure
+SOUND_AT = np.array([-1.66, 0.62, -0.25])
+LIGHT_AT = np.array([1.74, 0.66, -0.5])
+PRESS_AT = np.array([0.0, -0.52, 0.2])
+THOUGHT_AT = np.array([0.0, 1.50, 0.0])
+
+SOUND_COL = Pal.gold
+LIGHT_COL = mix(Pal.bone, Pal.gold, 0.22)
+PRESS_COLS = (Pal.ember, Pal.rose)
+PRESS_GLOW = mix(Pal.rose, Pal.bone, 0.4)
+THOUGHT_COL = mix(Pal.ice, Pal.bone, 0.25)
+
+RINGS = 4
+RING_R = 0.70
+PRESS_W = 1.3                 # half width of the band
+PRESS_C = 0.15                # curvature of the weight's underside
+PERIOD = 4.0                  # how often each kind of appearance recurs in the field
+LENGTHS = (3.4, 4.0, 4.0, 3.0)        # sound, light, pressure, thought: seconds on screen (at most PERIOD)
+FIELD_AT = (-0.6, -1.8, -2.8, 0.5)    # when one of each begins, relative to "Experience is occurring",
+                                      # so that all four are there together just after the words
+
+_C = {}
+
+
+# --------------------------------------------------------------------------
+# geometry, built once
+# --------------------------------------------------------------------------
+def _fit_title():
+    """The title on one line at the largest size that stays inside the safe area;
+    failing that, on two lines (the first where the single line would have been)."""
+    for text, lines in ((TITLE, 1), (TITLE_TWO_LINES, 2)):
+        for s in TITLE_SIZES:
+            mt = ui.MoteText(text, n=30000, style='title', size=s, tracking=s * TITLE_TRACK, cx=TITLE_AT[0],
+                             cy=TITLE_AT[1] + (lines - 1) * 0.64 * s, seed=5)
+            if (mt.tx.min() >= SAFE_X[0] and mt.tx.max() <= SAFE_X[1]
+                    and mt.ty.min() >= SAFE_Y[0] and mt.ty.max() <= SAFE_Y[1]):
+                return mt
+    return mt
+
+
+def _wisp_curve(m=900):
+    """A quick written flourish: a cursive loop, a smaller one, and a tail."""
+    s = np.linspace(0.0, 1.0, m)
+    cyc = 2.6
+    phi = -math.pi + 2 * math.pi * cyc * s
+    adv = 1.16 / (2 * math.pi * cyc)
+    amp = 1.0 - 0.72 * s
+    x = adv * (phi + math.pi) - 1.75 * adv * amp * np.sin(phi)
+    y = 0.19 * amp * np.cos(phi)
+    x = x + 0.42 * y                       # the slant of a hand
+    return np.stack([x - 0.5 * (x.min() + x.max()), y + 0.06 * s], 1)
+
+
+def _init():
+    C = {}
+    C['words'] = [ui.MoteText(w, n=7000, style='title', size=WORD_SIZE, cx=WORD_AT[0], cy=WORD_AT[1], seed=21 + i)
+                  for i, w in enumerate(WORDS)]
+    C['title'] = _fit_title()
+
+    # sound: rings of motes, and the point they leave from
+    rng = np.random.default_rng(101)
+    m = 2600
+    C['ring_ang'] = [(np.arange(m) + rng.random(m)) / m * 2 * math.pi for _ in range(RINGS)]
+    C['ring_nz'] = [rng.standard_normal((m, 2)) for _ in range(RINGS)]
+    C['ring_tw'] = [0.5 + 1.0 * rng.random(m) ** 2 for _ in range(RINGS)]
+    C['tick'] = rng.standard_normal((260, 3))
+
+    # light: a slanted quadrilateral with the shadow of a window's bars in it
+    rng = np.random.default_rng(102)
+    tl, tr = np.array([-0.14, 0.66]), np.array([0.58, 0.50])
+    bl, br = np.array([-0.58, -0.50]), np.array([0.20, -0.68])
+
+    def quad(m, gap, soft):
+        """m points in the patch: two panes across, three down, soft at the edges."""
+        uv = rng.random((m * 2, 2))
+        bars = (np.abs(uv[:, 0] - 0.5) > gap) & (np.abs(uv[:, 1] - 1 / 3) > gap * 0.7) & (np.abs(uv[:, 1] - 2 / 3) > gap * 0.7)
+        uv = uv[bars][:m]
+        u, v = uv[:, :1], uv[:, 1:]
+        xy = (bl * (1 - u) + br * u) * (1 - v) + (tl * (1 - u) + tr * u) * v
+        xy = xy + rng.standard_normal(xy.shape) * soft
+        fall = 0.34 + 1.05 * (0.7 * uv[:, 1] + 0.3 * (1.0 - uv[:, 0])) ** 1.5     # strongest near the window
+        return LIGHT_AT + np.concatenate([xy, np.zeros((len(xy), 1))], 1), fall
+    C['light_P'], f = quad(18000, 0.030, 0.010)
+    C['light_tw'] = (0.35 + 1.3 * rng.random(len(f)) ** 2) * f
+    C['light_D'] = rng.standard_normal((len(f), 3)) * np.array([1.0, 0.7, 0.4])
+    C['glow_P'], C['glow_f'] = quad(1500, 0.045, 0.004)       # a soft bed of light under the grain
+    C['beam_P'], C['beam_f'] = quad(260, 0.03, 0.0)           # a few motes hanging in the beam
+
+    # pressure: a weight and what bears it. Each is a bright surface with a soft mass behind it.
+    rng = np.random.default_rng(103)
+    m = 13000
+    C['pr_x'] = (rng.random((2, m)) * 2 - 1) * PRESS_W
+    depth = np.where(rng.random((2, m)) < 0.30, 0.0, np.minimum(rng.exponential(0.13, (2, m)), 0.50))
+    C['pr_d'] = depth + np.abs(rng.standard_normal((2, m))) * 0.006
+    C['pr_z'] = rng.standard_normal((2, m)) * 0.01
+    C['pr_tw'] = (0.5 + 1.0 * rng.random((2, m)) ** 2) * np.where(depth > 0, 0.60 * np.exp(-depth / 0.17), 1.0)
+    mg = 4500
+    C['pg_xi'] = rng.random(mg) * 2 - 1
+    C['pg_y'] = rng.standard_normal(mg) * 0.010
+    C['pg_tw'] = 0.5 + 1.0 * rng.random(mg) ** 2
+
+    # thought: points along the written curve, spread across a broad nib
+    rng = np.random.default_rng(104)
+    cv = _wisp_curve()
+    seg = np.linalg.norm(np.diff(cv, axis=0), axis=1)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    m = 6500
+    a = np.sort(rng.random(m))
+    xs = np.interp(a * cum[-1], cum, cv[:, 0])
+    ys = np.interp(a * cum[-1], cum, cv[:, 1])
+    nib = np.array([math.cos(0.75), math.sin(0.75)])
+    off = (rng.random(m) * 2 - 1) * 0.030 * (0.35 + 0.65 * np.sin(math.pi * a) ** 0.5)
+    C['th_a'] = a
+    C['th_P'] = THOUGHT_AT + np.stack([xs + nib[0] * off, ys + nib[1] * off, rng.standard_normal(m) * 0.004], 1)
+    C['th_tw'] = 0.5 + 1.0 * rng.random(m) ** 2
+
+    # streams toward the head: (from, control, colour, weight, which appearance)
+    rng = np.random.default_rng(105)
+    S = []
+    S.append((SOUND_AT + np.array([0.25, 0.0, 0.0]), np.array([-0.7, 1.12, -0.05]), SOUND_COL, 1.0, 0))
+    S.append((LIGHT_AT + np.array([-0.3, 0.05, 0.0]), np.array([0.75, 1.16, -0.1]), LIGHT_COL, 1.0, 1))
+    for sx in (-1.0, 1.0):
+        S.append((PRESS_AT + np.array([sx * 0.62, 0.02, 0.0]), np.array([sx * 1.12, 0.62, 0.1]), PRESS_GLOW, 0.9, 2))
+    S.append((THOUGHT_AT + np.array([0.0, -0.06, 0.0]), np.array([0.07, 1.3, 0.0]), THOUGHT_COL, 0.55, 3))
+    m = 900
+    C['streams'] = S
+    C['st_ph'] = rng.random((len(S), m))
+    C['st_sp'] = 0.20 + 0.08 * rng.random((len(S), m))
+    C['st_off'] = rng.standard_normal((len(S), m, 3))
+    C['st_tw'] = 0.4 + 1.2 * rng.random((len(S), m)) ** 2
+    _C.update(C)
+    return _C
+
+
+# --------------------------------------------------------------------------
+# cues and camera
+# --------------------------------------------------------------------------
+def _cues(ctx, T):
+    q = ctx.cue
+    c = dict(begin=q('no.begin', 3.0), name=q('no.name', 6.5), body=q('no.body', 8.0), history=q('no.history', 9.5),
+             aside=q('no.aside', 11.5), left=q('no.left', 16.5), happening=q('no.happening', 19.5),
+             sound=q('no.sound', 21.5), light=q('no.light', 23.5), pressure=q('no.pressure', 26.0),
+             thought=q('no.thought', 29.5), doubted=q('no.doubted', 33.5), occurring=q('no.occurring', 37.0),
+             someone=q('no.someone', 40.0), self=q('no.self', 43.5), lookfor=q('no.lookfor', 48.0),
+             title=q('no.title', 52.5), title_end=q('no.title_end', 61.0))
+    # the figure and the mote let go at the end of the scene
+    c['release'] = min(max(c['title_end'] + 0.5, T - 3.0), T - 1.5)
+    c['gone'] = c['release'] + 4.2
+    # each first appearance has its moment, and passes as the next one comes
+    a = [c['sound'] - 0.1, c['light'] - 0.2, c['pressure'] - 0.2, c['thought'] - 0.1]
+    nxt = [c['light'] + 1.3, c['pressure'] + 1.4, c['thought'] + 1.0, c['doubted'] - 0.4]
+    c['first'] = [(a[i], max(a[i] + 1.4, min(a[i] + LENGTHS[i], nxt[i]))) for i in range(4)]
+    return c
+
+
+def _camera(t, T, c):
+    u = float(np.clip(t / max(T, 1.0), -0.05, 1.05))
+    rise = float(smoother((t - (c['title'] - 2.5)) / 5.5))       # the figure moves up to make room for the title
+    tgt = TGT + np.array([0.0, -RISE * rise, 0.0])
+    return Camera(pos=orbit(tgt, 5.0 - 0.35 * float(smooth(u)), -0.035 + 0.07 * u, 0.05), target=tgt, fov=35,
+                  aperture=0.012)
+
+
+# --------------------------------------------------------------------------
+# the four appearances. Each is drawn for one occurrence: u runs 0..1 over
+# its time on screen, and it is dark at both ends.
+# --------------------------------------------------------------------------
+def _sound(fr, cam, C, t, u, gain):
+    """Concentric ripples spreading from a point."""
+    du = 0.13
+    life = 1.0 - (RINGS - 1) * du
+    for j in range(RINGS):
+        w = (u - j * du) / life
+        if not 0.0 < w < 1.0:
+            continue
+        r = RING_R * (1.0 - (1.0 - w) ** 2.2)
+        nz = C['ring_nz'][j]
+        rr = r + nz[:, 0] * (0.004 + 0.012 * w)
+        ang = C['ring_ang'][j]
+        P = SOUND_AT + np.stack([rr * np.cos(ang), rr * np.sin(ang), nz[:, 1] * 0.01], 1)
+        e = 0.62 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.07)) * (0.88 ** j)
+        fr.points(cam, P, SOUND_COL, energy=e * gain * C['ring_tw'][j], px=0.6)
+        # the point it comes from, struck each time a ring leaves
+        fr.points(cam, SOUND_AT + C['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
+                  energy=1.9 * gain * float(ramp(w, 0.0, 0.05)) * math.exp(-w / 0.09), px=0.6)
+
+
+def _light(fr, cam, C, t, u, gain):
+    """A patch of light, as from a window on a wall. It brightens and dims."""
+    env = float(smooth(u / 0.34) * (1.0 - smooth((u - 0.56) / 0.44)))
+    if env <= 0:
+        return
+    P = C['light_P']
+    # the light wavers a little, as if leaves moved outside
+    dap = 0.80 + 0.30 * np.sin(4.1 * P[:, 0] + 2.3 * P[:, 1] + 0.55 * t) * np.sin(3.3 * P[:, 1] - 0.4 * t + 1.0)
+    Q = P + flow(P * 2.0, t, speed=0.3, octaves=2, seed=4.0) * 0.012
+    Q = Q + C['light_D'] * (0.16 * (1.0 - env) ** 2)
+    fr.points(cam, Q, LIGHT_COL, energy=0.78 * env * gain * C['light_tw'] * dap, px=0.7)
+    fr.points(cam, C['glow_P'], LIGHT_COL, energy=7.5 * env ** 1.5 * gain * C['glow_f'], px=8.0, kind=0)
+    B = C['beam_P'] + flow(C['beam_P'] * 1.3, t, speed=0.25, octaves=2, seed=5.0) * 0.06
+    fr.points(cam, B, LIGHT_COL, energy=3.2 * env * gain * C['beam_f'] * motion.shimmer(len(B), t, seed=5, depth=0.9),
+              px=1.0, kind=0)
+
+
+def _pressure(fr, cam, C, t, u, gain):
+    """Two warm arcs pressed together: a weight settles into what bears it."""
+    env = float(smooth(u / 0.2) * (1.0 - smooth((u - 0.74) / 0.26)))
+    if env <= 0:
+        return
+    press = float(smoother((u - 0.06) / 0.36) * (1.0 - smoother((u - 0.70) / 0.28)))
+    throb = 1.0 + 0.08 * math.sin((u - 0.42) * 20.0) * press
+    d = 0.11 - 0.21 * press * throb              # height of the weight's lowest point above the resting surface
+    ac = math.sqrt(max(-d, 0.0) / PRESS_C)       # half width of the contact
+    sft = 0.02
+    for k in (0, 1):
+        x = C['pr_x'][k]
+        up = d + PRESS_C * x * x                 # underside of the weight
+        if k == 0:
+            y = up + C['pr_d'][k]
+            near = np.exp(-np.maximum(up, 0.0) / 0.05)
+        else:                                    # the surface below yields under it and swells at the sides
+            y = 0.5 * (up - np.sqrt(up * up + sft * sft)) + 0.035 * press * np.exp(-((np.abs(x) - ac - 0.16) / 0.2) ** 2)
+            near = np.exp(-np.maximum(up, 0.0) / 0.05)
+            y = y - C['pr_d'][k]
+        P = PRESS_AT + np.stack([x, y, C['pr_z'][k]], 1)
+        P = P + flow(P * 3.0, t, speed=0.35, octaves=2, seed=6.0 + k) * 0.006
+        e = (0.36 + 0.62 * near * press) * (1.0 - (np.abs(x) / PRESS_W) ** 2.5) ** 0.8
+        fr.points(cam, P, PRESS_COLS[k], energy=e * env * gain * C['pr_tw'][k], px=0.6)
+    if ac > 0:
+        xi = C['pg_xi']
+        x = xi * ac
+        P = PRESS_AT + np.stack([x, d + PRESS_C * x * x + C['pg_y'], np.zeros(len(xi))], 1)
+        e = 1.5 * np.sqrt(1.0 - xi * xi) * min(1.0, -d / 0.08) * throb
+        fr.points(cam, P, PRESS_GLOW, energy=e * env * gain * C['pg_tw'], px=0.65)
+
+
+def _thought(fr, cam, C, t, u, gain):
+    """A quick calligraphic wisp that writes itself and is gone."""
+    a = C['th_a']
+    age = u - 0.40 * a                    # the pen runs along the curve in the first part of the life
+    live = age > 0
+    if not live.any():
+        return
+    age = np.where(live, age, 0.0)
+    fade = 1.0 - smooth((age - 0.22) / 0.36)
+    P = C['th_P']
+    loose = smooth((age - 0.18) / 0.40)
+    Q = P + (flow(P * 3.0, t, speed=0.5, octaves=2, seed=8.0) * 0.07 + np.array([0.02, 0.07, 0.0])) * (loose ** 2)[:, None]
+    e = (0.55 + 1.5 * np.exp(-age / 0.035)) * fade * live
+    fr.points(cam, Q, THOUGHT_COL, energy=e * gain * C['th_tw'], px=0.6)
+
+
+KINDS = (_sound, _light, _pressure, _thought)
+
+
+def _field(c, i, tt):
+    """Where appearance i is in its recurring life at time(s) tt: u in 0..1 while it is on screen."""
+    x = np.asarray(tt, dtype=np.float64) - (c['occurring'] + FIELD_AT[i])
+    return (x - np.floor(x / PERIOD) * PERIOD) / LENGTHS[i]
+
+
+def _happening(c, i, tt):
+    """How strongly appearance i is present at times tt (array), 0..1, in the recurring field."""
+    u = _field(c, i, tt)
+    return np.where(u < 1.0, smooth(u / 0.25) * (1.0 - smooth((u - 0.6) / 0.4)), 0.0)
+
+
+def _streams(fr, cam, C, c, t, gain):
+    """Faint streams from each appearance toward the figure's head. A mote sets out
+    while its appearance is happening, so each occurrence sends a wave inward."""
+    for k, (A, B, col, wt, kind) in enumerate(C['streams']):
+        sp = C['st_sp'][k]
+        u = (C['st_ph'][k] + t * sp) % 1.0
+        uu = u[:, None]
+        P = (1 - uu) ** 2 * A + 2 * (1 - uu) * uu * B + uu ** 2 * HEAD
+        P = P + C['st_off'][k] * (0.010 + 0.055 * (1.0 - u) ** 1.5)[:, None]
+        P = P + flow(P * 2.5, t, speed=0.4, octaves=2, seed=11.0 + k) * 0.02
+        e = smooth(u / 0.14) * (1.0 - smooth((u - 0.88) / 0.12)) * (0.35 + 0.9 * u)
+        e = e * (0.22 + 0.78 * _happening(c, kind, t - u / sp))
+        fr.points(cam, P, col, energy=0.58 * wt * gain * e * C['st_tw'][k], px=0.6)
+
+
+# --------------------------------------------------------------------------
+# the scene
+# --------------------------------------------------------------------------
+def render(fr, t, T, ctx):
+    C = _C if _C else _init()
+    c = _cues(ctx, T)
+    cam = _camera(t, T, c)
+
+    # ---- no name, no body, no history: each gone before the next has formed
+    wc = [c['name'], c['body'], c['history'], c['aside']]
+    for i, mt in enumerate(C['words']):
+        g = float(np.clip(wc[i + 1] - wc[i], 0.8, 1.6))                 # room before the next word
+        lead = 0.42 * (float(np.clip(wc[i] - wc[i - 1], 0.8, 1.6)) if i else 1.5)
+        mt.draw(fr, t, wc[i] - lead, wc[i] + 0.38 * g, wc[i] + 0.55 * g, wc[i] + 1.35 * g, energy=0.40, drift=1.3)
+
+    # ---- the four appearances: first one at a time ...
+    for i, fn in enumerate(KINDS):
+        a, b = c['first'][i]
+        if a < t < b:
+            fn(fr, cam, C, t, (t - a) / (b - a), 1.0)
+    # ... then recurring together, gently: a field of happenings
+    gB = float(ramp(t, c['doubted'] + 0.2, max(c['occurring'] + 0.3, c['doubted'] + 1.2))
+               * (1.0 - ramp(t, c['lookfor'] - 1.2, c['lookfor'] + 1.2)))
+    if gB > 0:
+        for i, fn in enumerate(KINDS):
+            u = float(_field(c, i, t))
+            if 0.0 < u < 1.0:
+                fn(fr, cam, C, t, u, 0.62 * gB)
+
+    # ---- someone: the figure gathers, and everything seems to arrive at its head
+    t_in = c['someone'] - 0.4
+    t_formed = max(mix(c['someone'], c['lookfor'], 0.55), t_in + 2.0)
+    ghost = float(ramp(t, c['title'] - 1.5, c['title'] + 2.0))
+    if t_in < t < c['gone']:
+        common.draw_figure(fr, cam, t, t_in, t_formed, c['release'], c['gone'], energy=1.0 - 0.78 * ghost,
+                           spread=2.0, lift=(-0.45, 0.3, 0.2))      # it drifts toward where scene 2 regathers it
+    gS = float(ramp(t, c['someone'] + 0.3, c['someone'] + 3.0) * (1.0 - ramp(t, c['lookfor'] - 1.0, c['lookfor'] + 1.5)))
+    if gS > 0:
+        _streams(fr, cam, C, c, t, gS)
+
+    # ---- the single mote: alone at the centre, drawn a little toward each thing that happens,
+    #      and at last bright in front of the figure
+    pts = [(c['left'], HOME)]
+    for i, st in enumerate((SOUND_AT, LIGHT_AT, PRESS_AT, THOUGHT_AT)):
+        d = (st - HOME) * np.array([1.0, 1.0, 0.0])
+        pts.append((c['first'][i][0] + 1.7, HOME + 0.2 * d / np.linalg.norm(d)))     # it follows; it does not lead
+    pts.append((c['doubted'] + 0.5, HOME))
+    pts.append((mix(c['someone'], c['self'], 0.8), FRONT))          # it makes room as the figure gathers
+    pts.append((c['lookfor'] + 1.6, FRONT + np.array([0.0, 0.0, 0.3])))
+    for i in range(1, len(pts)):                   # keep the waypoints in order whatever the cues do
+        pts[i] = (max(pts[i][0], pts[i - 1][0] + 0.05), pts[i][1])
+    path = motion.Path(pts, glide=1.5, wobble=0.0)
+
+    def seek(tt):                                  # never quite still
+        return path(tt) + 0.022 * np.array([math.sin(0.83 * tt), math.sin(1.21 * tt + 1.0), math.sin(0.57 * tt + 2.0)])
+    look = float(ramp(t, c['lookfor'] - 0.3, c['lookfor'] + 2.2))
+    aside = float(ramp(t, c['someone'], c['someone'] + 2.0)) * (1.0 - look)      # quieter while the figure arrives
+    alive = 1.0 + 0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0)
+    en = (26.0 + 8.0 * float(ramp(t, c['happening'] - 0.5, c['happening'] + 1.0)) + 44.0 * look) * alive
+    sg = float(ramp(t, c['left'] + 1.0, c['left'] + 3.2) * (1.0 - ramp(t, c['release'], c['release'] + 2.6)))
+    motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=en * (1.0 - 0.4 * aside), px=2.0 + 0.6 * look, gain=sg)
+
+    # ---- the title
+    t_set = c['title'] + float(np.clip(0.45 * (c['title_end'] - c['title']), 1.2, 3.2))
+    C['title'].draw(fr, t, c['title'] - 0.6, t_set, max(c['title_end'], t_set), max(c['title_end'], t_set) + 3.6, energy=0.5)
+
+    # ---- almost no ambient dust until things begin to happen
+    dust = 0.25 * float(ramp(t, c['begin'] - 3.0, c['begin'])) + 0.75 * float(ramp(t, c['happening'], c['occurring']))
+    return dict(dust=dust)

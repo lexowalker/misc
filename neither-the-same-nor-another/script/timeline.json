@@ -1,0 +1,154 @@
+{
+ "fps": 30,
+ "duration": 188.43333333333334,
+ "title": "Neither the Same nor Another",
+ "scenes": [
+  {
+   "id": "s01_nothing",
+   "start": 0.0,
+   "end": 79.34
+  },
+  {
+   "id": "s02_search",
+   "start": 79.34,
+   "end": 188.43333333333334
+  }
+ ],
+ "cues": {
+  "no.begin": 3.0,
+  "no.name": 6.758,
+  "no.body": 7.805,
+  "no.history": 8.851,
+  "no.aside": 10.247,
+  "no.left": 19.258,
+  "no.happening": 22.818,
+  "no.sound": 25.526,
+  "no.light": 26.521,
+  "no.pressure": 28.621,
+  "no.thought": 32.6,
+  "no.doubted": 37.848,
+  "no.occurring": 43.119,
+  "no.someone": 49.227,
+  "no.self": 52.376,
+  "no.lookfor": 60.376,
+  "no.title": 67.34,
+  "no.title_end": 75.84,
+  "se.enter": 103.043,
+  "se.stumble": 108.711,
+  "se.heat": 114.966,
+  "se.cold": 115.846,
+  "se.light": 116.383,
+  "se.shade": 117.36,
+  "se.love": 117.996,
+  "se.hatred": 118.875,
+  "se.pain": 119.608,
+  "se.pleasure": 120.488,
+  "se.never": 122.316,
+  "se.never_end": 133.118,
+  "se.try": 139.228,
+  "se.look": 141.9,
+  "se.found": 157.12,
+  "se.seen": 169.398,
+  "se.onemore": 179.041
+ },
+ "vo": [
+  {
+   "clip": "c01",
+   "start": 3.0,
+   "dur": 2.158,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c02",
+   "start": 6.758,
+   "dur": 10.7,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c03",
+   "start": 19.258,
+   "dur": 1.36,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c04",
+   "start": 22.818,
+   "dur": 13.43,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c05",
+   "start": 37.848,
+   "dur": 7.76,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c06",
+   "start": 47.008,
+   "dur": 11.768,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c07",
+   "start": 60.376,
+   "dur": 4.964,
+   "scene": "s01_nothing",
+   "real": false
+  },
+  {
+   "clip": "c08",
+   "start": 80.84,
+   "dur": 19.984,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c09",
+   "start": 101.724,
+   "dur": 19.692,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c10",
+   "start": 122.316,
+   "dur": 10.802,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c11",
+   "start": 135.518,
+   "dur": 5.182,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c12",
+   "start": 141.9,
+   "dur": 3.72,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c13",
+   "start": 157.12,
+   "dur": 10.12,
+   "scene": "s02_search",
+   "real": false
+  },
+  {
+   "clip": "c14",
+   "start": 168.14,
+   "dur": 16.77,
+   "scene": "s02_search",
+   "real": false
+  }
+ ]
+}

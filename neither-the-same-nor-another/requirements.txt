@@ -1,0 +1,8 @@
+numpy
+numba
+scipy
+opencv-python-headless
+pillow
+soundfile
+pyloudnorm
+pocketsphinx

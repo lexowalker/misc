@@ -1,0 +1,81 @@
+# Neither the Same nor Another
+
+A short contemplative film on personal identity: what David Hume found when he looked
+for himself, what the monk Nāgasena told King Milinda about a chariot, the Buddha's five
+heaps, and a lamp that burns all night. It is meant as an aid to looking, not as a
+lecture. About twelve minutes, 1920×1080, 30 fps.
+
+Everything on screen is drawn by code. Every shape in the film (a seated figure, a
+chariot, a theatre, a flame) is made of the same motes of light, and a single bright mote
+stands for attention, the thing that goes looking. The narration is a synthetic voice;
+the score is synthesised in numpy.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `script/narration.py` | The narration as data: text, pauses, cue names. Single source. Writes `script.json` and `SCRIPT.md`. |
+| `script/SOURCES.md` | Where every quotation and retold passage comes from, and how it was checked. |
+| `script/TREATMENT.md` | The film in one page: nine movements, look, sound. |
+| `research/` | Source dossiers (Hume, the Milindapañha, the suttas, scholarly pitfalls). |
+| `engine/` | The renderer: HDR additive point splatting, camera with depth of field, bloom, text made of motes. |
+| `scenes/` | One module per movement. Each is a pure function of time, so any frame renders on its own. |
+| `tools/vo.py` | Narration takes: cut into clips, level, find when each word is spoken. |
+| `tools/timeline.py` | Places the clips, turns cue phrases into times: `script/timeline.json`, `captions.srt`. |
+| `audio/score.py`, `audio/mix.py` | The score (keyed to the same cues) and the final mix. |
+| `audio/takes/`, `audio/vo/` | The recorded narration: chosen takes and the clips cut from them. |
+| `assets/fonts/` | Cormorant Garamond, EB Garamond (SIL Open Font License), Inter. |
+
+`build/` is scratch and is not committed. The rendered film is not committed either
+(see "Build").
+
+## Build
+
+```
+pip install -r requirements.txt        # plus ffmpeg on the PATH
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+
+python3 script/narration.py            # script.json, SCRIPT.md
+python3 -m tools.timeline build        # timeline.json, build/vo.wav, captions.srt
+python3 -m tools.checkcues             # every cue a scene asks for is defined
+python3 -m audio.score                 # build/music.wav
+python3 -m audio.mix                   # build/mix.wav (-16 LUFS)
+./render.sh                            # frames in parallel, then mux: out/neither-the-same-nor-another.mp4
+```
+
+Looking at one moment or one scene:
+
+```
+python3 -m engine.film info
+python3 -m engine.film still 123.4 build/still.png
+python3 -m engine.film sheet s04_chariot build/sheet.png --n 12
+```
+
+## Recording the narration again
+
+`script/script.json` lists one "unit" per movement with the exact text to send to the
+speech engine (`tts`; Pali names are given in IPA). Record each unit as one take, save it
+to `audio/takes/<unit>.mp3`, then:
+
+```
+python3 -m tools.vo check audio/takes/u4.mp3 u4     # pace, pitch, alignment, odd words
+python3 -m tools.vo unit  audio/takes/u4.mp3 u4     # cut into clips with word times
+```
+
+The voice used is "Frederick Surrey" (ElevenLabs, model `eleven_v4`), unprocessed apart
+from levelling. Pauses between sentences are set in `script/narration.py`, not by the
+voice.
+
+## How timing works
+
+Scenes never hold a time in seconds. They ask for cues by name
+(`ctx.cue('ch.pole')`, with a default so a scene can be previewed alone), and the
+timeline computes each cue from the moment its phrase is spoken. Change a pause or
+re-record a line, rebuild the timeline, and picture and music follow.
+
+## Sources and wording
+
+See `script/SOURCES.md`. Hume is quoted exactly from the *Treatise* (1739 to 1740).
+"Neither the same nor another" is T. W. Rhys Davids's 1890 translation of the
+Milindapañha. The verse of the nun Vajirā and the formula "This is not mine. This I am
+not. This is not my self." are rendered from the Pali for this film.
