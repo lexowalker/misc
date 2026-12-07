@@ -45,7 +45,7 @@ python3 -m audio.mix                   # build/mix.wav (-16 LUFS)
 ./render.sh                            # frames in parallel, then mux: out/neither-the-same-nor-another.mp4
 ```
 
-The full render takes a few hours on four cores. `render.sh` keeps each finished chunk
+The full render takes about forty minutes on four cores. `render.sh` keeps each finished chunk
 under `build/parts/`, so after changing one scene `REDO="s04_chariot" ./render.sh` renders
 only the chunks that scene touches and joins again (the header of `render.sh` has the
 other options). The picture is H.264 at CRF 24 (about 580 MB for the whole film); the
