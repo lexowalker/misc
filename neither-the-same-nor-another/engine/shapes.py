@@ -222,7 +222,7 @@ def lit(N, cam_pos, P, key=(-0.5, 0.8, 0.6), rim_pow=2.2, amb=0.10, k_rim=1.5, k
     L = np.asarray(key, dtype=np.float64)
     L = L / np.linalg.norm(L)
     nv = np.abs((N * V).sum(1))
-    rim = (1.0 - nv) ** rim_pow
+    rim = np.clip(1.0 - nv, 0.0, 1.0) ** rim_pow     # nv can exceed 1 by rounding
     lam = np.clip(N @ L, 0.0, 1.0)
     return amb + k_rim * rim + k_key * lam
 

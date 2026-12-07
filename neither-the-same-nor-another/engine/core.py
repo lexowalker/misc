@@ -182,8 +182,11 @@ class Frame:
         if col.ndim == 1:
             col = np.broadcast_to(col, (n, 3))
         col = np.ascontiguousarray(col, dtype=np.float32)
-        en = _f32(energy, n) * np.float32(S * S)
-        rad = _f32(px, n) * np.float32(S)
+        en = np.nan_to_num(_f32(energy, n), nan=0.0, posinf=0.0, neginf=0.0) * np.float32(S * S)
+        rad = np.nan_to_num(_f32(px, n), nan=0.5, posinf=0.5, neginf=0.5) * np.float32(S)
+        col = np.nan_to_num(col, nan=0.0, posinf=0.0, neginf=0.0)
+        x = np.nan_to_num(x, nan=-1e6, posinf=-1e6, neginf=-1e6)
+        y = np.nan_to_num(y, nan=-1e6, posinf=-1e6, neginf=-1e6)
         _splat(self.buf, np.ascontiguousarray(x * S), np.ascontiguousarray(y * S),
                np.ascontiguousarray(rad), np.ascontiguousarray(en), col, kind)
 

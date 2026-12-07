@@ -1,144 +1,739 @@
 1
-00:00:03,000 --> 00:00:05,508
+00:00:03,500 --> 00:00:05,327
 Begin with nothing.
 
 2
-00:00:06,758 --> 00:00:10,207
-No name. No body. No history.
+00:00:06,977 --> 00:00:10,084
+No name. No face. No history.
 
 3
-00:00:10,247 --> 00:00:14,452
+00:00:10,734 --> 00:00:13,242
 Set them aside for a few minutes.
 
 4
-00:00:14,492 --> 00:00:17,808
+00:00:13,282 --> 00:00:15,412
 You can have them back.
 
 5
-00:00:19,258 --> 00:00:20,968
+00:00:17,262 --> 00:00:18,487
 What is left?
 
 6
-00:00:22,818 --> 00:00:26,481
-Something is happening. A sound.
+00:00:20,737 --> 00:00:22,752
+Something is happening.
 
 7
-00:00:26,521 --> 00:00:32,560
-A patch of light. A pressure,
-where you are sitting.
+00:00:23,602 --> 00:00:24,824
+A sound.
 
 8
-00:00:32,600 --> 00:00:36,598
-A thought, and then no thought.
+00:00:25,574 --> 00:00:27,395
+A patch of light.
 
 9
-00:00:37,848 --> 00:00:43,079
+00:00:28,145 --> 00:00:31,074
+A pressure, where you are sitting.
+
+10
+00:00:31,824 --> 00:00:34,612
+A thought, and then no thought.
+
+11
+00:00:36,662 --> 00:00:40,515
 This much cannot be doubted
 while it is going on.
 
-10
-00:00:43,119 --> 00:00:45,958
+12
+00:00:41,065 --> 00:00:43,127
 Experience is occurring.
 
-11
-00:00:47,008 --> 00:00:51,510
+13
+00:00:45,177 --> 00:00:48,292
 And it seems to be occurring to someone.
 
-12
-00:00:51,550 --> 00:00:59,126
-To you. To a self that sits behind
-the eyes and receives it all.
+14
+00:00:48,332 --> 00:00:49,332
+To you.
 
-13
-00:01:00,376 --> 00:01:05,690
+15
+00:00:49,806 --> 00:00:54,483
+To a self, somewhere behind
+the eyes, that receives it all.
+
+16
+00:00:56,533 --> 00:01:00,104
 That self is what we
 are going to look for.
 
-14
-00:01:20,840 --> 00:01:23,264
-In seventeen thirty-nine,
-
-15
-00:01:23,304 --> 00:01:31,522
-a Scottish philosopher of twenty-seven
-published the results of exactly this search.
-
-16
-00:01:31,562 --> 00:01:35,355
-David Hume turned his attention around,
-
 17
-00:01:35,395 --> 00:01:39,871
+00:01:14,754 --> 00:01:16,387
+In 1739,
+
+18
+00:01:16,427 --> 00:01:21,606
+a Scotsman of twenty-seven published
+an account of just such a search.
+
+19
+00:01:22,056 --> 00:01:26,978
+David Hume held that every real
+idea must come from some experience.
+
+20
+00:01:27,328 --> 00:01:29,639
+So he turned his attention around,
+
+21
+00:01:29,679 --> 00:01:32,785
 to catch himself in the
 act of being himself.
 
-18
-00:01:39,911 --> 00:01:41,174
+22
+00:01:32,825 --> 00:01:33,825
 He wrote:
 
-19
-00:01:41,724 --> 00:01:48,671
-For my part, when I enter most
+23
+00:01:34,760 --> 00:01:39,378
+“For my part, when I enter most
 intimately into what I call myself,
 
-20
-00:01:48,711 --> 00:01:56,343
+24
+00:01:39,418 --> 00:01:44,493
 I always stumble on some particular
 perception or other, of heat or cold,
 
-21
-00:01:56,383 --> 00:02:01,766
+25
+00:01:44,533 --> 00:01:48,238
 light or shade, love or
 hatred, pain or pleasure.
 
-22
-00:02:02,316 --> 00:02:08,114
+26
+00:01:49,188 --> 00:01:53,065
 I never can catch myself at
 any time without a perception,
 
-23
-00:02:08,154 --> 00:02:13,468
-and never can observe
-anything but the perception.
-
-24
-00:02:15,518 --> 00:02:19,188
-Do not take his word for it.
-
-25
-00:02:19,228 --> 00:02:21,050
-Try it now.
-
-26
-00:02:21,900 --> 00:02:25,970
-Look for the one who is looking.
-
 27
-00:02:37,120 --> 00:02:40,101
-Perhaps you found something.
+00:01:53,105 --> 00:01:56,786
+and never can observe
+anything but the perception.”
 
 28
-00:02:40,141 --> 00:02:43,676
-A sense of presence in the head.
+00:01:59,936 --> 00:02:02,296
+Do not take his word for it.
 
 29
-00:02:43,716 --> 00:02:47,590
-A slight effort around the eyes.
+00:02:02,336 --> 00:02:03,639
+Try it now.
 
 30
-00:02:48,140 --> 00:02:54,703
-But notice: whatever you found,
-you found as something seen.
+00:02:04,589 --> 00:02:10,006
+If the looking turns unsettling,
+stop, and feel your feet on the floor.
 
 31
-00:02:54,743 --> 00:02:59,001
-It appeared, and you were aware of it.
+00:02:11,656 --> 00:02:14,446
+Look for the one who is looking.
 
 32
-00:02:59,040 --> 00:03:02,407
-It is one more thing in view.
+00:02:26,096 --> 00:02:28,080
+Perhaps you found something.
 
 33
-00:03:02,447 --> 00:03:05,260
-It is not the viewer.
+00:02:28,120 --> 00:02:30,475
+A sense of presence in the head.
+
+34
+00:02:30,515 --> 00:02:33,226
+A slight effort around the eyes.
+
+35
+00:02:34,176 --> 00:02:38,076
+But whatever you found, you
+found as something noticed.
+
+36
+00:02:38,116 --> 00:02:40,655
+It is one more thing in view.
+
+37
+00:02:42,305 --> 00:02:44,746
+And the noticing itself? Does it stay,
+
+38
+00:02:44,786 --> 00:02:48,138
+or does it come and go
+with what it notices?
+
+39
+00:02:54,788 --> 00:02:56,883
+Setting a few philosophers aside,
+
+40
+00:02:56,923 --> 00:03:03,588
+Hume ventured that the rest of mankind are “nothing
+but a bundle or collection of different perceptions,
+
+41
+00:03:03,628 --> 00:03:07,197
+which succeed each other with
+an inconceivable rapidity,
+
+42
+00:03:07,237 --> 00:03:10,293
+and are in a perpetual flux and movement.”
+
+43
+00:03:12,143 --> 00:03:14,381
+He reached for an image.
+
+44
+00:03:14,731 --> 00:03:16,827
+“The mind is a kind of theatre,
+
+45
+00:03:16,867 --> 00:03:21,289
+where several perceptions successively
+make their appearance; pass,
+
+46
+00:03:21,329 --> 00:03:23,018
+re-pass, glide away”.
+
+47
+00:03:24,668 --> 00:03:27,552
+And then he took the theatre away.
+
+48
+00:03:28,002 --> 00:03:31,412
+“The comparison of the
+theatre must not mislead us.
+
+49
+00:03:31,452 --> 00:03:36,296
+They are the successive perceptions
+only, that constitute the mind”.
+
+50
+00:03:38,146 --> 00:03:42,173
+He could find no stage,
+and no one in the seats.
+
+51
+00:03:42,823 --> 00:03:44,415
+Only the play.
+
+52
+00:03:52,065 --> 00:03:54,602
+Nearly nineteen centuries before Hume,
+
+53
+00:03:54,642 --> 00:03:57,179
+as an old Buddhist dialogue tells it,
+
+54
+00:03:57,219 --> 00:04:00,233
+a Greek king named
+Milinda questions a monk.
+
+55
+00:04:00,273 --> 00:04:02,659
+He begins by asking his name.
+
+56
+00:04:03,509 --> 00:04:06,620
+I am called Nāgasena, says the monk.
+
+57
+00:04:06,870 --> 00:04:10,800
+But that is only a name,
+a designation in common use.
+
+58
+00:04:10,840 --> 00:04:13,020
+No person is found here.
+
+59
+00:04:14,470 --> 00:04:17,438
+The king protests.
+Then who keeps your vows?
+
+60
+00:04:17,478 --> 00:04:21,316
+And if a man killed you,
+would there be no murder?
+
+61
+00:04:22,766 --> 00:04:25,110
+Nāgasena answers with a question.
+
+62
+00:04:25,150 --> 00:04:27,560
+How did you come here? By chariot.
+
+63
+00:04:27,600 --> 00:04:30,401
+Then tell me what the chariot is.
+
+64
+00:04:31,551 --> 00:04:33,507
+Is it the pole? No.
+
+65
+00:04:33,957 --> 00:04:35,455
+The axle? No.
+
+66
+00:04:35,905 --> 00:04:39,267
+The wheels, the frame,
+the yoke, the reins?
+
+67
+00:04:39,307 --> 00:04:40,307
+No.
+
+68
+00:04:40,878 --> 00:04:43,116
+All of them together? No.
+
+69
+00:04:43,666 --> 00:04:46,139
+Something apart from them? No.
+
+70
+00:04:47,589 --> 00:04:50,441
+Then, ask as I may, I find no chariot.
+
+71
+00:04:50,481 --> 00:04:52,759
+So what did you come in?
+
+72
+00:04:55,009 --> 00:04:59,435
+The king sees it. Because of
+the pole, the axle, the wheels,
+
+73
+00:04:59,475 --> 00:05:02,306
+the word “chariot” comes into use.
+
+74
+00:05:02,956 --> 00:05:06,247
+Just so, says Nāgasena, with my name.
+
+75
+00:05:07,697 --> 00:05:10,068
+He quotes a nun, Vajirā.
+
+76
+00:05:10,418 --> 00:05:15,411
+Just as, when the parts come together,
+the word “chariot” is used, so,
+
+77
+00:05:15,451 --> 00:05:20,376
+when the heaps are there, we speak,
+by convention, of “a being”.
+
+78
+00:05:23,526 --> 00:05:25,730
+Notice what is not being said.
+
+79
+00:05:25,770 --> 00:05:28,042
+The chariot is not an illusion.
+
+80
+00:05:28,082 --> 00:05:30,744
+It still carries the king home.
+
+81
+00:05:31,294 --> 00:05:35,832
+The vows are still kept, and
+a killing is still a murder.
+
+82
+00:05:36,382 --> 00:05:40,862
+The name still works. It only
+does not point to one more thing,
+
+83
+00:05:40,902 --> 00:05:44,288
+hidden among the parts or apart from them.
+
+84
+00:05:51,438 --> 00:05:55,708
+And the parts of a person?
+The Buddha counted five heaps.
+
+85
+00:05:56,958 --> 00:05:59,928
+The body, and the world it meets.
+
+86
+00:06:00,778 --> 00:06:05,044
+The tone of each moment:
+pleasant, painful, or neither.
+
+87
+00:06:05,894 --> 00:06:09,510
+Recognition: this is a
+face, that is a bell.
+
+88
+00:06:10,360 --> 00:06:15,186
+The intentions, that lean toward
+one thing and away from another.
+
+89
+00:06:16,036 --> 00:06:21,580
+And the knowing itself: of a sight,
+a sound, a thought, as each comes.
+
+90
+00:06:23,030 --> 00:06:26,237
+Notice that the knowing is on the list.
+
+91
+00:06:28,287 --> 00:06:30,533
+Of each one he asked: does it last?
+
+92
+00:06:30,573 --> 00:06:33,059
+Can it satisfy? Does it obey you?
+
+93
+00:06:33,909 --> 00:06:36,920
+And of each he said: “This is not mine.
+
+94
+00:06:36,960 --> 00:06:40,140
+This I am not. This is not my self.”
+
+95
+00:06:43,290 --> 00:06:45,481
+He gave each a picture.
+
+96
+00:06:46,031 --> 00:06:48,537
+The body, a lump of foam.
+
+97
+00:06:49,287 --> 00:06:53,132
+The tone of the moment,
+a bubble on the water.
+
+98
+00:06:53,882 --> 00:06:55,983
+Recognition, a mirage.
+
+99
+00:06:56,733 --> 00:07:01,416
+Intentions, the trunk of a banana
+tree: peel away layer after layer,
+
+100
+00:07:01,456 --> 00:07:03,348
+and there is no core.
+
+101
+00:07:04,098 --> 00:07:07,121
+And the knowing, a conjuror’s trick.
+
+102
+00:07:08,771 --> 00:07:13,947
+Look closely, he said, and you
+will find no core in any of them.
+
+103
+00:07:21,097 --> 00:07:26,196
+Then why does it feel like one thing,
+the same from childhood until now?
+
+104
+00:07:27,846 --> 00:07:31,689
+Hume’s answer: each memory
+resembles the moment it recalls,
+
+105
+00:07:31,729 --> 00:07:34,751
+and each moment gives rise to the next.
+
+106
+00:07:35,301 --> 00:07:37,042
+Memory shows us the chain,
+
+107
+00:07:37,082 --> 00:07:43,398
+and the mind glides along it so smoothly that
+it takes a succession for a single thing.
+
+108
+00:07:45,448 --> 00:07:49,402
+King Milinda asks whether one
+who is born stays the same,
+
+109
+00:07:49,442 --> 00:07:51,102
+or becomes another.
+
+110
+00:07:51,752 --> 00:07:55,374
+Nāgasena points to a lamp,
+burning all night.
+
+111
+00:07:56,224 --> 00:08:00,919
+Is the flame of the last watch the
+same as the flame of the first?
+
+112
+00:08:00,959 --> 00:08:02,050
+It is not.
+
+113
+00:08:02,700 --> 00:08:04,903
+Then were there two lamps? No.
+
+114
+00:08:04,943 --> 00:08:07,887
+One lamp, alight all night through.
+
+115
+00:08:09,537 --> 00:08:12,010
+“Neither the same nor another.”
+
+116
+00:08:15,160 --> 00:08:19,050
+Less like a stone, then,
+than like that flame.
+
+117
+00:08:19,600 --> 00:08:21,791
+Not a thing that lasts.
+
+118
+00:08:22,341 --> 00:08:24,538
+A burning that continues.
+
+119
+00:08:31,688 --> 00:08:37,236
+It would be easy to stop here, and
+call it a doctrine: there is no self.
+
+120
+00:08:37,886 --> 00:08:40,312
+Neither man leaves it there.
+
+121
+00:08:41,762 --> 00:08:45,375
+Within two years, Hume
+went back over his account.
+
+122
+00:08:45,415 --> 00:08:48,053
+He stood by what he had found.
+
+123
+00:08:48,403 --> 00:08:54,805
+But he confessed that he could not explain what
+binds the passing perceptions into one mind.
+
+124
+00:08:55,555 --> 00:08:59,961
+“I find myself involved in such a
+labyrinth, that, I must confess,
+
+125
+00:09:00,001 --> 00:09:03,409
+I neither know how to
+correct my former opinions,
+
+126
+00:09:03,449 --> 00:09:06,183
+nor how to render them consistent.”
+
+127
+00:09:09,333 --> 00:09:14,389
+A wanderer, Vacchagotta, once asked
+the Buddha outright: Is there a self?
+
+128
+00:09:15,339 --> 00:09:17,395
+The Buddha was silent.
+
+129
+00:09:19,045 --> 00:09:20,869
+Then is there no self?
+
+130
+00:09:21,819 --> 00:09:23,276
+Silent again.
+
+131
+00:09:26,926 --> 00:09:29,391
+When the man had gone, he explained.
+
+132
+00:09:29,431 --> 00:09:35,343
+To say yes would have gone against the
+knowledge that all things are not self.
+
+133
+00:09:35,793 --> 00:09:40,745
+To say no would have left a confused
+man thinking he once had a self,
+
+134
+00:09:40,785 --> 00:09:42,310
+and had lost it.
+
+135
+00:09:43,960 --> 00:09:49,091
+What he did say, he said of each
+thing in turn: this is not self.
+
+136
+00:09:49,941 --> 00:09:53,510
+It is meant to be seen, not only believed.
+
+137
+00:09:54,060 --> 00:09:57,119
+Look at each thing you
+take yourself to be,
+
+138
+00:09:57,159 --> 00:09:59,890
+and see whether it really is you.
+
+139
+00:10:07,040 --> 00:10:09,872
+And if you look, and find no owner?
+
+140
+00:10:10,822 --> 00:10:13,524
+Nothing has been taken from you.
+
+141
+00:10:14,074 --> 00:10:17,049
+Seeing goes on. Hearing goes on.
+
+142
+00:10:17,599 --> 00:10:20,577
+The people you love are still loved.
+
+143
+00:10:21,127 --> 00:10:26,458
+Your name still answers when it is
+called, and your promises still bind.
+
+144
+00:10:28,508 --> 00:10:31,251
+What can fall away is a weight.
+
+145
+00:10:31,901 --> 00:10:34,056
+The effort of defending a self.
+
+146
+00:10:34,096 --> 00:10:38,159
+The effort of staying the
+same tomorrow as yesterday.
+
+147
+00:10:39,209 --> 00:10:44,074
+The Buddha called the five heaps,
+held as me and mine, a burden.
+
+148
+00:10:44,114 --> 00:10:46,294
+Craving picks it up, he said.
+
+149
+00:10:46,334 --> 00:10:48,617
+And it can be laid down.
+
+150
+00:10:50,867 --> 00:10:52,865
+Hume claimed no such release.
+
+151
+00:10:52,905 --> 00:10:56,261
+His doubts about reason
+itself had left him low,
+
+152
+00:10:56,301 --> 00:11:00,533
+and what rescued him was not
+more reasoning, but dinner.
+
+153
+00:11:01,083 --> 00:11:04,603
+“I dine, I play a game of
+backgammon, I converse,
+
+154
+00:11:04,643 --> 00:11:07,226
+and am merry with my friends”.
+
+155
+00:11:10,076 --> 00:11:15,039
+And the line you draw around yourself
+may be a line of convenience.
+
+156
+00:11:15,889 --> 00:11:21,065
+The breath in your chest was,
+a moment ago, the air of the room.
+
+157
+00:11:21,915 --> 00:11:25,122
+Your words were given to you by others.
+
+158
+00:11:25,972 --> 00:11:30,195
+This moment of you leans on
+everything that is not you.
+
+159
+00:11:37,845 --> 00:11:41,231
+So look once more. Not for an answer.
+
+160
+00:11:41,881 --> 00:11:46,000
+And not on Hume’s word,
+or the Buddha’s, or mine.
+
+161
+00:11:47,850 --> 00:11:49,624
+Here is a sound.
+
+162
+00:11:50,874 --> 00:11:52,836
+Here is a sensation.
+
+163
+00:11:54,086 --> 00:11:56,733
+Here is a thought, saying “I”.
+
+164
+00:11:58,783 --> 00:12:02,054
+Does any of it last?
+Does any of it obey you?
+
+165
+00:12:02,094 --> 00:12:03,094
+Look.
+
+166
+00:12:19,462 --> 00:12:22,007
+Now take them back. Your name.
+
+167
+00:12:22,047 --> 00:12:24,416
+Your face. Your history.
+
+168
+00:12:25,366 --> 00:12:28,941
+And feel your weight,
+where you are sitting.
 

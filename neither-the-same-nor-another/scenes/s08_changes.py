@@ -255,7 +255,7 @@ def _build_mass():
     N /= np.linalg.norm(N, axis=1, keepdims=True)
     depth = 1.0 - 0.1 * rng.random(n) ** 2
     return dict(P=q * depth[:, None] * MASS_R, N=N, part=rng.choice(3, n, p=MASS_SHARE),
-                tw=0.55 + 0.9 * rng.random(n) ** 2, even=np.arange(n) % 2 == 0)
+                tw=0.55 + 0.9 * rng.random(n) ** 2)
 
 
 def _build_patch():
@@ -484,7 +484,7 @@ def _cues(ctx, T):
     c['b_rel'] = c['bg_end'] - 0.3
     c['b_gone'] = c['b_rel'] + 2.4
     c['f_rel'] = c['hume'] - 0.3
-    c['f_back'] = max(c['bg_end'] - 1.5, c['hume'] + 2.0)
+    c['f_back'] = max(c['bg_end'] - 1.0, c['hume'] + 2.0)       # not behind the quotation while it can be read
     c['f_gone'] = min(c['hume'] + 3.6, c['f_back'])
     c['f_formed'] = max(c['line'] + 0.3, c['f_back'] + 2.0)
     # the chalk line: drawn before "convenience", loose before the breath is under way
@@ -515,6 +515,16 @@ def _lit(N, cam_pos, P, **kw):
     rim term can round to a negative number raised to a power."""
     with np.errstate(invalid='ignore'):
         return np.nan_to_num(shapes.lit(N, cam_pos, P, **kw), nan=0.1)
+
+
+def _thin(en, a):
+    """Loose dust, or a thing far away, looks the same with half the motes.
+    a 0..1 hands the light of every second mote to its neighbour; at 1 the
+    emptied ones are dropped. Returns (energy, which motes to draw)."""
+    if a <= 0.0:
+        return en, slice(None)
+    ev = np.arange(len(en)) % 2 == 0
+    return en * np.where(ev, 1.0 + a, 1.0 - a), (ev if a >= 1.0 else slice(None))
 
 
 def _breath(t, c):
@@ -580,14 +590,11 @@ def _figure(fr, cam, t, c, back):
     answer = float(pulse(t, c['name'] + 1.0, c['name'] + 3.8, 0.7, 1.8))
     level = (1.0 - 0.25 * bow + 0.15 * gold + 0.3 * answer) * (4.6 / (4.6 + PULL * back)) ** 1.4
     col = mix(COL_FIG, Pal.gold, 0.7 * gold + 0.2 * answer)
-    en = 0.15 * tw * L * e * level
-    if back >= 0.7:         # far away, half the motes carry the same light
-        fr.points(cam, Q[::2], col, energy=2.0 * en[::2], px=0.55)
-    else:
-        a = float(ramp(back, 0.15, 0.7))
-        if a > 0:
-            en = en * (1.0 + a * np.where(np.arange(len(en)) % 2 == 0, 1.0, -1.0))
-        fr.points(cam, Q, col, energy=en, px=0.55)
+    a = float(ramp(back, 0.15, 0.7))                # far away,
+    if t < c['f_back']:                             # or let go into the board's dust
+        a = max(a, float(ramp(t, c['f_rel'] + 0.8, c['f_rel'] + 2.0)))
+    en, keep = _thin(0.15 * tw * L * e * level, a)
+    fr.points(cam, Q[keep], col, energy=en[keep], px=0.55)
 
 
 LOVED_AT = 0.96         # how far to screen left and right the loved ones sit
@@ -604,16 +611,20 @@ def _loved(fr, cam, t, c):
     if t < c['love'] - 0.5 or t > c['lv_rel'] + 3.6:
         return
     P, N, tw = common.figure_cloud(42000)
+    t_in = c['love'] - 0.4
+    span = c['lv_formed'] - t_in
+    thin = float(max(1.0 - ramp(t, t_in + 0.4 * span, t_in + 0.6 * span), ramp(t, c['lv_rel'] + 0.2, c['lv_rel'] + 1.2)))
     for side, seed in ((-1.0, 3), (1.0, 4)):
         b = motion.breathe(t, period=6.5, phase=2.0 + side)
         Pr = P * np.array([1.0, 1.0 + 0.004 * b, 1.0])
         Pr = core.rot_y(Pr, -side * LOVED_TURN) * LOVED_SCALE + _loved_at(c, side)
         Nr = core.rot_y(N, -side * LOVED_TURN)
-        Q, k, e = motion.gather(Pr, t, c['love'] - 0.4, c['lv_formed'], c['lv_rel'], c['lv_rel'] + 3.5, seed=seed,
+        Q, k, e = motion.gather(Pr, t, t_in, c['lv_formed'], c['lv_rel'], c['lv_rel'] + 3.5, seed=seed,
                                 spread=1.5, lift=(side * 0.5, 0.45, 0.0))
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=float(seed)) * 0.005
         L = _lit(Nr, cam.pos, Pr, key=(-0.5 * side, 0.8, 0.6))
-        fr.points(cam, Q, COL_LOVED, energy=0.15 * (common.FIG_N / len(P)) * 0.62 * tw * L * e, px=0.55)
+        en, keep = _thin(0.15 * (common.FIG_N / len(P)) * 0.62 * tw * L * e, thin)
+        fr.points(cam, Q[keep], COL_LOVED, energy=en[keep], px=0.55)
 
 
 # --------------------------------------------------------------------------
@@ -646,7 +657,8 @@ def _seeing(fr, cam, t, c):
     P = P + flow(P * 2.0, t, speed=0.3, octaves=2, seed=2.0) * 0.012
     sh = motion.shimmer(len(P), t, seed=41, rate=1.0, depth=0.7)
     lit = k * A['soft'] * (0.5 + 0.5 * A['v'])
-    fr.points(cam, P, COL_SEEING, energy=0.6 * lit, px=2.2, kind=0)               # the soft light itself
+    g = slice(0, None, 3)
+    fr.points(cam, P[g], COL_SEEING, energy=1.8 * lit[g], px=2.2, kind=0)         # the soft light itself
     fr.points(cam, P, COL_SEEING, energy=0.4 * lit * A['tw'] * sh, px=0.6)        # dust turning in it
     # the shaft: the same motes strung back along the light, thinning
     beam = R * -0.42 + U * 0.8 - cs.fwd * 0.3
@@ -727,21 +739,16 @@ def _weight(fr, cam, t, c):
     key = np.array([-0.45, 0.8, 0.4])
     lam = np.clip(M['N'] @ (key / np.linalg.norm(key)), 0.0, 1.0)
     L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
-    thin = float(ramp(t, c['m_rel'] + 0.3, c['m_rel'] + 1.5))     # as dust, half the motes carry the same light
+    thin = float(ramp(t, c['m_rel'] + 0.3, max(c['m_rel'] + 0.8, min(c['m_rel'] + 1.5, c['b_in']))))
     for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # more of it arrives each time it is named
         if t < t_in - 0.9:
             continue
         sel = M['part'] == i
         Q, k, e = motion.gather(P[sel], t, t_in - 0.9, t_in + 2.0, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.4,
                                 lift=(0.15, 1.2, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.3)
-        lit = L[sel] * k + 0.25 * (1.0 - k)         # loose dust is not shaded
-        en, px = 0.62 * M['tw'][sel] * lit * e, 0.55 + 0.5 * k
-        if thin > 0:
-            ev = M['even'][sel]
-            en = en * np.where(ev, 1.0 + thin, 1.0 - thin)
-            if thin >= 1.0:
-                Q, en, px = Q[ev], en[ev], px[ev]
-        fr.points(cam, Q, COL_WEIGHT, energy=en, px=px, kind=0)
+        lit = L[sel] * k + 0.45 * (1.0 - k)         # loose dust is not shaded
+        en, keep = _thin(0.62 * M['tw'][sel] * lit * e, thin)
+        fr.points(cam, Q[keep], COL_WEIGHT, energy=en[keep], px=(0.55 + 0.5 * k)[keep], kind=0)
 
 
 def _board(fr, cam, t, c):

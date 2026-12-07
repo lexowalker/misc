@@ -17,10 +17,10 @@ Research dossier for the film *Neither the Same nor Another*. Compiled 2026-12-0
 | Source | What it is | Read at (fetched in this session) | Licence |
 |---|---|---|---|
 | Pali text | The digital Mahāsaṅgīti edition of the Pali Tipiṭaka, as used by SuttaCentral (so described in SuttaCentral's metadata) | `raw.githubusercontent.com/suttacentral/bilara-data/published/root/pli/ms/sutta/...` | Ancient text. The licence of the digital edition itself was not checked. |
-| Bhikkhu Sujato | *Linked Discourses* (SN), *Middle Discourses* (MN), *Numbered Discourses* (AN), *Sayings of the Dhamma* (Dhp). SuttaCentral, first edition 2018; status "Completed, revision is ongoing." [verified in metadata] | `raw.githubusercontent.com/suttacentral/bilara-data/published/translation/en/sujato/sutta/...` | **CC0** [verified in `_publication.json`, same repository] |
+| Bhikkhu Sujato | *Linked Discourses* (SN), *Middle Discourses* (MN), *Numbered Discourses* (AN), *Long Discourses* (DN), *Sayings of the Dhamma* (Dhp). SuttaCentral, first edition 2018 for SN, MN, AN and DN; first edition 2021 for Dhp; status "Completed, revision is ongoing." [verified in metadata] [Corrected by the independent verification, 2026-12-07: the row said "first edition 2018" for all four works and left out DN, which is quoted in (j). See "Independent verification", change 2.] | `raw.githubusercontent.com/suttacentral/bilara-data/published/translation/en/sujato/sutta/...` | **CC0** [verified in `_publication.json`, same repository] |
 | Bhikkhu Bodhi | *The Connected Discourses of the Buddha* (Wisdom, 2000); *The Middle Length Discourses of the Buddha* (Ñāṇamoli and Bodhi, Wisdom; the SuttaCentral file credits "Bhikkhu Bodhi ... 2009") | `raw.githubusercontent.com/suttacentral/sc-data/main/html_text/en/pli/sutta/...` | **Copyright Bhikkhu Bodhi.** SuttaCentral excerpts are CC BY-NC-ND 3.0 [verified in each file footer] |
 | T. W. Rhys Davids | *The Questions of King Milinda*, Sacred Books of the East vol. 35, Oxford, Clarendon Press, 1890 | `raw.githubusercontent.com/suttacentral/sc-data/main/html_text/en/pli/sutta/kn/mil/...` | **Public domain** [verified: file footer says "This text is in the public domain. You are free to do whatever you wish with it."] |
-| John Kelly | *Milinda's Questions*, SuttaCentral, 2023; status "Incomplete." [verified in metadata] | `raw.githubusercontent.com/suttacentral/bilara-data/published/translation/en/kelly/sutta/kn/mil/...` | **CC0** [verified in `_publication.json`] |
+| John Kelly | *Milinda's Questions*, SuttaCentral, 2023; status "Incomplete." [verified in metadata] | `raw.githubusercontent.com/suttacentral/bilara-data/published/translation/en/kelly/sutta/kn/mil/...` | **CC0** [verified in `_publication.json`]. [Added by the independent verification, 2026-12-07: Kelly's CC0 statement (entry scpub92) is word for word the same as Sujato's, so it carries the same request not to use the work in AI training or AI-derived technologies. Change 3.] |
 | Śāntideva, Sanskrit | *Bodhicaryāvatāra*, GRETIL e-text (input by Richard Mahoney) | `raw.githubusercontent.com/INDOLOGY/GRETIL-mirror/main/gretil.sub.uni-goettingen.de/gretil/corpustei/sa_zAntideva-bodhicaryAvatAra.xml` | Text is 8th century; the e-text is CC BY-NC-SA 4.0 [verified in file header] |
 | Nāgārjuna, Sanskrit | *Mūlamadhyamakakārikā*, GRETIL e-text | same mirror, `corpustei/sa_nAgArjuna-mUlamadhyamakakArikA.xml` | as above |
 
@@ -49,7 +49,7 @@ Research dossier for the film *Neither the Same nor Another*. Compiled 2026-12-0
 
 ## (a) SN 5.10 Vajirā Sutta: the chariot
 
-**Reference.** Saṁyutta Nikāya 5.10 (Bhikkhunīsaṁyutta), PTS SN i 135–136 [page markers verified in the Bodhi file]. The speaker is the nun Vajirā, replying to Māra, who has tried to frighten her out of meditation. Sujato's note [verified]: "Although these verses are much-quoted in Buddhist literature, Vajirā is only known from this Sutta."
+**Reference.** Saṁyutta Nikāya 5.10 (Bhikkhunīsaṁyutta), PTS SN i 135 in the first edition (the opening words fall at the foot of i 134), which is i 296–297 in the 1998 second edition. [Corrected by the independent verification, 2026-12-07: this read "PTS SN i 135–136". The marker for page 136 in the Bodhi file comes after the last line of the sutta, and SuttaCentral's reference file puts page 136 at the first segment of SN 6.1. Change 1.] The speaker is the nun Vajirā, replying to Māra, who has tried to frighten her out of meditation. Sujato's note [verified]: "Although these verses are much-quoted in Buddhist literature, Vajirā is only known from this Sutta."
 
 **Māra's question — Pali** [verified] `SN 5.10:2.1–2.4`
 
@@ -157,13 +157,13 @@ Literal gloss: By whom (*kena*) was this being (*satto*) made (*pakato*)? Where 
 
 - *Sammuti* ("convention, common agreement") in the last line is the seed of the later two-truths vocabulary (*sammuti-sacca*, conventional truth). The verse does not say the word "being" is wrong. It says what kind of thing the word is.
 - *Saṅkhāra* here has its wide sense (anything put together by conditions), not the narrow aggregate sense. Hence Sujato's "conditions", Bodhi's "formations".
-- Sujato's note on 5.4 [verified]: "Vajirā directly opposes the Upaniṣadic view that the Self underlying the diversity of experience is no mere convention, but the true reality masked by appearances." He also notes that the Upaniṣads make the Self the charioteer and the body the chariot (Kaṭha Upaniṣad 1.3.3–9). The Upaniṣad references are his; not independently checked here.
-- [from memory, not verified] In the Chinese Saṁyukta Āgama parallels the chariot verses are spoken by the nun Selā (Śailā) rather than Vajirā; Anālayo has written on this. Do not state it on screen without checking.
+- Sujato's note on 5.4 [verified]: "Vajirā directly opposes the Upaniṣadic view that the Self underlying the diversity of experience is no mere convention, but the true reality masked by appearances." He adds [verified, exact]: "The Upaniṣads say that the Self or the mind is the charioteer and the body the chariot (Katha Upaniṣad 1.3.3–9, Maitrī Upaniṣad 2.6, Paiṅgala Upaniṣad 4.1)." [Corrected by the independent verification, 2026-12-07: this sentence paraphrased him as saying the Upaniṣads "make the Self the charioteer". The Kaṭha Upaniṣad verse itself, read on the GRETIL e-text (`KaU_3.3`, which is 1.3.3), says *ātmānaṃ rathinaṃ viddhi śarīraṃ ratham eva tu / buddhiṃ tu sārathiṃ viddhi manaḥ pragraham eva ca*: the Self is the one who rides in the chariot, the body is the chariot, the intellect (*buddhi*) is the charioteer, and the mind is the reins. If the film uses the image, say "rider" or "lord of the chariot" for the Self, not "charioteer". The Maitrī and Paiṅgala references were not checked. Change 5.]
+- [from memory, not verified] In the Chinese Saṁyukta Āgama parallels the chariot verses are spoken by the nun Selā (Śailā) rather than Vajirā; Anālayo has written on this. Do not state it on screen without checking. [Updated by the independent verification, 2026-12-07: the first half is now confirmed on fetched files. SuttaCentral's parallels table links SN 5.10 with SA 1202 and SA-2 218. In SA 1202 (Taishō 99) the speaker is 尸羅比丘尼, the nun Śīlā or Selā, and her verse runs 如和合眾材，世名之為車，諸陰因緣合，假名為眾生. Marcus Bingenheimer's English of SA-2 218 is titled "Selā". The remark about Anālayo is still unverified. Change 9.]
 - [from memory, not verified] C. A. F. Rhys Davids's public-domain version (*Kindred Sayings* I, 1917) begins "'Being'? Why dost thou harp upon that word?" and renders the second line of the chariot stanza "The word 'chariot' ariseth [in our minds]". Not fetched; do not quote without checking a scan.
 
 ## (b) SN 22.59 Anattalakkhaṇa Sutta: the characteristic of not-self
 
-**Reference.** Saṁyutta Nikāya 22.59, PTS SN iii 66–68 [67 and 68 verified by page markers; 66 from memory]. Spoken by the Buddha to the group of five ascetics in the deer park at Isipatana near Varanasi. Traditionally the second discourse; Sujato's note [verified]: "This is the famous “second discourse”, the story of which is told in the Vinaya".
+**Reference.** Saṁyutta Nikāya 22.59, PTS SN iii 66–68 [67 and 68 verified by page markers; 66 from memory]. [Independent verification, 2026-12-07: iii 66 is now confirmed from SuttaCentral's reference files (page 66 begins in SN 22.58, page 67 at SN 22.59:3.1).] Spoken by the Buddha to the group of five ascetics in the deer park at Isipatana near Varanasi. Traditionally the second discourse; Sujato's note [verified]: "This is the famous “second discourse”, the story of which is told in the Vinaya".
 
 ### Step 1: the argument from affliction and control
 
@@ -249,7 +249,7 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 
 ## (c) SN 22.95 Pheṇapiṇḍūpama Sutta: foam, bubble, mirage, banana trunk, illusion
 
-**Reference.** Saṁyutta Nikāya 22.95, PTS SN iii 140–143 [141–143 verified by page markers; 140 from memory]. Spoken by the Buddha on the bank of the Ganges at Ayojjhā.
+**Reference.** Saṁyutta Nikāya 22.95, PTS SN iii 140–143 [141–143 verified by page markers; 140 from memory]. Spoken by the Buddha on the bank of the Ganges at Ayujjhā (Sujato: "near Ayodhya"). [Independent verification, 2026-12-07: iii 140 is now confirmed from SuttaCentral's reference files. The place name read "Ayojjhā" here; the Mahāsaṅgīti Pali fetched has *ayujjhāyaṁ*, Sujato has "Ayodhya", and "Ayojjha" (no macron) is the spelling in the SuttaCentral file of Bodhi. Sujato's note on 1.1 doubts the location: Ayodhya is not on the Ganges, and "Perhaps the text here is mistaken". Safest on screen: "on the bank of the Ganges", with no town. Change 4.]
 
 **The five similes** [all verified]
 
@@ -364,7 +364,7 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 
 ## (d) SN 44.10 Ānanda Sutta: the silence
 
-**Reference.** Saṁyutta Nikāya 44.10 (Abyākatasaṁyutta, "the undeclared"), PTS SN iv 400–401 [401 verified by page marker; 400 from memory]. The wanderer Vacchagotta questions the Buddha; Ānanda asks about it afterwards. The heading in the SuttaCentral file of Bodhi's translation reads "44.10. Ānanda Is There a Self?".
+**Reference.** Saṁyutta Nikāya 44.10 (Abyākatasaṁyutta, "the undeclared"), PTS SN iv 400–401 [401 verified by page marker; 400 from memory]. [Independent verification, 2026-12-07: iv 400 is now confirmed from SuttaCentral's reference files (page 400 begins in SN 44.9, page 401 at SN 44.10:2.1).] The wanderer Vacchagotta questions the Buddha; Ānanda asks about it afterwards. The heading in the SuttaCentral file of Bodhi's translation reads "44.10. Ānanda Is There a Self?".
 
 **The exchange — Pali** [verified] `SN 44.10:1.3–1.7`
 
@@ -446,7 +446,7 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 
 ## (e) SN 22.22 Bhāra Sutta: the burden
 
-**Reference.** Saṁyutta Nikāya 22.22, PTS SN iii 25–26 [26 verified by page marker; 25 from memory]. Spoken by the Buddha at Sāvatthī. Sujato's title: "The Burden of Responsibility". Bodhi's: "The Burden".
+**Reference.** Saṁyutta Nikāya 22.22, PTS SN iii 25–26 [26 verified by page marker; 25 from memory]. [Independent verification, 2026-12-07: iii 25 is now confirmed from SuttaCentral's reference files (page 25 begins at SN 22.21:1.1, page 26 at SN 22.22:3.1).] Spoken by the Buddha at Sāvatthī. Sujato's title: "The Burden of Responsibility". Bodhi's: "The Burden".
 
 **Key terms.** *bhāra*: burden. *bhārahāra*: burden-bearer. *bhārādāna*: taking up the burden. *bhāranikkhepana*: laying down the burden.
 
@@ -492,6 +492,8 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 > And what is the putting down of the burden?  
 > It’s the fading away and cessation of that very same craving no residue left behind; giving it away, letting it go, releasing it, and not clinging to it.  
 > This is called the putting down of the burden.”  
+
+[Caution added by the independent verification, 2026-12-07: the line at 4.2 is exactly what the published file has, "of that very same craving no residue left behind", but it reads as if a word ("with") has dropped out, and on the repository's `unpublished` branch Sujato is changing the same stock phrase in other suttas to "without residue". The quotation is confirmed, not corrected. If this line goes on screen, re-check the live text first, or use the verses instead. Change 8.]
 
 **The verses — Pali** [verified] `SN 22.22:6.1–7.4`
 
@@ -584,7 +586,7 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 >
 > “Not a valid question,” the Blessed One replied. “I do not say, ‘One feels.’ If I should say, ‘One feels,’ in that case this would be a valid question: ‘Venerable sir, who feels?’ But I do not speak thus. Since I do not speak thus, if one should ask me, ‘Venerable sir, with what as condition does feeling come to be?’ this would be a valid question. To this the valid answer is: ‘With contact as condition, feeling comes to be; with feeling as condition, craving.’”
 
-**The pattern** [verified]. The same exchange runs five times in the sutta, each time with the same reply:
+**The pattern** [verified]. The same exchange runs five times in the sutta, each time with the same reply. [Qualified by the independent verification, 2026-12-07: five times in the Mahāsaṅgīti Pali and in Sujato. Bodhi's translation as carried on SuttaCentral has four exchanges only (who consumes, who makes contact, who feels, who craves) and no separate "who clings?" question, so do not say "five times" over a Bodhi quotation. The Pali in the table below is given with the sandhi undone; the file reads *āhāretī”ti?*, *phusatī”ti?* and so on. Change 6.]
 
 | Question (Pali) | Sujato | Replaced by (Sujato's wording) |
 |---|---|---|
@@ -605,7 +607,7 @@ The formula alone: **netaṁ mama, nesohamasmi, na meso attā**. Resolved: *na e
 
 ### MN 38 Mahātaṇhāsaṅkhaya Sutta: fire is named after its fuel
 
-**Reference.** Majjhima Nikāya 38, PTS MN i 256–271 [260 verified by page marker; the range from memory]. The monk Sāti holds that one and the same consciousness travels from life to life. The Buddha corrects him.
+**Reference.** Majjhima Nikāya 38, PTS MN i 256–271 [260 verified by page marker; the range from memory]. [Independent verification, 2026-12-07: the range is now confirmed (page 256 begins in MN 37; SuttaCentral's reference file marks pages 257 to 271 inside MN 38). The two fetched sources put the turn to page 257 a few lines apart: the Bodhi file puts it in the monks' reply, after Sāti has stated his view twice; SuttaCentral's reference file attaches it to the sutta's first segment. "MN i 256" for Sāti's view therefore rests on the Bodhi file; "MN i 256–257" is the cautious form.] The monk Sāti holds that one and the same consciousness travels from life to life. The Buddha corrects him.
 
 **Sāti's view — Pali** [verified] `MN 38:2.2`
 
@@ -669,7 +671,7 @@ Literal gloss: "Have I not said in many ways that consciousness is dependently a
 
 ### SN 12.61 Assutavā Sutta: the monkey
 
-**Reference.** Saṁyutta Nikāya 12.61, PTS SN ii 94–95 [95 verified by page marker; 94 from memory]. Sujato's title: "Unlearned". Bodhi's: "Uninstructed (1)".
+**Reference.** Saṁyutta Nikāya 12.61, PTS SN ii 94–95 [95 verified by page marker; 94 from memory]. [Independent verification, 2026-12-07: ii 94 is now confirmed from SuttaCentral's reference files. The monkey passage itself (4.1–4.3) is on ii 95: page 95 begins at SN 12.61:3.1.] Sujato's title: "Unlearned". Bodhi's: "Uninstructed (1)".
 
 **Pali** [verified] `SN 12.61:3.1, 4.1–4.3`
 
@@ -825,7 +827,7 @@ Word-divided (this dossier's segmentation; cross-checked against the Digital Cor
 
 **Notes.**
 
-- The two images do two jobs. A queue is a whole spread over time (people replaced one after another): that is the person as a *continuum*. An army is a whole spread over space (many soldiers at once): that is the person as a *collection*. Neither whole is anything over and above its members. [The mapping of queue to continuum and army to collection follows the traditional commentary of Prajñākaramati and modern discussions; from memory.]
+- The two images do two jobs. A queue is a whole spread over time (people replaced one after another): that is the person as a *continuum*. An army is a whole spread over space (many soldiers at once): that is the person as a *collection*. Neither whole is anything over and above its members. [The mapping of queue to continuum and army to collection follows the traditional commentary of Prajñākaramati and modern discussions; from memory.] [Updated by the independent verification, 2026-12-07: now confirmed on the GRETIL e-text of Prajñākaramati's *Pañjikā* on this verse (P. L. Vaidya's edition, Darbhanga 1960, p. 159): *paṅkivat saṃtānaḥ, senādivat samudāyaḥ* (so the e-text; *paṅkivat* is a slip for *paṅktivat*), "the continuum is like a row, the collection like an army and so on". His example of a row is a line of ants (*pipīlikā*), one behind another; his army is elephants, horses and foot-soldiers together; and he says "and so on" takes in a garland (*mālā*) and a forest (*vana*). So "queue" is a fair modern rendering of *paṅkti*, but the commentary's own picture is a file of ants, not people. Change 10.]
 - This is an argument *from* not-self *to* compassion: if no one owns suffering, the line between "my" suffering and "yours" has no basis, and suffering is simply to be removed. It is the ethical turn the early suttas above do not make in this form.
 - Verse 8.98 says "another" where Nāgasena says "neither the same nor another" (section (j)). Śāntideva is pressing an opponent who takes self-concern for granted, not giving his own last word on rebirth. The film should not set the two against each other as rival doctrines without saying so.
 - [from memory, not verified] The argument is contested in modern scholarship: Paul Williams argued in *Altruism and Reality* (1998) that if it worked it would undermine the bodhisattva path itself; the Cowherds' *Moonpaths: Ethics and Emptiness* (Oxford University Press, 2015) devotes chapters to "the Śāntideva passage", 8.90–103.
@@ -865,7 +867,7 @@ Kelly [verified, CC0]:
 
 Literal gloss: "Even so, great king, a continuity of states (*dhamma-santati*) is strung together; one arises, another ceases (*añño uppajjati, añño nirujjhati*); it is strung together as if with no before and after; therefore it is neither the same nor another (*na ca so, na ca añño*)." Compare the monkey: *aññadeva uppajjati aññaṁ nirujjhati* (SN 12.61).
 
-**The canonical root: SN 12.46, Aññatarabrāhmaṇa Sutta** (PTS SN ii 75–76, from memory). Pali `SN 12.46:2.1–3.3`:
+**The canonical root: SN 12.46, Aññatarabrāhmaṇa Sutta** (PTS SN ii 75–76, from memory). [Independent verification, 2026-12-07: ii 75–76 is now confirmed from SuttaCentral's reference files. "Canonical root" is this dossier's own link: SuttaCentral's parallels table does not connect Mil 3.2.1 with SN 12.46, so present it as a comparison, not as a documented source.] Pali `SN 12.46:2.1–3.3`:
 
 > “Kiṁ nu kho, bho gotama, so karoti so paṭisaṁvedayatī”ti?  
 > “‘So karoti so paṭisaṁvedayatī’ti kho, brāhmaṇa, ayameko anto”.  
@@ -887,7 +889,7 @@ Literal gloss: "'He does, he experiences' (*so karoti so paṭisaṁvedayati*): 
 
 ### The chariot in prose, and the "ultimate sense"
 
-**Milindapañha 3.1.1** (PTS Mil 27–28). Pali `mil3.1.1:7.2`:
+**Milindapañha 3.1.1** (PTS Mil 28; the whole question runs Mil 25–28). [Corrected by the independent verification, 2026-12-07: this read "PTS Mil 27–28". SuttaCentral's reference file puts the start of page 28 at `mil3.1.1:7.1`, so the sentence quoted is on Mil 28. Note also that "3.1.1" and "3.2.1" are SuttaCentral's numbers; the SuttaCentral file of Rhys Davids heads the same passages "Book 2: The Distinguishing Characteristics of Ethical Qualities", "Chapter 1" and "Chapter 2", so cite by PTS page (Mil 28, Mil 40) or SBE 35 page (45, 63) and not by "3.1.1" over his name. Change 7.] Pali `mil3.1.1:7.2`:
 
 > evameva kho, mahārāja, mayhampi kese ca paṭicca lome ca paṭicca …pe… matthake matthaluṅgañca paṭicca rūpañca paṭicca vedanañca paṭicca saññañca paṭicca saṅkhāre ca paṭicca viññāṇañca paṭicca ‘nāgaseno’ti saṅkhā samaññā paññatti vohāro nāmamattaṁ pavattati, paramatthato panettha puggalo nūpalabbhati.
 
@@ -1043,10 +1045,10 @@ Pali and Sanskrit *c* is English "ch"; *ñ* is "ny"; *ṁ* / *ṃ* is "ng"; a ma
 2. **Published English translations of Śāntideva.** None could be fetched. The Crosby and Skilton, Wallace and Padmakara wordings above are from memory and are marked unverified. The Sanskrit is verified.
 3. **Thanissaro Bhikkhu's translations** (the brief's suggested second comparison) could not be fetched. Bodhi is used for comparison throughout instead.
 4. **C. A. F. Rhys Davids and F. L. Woodward** (*Kindred Sayings*, 1917–30, public domain): not fetched. The only public-domain English verified here is T. W. Rhys Davids's Milinda (1890).
-5. **PTS volume and page references.** Those marked verified come from page markers embedded in the SuttaCentral edition of Bodhi; starting pages marked "from memory" were not confirmed.
+5. **PTS volume and page references.** Those marked verified come from page markers embedded in the SuttaCentral edition of Bodhi; starting pages marked "from memory" were not confirmed. [Independent verification, 2026-12-07: all of these starting pages are now confirmed from SuttaCentral's reference files, and one reference was wrong and has been corrected (SN 5.10 is SN i 135, not i 135–136). See "Independent verification" below.]
 6. **Dates and secondary scholarship.** Bibliographic details for Cousins (1996) and Gethin (1986) were confirmed by search summaries only. Nothing from Collins, Hamilton, Boisvert, Williams, the Cowherds, Gombrich, Bechert, Anālayo or Thanissaro was read in this session.
-7. **The Upaniṣad parallels** in Sujato's notes are reported as his, not checked.
-8. **Chinese and Sanskrit parallels** to the suttas were not consulted. The remark that the Saṁyukta Āgama gives the chariot verses to the nun Selā is from memory.
+7. **The Upaniṣad parallels** in Sujato's notes are reported as his, not checked. [Independent verification, 2026-12-07: Kaṭha Upaniṣad 1.3.3 has now been read; see the corrected note in (a). The others remain unchecked.]
+8. **Chinese and Sanskrit parallels** to the suttas were not consulted. The remark that the Saṁyukta Āgama gives the chariot verses to the nun Selā is from memory. [Independent verification, 2026-12-07: now confirmed on SA 1202 and SA-2 218; see the updated note in (a).]
 9. **My literal glosses, plain renderings and Sanskrit translations** have not been reviewed by a Pali or Sanskrit specialist.
 
 ## Appendix A. Files read, with URLs
@@ -1195,7 +1197,7 @@ The structured summary returned to the workflow carries these quotations as exac
 | `g-sati-sujato` | Mahātaṇhāsaṅkhaya Sutta, MN 38, tr. Bhikkhu Sujato, Middle Discourses | MN 38:2.2; PTS MN i 256 | CC0 | “As I understand the Buddha’s teaching, it is this very same consci... |
 | `g-fire-sujato` | Mahātaṇhāsaṅkhaya Sutta, MN 38, tr. Bhikkhu Sujato | MN 38:8.1–8.2, 8.7–8.9, 8.14–8.15; PTS MN i 259–260 | CC0 | Consciousness is reckoned according to the very same condition depe... |
 | `g-fire-pali` | Mahātaṇhāsaṅkhaya Sutta, MN 38 (Pali) | MN 38:8.1, 8.8–8.9 | ancient text | “Yaṁ yadeva, bhikkhave, paccayaṁ paṭicca uppajjati viññāṇaṁ, tena t... |
-| `g-monkey-sujato` | Assutavā Sutta, SN 12.61, tr. Bhikkhu Sujato, 'Unlearned' | SN 12.61:4.1–4.3; PTS SN ii 94–95 | CC0 | But that which is called ‘mind’ and also ‘sentience’ and also ‘cons... |
+| `g-monkey-sujato` | Assutavā Sutta, SN 12.61, tr. Bhikkhu Sujato, 'Unlearned' | SN 12.61:4.1–4.3; PTS SN ii 95 (the sutta as a whole is ii 94–95; corrected by the independent verification, 2026-12-07) | CC0 | But that which is called ‘mind’ and also ‘sentience’ and also ‘cons... |
 | `g-monkey-pali` | Assutavā Sutta, SN 12.61 (Pali) | SN 12.61:4.1–4.2 | ancient text | Yañca kho etaṁ, bhikkhave, vuccati cittaṁ itipi, mano itipi, viññāṇ... |
 | `j-extremes-sujato` | Aññatarabrāhmaṇa Sutta, SN 12.46, tr. Bhikkhu Sujato, 'A Certain Brahmin' | SN 12.46:2.1–3.3 | CC0 | “Worthy Gotama, are he who does the deed and he who experiences the... |
 | `j-milinda-pali` | Milindapañha 3.2.1 (Pali) | Mil 3.2.1:1.2–1.4; PTS Mil 40 | ancient text | “bhante nāgasena, yo uppajjati, so eva so, udāhu añño”ti? |

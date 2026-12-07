@@ -650,7 +650,10 @@
      "text": "The tone of each moment: pleasant, painful, or neither.",
      "after": 1.2,
      "cues": {
-      "he.feeling": "@start"
+      "he.feeling": "@start",
+      "he.pleasant": "pleasant",
+      "he.unpleasant": "painful",
+      "he.neither": "or neither"
      }
     },
     {
@@ -658,7 +661,9 @@
      "text": "Recognition: this is a face, that is a bell.",
      "after": 1.2,
      "cues": {
-      "he.perception": "@start"
+      "he.perception": "@start",
+      "he.face": "a face",
+      "he.bell": "a bell"
      }
     },
     {
@@ -690,7 +695,10 @@
      "text": "Of each one he asked: does it last? Can it satisfy? Does it obey you?",
      "after": 1.2,
      "cues": {
-      "he.questions": "@start"
+      "he.questions": "@start",
+      "he.last": "does it last",
+      "he.satisfy": "Can it satisfy",
+      "he.obey": "Does it obey"
      }
     },
     {
@@ -698,7 +706,9 @@
      "text": "And of each he said: “This is not mine. This I am not. This is not my self.”",
      "after": 3.5,
      "cues": {
-      "he.notmine": "This is not mine"
+      "he.notmine": "This is not mine",
+      "he.iamnot": "This I am not",
+      "he.notself": "This is not my self"
      }
     },
     {

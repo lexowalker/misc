@@ -59,7 +59,7 @@ HEAP_CUES = [('body', 8.5), ('feeling', 12.0), ('perception', 17.0), ('intention
 IMAGE_CUES = [('foam', 56.0), ('bubble', 60.0), ('mirage', 63.5), ('trunk', 67.0), ('trick', 76.0)]
 
 # ---- layout
-SLOT_DX = 1.10                  # world units between neighbours (330 px when the row is open)
+SLOT_DX = 1.08                  # world units between neighbours (324 px when the row is open)
 SLOTS = np.array([[(g - 2) * SLOT_DX, 0.0, 0.0] for g in range(5)])
 FOV = 26.0
 DIST_ONE = 5.5                  # camera distance for the single figure
@@ -67,8 +67,10 @@ DIST_ROW = 7.8                  # ... and for the row: 300 px per world unit
 PITCH = 0.17
 LABEL_DY = 62                   # heap label, design px below the ground point of its slot
 IMAGE_DY = 44                   # image label, below the heap label
-TRACK = common.LABEL * 0.17     # a little tighter than usual: CONSCIOUSNESS must fit its slot
-QUOTE_Y = 806
+TRACK = common.LABEL * 0.16     # a little tighter than usual: CONSCIOUSNESS must fit its slot
+QUOTE_Y = 812
+ROW_Y = 0.275                   # camera target height for the row: its ground line sits near y = 620
+QUOTE_LIFT = 0.30               # the row rises this far (world units) to leave the lower third to the words
 
 FIG_E = 0.15                    # energy per mote of the figure (as in common.draw_figure)
 WARM = mix(Pal.gold, Pal.bone, 0.35)
@@ -274,8 +276,8 @@ def _cues(ctx, T):
 def _camera(t, c, T):
     row = float(smoother((t - c['slide0']) / (c['slide1'] - c['slide0'])))
     row *= 1.0 - float(smoother((t - c['end'] - 0.3) / (c['braid1'] - c['end'] - 0.3)))
-    lift = float(pulse(t, c['notmine'] - 4.0, c['quote_end'] + 3.5, 4.5, 4.5))    # room for the quotation
-    ty = mix(0.545, 0.275 - 0.10 * lift, row)
+    lift = float(pulse(t, c['notmine'] - 4.5, c['quote_end'] + 3.5, 4.5, 4.5))    # room for the quotation
+    ty = mix(0.545, ROW_Y - QUOTE_LIFT * lift, row)
     tgt = np.array([0.0, ty, 0.0])
     yaw = -0.045 + 0.09 * t / max(T, 1.0)
     return Camera(pos=orbit(tgt, mix(DIST_ONE, DIST_ROW, row), yaw, PITCH), target=tgt, fov=FOV, aperture=0.012)
@@ -285,8 +287,9 @@ def _camera(t, c, T):
 # the five ghosts: what each one does
 # --------------------------------------------------------------------------
 def _pose(g, t, c, G, act, hot, dimq, loosen):
-    """Figure-local positions of ghost g, an energy factor per mote, its colour
-    and mote size. act 0..1 is how strongly it shows its own behaviour."""
+    """Figure-local positions of ghost g, an energy factor per mote, its colour,
+    its mote size, and how far it is drawn as a bare outline (perception only).
+    act 0..1 is how strongly it shows its own behaviour."""
     P, N = G['P'], G['N']
     n = len(P)
     tint = Pal.five[g]
@@ -296,6 +299,7 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
     ef = np.ones(n)
     col = tint
     px = 0.55
+    edge = 0.0
     if g == 0 and act > 0:
         # the body: solid, lit, breathing
         b2 = motion.breathe(t - a_cue + 0.6, period=4.4)
@@ -323,7 +327,7 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
             col = (tint[None, :] + (WARM - tint)[None, :] * (0.85 * w[0])[:, None]
                    + (Pal.violet - tint)[None, :] * (0.85 * w[1])[:, None]
                    + (Pal.bone - tint)[None, :] * (0.45 * w[2])[:, None])
-            ef = ef * (1.0 + 2.6 * w[0] + 0.5 * w[1] + 1.1 * w[2])
+            ef = ef * (1.0 + 2.1 * w[0] + 0.5 * w[1] + 1.1 * w[2])
     elif g == 2:
         # perception: soft, then for a moment a crisp outline, then soft again
         soft = float(pulse(t, a_cue - 0.2, c['heap'][3] + 0.8, 0.9, 1.2))
@@ -334,18 +338,17 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
             F = F + G['J'] * (0.040 * blur)
             px = 0.55 + 1.5 * blur
             ef = ef * (1.0 + 0.5 * blur)
-        G['_sharp'] = sharp * soft
+        edge = sharp * soft
     elif g == 3 and act > 0:
         # intentions: lean one way, then the other, with stragglers streaming ahead
         per = c['lean_per']
-        lag = 0.7 * G['u'] ** 2
-        lean = np.sin(_TAU * (t - a_cue - 0.2 - lag) / per) * act
-        lean = np.where(t - a_cue - 0.2 - lag > 0, lean, 0.0)
+        tl = t - a_cue - 0.2 - 0.3 * G['u'] ** 2
+        lean = np.where(tl > 0, np.sin(_TAU * tl / per), 0.0) * act
         h = np.clip(F[:, 1] / 1.09, 0.0, 1.2)
-        reach = np.where(G['d_tint'] < 0.3, G['u'] ** 2 * 0.22, 0.0)
-        F[:, 0] -= lean * (0.26 * h ** 1.3 + reach * (0.3 + h))
-        F[:, 1] -= np.abs(lean) * 0.035 * h ** 2
-        ef = ef * (1.0 + 0.5 * np.abs(lean) * (reach > 0))
+        reach = np.where(G['d_tint'] < 0.22, G['u'] ** 3 * 0.16, 0.0) * np.abs(lean)
+        F[:, 0] -= lean * (0.27 * h ** 1.5 + reach * (0.2 + h))
+        F[:, 1] -= lean * lean * 0.05 * h ** 2
+        ef = ef * (1.0 + 0.8 * (reach > 0.01))
     elif g == 4 and act > 0:
         # consciousness: a soft light travels through it, lighting what it touches
         W = _know_point(t - a_cue)
@@ -358,7 +361,7 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
         F = F + flow(P * 2.2 + g, t, freq=1.0, speed=0.5, octaves=2, seed=3.0 + g) * (0.10 * loosen)
         F = F + G['J'] * (0.022 * loosen)
         ef = ef * (1.0 - 0.5 * loosen)
-    return F, ef, col, px
+    return F, ef, col, px, edge
 
 
 def _know_point(tau):
