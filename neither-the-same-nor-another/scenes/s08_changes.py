@@ -529,8 +529,9 @@ def _loved(fr, cam, t, c, fin):
         Pr = P * np.array([1.0, 1.0 + 0.004 * b, 1.0])
         Pr = core.rot_y(Pr, turn) * mix(LOVED_SCALE, FRIEND_SCALE, go) + at
         Nr = core.rot_y(N, turn)
-        if t < c['lv_formed']:
-            Q, k, e = motion.gather(Pr, t, c['love'], c['lv_formed'], seed=seed, spread=LOVED_SPREAD, lift=(side * 0.5, 0.45, 0.0))
+        if t < c['lv_formed']:     # (little wander, and shallow in depth: dust near the lens would speckle the frame)
+            Q, k, e = motion.gather(Pr, t, c['love'], c['lv_formed'], seed=seed, spread=LOVED_SPREAD,
+                                    wander=0.3, flatten=(1.0, 0.7, 0.45), lift=(side * 0.5, 0.45, 0.0))
         else:
             Q, e = Pr, 1.0
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=float(seed)) * 0.005

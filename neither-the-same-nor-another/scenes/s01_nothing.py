@@ -32,8 +32,8 @@ Nothing begins before its words. Cues (scene-local defaults in brackets):
   no.lookfor [48]     "That self is what we are going to look for."  (the rest fades, the mote brightens)
   no.title [52.5]     the title begins to gather, the figure rises and dims
   no.title_end [61]   the title lets go
-The figure and the mote let go in the last three seconds before T, and never
-later than 1.5 s before it.
+The figure lets go in the last three seconds before T, and never later than
+1.5 s before it. The mote stays to the end: the dissolve hands it to scene 2.
 """
 import math
 import numpy as np
@@ -94,6 +94,7 @@ FIELD_LAST = 1.4              # nothing begins anew this close to "what we are g
 SEAT_U = 0.5                  # once someone sits there the pressure no longer comes and goes: it stays at this point of its life
 FIG_SPREAD = 1.4              # how far off (world units) the figure's dust begins
 FIG_IN = 0.6                  # and how soon after "someone" begins that dust is at its strength
+DUST_FIRST = 0.9              # the ambient dust after "Begin with nothing", before the first word (0.55 under the words)
 
 _C = {}
 
@@ -253,7 +254,7 @@ def _cues(ctx, T):
              thought=q('no.thought', 29.5), doubted=q('no.doubted', 33.5), occurring=q('no.occurring', 37.0),
              someone=q('no.someone', 40.0), self=q('no.self', 43.5), lookfor=q('no.lookfor', 48.0),
              title=q('no.title', 52.5), title_end=q('no.title_end', 61.0))
-    # the figure and the mote let go at the end of the scene
+    # the figure lets go at the end of the scene (the mote stays: scene 2 takes it over)
     c['release'] = min(max(c['title_end'] + 0.5, T - 3.0), T - 1.5)
     c['gone'] = c['release'] + 3.0
     # each first appearance begins on its words, never before them, has its moment, and passes as the next one comes
@@ -484,7 +485,8 @@ def render(fr, t, T, ctx):
     stir = float(ramp(t, c['happening'], c['happening'] + 0.7)                   # "Something is happening": it swells once
                  * (1.0 - ramp(t, c['happening'] + 0.7, c['happening'] + 2.2)))
     en = (26.0 + 8.0 * float(ramp(t, c['happening'], c['happening'] + 1.5)) + 24.0 * stir + 44.0 * look) * alive
-    sg = float(ramp(t, c['left'] + 0.2, c['left'] + 2.6) * (1.0 - ramp(t, c['release'], c['release'] + 1.9)))
+    # it stays at its strength to the end: the cross-dissolve hands it to scene 2, which has it in the same place
+    sg = float(ramp(t, c['left'] + 0.2, c['left'] + 2.6))
     motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=en * (1.0 - 0.4 * aside), px=2.0 + 0.6 * look, gain=sg)
 
     # ---- the title: it gathers from its cue, holds, and has blown away by the time scene 2 has faded up
@@ -492,7 +494,9 @@ def render(fr, t, T, ctx):
     t_go = max(c['title_end'], t_set)
     C['title'].draw(fr, t, c['title'], t_set, t_go, max(min(t_go + 3.0, T + 0.6), t_go + 1.6), energy=0.5)
 
-    # ---- no ambient dust at all before "Begin with nothing", then the first faint dust;
-    #      more once things begin to happen
-    dust = 0.55 * float(ramp(t, c['begin'], c['begin'] + 2.5)) + 0.45 * float(ramp(t, c['happening'], c['occurring']))
+    # ---- no ambient dust at all before "Begin with nothing", then the first faint dust: just enough to be seen
+    #      until the first word is whole, then quieter under the words; more once things begin to happen
+    first = float(ramp(t, c['begin'], c['begin'] + 2.5))
+    first = first * mix(DUST_FIRST, 0.55, float(ramp(t, c['begin'] + 2.5, max(c['name'] + WORD_IN, c['begin'] + 3.0))))
+    dust = first + 0.45 * float(ramp(t, c['happening'], c['occurring']))
     return dict(dust=dust)

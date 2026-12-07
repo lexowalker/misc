@@ -58,11 +58,12 @@ MARK_Y = 918
 REL_X = [585, 960, 1300]
 REL_Y = 842
 
-CUES = [('why', 2.0), ('childhood', 5.3), ('answer', 8.9), ('resembles', 11.1), ('gives', 14.4),
-        ('memory', 16.9), ('glides', 19.5), ('single', 23.0), ('milinda', 26.6), ('lamp', 34.4),
-        ('allnight', 35.5), ('w1', 37.7), ('w2', 38.9), ('w3', 40.2), ('notsame', 43.4), ('notanother', 45.3),
-        ('onelamp', 48.0), ('neither', 52.1), ('neither_end', 57.7), ('stone', 57.7), ('flame', 59.2),
-        ('notthing', 61.7), ('burning', 64.1)]
+# every name is 'fl.' + name in script/timeline.json; the defaults are the recorded times, for previews
+CUES = [('why', 2.00), ('childhood', 5.33), ('answer', 8.92), ('resembles', 11.05), ('gives', 14.44),
+        ('memory', 16.94), ('glides', 19.50), ('single', 23.00), ('milinda', 26.60), ('lamp', 34.35),
+        ('allnight', 35.52), ('w1', 37.65), ('w2', 38.93), ('w3', 40.16), ('notsame', 43.44),
+        ('notanother', 45.32), ('onelamp', 48.03), ('neither', 52.14), ('neither_end', 57.71), ('stone', 57.71),
+        ('flame', 59.24), ('notthing', 61.65), ('burning', 64.12)]
 
 # ---- the row of figures
 ROW = 9
