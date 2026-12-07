@@ -250,7 +250,7 @@ def _pose(t, c):
     dh = D0 * (PUSH_END / D0) ** go
     pos = HC + out * dh
     # it turns, at an even pace through the silence, from the figure to look on out through the head
-    turn = _even((t - c['turn0']) / (c['go1'] - c['turn0']))
+    turn = _even((t - c['turn0']) / (c['go1'] - c['turn0']), 0.1)
     drift = 0.10 * math.sin(0.11 * (max(t, c['go1']) - c['look']))     # its slow sway inside (reached evenly, by the mix)
     d_in = np.array([math.sin(drift), 0.012 * math.sin(0.07 * t), -math.cos(drift)])
     d = _unit(mix(_unit(tgt0 - posA), d_in, turn))
@@ -491,9 +491,10 @@ def _body(fr, cam, C, c, t, mote, glow, inside):
     with np.errstate(invalid='ignore'):
         L = np.nan_to_num(shapes.lit(N, cam.pos, Pb), nan=0.5)
     nr = 0.15
-    if inside > 0.0:
-        # right up close the motes are seen from among them, from the back of the head as much as the
-        # front, so they are not dimmed by facing away; and the lens's near plane comes in with them
+    if inside > 0.0 and t < c['found']:
+        # going in, right up close, the motes are seen from among them, from the back of the head as much
+        # as the front, so they are not dimmed by facing away; and the lens's near plane comes in with them
+        # (by "found" every one of them has opened out far off, so the way back out is as it was)
         L = mix(L, 0.55, float(smooth((0.5 - np.linalg.norm(cam.pos - HC)) / 0.3)))
         nr = mix(0.15, 0.04, float(smooth(inside / 0.6)))
     en = 0.15 * tw * L * e
