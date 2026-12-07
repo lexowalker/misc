@@ -7,56 +7,60 @@ dense. Each is named and shows what it does: the body breathes; washes of
 warmth pass through feeling; perception sharpens into an outline and softens;
 intentions lean one way and then the other; a soft light travels through the
 knowing, lighting what it touches. The names are read off once more ("even
-the knowing is on the list"), a loosening passes along the row and back under
-the questions, and the five are left to go on by themselves. In the silence
-after "Tell the next sound not to be heard" two faint fronts cross the row,
-one from each side, and each ghost lights as it is reached, unasked. The five
-dim under "This is not mine". Then each ghost lets go and regathers, in place
-and in its own tint, as its image from the Foam discourse: a lump of foam, a
-bubble on rain-dimpled water, a mirage, a banana trunk that peels to nothing
-(the single mote comes down into the place where its core would be), a
-conjured figure that thins away when the single mote passes through it. At
-the end the five loosen into five tinted streams that braid back into the one
-seated figure, with the single mote at its heart.
+the knowing is on the list"). Then the three questions, one picture each:
+"does it last?" (a loosening passes along the row), "Can it satisfy?" (a
+warmth fills all five and drains away again), "Does it obey you?" (each turns
+aside, its own way). Under "you could tell it how to be" the five go on by
+themselves, more strongly. At "Try it" they hold still. In the silence the
+score strikes a bowl, and at that moment one wide ring of sound comes in from
+the left and passes through all five; each lights as it is reached, unasked,
+and takes up again what it was doing. The five dim under "This is not mine".
+Then each ghost lets go and regathers, in place and in its own tint, as its
+image from the Foam discourse: a lump of foam, a bubble on rain-dimpled
+water, a mirage, a banana trunk that peels to nothing (the single mote comes
+down into the place where its core would be), a conjured figure that thins
+away when the single mote passes through it. At the end the five loosen into
+five tinted streams that braid back into the one seated figure, with the
+single mote at its heart.
 
 The same 150,000 motes are on screen from the first frame to the last.
 
-Cues (scene-local defaults in brackets; every other time is derived from these):
-  he.parts [1.5]       "And the parts of a person?"
-  he.five [5]          "The Buddha counted five heaps."      (five tints, then the row)
-  he.body [8.5]        "The body, and the world it meets."
-  he.feeling [12]      "The tone of each moment:"
+Cues (the defaults in brackets are the recorded times, so the scene can be
+previewed alone; every other time is derived from these):
+  he.parts [2.0]        "And the parts of a person?"          (the figure has gathered)
+  he.five [4.7]         "five heaps"                          (five tints, then the row)
+  he.body [7.6]         "The body, and the world it meets."
+  he.feeling [11.1]     "The tone of each moment:"
   he.pleasant he.unpleasant he.neither
-                       "pleasant, painful, or neither"       (three washes; spaced between
-                                                              he.feeling and he.perception if missing)
-  he.perception [17]   "Recognition:"
-  he.face he.bell      "this is a face, that is a bell"      (two moments of sharpness; spaced
-                                                              between he.perception and he.intentions)
-  he.intentions [22]   "Intentions, leaning toward one thing and away from another."
-  he.knowing [28]      "And the knowing itself: of a sight, a sound, a thought."
-  he.onlist            "Notice that even the knowing is on the list."   (the five names light in
-                                                              turn; placed before he.questions if missing)
-  he.questions [33.5]  "Of each one he asked:"
-  he.last he.obey      "does it last? ... Does it obey you?" (the loosening goes along the row,
-                                                              and comes back; spaced before he.notmine)
-  he.reason            "If it were truly you ... you could tell it how to be."   (optional: the five
-                                                              carry on, a little more strongly)
-  he.try_silence he.try_end   the silence after "Tell the next sound not to be heard"   (optional:
-                                                              without both there are no sound fronts)
-  he.notmine [41]      "This is not mine."                   (quotation on screen, the five dim)
-  he.iamnot he.notself the second and third sentences        (spaced before he.notmine_end if missing)
-  he.notmine_end [50]
-  he.images [51.5]     "He gave each a picture."
-  he.foam [56]         "The body, a lump of foam."
-  he.bubble [60]       "The tone of the moment, a bubble on the water."
-  he.mirage [63.5]     "Recognition, a mirage."
-  he.trunk [67]        "Intentions, the trunk of a banana tree: peel away layer after layer,"
-  he.nocore [72]       "and there is no core."               (the last sheath is leaving; the mote comes)
-  he.trick [76]        "And the knowing, a conjuror’s trick."
-  he.hollow            "Look closely ... you will find no core in any of them."   (the mote goes through
-                                                              the conjured figure; placed before he.end)
-  he.end [82]          the five braid back into one figure
-(he.satisfy and he.try are in the timeline but nothing here is hung on them.)
+                        "pleasant, painful, or neither"       (three washes)
+  he.perception [16.4]  "Recognition:"
+  he.face he.bell       "this is a face, that is a bell"      (two moments of sharpness)
+  he.intentions [21.7]  "Intentions, leaning toward one thing and away from another."
+  he.knowing [27.0]     "And the knowing itself: of a sight, a sound, a thought."
+  he.onlist [33.4]      "Notice that even the knowing is on the list."   (the five names light in turn)
+  he.questions [38.4]   "Of each one he asked:"               (each of the five is looked at in turn)
+  he.last               "does it last?"                       (the loosening)
+  he.satisfy            "Can it satisfy?"                     (the warmth that drains away)
+  he.obey               "Does it obey you?"                   (each turns its own way)
+  he.reason [45.1]      "If it were truly you ... you could tell it how to be."   (they go on by themselves)
+  he.try [50.4]         "Try it. Tell the next sound not to be heard."   (the five hold still)
+  he.try_silence [53.6] six seconds without voice; the bowl is struck BOWL_AFTER seconds in (audio/score.py)
+  he.try_end [59.6]     "And of each he said:"                (the row rises and dims for the words)
+  he.notmine [61.0]     "This is not mine."                   (the three sentences, each on its cue)
+  he.iamnot he.notself  "This is not what I am." "This is not my self."
+  he.images [69.5]      "He gave each a picture."             (the words leave; the five come back)
+  he.foam [72.0]        "The body, a lump of foam."
+  he.bubble [75.2]      "The tone of the moment, a bubble on the water."
+  he.mirage [79.1]      "Recognition, a mirage."
+  he.trunk [82.4]       "Intentions, the trunk of a banana tree: peel away layer after layer,"
+  he.nocore [87.4]      "and there is no core."               (the last sheath opens on nothing; the mote comes)
+  he.trick [89.9]       "And the knowing, a conjuror’s trick."
+  he.hollow [94.3]      "Look closely ... you will find no core in any of them."   (the mote goes through
+                                                               the conjured figure)
+  he.end [99.9]         the five braid back into one figure
+The cues of the five images mark the start of each sentence. The image's own word comes a little
+later; IMAGE_WORD holds that delay, measured from the recording, so that each image is whole, and
+its name appears, as its word is spoken.
 """
 import math
 import numpy as np
@@ -66,12 +70,19 @@ from . import common
 
 # ---- words on screen
 HEAPS = ['body', 'feeling', 'perception', 'intentions', 'consciousness']
-IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'magic trick']
+IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'conjuror\u2019s\ntrick']      # as spoken; the last on two lines
 NOT_MINE = ['This is not mine.', 'This is not what I am.', 'This is not my self.']
-NOT_MINE_BY = 'Saṃyutta Nikāya 22.59'
+NOT_MINE_BY = 'Sa\u1e43yutta Nik\u0101ya 22.59 \u00b7 rendered from the Pali'
 
-HEAP_CUES = [('body', 8.5), ('feeling', 12.0), ('perception', 17.0), ('intentions', 22.0), ('knowing', 28.0)]
-IMAGE_CUES = [('foam', 56.0), ('bubble', 60.0), ('mirage', 63.5), ('trunk', 67.0), ('trick', 76.0)]
+HEAP_CUES = [('he.body', 7.6), ('he.feeling', 11.1), ('he.perception', 16.4), ('he.intentions', 21.7),
+             ('he.knowing', 27.0)]
+IMAGE_CUES = [('he.foam', 72.0), ('he.bubble', 75.2), ('he.mirage', 79.1), ('he.trunk', 82.4), ('he.trick', 89.9)]
+# seconds from the start of each image's sentence to the image's own word ("foam", "bubble", "mirage",
+# "trunk", "conjuror's"), and to "peel away", measured from the recording
+IMAGE_WORD = [1.31, 1.42, 1.19, 1.25, 1.14]
+PEEL_WORD = 2.93
+LEAD = 0.05                     # nothing begins before its cue: the voice starts a few hundredths after it
+BOWL_AFTER = 2.3                # the score strikes its bowl this long into the silence (audio/score.py)
 
 # ---- layout
 SLOT_DX = 1.07                  # world units between neighbours (321 px when the row is open)
@@ -82,13 +93,23 @@ DIST_ROW = 7.8                  # ... and for the row: 300 px per world unit
 PITCH = 0.17
 LABEL_DY = 66                   # heap label, design px below the ground point of its slot
 IMAGE_DY = 44                   # image label, below the heap label
+LINE_DY = 36                    # from one line of a two-line label to the next (text.sprite: 1.28 * LABEL)
 TRACK = common.LABEL * 0.16     # a little tighter than usual: CONSCIOUSNESS must fit its slot
-SOUND_X, SOUND_Y = 3.9, 1.35      # where a sound comes from (off screen, either side)
-SOUND_E = 0.30
-SOUNDS = 2                         # how many sounds cross the row in the silence (0: none)
 QUOTE_Y = 812
 ROW_Y = 0.275                   # camera target height for the row: its ground line sits near y = 620
 QUOTE_LIFT = 0.30               # the row rises this far (world units) to leave the lower third to the words
+
+# ---- the sound that comes anyway: one wide ring, from off screen on the left
+SOUND_SRC = (-5.3, 0.55)        # where it comes from (world x, y): chest height, two units outside the frame
+SOUND_R0 = 1.95                 # its radius as the bowl is struck: the front is at the edge of the frame
+SOUND_SPAN = 6.9                # ... and how far it travels: across the frame and out on the right
+SOUND_E = 0.34
+SOUND_W = 0.17                  # how thick the lit front is where it passes through a figure
+ARC_N = 12000
+
+TURN = [0.52, -0.44, 0.36, -0.56, 0.46]        # "Does it obey you?": how far each turns aside (radians) ...
+TURN_DT = [0.0, 0.16, 0.06, 0.22, 0.11]        # ... and how much later than the first it begins
+KNOW_REST = np.array([0.0, 0.62, 0.10])        # where the knowing rests while the five hold still
 
 FIG_E = 0.15                    # energy per mote of the figure (as in common.draw_figure)
 WARM = mix(Pal.gold, Pal.bone, 0.35)
