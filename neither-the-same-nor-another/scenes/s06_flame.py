@@ -423,7 +423,7 @@ def _three(t, c):
     xo = float(np.clip((t - c['tr0']) / 1.5, 0.0, 1.0))
     xi = float(np.clip((t - c['tr1']) / 1.5, 0.0, 1.0))
     sep = (1.0 - (1.0 - xo) ** 3) * (1.0 - xi ** 3)
-    lo, w = (0.5, 0.3) if t < c['tr1'] else (0.35, 0.4)     # on "One lamp" they are seen to close into the middle one
+    lo, w = 0.62, 0.2                                       # (gone before their bowls could meet, opening and closing)
     return sep, float(smooth((sep - lo) / w))
 
 
@@ -718,7 +718,7 @@ def _flame(fr, cam, t, c, C, side):
             pr = _phi(c['dye'], c)
             born = tf - a / F['rate']                   # when (on the flame's clock) each mote left the wick
             old = born < pr
-            ko = float(ramp(t, c['dye'], c['dye'] + 0.6)) * old
+            ko = float(ramp(t, c['dye'] + 0.1, c['dye'] + 0.9)) * old * smooth((s - 0.25) / 0.45)   # (cools ahead of the edge, not all at once)
             col = col + (EMBER_OLD - col) * (0.88 * ko)[:, None]
             en = en * (1.0 - 0.5 * ko)
             edge = (~old) & (born - pr < 0.12)          # the first of the new: a bright edge as it climbs

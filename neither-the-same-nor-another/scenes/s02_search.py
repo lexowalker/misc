@@ -126,6 +126,7 @@ def _init():
     d0 /= np.maximum(np.linalg.norm(d0, axis=1, keepdims=True), 1e-6)
     far = np.clip((np.linalg.norm(P - HC, axis=1) - 0.12) / 0.4, 0.15, 1.0)[:, None]   # the head opens outward,
     sd = (1.0 - far) * d0 + far * core.sphere_dirs(n, 501)                              # the rest goes every way
+    sd = sd + 0.08 * np.random.default_rng(2203).standard_normal(sd.shape)               # (no stars lined up in depth)
     sd /= np.linalg.norm(sd, axis=1, keepdims=True)
     R = SKY_R[0] + (SKY_R[1] - SKY_R[0]) * rng.random(n) ** 1.4
     C['sky'] = sd * R[:, None]                       # relative to the head
