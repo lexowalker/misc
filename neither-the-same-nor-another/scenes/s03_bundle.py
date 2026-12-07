@@ -31,9 +31,9 @@ from engine import core, shapes, ui, motion
 from engine.core import Camera, Pal, flow, orbit, rand, ramp, pulse, smooth, smoother, mix, ease_out
 from . import common
 
-BUNDLE = "“nothing but a bundle or collection\nof different perceptions”"
-BUNDLE_BY = 'David Hume · Treatise 1.4.6'
-MISLEAD = "“The comparison of the theatre\nmust not mislead us.”"
+BUNDLE = "\u201cnothing but a bundle or collection\nof different perceptions\u201d"
+BUNDLE_BY = 'David Hume \u00b7 Treatise 1.4.6'
+MISLEAD = "\u201cThe comparison of the theatre\nmust not mislead us.\u201d"
 
 # heat, cold, light, shade, love, pain, pleasure
 TINTS = np.array([Pal.ember, Pal.ice, Pal.bone, Pal.dusk, Pal.rose, Pal.violet, Pal.gold])
@@ -459,7 +459,7 @@ def _player(fr, cam, t, c, i, stage):
     a = ((t - t0) / cyc + rand(m, 800 + i)) % 1.0
     q = rand(m, 820 + i)
     rr = r * (0.10 + 0.90 * ease_out(a)) * (0.04 + 0.96 * q)
-    Pp = path(t - a * cyc * 0.16) + core.sphere_dirs(m, 810 + i) * rr[:, None]
+    Pp = path(t - a * cyc * 0.10) + core.sphere_dirs(m, 810 + i) * rr[:, None]
     en = (1.0 - a) ** 1.8 * ramp(a, 0.0, 0.07) * (1.25 - q) * (0.45 + 1.6 * rand(m, 830 + i) ** 2)
     fr.points(cam, Pp, TINTS[tint], energy=1.15 * live * en, px=0.6)
     head = path(np.array([t]))

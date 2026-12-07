@@ -227,6 +227,7 @@ Where RD differs from the Pali:
 
 - RD has eight items in the same eight positions, so "ropes" stands where the Pali has the flagstaff, and "spokes of the wheels" stands where the Pali has the reins. That pairing is my inference from position. I saw no note by RD explaining either word (the SuttaCentral edition carries no footnotes). *Rasmi* can also mean "ray", which may be how reins became spokes.
 - So **RD's list contains no flagstaff and no reins**, and the Pali contains **no ropes and no spokes**.
+- [Caution added by the verification pass, V3-e.] The pairing by position is not the only reading. RD may equally have meant "ropes" as a loose word for the reins (*rasmi* is first of all a rope or rein) and "spokes of the wheels" for the "staff" word, having changed their order. Nothing in the local files settles it. The two safe statements are the narrow ones: the words "flagstaff" and "reins" do not occur in RD's question, and the words "ropes" and "spokes" answer to nothing certain in the Pali. Do not say on screen that RD "translated the flagstaff as ropes" or "the reins as spokes". The same caution applies to the row for these words in the table in 3.3.
 - Other evidence for "flagstaff ... reins": a translation reproduced at budsas.org, probably Conze's, has "the framework, the flag-staff" (**SM** for the phrase; attribution **M**); Pesala's abridgement has "reins" (**SP**); Warren 1896 has, from memory, "banner-staff" and "reins" (**M**).
 
 After the eight parts, Nagasena asks three more things in the Pali (LF, 4.20 to 4.26):
@@ -264,7 +265,10 @@ king "is unable to establish what he averred" (**LF**, p. 44). The Greeks side w
 ### 2.8 The king's concession
 
 The king finds the answer himself. This is the turning point, and it is the king who
-states the doctrine first.
+first states the positive account, for the chariot. [Narrowed by the verification pass,
+V3-f. The sentence first read "it is the king who states the doctrine first". Nagasena had
+already given the bare five-word formula for his own name at the start (2.2;
+mil3.1.1:2.3). What the king adds is "depending on" the parts and "comes into use".]
 
 - RD: "I have spoken no untruth, reverend Sir." **LF+SM** (p. 44; reported on a Carthage College course page and one other transcription in an earlier search).
 - RD continues: "It is on account of its having all these things—the pole, and the axle, the wheels, and the framework, the ropes, the yoke, the spokes, and the goad—" **LF** (p. 44),
@@ -315,7 +319,7 @@ tool echoed the first three lines from SuttaCentral):
 The Pali, four short lines (**LF**, 8.1 to 8.4, identical in `sn5.10_pli.json` 5.1 to 5.4):
 
 - "Yathā hi aṅgasambhārā, / hoti saddo ratho iti;"
-- "Evaṁ khandhesu santesu, / hoti 'satto'ti sammutī"
+- "Evaṁ khandhesu santesu, / hoti 'satto'ti sammuti" [Corrected by the verification pass, V3-a: this line first ended "sammutī". The long vowel exists only before the closing quote-particle *ti* in the Milindapañha file. Cited without that particle the word is *sammuti*, as SN 5.10 prints it and as line S12 already has it.]
 
 Word for word: *yathā hi* "for just as"; *aṅga-sambhārā* "from the putting-together of
 parts"; *hoti saddo ratho iti* "there is the word 'chariot'"; *evaṁ* "so";
@@ -324,7 +328,7 @@ sammuti* "there is the convention 'a being'".
 
 Points:
 
-- The verse is from the Vajirā Sutta, SN 5.10 (PTS S i 135; the page reference is from the footer of the Bodhi file, **LF**). There the nun speaks it to Māra, the tempter, in the Blind Men's Grove near Sāvatthī (**LF**, `sn5.10_pli.json`). "In the presence of the Blessed One" is the Milindapañha's framing.
+- The verse is from the Vajirā Sutta, SN 5.10 (PTS S i 135; the page reference is from an inline page marker in the Bodhi file, not its footer, **LF**; wording corrected by the verification pass, V3-b). There the nun speaks it to Māra, the tempter, in the Blind Men's Grove near Sāvatthī (**LF**, `sn5.10_pli.json`). "In the presence of the Blessed One" is the Milindapañha's framing.
 - The word in the verse is *satta*, "a being", not *puggala*, "person", and not "self".
 - *Sammuti* is "convention", "common agreement". It is the root of the later technical pair "conventional truth / ultimate truth". RD's "we talk of" is fair but loses the term.
 - The line just before this verse in SN 5.10 is where the "is not found" wording comes from: "nayidha sattupalabbhati" (**LF**, sn5.10:4.4), "no being is found here".
@@ -956,7 +960,7 @@ edition's SBE page markers.
 Notes on the table:
 
 - S8 and S19 are lines the text goes on to overturn. Use them only where the film shows them being overturned.
-- RD's full verse runs to 35 words and so is not offered as one line; it is in 2.10 in two parts.
+- RD's full verse runs to 36 words and so is not offered as one line; it is in 2.10 in two parts. [Count corrected from 35 by the verification pass, V3-c.]
 - For the verse there are three clean choices: S13 with the first three lines from 2.10 (public domain), S10 (CC0, with the request noted in section 7), or S21 (the film's own).
 - S2, S4, S7, S15 and S16 are the RD lines I would trust most on screen: short, faithful to the Pali, and public domain.
 
@@ -968,7 +972,7 @@ Notes on the table:
 | N2 | He began by asking the monk's name. | mil3.1.1:2.2; RD "And Milinda began by asking" (LF) |
 | N3 | "I am called Nagasena. But that is only a name, a designation in common use. No person is found here." | mil3.1.1:2.3; the middle phrase is RD's (LF) |
 | N4 | Then who keeps the precepts? Who does wrong? Who is ordained? Who, here, is Nagasena? | mil3.1.1:3.5 to 3.59 |
-| N5 | Did you come on foot, or by chariot? By chariot. Then tell me what the chariot is. | mil3.1.1:4.2 to 4.4 |
+| N5 | Did you come on foot, or by chariot? By chariot. Then tell me what the chariot is. | mil3.1.1:4.2 to 4.4. [Added by the verification pass, V3-d: in the Pali the monk's question says "by a vehicle" (*vāhanena*) and the king is the first to say "chariot". "Or in a chariot" in the question is RD's wording. To follow the Pali: "Did you come on foot, or did you ride? By chariot."] |
 | N6 | The pole? The axle? The wheels? The frame? The yoke, the reins? All of them together? Something apart from them? No. | mil3.1.1:4.4 to 4.23 (flagstaff and goad left out) |
 | N7 | Then, ask as I may, I find no chariot. | mil3.1.1:4.24; close to RD (LF) |
 | N8 | Depending on the pole, the axle, the wheels, the frame, says the king, the word "chariot" comes into use. | mil3.1.1:6.2 |
@@ -1139,3 +1143,184 @@ the sections above and did not read the first agent's saved search results.
   - **LF2** = I read it myself in the named local file. This checks the dossier's LF label; it is not a second source, because it is the same file.
   - **M2** = my own memory only. Not evidence; a pointer for the next check.
 - The verdicts required by my brief: **confirmed** needs a search echo, which I never had, so strictly no item is "confirmed" in that sense. I use **LF2-confirmed** for "the dossier's words match the local file exactly", **corrected** where I changed something, and **unverifiable** for everything else.
+- I then tried four direct page fetches (wisdomlib.org, en.wikipedia.org, pressbooks.pub, britannica.com). All four hosts failed to resolve: they are outside this session's allowed network. I stopped there. To finish this check someone must allow, at least, `sacred-texts.com`, `en.wikipedia.org`, `www.britannica.com` and `archive.org`, or raise the search allowance.
+- **Are the local files genuine?** I cannot prove where they came from. Internal signs say they are real SuttaCentral downloads and not something an agent typed out: the publication index is a 329 KB file with 143 records; the Rhys Davids pages carry SuttaCentral's page-marker markup and its footer; and they keep small flaws of the legacy digital text (for example the spelling "publically" in the footer and "Vigññāna" in the body). Their Rhys Davids wording also agrees with my own memory of the 1890 translation at every point I can recall (**M2**), except the one word discussed in V6-1.
+
+### V1. Mechanical comparison
+
+I ran a script over every string in double quotation marks in sections 1 to 10 and the
+script checks (397 strings of four words or more) and looked each one up in the local
+files: the five Rhys Davids pages, the three Pali files, Kelly's two files, Sujato's and
+Bodhi's SN 5.10, and the publication index.
+
+| Result | Count | What they are |
+|---|---|---|
+| Found letter for letter (quote marks and spacing aside) | 219 | Rhys Davids, Pali, Kelly, Sujato, Bodhi and licence wording |
+| Found with differences of case or punctuation only | 16 | Mostly a capital letter at the start, or a page marker falling inside the sentence. No word differs. |
+| Not in the local files | 162 | I went through all of them by hand. They are: the dossier's own English glosses of the Pali; lines from the draft script; suggested narration; and quotations from sources that have no local file (Horner, Mendis, Pesala, Warren, the budsas.org page, RD III.5.6, Wikipedia, Britannica). Eight are Pali strings that differ from the file only in how the sentence end is cited: the file's sound change before the closing particle *ti* undone (six cases, correct practice), different quote marks (S12), or an ellipsis (check b). |
+
+So: **no Rhys Davids, Pali, Kelly, Sujato or Bodhi quotation in this dossier that is
+labelled LF differs in wording from the local file.** The one slip of that kind is V3-a.
+
+### V2. The points my brief singled out
+
+| # | Point | Verdict | Basis |
+|---|---|---|---|
+| V2-1 | Who says what in the chariot dialogue (2.1 to 2.11, 2.12) | **LF2-confirmed** | Read in full in `dl2/mil3.1.1.html` and `dl/mil3.1.1_pli.json`. See the speaker list below. |
+| V2-2 | RD's wording of the king's concession (2.8) | **LF2-confirmed** | It opens "I have spoken no untruth, reverend Sir." and closes on "the designation in common use, of “chariot.”" The eight parts between the dashes are in the order the dossier gives. SBE 35 p. 44 by the page marker. |
+| V2-3 | RD's wording of the Vajirā verse (2.10, S13) | **LF2-confirmed** | Five lines, broken exactly as in 2.10. The lead-in names "our Sister Vajirā". Page marker 45 falls just before the lead-in. The word count was wrong (V3-c). |
+| V2-4 | Order and identity of the chariot parts, RD against the Pali (2.6) | **LF2-confirmed** for both lists and their order; **qualified** for the pairing (V3-e) | RD asks pole, then axle, then one question with wheels, framework, ropes, yoke, spokes of the wheels, goad. Pali segments 4.4 to 4.18 give *īsā, akkho, cakkāni, rathapañjaraṁ, rathadaṇḍako, yugaṁ, rasmiyo, patodalaṭṭhi*. Kelly's eight English words are as tabled. |
+| V2-5 | Exact wording around the lamp, and "Neither the same nor another." (4.2, 4.4) | **LF2-confirmed** | `dl2/mil3.2.1.html`. Every lamp line in 4.4 matches. Nagasena asks; the king answers "No.", "No.", then "No. The light comes from the same lamp all the night through." The formula is Nagasena's, on p. 63, before any illustration. |
+| V2-6 | What question the passage answers (4.1) | **LF2-confirmed** for the wording; the reading is the dossier's | RD: "He who is born, Nāgasena, does he remain the same or become another?" Pali 1.2 as quoted. That the question is "about rebirth" is an interpretation of *uppajjati*. I think it sound (**M2**), and RD's own heading, "Continued identity and re-individualisation", points the same way, but the Pali sentence does not itself say "after death". Keep the film's wording to what the king says. |
+| V2-7 | Menander's dates (section 6, row 2) | **unverifiable** | No search, no fetch. My memory agrees with both figures given: Wikipedia's "165/155 to 130" and Britannica's "160? to 135?" (**M2**). Two memories are not a source. |
+| V2-8 | The safe phrase for the gap before 1739 (6.1) | Arithmetic **confirmed by recomputation**; the phrase rests on V2-7 | 165 BCE gives 1,903 years; 160 gives 1,898; 155 gives 1,893; 135 gives 1,873; 130 gives 1,868 (no year zero). Every figure lies between 1,868 and 1,903, so "nearly nineteen centuries before Hume" holds on either set of dates. "Some two thousand years earlier" is 97 to 132 years too many, as the dossier says. |
+
+Speakers, as the Rhys Davids file has them (paraphrase, with only the short tags quoted):
+
+1. The king asks the name. Nagasena answers and calls the name "a designation in common use".
+2. The king appeals to the audience, objects, and runs the search himself: hair, body, the five aggregates, all together, something outside them.
+3. **The king** says "I can discover no Nāgasena" and calls the name "a mere empty sound".
+4. **Nagasena** asks how the king came. **The king**: "I came in a carriage."
+5. **Nagasena** asks about the parts. Then **Nagasena** says "I can discover no chariot", repeats "a mere empty sound" of the chariot, and says there is no such thing.
+6. The five hundred Yonakas applaud and challenge the king.
+7. **The king** makes the concession (V2-2).
+8. **Nagasena**: "Very good!", applies it to himself, quotes the verse.
+9. **The king** praises the answer.
+
+That is the order and the attribution the dossier gives in 2.12. I found no line assigned
+to the wrong speaker anywhere in sections 2, 4, 5 or 9.
+
+### V3. What I changed in place
+
+Each change is marked where it was made with "verification pass" and its number.
+
+| # | Where | Was | Now | Why |
+|---|---|---|---|---|
+| V3-a | 2.10, second Pali line of the verse | ended "sammutī" | "sammuti" | The long vowel belongs to the join with the closing particle *ti* in `mil3.1.1_pli.json` 8.4. `sn5.10_pli.json` 5.4 reads "sammuti". A Pali line shown on screen without *ti* must have the short vowel. S12 was already right. |
+| V3-b | 2.10, first bullet under "Points" | page reference "from the footer of the Bodhi file" | "from an inline page marker in the Bodhi file" | In `sc_sn5.10.html` the marker for S i 135 sits in the opening prose and the marker for 136 after the last line. The footer holds only the copyright and licence. The page number itself was right: the verse is on S i 135. |
+| V3-c | 9.1, notes under the table | RD's verse "runs to 35 words" | 36 words | Counted. |
+| V3-d | 9.2, line N5, "Based on" column | cited to the Pali alone | note added | Pali 4.2 ends "udāhu vāhanena", "or by a vehicle". The king then says "rathena", "by chariot" (4.3). So in the Pali the king names the chariot first. "On foot, or in a chariot?" is RD's sentence. N5 as written follows RD, not the Pali it cites. Harmless in narration, but it should not be defended as "what the Pali says". |
+| V3-e | 2.6, new bullet | "ropes" stands for the flagstaff and "spokes" for the reins | caution added | The dossier already called this an inference from position. I think the crosswise pairing at least as likely on the meaning of the words (**M2** for the dictionary senses). Nothing local settles it. The table row in 3.3 that calls them "wrong parts" should be read with the same caution. |
+| V3-f | 2.8, first paragraph | "it is the king who states the doctrine first" | "first states the positive account, for the chariot" | Pali 2.3 shows Nagasena giving the five-word formula at the outset. The king is first only with "depending on" the parts (*paṭicca*, five times in 6.2) and "comes into use" (*pavattati*, absent from 2.3, present in 6.2 and 7.2). The script-check line that says the king "states it first" is about the chariot and stands. |
+
+Nothing else in the dossier was proved wrong.
+
+### V4. LF2-confirmed, by section
+
+"Matches" means word for word against the file named, read by me. Page numbers are the
+SBE and PTS markers printed in the SuttaCentral files.
+
+| # | Dossier item | File I read | Result |
+|---|---|---|---|
+| V4-1 | 2.1 the name question, RD and Pali (S6) | `dl2/mil3.1.1.html`; `dl/mil3.1.1_pli.json` 2.2 | Matches. SBE p. 40, PTS 25. |
+| V4-2 | 2.2 self-introduction, "a designation in common use", "no permanent individuality (no soul)" (S7) | same; Pali 2.3 | Matches. The Pali sentence has no word for "permanent" or "soul"; the only *attā*-like strings in the file are *kattā* ("doer") and *tattāya* ("heated"). |
+| V4-3 | 2.3 the king's objection, all RD lines; the Pali list; audience of 500 Greeks and 80,000 monks | same; Pali 3.2, 3.5 | Matches. Pages 41 and 42 fall where the dossier says. |
+| V4-4 | 2.4 the king's search; thirty-two body parts; the five aggregates; "all these Skandhas"; "anything outside" | same; Pali 3.6 to 3.59 | Matches. I counted thirty-two items in the Pali list. The SuttaCentral RD text reads "conditions" before "(the constituent elements of character" (see V6-1). |
+| V4-5 | 2.4 and 2.7 the "only the sound?" question answered "no", for Nagasena and for the chariot | Pali 3.57 to 3.58 and 4.25 to 4.26; Kelly, same segments | Matches. In this Pali text both are questions and both get "Na hi". RD has statements. |
+| V4-6 | 2.5 the counter-question, "I came in a carriage", "explain to me what that is" | RD file; Pali 4.2 to 4.4 | Matches. See V3-d. |
+| V4-7 | 2.6 parts, both lists, the "all together" and "outside them" questions | RD file; Pali 4.4 to 4.23; Kelly | Matches. See V2-4, V3-e. |
+| V4-8 | 2.7 the trap: "I can discover no chariot", "no such thing as a chariot", "king over all India", "unable to establish what he averred", the Yonakas' challenge (S8) | RD file; Pali 4.24 to 5.2 | Matches, including the stray question mark after "if you can". |
+| V4-9 | 2.8 concession, RD and Pali; five parts in the Pali against eight in RD | RD file; Pali 6.2; Kelly 6.2 | Matches. The Pali names five parts, each with *paṭicca*. Kelly names the same five. |
+| V4-10 | 2.9 "Very good!"; the application; **RD has no English for the "ultimate sense" clause** (S9, S18) | RD file; Pali 7.1 to 7.2 | Matches. In the RD file the sentence ends at the name and the next words introduce the verse. The words "ultimate" and "highest" do not occur anywhere in that file. *Paramatthato* occurs once in the Pali, at 7.2. |
+| V4-11 | 2.10 verse lead-in, RD's five lines, Pali four lines, SN 5.10 parallel (S12, S13) | RD file; Pali 7.3 to 8.4; `dl/sn5.10_pli.json` 4.4, 5.1 to 5.4 | Matches, after V3-a. The SN file sets the scene at Sāvatthī, in the Andhavana, with Māra. |
+| V4-12 | 2.11 the king's praise; the horse; Anantakāya's question; "went to Sāgala" | RD file; `dl2/mil3.1.4.html` | Matches. |
+| V4-13 | No word for "illusion", "unreal" or "appearance" in the chariot question (check f) | RD file and Kelly file, searched by script | None found in either. |
+| V4-14 | 3.1 and 3.2 the five-word formula three times; *pavattati* in the second and third only | Pali 2.3, 6.2, 7.2 | Matches. |
+| V4-15 | 3.4 and section 4, every Kelly line | `dl/mil3.1.1_en.json`, `dl/mil3.2.1_en.json` | Matches, including his titles "Time Chapter" and "Continuity of States Question". |
+| V4-16 | 3.4 Sujato's verse and the two lines before it (S10, S11) | `dl/sn5.10_en.json` 4.3 to 5.4 | Matches. |
+| V4-17 | 3.4 Bodhi's verse, "Here no being is found.", third line "exist" not "are present" | `dl/sc_sn5.10.html` | Matches. |
+| V4-18 | 4.1 to 4.3 the king's question, the formula, the baby, "That child was one, I am another.", "I am the same person", "by means of this body" (S2, S3, S16, S19) | `dl2/mil3.2.1.html`; `dl/mil3.2.1_pli.json` 1.2 to 2.9 | Matches. All on SBE p. 63; PTS 40. |
+| V4-19 | 4.4 the lamp, RD and Pali; three watches; neighbouring watches compared; flame against lamp (S4) | same; Pali 3.2 to 3.9 | Matches. The Pali has *acci* for the flame and *padīpo* for the lamp, and no word for "light" in the king's answer. SBE p. 64. |
+| V4-20 | 4.4 RD's three-sentence conclusion and the six Pali clauses (S5) | same; Pali 3.10 | Matches. The last Pali clause reads as two words here, as the dossier says. |
+| V4-21 | 4.5, 4.6 milk to ghee; "produced out of it"; "Well put" | same; Pali 4.2 to 5.1 | Matches. SBE p. 65; PTS 41 begins a few words into the milk sentence. |
+| V4-22 | 5.1, 5.2 the whole of RD III.5.5 (S14, S15) | `dl2/mil3.5.5.html` | Matches, including the king's "Certainly not." The file has no SBE or PTS page marker, as stated. |
+| V4-23 | 5.3 RD II.2.6: name-and-form, the mango, the field fire, the village, the two closing sentences (S20) | `dl2/mil3.2.6.html` | Matches. S20 lies between page markers 73 and 74, so SBE p. 73 is right. |
+| V4-24 | RD's headings as SuttaCentral prints them (four) | the four RD files | Match. |
+| V4-25 | SuttaCentral edition footer: prepared by Bhikkhu Sujato from the Sacred Text Archive's digital text; "minor editorial changes"; corrigenda "for the most part" adopted; public-domain statement | footer of each RD file | Matches. |
+| V4-26 | Section 7: Sujato's SN translation is CC0 (record `scpub4`, 2018); Kelly's Milinda is CC0, "Incomplete.", begun 2023 (record `scpub92`); both carry the two-sentence request about use and AI | `dl2/pub.json` | Matches. The request is the last part of the licence statement in both records. |
+| V4-27 | Section 7: Bodhi's SN 5.10 on SuttaCentral is under CC BY-NC-ND 3.0, copyright Bhikkhu Bodhi, Wisdom 2000 | footer of `dl/sc_sn5.10.html` | Matches. |
+| V4-28 | 6.1 arithmetic | recomputed | Correct. See V2-8. |
+
+### V5. Location references
+
+Markers found in the files, in order:
+
+- `mil3.1.1` (chariot): SBE 40, PTS 25, SBE 41, PTS 26, SBE 42, SBE 43, PTS 27, SBE 44, PTS 28, SBE 45. So "SBE 35 pp. 40-45, PTS 25-28" is **LF2-confirmed**, and so is every page given line by line in section 2 and in the table in 9.1.
+- `mil3.2.1`: SBE 63, PTS 40, SBE 64, SBE 65, PTS 41. "pp. 63-65, PTS 40-41" **LF2-confirmed**.
+- `mil3.2.6`: SBE 72, PTS 47, SBE 73, SBE 74, PTS 48, SBE 75. The dossier's "pp. 71-75, PTS 46-48" is right for 72 to 75 and 47 to 48; the opening page 71 and PTS 46 are inferences, as it says. **Unverifiable** for the first page of each.
+- `mil3.1.4`: PTS 30, SBE 48, PTS 31, SBE 49. The horse line stands before any marker, so "p. 47, PTS 29" for it is an inference, as stated.
+- `mil3.5.5`: no page marker. "SBE 35 p. 111" and "PTS 71" are **unverifiable** by me. Both agree with my memory (**M2**).
+
+One fine point for anyone who cites PTS pages. The PTS 27 marker falls inside the king's
+reply, after "on foot". Nagasena's counter-question therefore closes PTS 26, and PTS 27
+opens with the king saying he came by chariot. The dossier body gives no PTS page for the
+counter-question, so there is nothing to fix here, but the first agent's summary to the
+workflow gave it as "PTS 27". Cite the counter-question as PTS 26 (end), or as "PTS 26-27".
+
+Web addresses. The addresses in section 1 for sacred-texts.com, wisdomlib.org, tianmu.org,
+archive.org, jainqq.org and pressbooks.pub are all **unverifiable**: I could open none. One
+looks doubtful on its face. The dossier gives `sbe3504.htm` for Book II chapter 1 and
+`sbe3505.htm` for Book II chapter 2. If the site numbers its pages in sequence, Book II
+chapter 3 is `sbe3506`, Book III chapter 4 is `sbe3507`, and **Book III chapter 5 would be
+`sbe3508`, not `sbe3509`**. That is an inference from the pattern, not a reading. Do not put
+the `sbe3509` address in credits or notes until someone has opened it.
+
+### V6. Unverifiable
+
+Nothing in this list could be checked: no search, no page, no local file. Where I add
+**M2**, it is my own memory, offered only so the next checker knows where to look.
+
+| # | Dossier item | What I tried | Pointer (M2 only) |
+|---|---|---|---|
+| V6-1 | "confections" or "conditions" in the 1890 print (2.4, 3.3, 10.2) | The local RD file reads "conditions". No scan available. | I also remember "confections" at this place, and "Confections" as RD's usual word for *saṅkhārā* elsewhere in the volume. Two memories do not make a reading. The dossier's advice stands: show neither word as RD's. |
+| V6-2 | Whether the PTS Pali has "only the sound" as a statement or as a question answered "no" (2.7, 10.2) | Only the Burmese-edition Pali is local. | As I remember them, both Horner and Warren, who worked from the PTS text, have a statement here, as RD does. If that is right the difference lies between the two Pali editions and RD did not invent it. **The film must not say RD mistranslated a question.** The dossier's safer point is unaffected: the phrase belongs to the trap. |
+| V6-3 | Five parts or eight in the king's concession in the PTS text (2.8, 10.2) | Same. | Warren's version of the concession, as I remember it, names five parts, ending with the "banner-staff". That would mean RD filled the list out to eight. Unchecked. Narration that names four or five parts is safe either way. |
+| V6-4 | The PTS reading of the last clause of the lamp conclusion (4.4) | Same. | None. The dossier's advice not to build on that clause is right. |
+| V6-5 | RD's footnotes: p. 40 note 2 (Kathāvatthu), and the note to the lamp conclusion on p. 64 (Hardy) | The SuttaCentral files carry no footnotes. | Both summaries agree with what I remember of the notes. Do not quote either. |
+| V6-6 | Horner's three sentences (3.4) | No local file. | The first two sound right to me. I cannot vouch for the third ("highest meaning"). Do not display. |
+| V6-7 | Mendis's line (3.4) | No local file. | None. |
+| V6-8 | Pesala's two lines (3.4) | No local file. | Both agree with my memory of his abridgement. |
+| V6-9 | Warren's two phrases (3.1, 3.4) and "section 15" | No local file. | The "absolute sense ... no Ego" sentence agrees with my memory. On the list of terms: as I remember Warren, the four-term string the dossier quotes is followed by a fifth term, "name" or "mere name". So the entry in 3.1 may show four of his five. Do not use it to argue that Warren dropped a word. |
+| V6-10 | The budsas.org translation and its attribution to Conze (2.6, 3.1) | No local file. | The wording agrees with my memory of Conze's *Buddhist Scriptures*. |
+| V6-11 | RD III.5.6, "In the highest sense, O king, there is no such thing", and *vedagū* (5.2) | No local file for that question. | Agrees with my memory. |
+| V6-12 | Every **SM** and **SP** label in sections 1 to 10: that a named page echoed the words | I had no search at all. | None. These are the first agent's reports and stay exactly that. |
+| V6-13 | Section 6 rows 1 to 3, 5 to 9 and 11 to 14: the identification with Menander, his dates, Sāgala and Sialkot, the dating and layering of the text, the Chinese version, canonical status in Burma, the editions | No search, no fetch. | All agree with what I know. For Heim's 2025 volume (date, page count, ISBN, series number) I have nothing to add either way. |
+| V6-14 | Death dates in section 7 (Rhys Davids 1922, Warren 1899, Horner 1981, Conze 1979) | Same. | All four agree with my memory. |
+| V6-15 | 5.4, the lamp brought into a dark house, and the word "illumination" | No local file for that question. | The passage is real as I remember it (RD II.1.14, about SBE 35 pp. 61-62). But I remember RD's word for this mark of wisdom as "enlightenment", set beside "cutting off". "Illumination" stands in quotation marks in 5.4; do not take it as RD's word. |
+| V6-16 | Pali words *saṅkamati*, *paṭisandahati* (5.1) | No Pali file for III.5.5. | Agree with my memory. |
+| V6-17 | "The Buddha died some two and a half centuries before Menander" (6.1) | Nothing to check against. | It depends on which date for the Buddha's death is used: roughly two and a half centuries on the later dating, over three on the older. "Two to three centuries" is the safe form. |
+| V6-18 | Section 8, pronunciation | I applied the stated stress rule to each name; the table is consistent with it. No recording. | None. |
+| V6-19 | That the draft verse may be Bodhi's earlier wording (check d) | No local file. | I remember Bodhi's 1997 booklet on the nuns' discourses as having "are present" in the third line. If so, the draft's verse is that earlier Bodhi version almost word for word. It changes nothing in the advice: replace it. |
+| V6-20 | The name Selā for this verse in other versions (2.10) | The local Pali file lists Selā and Vajirā as two separate nuns in its closing summary verse (**LF2**), and gives this verse to Vajirā. | The exchange of names is in the Chinese parallels, as I remember. |
+| V6-21 | The Stanford Encyclopedia's "(or self)"; the forum post crediting Pesala's prose to Bodhi; the Carthage College page | No search. | None. |
+| V6-22 | SuttaCentral's public addresses for these texts (section 1) | Not opened. | The author ids "kelly" and "sujato" are in the publication index (**LF2**). "tw_rhysdavids" agrees with my memory. |
+| V6-23 | Opening pages of RD II.2.6 (p. 71, PTS 46); pages of RD III.5.5 (p. 111, PTS 71); every web address in section 1 | See V5. | See V5. |
+| V6-24 | Menander's dates | See V2-7. | See V2-7. |
+
+### V7. Tally and bottom line
+
+Labels in this section: every quoted word in V2 to V5 is **LF2** from the file named in
+the same row or sentence. None is SM or SP, and there is no address to give, because no
+search of mine named a page.
+
+| Verdict | Count | Which |
+|---|---|---|
+| Confirmed by my own search (the brief's strict sense) | **0** | The search allowance was spent before I started. |
+| LF2-confirmed: matches the local source file, read by me | 28 | V4-1 to V4-28. Together they cover every quotation the dossier labels LF. |
+| Corrected or qualified in place | 6 | V3-a, V3-b, V3-c are slips (a vowel length, a misdescribed marker, a word count). V3-d, V3-e, V3-f narrow claims that said slightly more than the files support. |
+| Unverifiable | 24 | V6-1 to V6-24. |
+
+What this means for the film:
+
+1. **The Rhys Davids lines, the Pali lines, and the Sujato, Bodhi and Kelly lines are faithfully transcribed** from SuttaCentral's files. I found no wrong word, no wrong speaker and no wrong page among them. Lines S1 to S16, S19 and S20 in 9.1 are safe to display **with the credit the dossier prescribes** ("T. W. Rhys Davids (1890), SuttaCentral edition" for his lines) and subject to the notes under that table: S8 and S19 are positions the text overturns, and S10 and S11 carry the translator's request described in section 7. S17, S18 and S21 are the film's own English and must stay labelled as such.
+2. **This is a check of copying, not a second source.** The first agent and I read the same files. Neither of us has seen an 1890 page, a sacred-texts.com page or an encyclopedia page. If a line is to be credited to the 1890 volume letter for letter, it still needs a scan.
+3. **Nothing in V6 may be displayed as a quotation**: Horner, Mendis, Pesala, Warren, Conze, RD III.5.6, and either of "confections" or "conditions".
+4. **Dates and history (section 6) are unverified by me.** They agree with what I know, and the safe phrases in 6.1 are built to survive either set of reign dates. "Nearly nineteen centuries before Hume" is sound arithmetic on 165/155 to 130 BCE and on 160 to 135 BCE alike.
+5. Three things the film should not say, beyond the dossier's own list: that Rhys Davids "mistranslated a question as a statement" (V6-2); that he "translated the flagstaff as ropes" or "the reins as spokes" (V3-e); that the Pali has Nagasena ask "on foot or by chariot" (V3-d: he says "by a vehicle"; the king says "chariot").
+
+First checks for whoever has network access, in order of value to the screen:
+
+1. A page scan of SBE 35 pp. 40 to 45 and 63 to 64: proof the displayed RD lines, and settle V6-1.
+2. The sacred-texts.com chapter pages: confirm the three addresses, above all the one for Book III chapter 5 (V5).
+3. Wikipedia and Britannica on Menander I: confirm V2-7.
+4. Trenckner's Pali, pp. 26 to 28 and 40: settle V6-2, V6-3 and V6-4.

@@ -82,13 +82,12 @@ YAW0, YAW1 = -0.52, -0.30
 YAW_BREATH = -0.36      # about where the camera is for the breath
 PULL = 3.8              # how far the camera eases back at the end
 
-# ---- the weight: a heavy, lumpy mass that lies across the shoulders and sags
-# over them. In three layers: the core arrives with "a weight", a layer is
-# added at "defended" and another at "the same".
-MASS_R = np.array([0.54, 0.30, 0.31])
-MASS_LAYERS = [(0.0, 0.80, 0.5), (0.80, 0.92, 0.24), (0.92, 1.04, 0.26)]     # (inner, outer, share of motes)
-MASS_FLAT = 0.6         # its underside is flatter than its top
-MASS_SAG = 0.36         # how far its ends hang down over the shoulders
+# ---- the weight: a boulder of packed motes, lit as a solid thing. It arrives
+# with "a weight" and is added to at "defended" and at "the same".
+MASS_R = np.array([0.50, 0.38, 0.42])
+MASS_GROW = (0.80, 0.12, 0.12)      # its size at first, and what each addition adds
+MASS_SHARE = (0.5, 0.25, 0.25)      # how many of its motes come with each
+MASS_BASE = 0.26                    # centre to underside, at full size
 
 # ---- the backgammon board, in its own plane (x across, z toward the player, y up)
 BW = 0.2                # width of one point
@@ -101,6 +100,7 @@ CK_D = 0.172
 BOARD_C = np.array([0.0, 1.07, 0.0])
 BOARD_TILT = 0.66       # tipped toward the viewer: seen as if from above
 BOARD_YAW = 0.30        # and turned a little, relative to the camera
+BOARD_SHIFT = -0.14     # toward screen left, so that it sits centred over the quotation
 DIE = 0.2
 PIPS = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)],
         4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)],
@@ -220,26 +220,36 @@ def _build_board():
     return out
 
 
+def _mass_rho(d):
+    """Radius of the boulder in direction d (unit vectors): lumps, and a flatter underside."""
+    x, y, z = d[:, 0], d[:, 1], d[:, 2]
+    lump = (0.16 * np.sin(2.6 * x + 1.3) * np.cos(2.1 * y - 0.4) + 0.12 * np.sin(3.4 * z + 1.8 * x + 0.7)
+            + 0.08 * np.cos(4.6 * y + 2.7 * z) + 0.05 * np.sin(7.0 * x - 4.0 * z + 1.0) * np.cos(5.0 * y))
+    return (1.0 + lump) * (1.0 - 0.32 * smooth(-y / 0.7))
+
+
 def _build_mass():
-    """A dense, lumpy mass of packed motes, most of them in its skin, with
-    normals so that it can be lit like a solid thing."""
+    """The boulder's skin, with true normals of the lumpy surface so that the
+    side turned away from the camera can be left dark: it must not look hollow."""
     rng = np.random.default_rng(823)
-    n = 42000
+    n = 46000
     d = rng.standard_normal((n, 3))
     d /= np.linalg.norm(d, axis=1, keepdims=True)
-    lump = (0.11 * np.sin(3.1 * d[:, 0] + 1.3) * np.cos(2.3 * d[:, 1] - 0.4) + 0.09 * np.sin(4.2 * d[:, 2] + 2.0 * d[:, 0] + 0.7)
-            + 0.06 * np.cos(5.0 * d[:, 1] + 3.0 * d[:, 2]) + 0.05 * np.sin(7.0 * d[:, 0] - 4.0 * d[:, 2] + 1.0))
-    part = rng.choice(len(MASS_LAYERS), n, p=[m[2] for m in MASS_LAYERS])
-    lo = np.array([m[0] for m in MASS_LAYERS])[part]
-    hi = np.array([m[1] for m in MASS_LAYERS])[part]
-    skin = rng.random(n) < 0.6
-    r = np.where(skin, hi * (1.0 - 0.035 * rng.random(n)), (lo ** 3 + (hi ** 3 - lo ** 3) * rng.random(n)) ** (1 / 3))
-    P = d * ((1.0 + lump) * r)[:, None] * MASS_R
-    P[:, 1] *= np.where(d[:, 1] < 0, MASS_FLAT, 1.0)
-    N = d / (MASS_R * np.where(d[:, 1:2] < 0, np.array([[1.0, MASS_FLAT, 1.0]]), 1.0))
+    q = d * _mass_rho(d)[:, None]
+
+    def f(p):
+        r = np.linalg.norm(p, axis=1)
+        return r - _mass_rho(p / r[:, None])
+    N = np.empty_like(q)
+    for a in range(3):
+        h = np.zeros(3)
+        h[a] = 0.01
+        N[:, a] = f(q + h) - f(q - h)
+    N /= MASS_R
     N /= np.linalg.norm(N, axis=1, keepdims=True)
-    return dict(P=P, N=N, part=part, sag=(P[:, 0] / MASS_R[0]) ** 2,
-                tw=(0.6 + 0.8 * rng.random(n) ** 2) * np.where(skin, 1.0, 0.5))
+    depth = 1.0 - 0.1 * rng.random(n) ** 2
+    return dict(P=q * depth[:, None] * MASS_R, N=N, part=rng.choice(3, n, p=MASS_SHARE),
+                tw=0.55 + 0.9 * rng.random(n) ** 2)
 
 
 def _build_patch():
@@ -264,12 +274,12 @@ def _build_breath():
     n = 6500
     # the air of the room: one broad, loose stream from screen left that
     # narrows as it nears the face, and comes in at the front
-    src = core.rot_y(np.array([[-1.75, 0.02, 0.3]]), YAW_BREATH)[0]
-    sag = core.rot_y(np.array([[0.0, -0.26, 0.1]]), YAW_BREATH)[0]
+    src = core.rot_y(np.array([[-1.7, 0.22, 0.3]]), YAW_BREATH)[0]
+    sag = core.rot_y(np.array([[0.0, -0.44, 0.1]]), YAW_BREATH)[0]
     A = NOSE + src + rng.standard_normal((n, 3)) * np.array([0.4, 0.38, 0.32])
     C1 = NOSE + src * 0.5 + sag + rng.standard_normal((n, 3)) * 0.16
-    C2 = NOSE + np.array([0.0, -0.04, 0.16]) + src * 0.05 + rng.standard_normal((n, 3)) * 0.035
-    nose = NOSE + rng.standard_normal((n, 3)) * 0.016
+    C2 = NOSE + np.array([0.0, -0.04, 0.16]) + src * 0.06 + rng.standard_normal((n, 3)) * 0.05
+    nose = NOSE + rng.standard_normal((n, 3)) * 0.018
     throat = THROAT + rng.standard_normal((n, 3)) * 0.018
     side = np.where(rng.random(n) < 0.5, -1.0, 1.0)
     L = shapes.ball((0, 0, 0), 1.0, n, rng) * np.array([0.078, 0.145, 0.06]) + np.stack(
@@ -683,26 +693,32 @@ def _weight(fr, cam, t, c):
     M = _C['mass']
     press = _press(t, c)
     arrive = 1.0 - float(ramp(t, c['weight'] - 0.5, c['weight'] + 2.2))
+    size = MASS_GROW[0] + MASS_GROW[1] * float(ramp(t, c['defended'], c['defended'] + 2.0)) \
+        + MASS_GROW[2] * float(ramp(t, c['same'], c['same'] + 2.0))
     # on the shoulders, behind the bowed head; it follows the back down
-    p0 = np.array([0.0, 1.05 - 0.17 * press + 0.32 * arrive, -0.17 + 0.17 * press])
+    p0 = np.array([0.0, 1.07 + MASS_BASE * size - 0.30 * press + 0.3 * arrive, -0.07 + 0.12 * press])
     # laid down: up off the shoulders, across, and slowly to the ground at screen right
-    rest = _camera(c['burden'], c)[0].right * 1.3 + np.array([0.0, MASS_LAYERS[-1][1] * MASS_FLAT * MASS_R[1], 0.05])
+    rest = _camera(c['burden'], c)[0].right * 1.25 + np.array([0.0, MASS_BASE * size, 0.05])
     m = float(smoother((t - c['burden']) / c['lay']))
-    p1, p2 = 0.4 * rest + np.array([0.0, 1.32, 0.0]), rest + np.array([0.0, 0.85, 0.0])
+    p1, p2 = 0.4 * rest + np.array([0.0, 1.38, 0.0]), rest + np.array([0.0, 0.85, 0.0])
     C = ((1 - m) ** 3) * p0 + 3 * ((1 - m) ** 2) * m * p1 + 3 * (1 - m) * m * m * p2 + (m ** 3) * rest
-    sag = MASS_SAG * (1.0 - 0.6 * arrive) * (1.0 - float(ramp(m, 0.1, 0.9)))     # on the ground it lies flat
-    P = M['P'] + C
-    P[:, 1] -= sag * M['sag']
-    P[:, 2] += 0.3 * sag * M['sag']
-    P = P + flow(P * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.008
-    L = shapes.lit(M['N'], cam.pos, P, key=(-0.5, 0.8, 0.45), amb=0.1, k_rim=0.7, k_key=1.2)
-    for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # each layer arrives when it is named
+    P = M['P'] * size + C
+    P = P + flow(P * 2.5, t, speed=0.16, octaves=2, seed=4.0) * 0.006
+    # lit from above and in front; the far side dark
+    V = cam.pos - P
+    V /= np.linalg.norm(V, axis=1, keepdims=True)
+    nv = (M['N'] * V).sum(1)
+    key = np.array([-0.45, 0.8, 0.4])
+    lam = np.clip(M['N'] @ (key / np.linalg.norm(key)), 0.0, 1.0)
+    L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
+    for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # more of it arrives each time it is named
         if t < t_in - 0.9:
             continue
         sel = M['part'] == i
         Q, k, e = motion.gather(P[sel], t, t_in - 0.9, t_in + 2.0, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.4,
                                 lift=(0.15, 1.2, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.3)
-        fr.points(cam, Q, COL_WEIGHT, energy=0.15 * M['tw'][sel] * L[sel] * e, px=0.55)
+        lit = L[sel] * k + 0.25 * (1.0 - k)         # loose dust is not shaded
+        fr.points(cam, Q, COL_WEIGHT, energy=0.62 * M['tw'][sel] * lit * e, px=0.55 + 0.5 * k, kind=0)
 
 
 def _board(fr, cam, t, c):
@@ -710,9 +726,10 @@ def _board(fr, cam, t, c):
         return
     B = _C['board']
     yaw = BOARD_YAW + _yaw(c['bg'], c)
+    at = BOARD_C + _camera(c['bg'], c)[0].right * BOARD_SHIFT
 
     def place(P):
-        return core.rot_y(core.rot_x(P, BOARD_TILT), yaw) + BOARD_C
+        return core.rot_y(core.rot_x(P, BOARD_TILT), yaw) + at
 
     def arrive(P, seed):
         return motion.gather(P, t, c['b_in'], c['b_formed'], c['b_rel'], c['b_gone'], seed=seed, spread=1.7)
@@ -809,10 +826,10 @@ def _air(fr, cam, t, c, back, fin):
     s = B['a'] + TRAVEL * _breath(t, c)
     P = _breath_at(B, s)
     out = s < S_NOSE
-    P = P + flow(P * 1.6, t, speed=0.3, octaves=2, seed=8.0) * np.where(out, 0.035, 0.005)[:, None]
     u = np.clip(s / S_NOSE, 0.0, 1.0)
+    P = P + flow(P * 1.1, t, speed=0.3, octaves=2, seed=8.0) * np.where(out, 0.012 + 0.2 * (1.0 - u) ** 1.3, 0.005)[:, None]
     v = np.clip((s - S_NOSE) / (1.0 - S_NOSE), 0.0, 1.0)
-    en = np.where(out, (0.12 + 0.3 * np.sin(np.pi * u) ** 0.7) * (1.0 - 0.6 * u * u), 0.07 + 0.36 * v ** 1.2)
+    en = np.where(out, (0.12 + 0.3 * np.sin(np.pi * u) ** 0.7) * (1.0 - 0.72 * u * u), 0.07 + 0.36 * v ** 1.2)
     fr.points(cam, P, COL_AIR, energy=en * k * B['tw'], px=0.6)
 
 

@@ -435,7 +435,7 @@ def _ghost(fr, cam, t, c, C):
 
 def _thread_wick(fr, cam, t, c, C, glow):
     Th = C['thread']
-    if t < c['th0']:
+    if t < c['th0'] or t > c['l0'] + 4.0:
         return
     u = Th['u']
     rev = float(smooth((t - c['th0']) / (c['th1'] - c['th0']))) * 1.05
@@ -544,9 +544,9 @@ def _flame(fr, cam, t, c, C):
         xg = np.where(tg, 0.50 + 0.45 * b, 0.17 + 0.18 * b + 0.62 * F['far'] ** 1.4 - 0.14 * F['core'])
         k1 = smooth((xg - 0.12) / 0.35)[:, None]
         k2 = smooth((xg - 0.50) / 0.40)[:, None]
-        cg = (mix(Pal.bone, Pal.gold, 0.3) * (1 - k1) + Pal.gold * k1) * (1 - k2) + Pal.ember * k2
+        cg = (mix(Pal.bone, Pal.gold, 0.4) * (1 - k1) + Pal.gold * k1) * (1 - k2) + Pal.ember * k2
         eg = F['tw'] * smooth(b / 0.09) * np.where(tg, 1.2 * (1.0 - b) ** 2.2,
-                                                   (1.1 + 1.3 * np.exp(-(F['far'] / 0.45) ** 2)) * Lr * (1.0 - b) ** 1.3)
+                                                   (1.2 + 2.0 * np.exp(-(F['far'] / 0.42) ** 2)) * Lr * (1.0 - b) ** 1.3)
         if t > c['e0']:        # the scene lets go: the burning rises away
             span = c['e1'] - c['e0']
             r = np.clip((t - c['e0'] - F['rd'] * span * 0.4) / (span * 0.6), 0.0, 1.0)
@@ -620,7 +620,7 @@ def render(fr, t, T, ctx):
     _stars(fr, cam, t, c, C)
 
     # ---- the row, the pulse, the streak, the pour
-    lampQ, lampE = _lamp_now(C, cam, t, glow) if t > c['po0'] else (None, None)
+    lampQ, lampE = _lamp_now(C, cam, t, glow) if c['po0'] < t < c['l0'] + 4.0 else (None, None)
     if t < c['po1']:
         _row(fr, cam, t, c, C, lampQ, lampE)
         _ghost(fr, cam, t, c, C)
