@@ -64,15 +64,15 @@ its name appears, as its word is spoken.
 """
 import math
 import numpy as np
-from engine import core, shapes, ui, motion
+from engine import core, shapes, text, ui, motion
 from engine.core import Camera, Pal, flow, orbit, ramp, pulse, smooth, smoother, mix
 from . import common
 
 # ---- words on screen
 HEAPS = ['body', 'feeling', 'perception', 'intentions', 'consciousness']
-IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'conjuror\u2019s\ntrick']      # as spoken; the last on two lines
+IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'conjuror’s\ntrick']      # as spoken; the last on two lines
 NOT_MINE = ['This is not mine.', 'This is not what I am.', 'This is not my self.']
-NOT_MINE_BY = 'Sa\u1e43yutta Nik\u0101ya 22.59 \u00b7 rendered from the Pali'
+NOT_MINE_BY = 'Saṃyutta Nikāya 22.59 · rendered from the Pali'
 
 HEAP_CUES = [('he.body', 7.6), ('he.feeling', 11.1), ('he.perception', 16.4), ('he.intentions', 21.7),
              ('he.knowing', 27.0)]
@@ -85,11 +85,11 @@ LEAD = 0.05                     # nothing begins before its cue: the voice start
 BOWL_AFTER = 2.3                # the score strikes its bowl this long into the silence (audio/score.py)
 
 # ---- layout
-SLOT_DX = 1.07                  # world units between neighbours (321 px when the row is open)
+SLOT_DX = 1.07                  # world units between neighbours (313 px when the row is open)
 SLOTS = np.array([[(g - 2) * SLOT_DX, 0.0, 0.0] for g in range(5)])
 FOV = 26.0
 DIST_ONE = 5.5                  # camera distance for the single figure
-DIST_ROW = 7.8                  # ... and for the row: 300 px per world unit
+DIST_ROW = 8.0                  # ... and for the row: 292 px per world unit; the row stays inside x 140..1780
 PITCH = 0.17
 LABEL_DY = 66                   # heap label, design px below the ground point of its slot
 IMAGE_DY = 44                   # image label, below the heap label
@@ -103,11 +103,11 @@ QUOTE_LIFT = 0.30               # the row rises this far (world units) to leave 
 SOUND_SRC = (-5.3, 0.55)        # where it comes from (world x, y): chest height, two units outside the frame
 SOUND_R0 = 1.95                 # its radius as the bowl is struck: the front is at the edge of the frame
 SOUND_SPAN = 6.9                # ... and how far it travels: across the frame and out on the right
-SOUND_E = 0.34
-SOUND_W = 0.17                  # how thick the lit front is where it passes through a figure
+SOUND_E = 0.60
+SOUND_W = 0.20                  # how thick the lit front is where it passes through a figure
 ARC_N = 12000
 
-TURN = [0.52, -0.44, 0.36, -0.56, 0.46]        # "Does it obey you?": how far each turns aside (radians) ...
+TURN = [0.40, -0.30, -0.42, 0.34, -0.38]       # "Does it obey you?": how far each turns aside (radians) ...
 TURN_DT = [0.0, 0.16, 0.06, 0.22, 0.11]        # ... and how much later than the first it begins
 KNOW_REST = np.array([0.0, 0.62, 0.10])        # where the knowing rests while the five hold still
 
@@ -247,7 +247,7 @@ def _make_trick(n, rng, P):
     return dict(nf=nf, ng=ng, per=rng.uniform(1.6, 2.8, n), ph=rng.random(n), v=0.35 + 0.65 * rng.random(n),
                 arm=rng.integers(0, 2, n) * math.pi + rng.standard_normal(n) * 0.35,
                 h=rng.uniform(0.25, 0.95, n), tw=0.3 + 1.4 * rng.random(n) ** 2,
-                sp=rng.uniform(2.0, 5.0, n), sph=rng.random(n) * _TAU, inv=(smoother(us), us),
+                sp=rng.uniform(2.0, 5.0, n), sph=rng.random(n) * _TAU, inv=(smooth(us) ** 0.8, us),       # (inverse of _go)
                 TF=P[:nf] * TRICK_SCALE + np.array([0.0, TRICK_Y, 0.0]),
                 ga=rng.uniform(-1.0, 1.0, (GLINTS, GLINT_N)), gd=rng.integers(0, 2, (GLINTS, GLINT_N)),
                 gper=rng.uniform(1.2, 2.1, GLINTS), gph=rng.random(GLINTS))
@@ -271,10 +271,17 @@ def _init():
     _C['mirage'] = _make_mirage(n, np.random.default_rng(63))
     _C['trunk'] = _make_trunk(n, np.random.default_rng(64))
     _C['trick'] = _make_trick(n, np.random.default_rng(65), gs[4]['P'])
-    ra = np.random.default_rng(66)                 # the front of a sound: an arc of faint motes
-    m = 6400
-    _C['arc'] = dict(a=-0.2 + ra.uniform(-0.85, 0.85, m), j=ra.standard_normal(m) * 0.011 - 0.21 * (np.arange(m) % 3 == 0),
-                     z=ra.standard_normal(m) * 0.05, tw=(0.4 + 1.2 * ra.random(m) ** 2) * np.where(np.arange(m) % 3 == 0, 0.5, 1.0))
+    # the ring of a sound: a bright front and two fainter ones behind it, all of faint motes
+    ra = np.random.default_rng(66)
+    m = ARC_N
+    k = np.arange(m) % 6
+    back = np.where(k < 3, 0.0, np.where(k < 5, 0.20, 0.40))            # which front a mote belongs to
+    soft = ra.random(m) < 0.3                                           # a little haze round each front
+    a = ra.uniform(-0.30, 0.52, m)                                      # angle above the horizontal
+    _C['arc'] = dict(a=a, j=ra.standard_normal(m) * np.where(soft, 0.045, 0.010) - back,
+                     z=ra.standard_normal(m) * 0.05,
+                     tw=((0.4 + 1.2 * ra.random(m) ** 2) * np.where(soft, 0.45, 1.0)
+                         * np.where(k < 3, 1.0, np.where(k < 5, 0.55, 0.3)) * (1.0 - smooth((a - 0.22) / 0.30))))
     _C['g'] = gs
     return _C
 
@@ -284,11 +291,12 @@ def _init():
 # --------------------------------------------------------------------------
 def _cues(ctx, T):
     q = ctx.cue
-    c = dict(parts=q('he.parts', 1.5), five=q('he.five', 5.0), questions=q('he.questions', 33.5),
-             notmine=q('he.notmine', 41.0), notmine_end=q('he.notmine_end', 50.0),
-             images=q('he.images', 51.5), nocore=q('he.nocore', 72.0), end=q('he.end', 82.0))
-    a = c['heap'] = [q('he.' + k, d) for k, d in HEAP_CUES]
-    im = c['img'] = [q('he.' + k, d) for k, d in IMAGE_CUES]
+    c = dict(parts=q('he.parts', 2.0), five=q('he.five', 4.7), onlist=q('he.onlist', 33.4),
+             questions=q('he.questions', 38.4), reason=q('he.reason', 45.1), tryit=q('he.try', 50.4),
+             silence=q('he.try_silence', 53.6), say=q('he.try_end', 59.6), notmine=q('he.notmine', 61.0),
+             images=q('he.images', 69.5), nocore=q('he.nocore', 87.4), end=q('he.end', 99.9))
+    a = c['heap'] = [q(k, d) for k, d in HEAP_CUES]
+    im = c['img'] = [q(k, d) for k, d in IMAGE_CUES]
 
     # the five tints, then the slide apart, which should be over as the body is named
     gap = max(a[0] - c['five'], 1.0)
@@ -297,52 +305,56 @@ def _cues(ctx, T):
     c['slide1'] = max(c['slide0'] + 1.4, min(c['slide0'] + 3.0, a[0] + 0.3))
 
     sp = float(np.clip(a[2] - a[1], 2.0, 7.0))
-    c['wash'] = [q('he.pleasant', a[1] + 0.26 * sp), q('he.unpleasant', a[1] + 0.52 * sp),
-                 q('he.neither', a[1] + 0.76 * sp)]
+    c['wash'] = [q('he.pleasant', a[1] + 0.34 * sp), q('he.unpleasant', a[1] + 0.48 * sp),
+                 q('he.neither', a[1] + 0.62 * sp)]
     sp = float(np.clip(a[3] - a[2], 2.0, 7.0))
-    c['sharp'] = [q('he.face', a[2] + 0.30 * sp), q('he.bell', a[2] + 0.64 * sp)]
+    c['sharp'] = [q('he.face', a[2] + 0.34 * sp), q('he.bell', a[2] + 0.64 * sp)]
     c['lean_per'] = float(np.clip(a[4] - a[3], 4.0, 8.0))
-    sp = max(c['notmine'] - c['questions'], 2.0)
-    c['last'] = q('he.last', c['questions'] + 0.38 * sp)
-    c['obey'] = q('he.obey', c['questions'] + 0.60 * sp)
-    c['onlist'] = q('he.onlist', a[4] + 0.62 * max(c['questions'] - a[4], 1.0))
-    # only where the narration has them: "you could tell it how to be" (the five go on by themselves),
-    # and the silence after "Tell the next sound not to be heard", in which two sounds come anyway
-    c['reason'] = q('he.reason', c['notmine'])
-    s0 = q('he.try_silence', c['notmine'])
-    room = min(q('he.try_end', s0), c['notmine'] - 0.4) - s0
-    c['sound_dur'] = float(np.clip(0.55 * room, 2.2, 3.6))
-    c['sounds'] = [(s0 + 0.10 * room, -1.0), (s0 + 0.52 * room, 1.0)][:SOUNDS] if room > 3.0 else []
 
-    st = min(2.8, max(c['notmine_end'] - c['notmine'], 3.0) / 3.2)
+    # the three questions
+    sp = max(c['reason'] - c['questions'], 2.0)
+    c['last'] = q('he.last', c['questions'] + 0.25 * sp)
+    c['satisfy'] = q('he.satisfy', c['questions'] + 0.43 * sp)
+    c['obey'] = q('he.obey', c['questions'] + 0.64 * sp)
+
+    # "Tell the next sound not to be heard": the sound comes anyway, with the bowl in the score.
+    # One ring crosses the row before the voice returns; hit[g] is when its front reaches ghost g.
+    c['sound'] = c['silence'] + BOWL_AFTER
+    c['sound_dur'] = float(np.clip(c['say'] - 0.3 - c['sound'], 2.2, 3.6))
+    c['hit'] = [c['sound'] + c['sound_dur'] * (math.hypot(SLOTS[g, 0] - SOUND_SRC[0], 0.6 - SOUND_SRC[1]) - SOUND_R0)
+                / SOUND_SPAN for g in range(5)]
+
+    # the three sentences, each on its own cue; they leave as "He gave each a picture" begins
+    st = min(1.75, max(c['images'] - c['notmine'], 3.0) / 5.0)
     c['says'] = [c['notmine'], q('he.iamnot', c['notmine'] + st), q('he.notself', c['notmine'] + 2.0 * st)]
-    c['quote_end'] = max(c['says'][2] + 2.5, min(c['notmine_end'] + 1.8, im[0] + 0.3))
+    c['quote_end'] = max(c['says'][2] + 3.0, c['images'] + 1.5)
 
-    # how long each ghost takes to become its image
-    nxt = [im[1], im[2], im[3], c['nocore'], c['end']]
-    k = [0.75, 0.62, 0.75, 0.40, 0.33]
-    c['md'] = [float(np.clip(k[g] * (nxt[g] - im[g]), 1.4, 2.6)) for g in range(5)]
+    # each ghost becomes its image as its sentence begins, and is whole as the image's own word is said
+    c['word'] = [im[g] + IMAGE_WORD[g] for g in range(5)]
+    c['md'] = [float(np.clip(IMAGE_WORD[g] + 0.55, 1.4, 2.6)) for g in range(5)]
     c['burst'] = im[1] + c['md'][1] + float(np.clip(0.3 * (im[2] - im[1]), 0.7, 1.2))   # whole for a breath, then gone
-    c['peel0'] = im[3] + c['md'][3] - 0.1
-    c['peel1'] = max(c['peel0'] + 1.6, c['nocore'] + 0.2)          # the last sheath starts to go
-    sp = max(c['end'] - im[4], 3.0)
-    hollow = q('he.hollow', im[4] + 0.42 * sp)                     # "look closely ... no core in any of them"
-    hollow = float(np.clip(hollow, im[4] + 1.0, c['end'] - 2.0))
+    # "peel away layer after layer": the first sheath goes on "peel", the last opens on "there is no core"
+    c['peel0'] = float(np.clip(im[3] + PEEL_WORD, im[3] + c['md'][3] - 0.1, max(c['nocore'] - 1.2, im[3] + 1.0)))
+    c['peel1'] = max(c['peel0'] + 1.2, c['nocore'] - 0.3)
+    hollow = q('he.hollow', im[4] + 0.44 * max(c['end'] - im[4], 3.0))    # "look closely ... no core in any of them"
+    hollow = c['hollow'] = float(np.clip(hollow, im[4] + 1.0, c['end'] - 2.0))
     c['app0'], c['app1'] = im[4] + 0.38 * (hollow - im[4]), hollow + 0.2          # the conjured figure appears
-    c['pass0'] = hollow + 0.3                                      # the single mote goes through it
+    c['pass0'] = hollow + LEAD                                     # the single mote goes through it
     c['pass1'] = min(c['pass0'] + float(np.clip(0.75 * (c['end'] - hollow), 2.5, 5.0)), c['end'] - 0.3)
-    c['seek_in'] = min(c['nocore'] + 0.2, c['pass0'] - 2.0)
-    c['seek_at'] = min(c['seek_in'] + 2.6, c['pass0'] - 0.2)
+    c['seek_in'] = min(c['nocore'] + LEAD, c['pass0'] - 2.0)
+    c['seek_at'] = min(c['seek_in'] + 2.2, c['pass0'] - 0.2)
 
     c['braid1'] = c['end'] + float(np.clip(0.68 * (T - c['end']), 2.4, 4.2))
-    c['release'] = max(T - 0.6, c['braid1'] + 0.2)
+    # the one figure stays whole, with the single mote at its heart, until the next scene has taken over
+    c['release'] = max(T + 1.0, c['braid1'] + 0.2)
     return c
 
 
 def _camera(t, c, T):
     row = float(smoother((t - c['slide0']) / (c['slide1'] - c['slide0'])))
     row *= 1.0 - float(smoother((t - c['end'] - 0.3) / (c['braid1'] - c['end'] - 0.3)))
-    lift = float(pulse(t, c['notmine'] - 4.5, c['quote_end'] + 3.5, 4.5, 4.5))    # room for the quotation
+    # room for the three sentences: up as "And of each he said" begins, down again when they have gone
+    lift = float(pulse(t, c['say'] + LEAD, c['images'] + 3.5, 3.0, 3.2))
     ty = mix(0.545, ROW_Y - QUOTE_LIFT * lift, row)
     tgt = np.array([0.0, ty, 0.0])
     yaw = -0.04 + 0.08 * t / max(T, 1.0)                     # a slow drift of four or five degrees
@@ -352,16 +364,20 @@ def _camera(t, c, T):
 # --------------------------------------------------------------------------
 # the five ghosts: what each one does
 # --------------------------------------------------------------------------
-def _pose(g, t, c, G, act, hot, dimq, loosen):
-    """Figure-local positions of ghost g, an energy factor per mote, its colour,
-    its mote size, and how far it is drawn as a bare outline (perception only).
-    act 0..1 is how strongly it shows its own behaviour."""
+def _pose(g, t, c, G, act, dimq, fx):
+    """Figure-local positions and normals of ghost g, an energy factor per mote,
+    its colour, its mote size, and how far it is drawn as a bare outline
+    (perception only). act 0..1 is how strongly it shows its own behaviour.
+    fx: own (left to itself, it does more), still (it holds still), loosen,
+    sat (the warmth that fills it and drains, as a phase 0..1), turn (radians)."""
     P, N = G['P'], G['N']
     n = len(P)
     tint = Pal.five[g]
     a_cue = c['heap'][g]
+    live = 1.0 - fx['still']
+    more = (0.7 + 0.9 * fx['own']) * live
     b = motion.breathe(t)
-    amp, lift_y = 0.006, 0.004
+    amp, lift_y = 0.006 * live, 0.004 * live
     ef = np.ones(n)
     col = tint
     px = 0.55
@@ -370,9 +386,9 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
         # the body: solid, lit, breathing
         b2 = motion.breathe(t - a_cue + 0.6, period=4.4)
         b = mix(b, b2, min(1.0, act * 1.5))
-        amp += 0.030 * act
-        lift_y += 0.016 * act
-        ef = ef * (1.0 + 0.45 * act * b)
+        amp += 0.030 * act * live
+        lift_y += 0.016 * act * live
+        ef = ef * (1.0 + 0.45 * act * b * live)
     F = P + N * (G['chest'] * amp * b)[:, None]
     F = F * np.array([1.0, 1.0 + lift_y * b, 1.0])
 
@@ -381,14 +397,17 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
         y = P[:, 1]
         w = np.zeros((3, n))
         for j, tj in enumerate(c['wash']):
-            u = (t - (tj - 0.5)) / 2.5
+            u = (t - tj - LEAD) / 2.3
             if 0.0 < u < 1.0:
-                w[j] = np.exp(-((y - (-0.3 + 1.7 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
-        idle = float(ramp(t, c['heap'][2] + 1.0, c['heap'][2] + 3.0)) * (1.0 - 0.75 * dimq)
+                w[j] = np.exp(-((y - (-0.05 + 1.45 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
+        idle = float(ramp(t, c['heap'][2] + 1.0, c['heap'][2] + 3.0)) * (1.0 - 0.75 * dimq) * more
         if idle > 0:
             u = ((t - c['heap'][2]) / 6.5) % 1.0 / 0.42
             if u < 1.0:
                 w[0] += 0.45 * idle * np.exp(-((y - (-0.3 + 1.7 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
+        u = (t - c['reason'] - LEAD) / 2.6                     # (and one more, unasked, as the five are left to themselves)
+        if 0.0 < u < 1.0:
+            w[0] += 0.75 * live * np.exp(-((y - (-0.05 + 1.45 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
         if w.any():
             col = (tint[None, :] + (WARM - tint)[None, :] * (0.85 * w[0])[:, None]
                    + (Pal.violet - tint)[None, :] * (0.85 * w[1])[:, None]
@@ -396,9 +415,10 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
             ef = ef * (1.0 + 2.1 * w[0] + 0.5 * w[1] + 1.1 * w[2])
     elif g == 2:
         # perception: soft, then for a moment a crisp outline, then soft again
-        soft = float(pulse(t, a_cue - 0.2, c['heap'][3] + 0.8, 0.9, 1.2))
-        sharp = max(float(pulse(t, ts - 0.55, ts + 1.35, 0.55, 0.9)) for ts in c['sharp'])
-        idle = float(ramp(t, c['heap'][3] + 1.0, c['heap'][3] + 3.0)) * (1.0 - 0.75 * dimq)
+        soft = float(pulse(t, a_cue + LEAD, c['heap'][3] + 0.8, 0.6, 1.2))
+        sharp = max(float(pulse(t, ts + LEAD, ts + 1.5, 0.4, 0.8)) for ts in c['sharp'])
+        idle = float(ramp(t, c['heap'][3] + 1.0, c['heap'][3] + 3.0)) * (1.0 - 0.75 * dimq) * more
+        idle *= 1.0 - float(ramp(t, c['img'][2], c['img'][2] + 1.0))          # (crisp again before it becomes its image)
         blur = soft * (1.0 - sharp) + 0.55 * idle * (0.5 - 0.5 * math.cos(_TAU * (t - c['heap'][3]) / 6.5))
         if blur > 0:
             F = F + G['J'] * (0.040 * blur)
@@ -409,31 +429,46 @@ def _pose(g, t, c, G, act, hot, dimq, loosen):
         # intentions: lean one way, then the other, with stragglers streaming ahead
         per = c['lean_per']
         tl = t - a_cue - 0.2 - 0.3 * G['u'] ** 2
-        lean = np.where(tl > 0, np.sin(_TAU * tl / per), 0.0) * act
+        lean = np.where(tl > 0, np.sin(_TAU * tl / per), 0.0) * (act * live)
         h = np.clip(F[:, 1] / 1.09, 0.0, 1.2)
         reach = np.where(G['d_tint'] < 0.22, G['u'] ** 3 * 0.16, 0.0) * np.abs(lean)
         F[:, 0] -= lean * (0.27 * h ** 1.5 + reach * (0.2 + h))
         F[:, 1] -= lean * lean * 0.05 * h ** 2
-        ef = ef * (1.0 + 0.8 * (reach > 0.01))
+        ef = ef * (1.0 + 0.8 * np.clip(reach / 0.02, 0.0, 1.0))
     elif g == 4 and act > 0:
         # consciousness: a soft light travels through it, lighting what it touches
-        W = _know_point(t - a_cue)
+        W = _know_point(t, c, fx['still'])
         d2 = ((P - W) ** 2).sum(1)
         glow = np.exp(-d2 / (2.0 * 0.17 ** 2)) * act
         ef = ef * (1.0 - 0.45 * act * (1.0 - dimq) + 7.0 * glow)
         col = tint[None, :] + (KNOW - tint)[None, :] * (0.7 * np.minimum(glow, 1.0))[:, None]
 
-    if loosen > 0:
+    if 0.0 < fx['sat'] < 1.0:
+        # "Can it satisfy?": a warmth rises through it, fills it, and drains away again
+        h = -0.3 + 1.6 * math.sin(math.pi * fx['sat'])
+        w = smooth((h - P[:, 1]) / 0.3)
+        ef = ef * (1.0 + 1.0 * w)
+        col = col + (WARM - col) * (0.38 * w)[:, None]
+    if fx['loosen'] > 0:
+        # "does it last?"
+        loosen = fx['loosen']
         F = F + flow(P * 2.2 + g, t, freq=1.0, speed=0.5, octaves=2, seed=3.0 + g) * (0.10 * loosen)
         F = F + G['J'] * (0.022 * loosen)
         ef = ef * (1.0 - 0.5 * loosen)
-    return F, ef, col, px, edge
+    if fx['turn'] != 0.0:
+        # "Does it obey you?": it turns aside
+        F = core.rot_y(F, fx['turn'])
+        N = core.rot_y(N, fx['turn'])
+    return F, N, ef, col, px, edge
 
 
-def _know_point(tau):
-    """Where the knowing is, in figure coordinates: it wanders through the body."""
-    return np.array([0.30 * math.sin(0.85 * tau + 0.3), 0.56 + 0.42 * math.sin(0.62 * tau - 0.9),
-                     0.08 + 0.08 * math.cos(0.5 * tau)])
+def _know_point(t, c, still=0.0):
+    """Where the knowing is, in figure coordinates: it wanders through the body,
+    and comes to rest while the five hold still."""
+    tau = t - c['heap'][4]
+    q = np.array([0.30 * math.sin(0.85 * tau + 0.3), 0.56 + 0.42 * math.sin(0.62 * tau - 0.9),
+                  0.08 + 0.08 * math.cos(0.5 * tau)])
+    return q + (KNOW_REST - q) * still
 
 
 # --------------------------------------------------------------------------
@@ -581,7 +616,7 @@ def _trunk(t, c, G, L, cam):
     # each sheath, from the outside in, parts down the middle and bends away like a peel
     tj = c['peel0'] + (c['peel1'] - c['peel0']) * (j / (J - 1.0))
     p = np.clip((t - tj) / TRUNK_PEEL, 0.0, 1.0)
-    th = np.maximum(1.2 * smoother(p) * s, 1e-4)               # the bend grows along the sheath
+    th = np.maximum(1.2 * smooth(p) ** 0.75 * s, 1e-4)         # the bend grows along the sheath
     R = TRUNK_H * s / th
     off = r * (1.0 - np.abs(cs))                               # how far inside the hinge line this mote is
     x = side * (r + (R + off) * (1.0 - np.cos(th)) - off)
@@ -662,7 +697,7 @@ def _image_level(t, c, g):
     """An image is brightest while it is being spoken of."""
     img = c['img']
     nxt = img[g + 1] if g < 4 else c['end']
-    return 0.78 + 0.34 * float(pulse(t, img[g] - 0.2, nxt + 1.0, 1.0, 2.0))
+    return 0.78 + 0.34 * float(pulse(t, img[g], nxt + 1.0, 1.0, 2.0))
 
 
 def _bands(g, P, t):
@@ -682,12 +717,17 @@ _STRAND_A = np.array([0.0, 0.42, 0.0])      # a strand leaves the middle of its 
 _STRAND_B = np.array([0.0, 0.56, 0.0])      # ... and arrives in the middle of the figure
 
 
+def _go(u):
+    """How the single mote travels through the conjured figure: off gently but without delay, in gently."""
+    return smooth(u) ** 0.8
+
+
 def _seeker(c):
     def seek(tt):
         u = float(smoother((tt - c['seek_in']) / (c['seek_at'] - c['seek_in'])))
         q = _ABOVE + (_HOLLOW - _ABOVE) * u
         q = q + 0.012 * u * np.array([math.sin(0.9 * tt), math.sin(1.3 * tt + 1.0), 0.0])
-        u = float(smoother((tt - c['pass0']) / (c['pass1'] - c['pass0'])))
+        u = float(_go((tt - c['pass0']) / (c['pass1'] - c['pass0'])))
         q = q + (_PASS_B - q) * u
         u = float(smoother((tt - c['end']) / (c['braid1'] - c['end'])))
         return q + (_HEART - q) * u
@@ -701,36 +741,47 @@ def render(fr, t, T, ctx):
     cam = _camera(t, c, T)
     heap, img = c['heap'], c['img']
 
-    dimq = float(pulse(t, c['notmine'] - 1.6, c['images'] + 1.4, 2.2, 2.6))      # the five dim for the quotation
-    wait = float(ramp(t, c['images'] - 1.0, c['images'] + 1.5))                   # ... and come back for the images
+    dimq = float(pulse(t, c['say'] + LEAD, c['images'] + 2.4, 2.0, 2.35))         # the five dim for the three sentences
+    wait = float(ramp(t, c['images'] + LEAD, c['images'] + 2.2))                  # ... and come back for the images
     sd = c['slide1'] - c['slide0']
     bd = c['braid1'] - c['end']
     fan = float(ramp(t, c['five'] + 0.2, c['slide0']))                            # the five begin to show at the edges
     apart = float(smoother((t - c['slide0']) / sd))
     banded = 0.7 * float(ramp(t, c['five'], c['five'] + 1.0)) * (1.0 - apart)     # five tints seen in the one figure
     rebanded = 0.7 * float(ramp(t, c['end'] + 0.45 * bd, c['braid1']))
-    dusty = t < 3.0 or t > c['release'] - 0.05
+    dusty = t < c['parts'] + 1.0 or t > c['release'] - 0.05
     breath = motion.breathe(t)
     know = None
-    own = float(pulse(t, c['reason'] - 0.5, c['notmine'] - 1.6, 2.0, 2.0))        # left to themselves
-    waves = []                                                                    # sounds that come anyway
-    for ts, side in c['sounds']:
-        u = (t - ts) / c['sound_dur']
-        if 0.0 < u < 1.0:
-            waves.append((side * SOUND_X, 0.5 + 7.2 * u, math.sin(math.pi * u) ** 0.6))
+    # "you could tell it how to be": left to themselves, they go on, and more strongly
+    own = float(ramp(t, c['reason'] + LEAD, c['reason'] + 1.2) * (1.0 - ramp(t, c['tryit'] + LEAD, c['tryit'] + 1.5)))
+    hold = float(ramp(t, c['tryit'] + LEAD, c['tryit'] + 1.6))                    # "Try it": the five hold still
+    sat = (t - c['satisfy'] - LEAD) / float(np.clip(c['obey'] - c['satisfy'] - LEAD, 1.0, 1.6))
+    wave = None                                                                   # the sound that comes anyway
+    u = (t - c['sound']) / c['sound_dur']
+    if 0.0 < u < 1.0:
+        # (radius of its front, strength: at full strength all the way across, fading only as it leaves the frame)
+        wave = (SOUND_R0 + SOUND_SPAN * u, min(1.0, u / 0.04) * (1.0 - float(smooth((u - 0.88) / 0.12))))
 
     for g in range(5):
         G = C['g'][g]
         P, N, tw = G['P'], G['N'], G['tw']
         tint = Pal.five[g]
         nxt = heap[g + 1] if g < 4 else c['onlist']
-        hot = float(pulse(t, heap[g] - 0.3, nxt + 0.6, 0.9, 1.6))
-        named = float(ramp(t, heap[g] - 0.3, heap[g] + 0.7))
-        act = max(hot, (0.45 + 0.3 * own) * named) * (1.0 - 0.6 * dimq)
-        level = (1.0 + 0.5 * named + 1.9 * hot + 0.4 * wait) * (1.0 - 0.6 * dimq)
-        loosen = min(1.0, float(pulse(t, c['last'] + 0.3 * g - 0.2, c['last'] + 0.3 * g + 1.6, 0.6, 1.0))
-                     + float(pulse(t, c['obey'] + 0.3 * (4 - g) - 0.2, c['obey'] + 0.3 * (4 - g) + 1.6, 0.6, 1.0)))
-        m0, md = img[g] - 0.2, c['md'][g]
+        hot = float(pulse(t, heap[g] + LEAD, nxt + 0.6, 0.6, 1.6))
+        named = float(ramp(t, heap[g] + LEAD, heap[g] + 0.85))
+        act = max(hot, (0.45 + 0.5 * own) * named) * (1.0 - 0.6 * dimq)
+        # "Of each one he asked": each is looked at in turn
+        ask = float(pulse(t, c['questions'] + LEAD + 0.16 * g, c['questions'] + 1.5 + 0.16 * g, 0.35, 0.9))
+        called = float(pulse(t, img[g] + LEAD, img[g] + 1.3, 0.3, 0.9))       # named again, before it becomes its image
+        person = float(pulse(t, c['parts'] + LEAD, c['parts'] + 2.2, 0.5, 1.4))      # "the parts of a person?"
+        # ... and when the sound reaches it, it rings for a moment
+        rung = float(ramp(t, c['hit'][g] - 0.25, c['hit'][g] + 0.15) * (1.0 - ramp(t, c['hit'][g] + 0.15, c['hit'][g] + 2.2)))
+        level = (1.0 + 0.5 * named + 1.9 * hot + 0.4 * wait + 0.9 * ask + 0.55 * rung + 0.7 * called + 0.4 * person) * (1.0 - 0.6 * dimq)
+        fx = dict(own=own, sat=sat,
+                  still=hold * (1.0 - float(ramp(t, c['hit'][g], c['hit'][g] + 1.6))),     # until the sound reaches it
+                  loosen=float(pulse(t, c['last'] + LEAD + 0.13 * g, c['last'] + 1.6 + 0.13 * g, 0.45, 0.9)),
+                  turn=TURN[g] * float(pulse(t, c['obey'] + LEAD + TURN_DT[g], c['obey'] + 2.3, 0.6, 1.0)))
+        m0, md = img[g] + LEAD, c['md'][g]
 
         # ---- the figure this population belongs to, breathing at centre
         Fc = (P + N * (G['chest'] * 0.006 * breath)[:, None]) * np.array([1.0, 1.0 + 0.004 * breath, 1.0])
@@ -739,15 +790,15 @@ def render(fr, t, T, ctx):
 
         if t < m0 + md:
             # ---- as a ghost in the row
-            F, ef, col, px, edge = _pose(g, t, c, G, act, hot, dimq, loosen)
+            F, Nn, ef, col, px, edge = _pose(g, t, c, G, act, dimq, fx)
             a = smoother((t - c['slide0'] - G['d_slide'] * sd * 0.03) / (sd * 0.97))
             a = a + 0.05 * fan * (1.0 - a)
             W = F + SLOTS[g] * a[:, None]
-            L = shapes.lit(N, cam.pos, W)
+            L = shapes.lit(Nn, cam.pos, W)
             if g == 0 and act > 0:
-                L = L + (shapes.lit(N, cam.pos, W, k_key=1.5, amb=0.16) - L) * act
+                L = L + (shapes.lit(Nn, cam.pos, W, k_key=1.5, amb=0.16) - L) * act
             if edge > 0:
-                L = L + (shapes.lit(N, cam.pos, W, rim_pow=3.0, amb=0.02, k_rim=4.2, k_key=0.1) - L) * edge
+                L = L + (shapes.lit(Nn, cam.pos, W, rim_pow=3.0, amb=0.02, k_rim=4.2, k_key=0.1) - L) * edge
                 col = mix(tint, Pal.bone, 0.35 * edge)
             e = FIG_E * tw * L * ef * level
             if banded > 0:
@@ -758,15 +809,24 @@ def render(fr, t, T, ctx):
                 if np.ndim(col) == 1:
                     kt = smooth((t - tg - 0.15 * G['d_tint']) / 0.35)
                     col = Pal.ember[None, :] + (col - Pal.ember)[None, :] * kt[:, None]
-                e = e * (1.0 + 2.4 * float(pulse(t, tg, tg + 0.9, 0.15, 0.75)))
-            for sx0, r, amp in waves:
-                # (the front of a sound crosses the row, and each of the five answers it, unasked)
-                d = np.hypot(W[:, 0] - sx0, W[:, 1] - SOUND_Y)
-                e = e * (1.0 + 3.2 * amp * np.exp(-((d - r) / 0.17) ** 2))
+                fl = float(pulse(t, tg, tg + 0.9, 0.2, 0.7))
+                e = e * (1.0 + 2.4 * fl)
+                col = col + (Pal.bone - col) * (0.4 * fl)
+            if wave is not None:
+                # (the front of the sound passes through, and each of the five answers it, unasked)
+                r, amp = wave
+                dx, dy = W[:, 0] - SOUND_SRC[0], W[:, 1] - SOUND_SRC[1]
+                d = np.hypot(dx, dy)
+                f = amp * np.exp(-((d - r) / SOUND_W) ** 2)
+                e = e * (1.0 + 4.2 * f)
+                W[:, 0] += 0.016 * f * dx / d
+                W[:, 1] += 0.016 * f * dy / d
             if g == 4 and act > 0:
-                kp = _know_point(t - heap[4]) + SLOTS[4]
-                for sx0, r, amp in waves:
-                    act = act * (1.0 + 1.2 * amp * math.exp(-((math.hypot(kp[0] - sx0, kp[1] - SOUND_Y) - r) / 0.3) ** 2))
+                kp = _know_point(t, c, fx['still']) + SLOTS[4]
+                if wave is not None:
+                    r, amp = wave
+                    act = act * (1.0 + 1.2 * amp * math.exp(
+                        -((math.hypot(kp[0] - SOUND_SRC[0], kp[1] - SOUND_SRC[1]) - r) / 0.3) ** 2))
                 know = (kp, act)
             if t > m0:
                 # ---- it lets go and regathers, in place, as its image
@@ -809,7 +869,8 @@ def render(fr, t, T, ctx):
                 col = col + (tint - col) * k[:, None]
 
         if dusty:
-            Q, _, ge = motion.gather(Fc, t, -3.0, 2.6, c['release'], c['release'] + 4.5, seed=7 + 10 * g, spread=1.8)
+            Q, _, ge = motion.gather(Fc, t, c['parts'] - 5.0, c['parts'] + 0.6, c['release'], c['release'] + 4.5,
+                                     seed=7 + 10 * g, spread=1.8)
             W = W + (Q - Fc)
             e = e * ge
         W = W + flow(W * 4.0, t, speed=0.35, octaves=2, seed=7.0 + g) * 0.005
@@ -818,38 +879,46 @@ def render(fr, t, T, ctx):
     # ---- the knowing: a soft light inside the fifth ghost
     if know is not None:
         kp, ka = know
-        vis = ka * (1.0 - float(ramp(t, img[4] - 0.2, img[4] + 0.8)))
+        vis = ka * (1.0 - float(ramp(t, img[4] + LEAD, img[4] + 1.0)))
         fr.points(cam, kp[None, :], KNOW, energy=26.0 * vis, px=7.0, kind=0)
         fr.points(cam, kp[None, :], KNOW, energy=7.0 * vis, px=1.8, kind=0)
 
-    # ---- a sound: one faint front, crossing above the names
-    for sx0, r, amp in waves:
+    # ---- the sound: one wide ring from the left, crossing above the names
+    if wave is not None:
         A = C['arc']
-        ang = (math.pi if sx0 > 0 else 0.0) + (-A['a'] if sx0 > 0 else A['a'])
+        r, amp = wave
         rr = r + A['j']
-        X, Y = sx0 + rr * np.cos(ang), SOUND_Y + rr * np.sin(ang)
+        X, Y = SOUND_SRC[0] + rr * np.cos(A['a']), SOUND_SRC[1] + rr * np.sin(A['a'])
         fr.points(cam, np.stack([X, Y, A['z']], 1), Pal.bone,
-                  energy=SOUND_E * amp * A['tw'] * smooth((Y - 0.02) / 0.3), px=0.6)
+                  energy=SOUND_E * amp * (r / 5.0) * A['tw'] * smooth((Y - 0.02) / 0.3), px=0.75)
 
     # ---- the single mote
     sg = float(ramp(t, c['seek_in'], c['seek_in'] + 1.4)) * (1.0 - float(ramp(t, c['release'], c['release'] + 1.5)))
+    sg *= 1.0 + 0.9 * float(pulse(t, c['hollow'] + LEAD, c['hollow'] + 2.2, 0.35, 1.6))       # "Look closely"
     motion.draw_seeker(fr, cam, _seeker(c), t, common.SEEK_COL, energy=60.0, px=2.4, gain=sg)
 
     # ---- names
-    t_off = c['end'] + 0.9
+    t_off = c['end'] + LEAD + 0.8
     sx, sy, _, _ = cam.project(SLOTS + np.array([0.0, 0.0, 0.1]))
     for g in range(5):
-        shown = float(ramp(t, img[g] + 1.0, img[g] + 2.5))
+        shown = float(ramp(t, c['word'][g], c['word'][g] + 1.5))
         gain = (1.0 - 0.5 * dimq) * (1.0 - 0.35 * shown)
         # "even the knowing is on the list": the five names are read off, and the fifth stays lit a little longer
-        tl0 = c['onlist'] + 0.22 * g
-        gain *= 1.0 + 0.6 * float(pulse(t, tl0, tl0 + (2.4 if g == 4 else 1.0), 0.3, 0.7))
-        ui.label(fr, t, HEAPS[g], float(sx[g]), float(sy[g]) + LABEL_DY, heap[g] + 0.15, t_off,
+        tl0 = c['onlist'] + LEAD + 0.22 * g
+        gain *= 1.0 + 0.9 * float(pulse(t, tl0, tl0 + (2.4 if g == 4 else 1.0), 0.3, 0.7))
+        ui.label(fr, t, HEAPS[g], float(sx[g]), float(sy[g]) + LABEL_DY, heap[g] + 0.3, t_off,
                  size=common.LABEL, tracking=TRACK, color=mix(Pal.five[g], Pal.bone, 0.45) * 0.8, gain=gain)
-        ui.label(fr, t, IMAGES[g], float(sx[g]), float(sy[g]) + LABEL_DY + IMAGE_DY, img[g] + 1.0, t_off,
-                 size=common.LABEL, tracking=TRACK, color=mix(Pal.five[g], Pal.bone, 0.6) * 0.92)
+        # (a two-line name is centred on the middle of its two lines: its first line sits level with the rest)
+        ui.label(fr, t, IMAGES[g], float(sx[g]), float(sy[g]) + LABEL_DY + IMAGE_DY + 0.5 * LINE_DY * IMAGES[g].count('\n'),
+                 c['word'][g] + 0.03, t_off, size=common.LABEL, tracking=TRACK,
+                 color=mix(Pal.five[g], Pal.bone, 0.6) * 0.92)
 
-    # ---- "This is not mine."
+    # ---- "This is not mine. This is not what I am. This is not my self."
     ui.quote(fr, t, '\n'.join(NOT_MINE), c['notmine'], c['quote_end'], cy=QUOTE_Y, size=common.QUOTE,
-             times=c['says'], attribution=NOT_MINE_BY, attr_size=common.LABEL)
+             times=c['says'], fade_in=1.1, fade_out=1.4)
+    # where it comes from, in with the third sentence and a little faster, so that it can be read before the words leave
+    a, _ = text.sprite(NOT_MINE_BY, style='label', size=common.LABEL, S=fr.S, tracking=common.LABEL * 0.24, upper=True)
+    k = float(ramp(t, c['says'][2] - 0.1, c['says'][2] + 0.6) * (1.0 - ramp(t, c['quote_end'] - 1.4, c['quote_end'])))
+    fr.sprite(a, 960.0, QUOTE_Y + (len(NOT_MINE) - 1) / 2.0 * common.QUOTE * 1.3 + 62 + common.QUOTE * 0.35,
+              color=ui.ATTR_COL, opacity=k, dim=0.33)
     return dict(dust=1.0)

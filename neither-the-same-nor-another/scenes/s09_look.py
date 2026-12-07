@@ -1,31 +1,57 @@
 """9. Look again.
 
 Near darkness, as at the very start, and the single mote at the centre. Three
-things are pointed to, one at a time: a sound (ripples, left), a sensation (a
-warm bloom, low), and a thought: the faint dust of the whole frame gathers
-into a capital I. The mote steps aside and regards it. "To whom does it
-appear?" Then the long silence. Nothing is added. The I loosens and its
-motes go back out to where they came from, so that the dark fills with one
-slow, living field. The mote circles once where the I stood, slows, is
-carried off by the same current as everything else and dims until it is one
-more mote. Over the field: the title, then the sources.
+fainter lights come to stand by it, one for each voice whose word is not to be
+taken (Hume's, the Buddha's, the narrator's), and withdraw again: the looking
+has to be done alone, with nothing decided beforehand.
+
+Three things are pointed to, one at a time: a sound (ripples, left), a
+sensation (a warm bloom, low), and a thought: the faint dust of the whole
+frame gathers into a loose cloud and, on the word, into a capital I. The mote
+steps aside and regards it. While the questions are asked the sound and the
+sensation come once more and pass. There are no words on screen.
+
+Then the long silence. Nothing is added. The I loosens and its motes go back
+out to where they came from, so that the dark fills with one slow, living
+field. The mote circles once where the I stood, slows, is carried off by the
+same current as everything else and dims until it is one more mote.
+
+Then everything set aside in scene 1 is taken back. The field stands back at
+the centre; the dust of three words returns and each gathers on its cue, drawn
+exactly as scene 1 drew them: name, face, history. This time they do not blow
+away. They stay, one under the other, and at "feel your weight" a warm pool
+spreads on the ground beneath them, the seated figure of scenes 1, 2 and 8
+gathers there out of the field, and the words' motes go into it. The person
+is back, whole and warm, sitting on the ground. Under the figure: the title,
+set as in scene 1, then the sources. The figure and the field stay to the
+film's last fade.
 
 The dust, the I and the field are one population of motes from the first
-frame to the last. Nothing is added and nothing is taken away.
+frame to the last.
 
-Cues (scene-local defaults in brackets):
-  lo.once [1.5]        "So look once more."            (the mote brightens a little)
-  lo.answer [4]        "Not for an answer."            (and eases again)
-  lo.sound [7]         "Here is a sound."              (ripples)
-  lo.sensation [11]    "Here is a sensation."          (the warm bloom)
-  lo.thought [15]      "Here is a thought,"            (the dust begins to gather)
-  lo.I [17]            "saying 'I'."                   (the I is there)
-  lo.whom [20.5]       "To whom does it appear?"       (the question, lower third)
-  lo.silence [23]      the silence begins              (the question fades, the I loosens)
-  lo.silence_end [40]  the silence ends
-  lo.title [41.5]      the title fades in
-  lo.credits [48]      the credits replace the title
-  lo.end [58]          the credits have gone (never later than 3.6 s before T)
+Cues (scene-local defaults in brackets, taken from the recording):
+  lo.once [2.5]         "So look once more."            (the mote brightens a little)
+  lo.answer [4.2]       "Not for an answer."            (and eases again)
+  lo.word [6.4]         "Take nothing on Hume's word, or the Buddha's, or mine."
+                                                        (three fainter lights come to it, one by one)
+  lo.advance [11.0]     "And do not decide in advance what you will find."   (they withdraw)
+  lo.sound [16.1]       "Here is a sound."              (ripples)
+  lo.sensation [19.0]   "Here is a sensation."          (the warm bloom)
+  lo.thought [22.2]     "Here is a thought,"            (the dust gathers into a loose cloud)
+  lo.I [23.3]           "saying 'I'."                   (the cloud draws into the letter)
+  lo.whom [26.9]        "Does any of it last? Does any of it obey you? Look."
+                                                        (the sound and the sensation come again, and pass)
+  lo.silence [32.2]     the silence begins              (the I loosens)
+  lo.silence_end [48.2] the silence ends
+  lo.back [48.2]        "Now take them back."           (the field stands back; the words' dust returns)
+  lo.name [49.7]        "Your name."                    (each word gathers, and stays)
+  lo.face [50.7]        "Your face."
+  lo.history [51.6]     "Your history."
+  lo.weight [53.9]      "And feel your weight, where you are sitting."
+                                                        (the ground warms; the figure gathers; the words go into it)
+  lo.title [59.9]       the title gathers under the figure
+  lo.credits [66.9]     the title lets go, the sources take its place
+  lo.end [77.9]         the sources have gone (never later than 3.6 s before T)
 A cue the timeline does not give keeps its default distance from the cue
 before it. Everything that happens inside the silence (the loosening, the
 circle, the dimming of the mote) is placed by fractions of lo.silence ..
@@ -39,34 +65,51 @@ from . import common
 
 # ---- words on screen (edit here)
 LETTER = 'I'
-QUESTION = 'To whom does it appear?'
+WORDS = ('name', 'face', 'history')                     # shown at the cues lo.name, lo.face, lo.history
 TITLE = 'Neither the Same nor Another'
+TITLE_TWO_LINES = 'Neither the Same\nnor Another'      # used only if one line does not fit
 CREDITS = [
     'Words and readings from',
     'David Hume · A Treatise of Human Nature, 1739 to 1740',
     'The Questions of King Milinda · tr. T. W. Rhys Davids, 1890',
-    'Saṃyutta Nikāya 5.10, 22.22, 22.59, 22.95, 44.10',
+    'Saṃyutta Nikāya 5.10, 22.22, 22.59, 22.95, 44.10 · rendered from the Pali',
+    'Narration: a synthetic voice · Pictures and music made in code',
 ]
 CREDITS_HEADING = 1                  # how many of the first lines are a heading (set apart, quieter)
+CREDITS_CLOSING = 1                  # how many of the last lines are set a little apart from the sources
 
 # ---- layout (design pixels)
+SAFE_X = (140.0, 1780.0)
+SAFE_Y = (80.0, 1000.0)
 LETTER_SIZE = 680                    # Cormorant capital I, about 420 px tall
 LETTER_AT = (960.0, 520.0)
-QUESTION_SIZE = 46
-QUESTION_Y = 884.0
-TITLE_Y = 540.0
+# the three words: scene 1's look (its WORD_SIZE, 7000 motes each, seeds 21.., energy 0.40)
+WORD_SIZE = 132
+WORD_N = 7000
+WORD_SEED = 21
+WORD_E = 0.40
+WORD_X = 960.0
+WORD_YS = (318.0, 464.0, 610.0)      # one under the other, where the figure will sit
+# the title: scene 1's title (its sizes, tracking, mote count and seed), under the figure as there
+TITLE_SIZES = (118, 110, 102, common.TITLE, 90, 84)     # the first that fits the safe area is used
+TITLE_TRACK = 0.02                                      # tracking, as a fraction of the size
+TITLE_AT = (960.0, 742.0)
+TITLE_E = 0.5
 CREDIT_SIZE = 32
-CREDIT_GAP = 80.0                    # line spacing
-CREDIT_HEAD_GAP = 28.0               # extra room under the heading
-CREDIT_Y = 540.0                     # centre of the block
-SAFE_W = 1640.0                      # x 140..1780
+CREDIT_TRACKS = (0.16, 0.14, 0.12, 0.10)   # tracking tried, as fractions of the size: the widest that fits
+CREDIT_W = 1600.0                    # the longest line is no wider than this
+CREDIT_GAP = 66.0                    # line spacing
+CREDIT_APART = 24.0                  # extra room under the heading and above the closing line
+CREDIT_Y = 794.0                     # centre of the block
 
 # ---- the stage. The I stands in the plane z = 0, which the camera looks at from DIST.
 FOV = 35.0
 DIST = 5.0
 APERTURE = 0.035
 K0 = (core.DH / 2) / math.tan(math.radians(FOV) / 2) / DIST          # design px per world unit at z = 0
-PULL = 0.85                          # how far the camera draws back from the silence to the end
+PULL = 0.85                          # how far the camera draws back from the questions to the end
+RISE = 0.44                          # how far (world units at the figure) the camera tilts down to lift the
+                                     # figure clear of the title
 
 
 def _w(px, py, z=0.0):
@@ -78,31 +121,50 @@ HOME = _w(960, 540)
 SOUND_AT = _w(500, 470)
 BLOOM_AT = _w(960, 850)
 I_C = _w(*LETTER_AT)
+FIG_AT = np.array([0.0, -0.54, 0.0])    # where the figure sits: the ground under it
 
 SOUND_COL = Pal.gold
 BLOOM_COLS = (Pal.ember, Pal.rose)
 I_COL = Pal.bone
+FIG_COL = mix(Pal.ember, Pal.gold, 0.6)     # the gold it turned toward in scene 8, still warm
+GROUND_COLS = (mix(Pal.ember, Pal.rose, 0.45), Pal.ember)        # under the seat, and further out
 CREDIT_COL = mix(Pal.gold, Pal.bone, 0.55) * 0.78
 
 RINGS = 5
 RING_R = 0.86
-N = 26000                            # the dust that becomes the I that becomes the field
+AGAIN = 0.55                         # how strongly the sound and the sensation come the second time
+N = 28000                            # the dust that becomes the I that becomes the field
 E_I = 0.50                           # mote energy in the letter
 E_F = 0.70                           # mote energy in the field
+CLOUD = 0.40                         # how far toward the letter's light a mote is while it is only cloud
 FLOW_AMP = 0.55                      # how far the slow current carries a mote from its home (world units)
 DRIFT = np.array([0.012, 0.005, 0.0])    # and the whole field leans the way the film's ambient dust drifts
+FIG_SPREAD = 2.0                     # how far out in the field the figure's motes come from
+GROUND_R = 1.05                      # the warm pool on the ground (world units)
+
+# the three who looked before: (where it stands, from HOME; where it comes from; colour)
+OTHERS = (
+    (np.array([-0.66, 0.17, 0.0]), np.array([-2.5, 0.62, -1.2]), mix(Pal.ice, Pal.bone, 0.45)),
+    (np.array([0.66, 0.21, 0.0]), np.array([2.5, 0.75, -1.2]), Pal.gold),
+    (np.array([0.03, -0.56, 0.2]), np.array([0.3, -1.9, 1.7]), mix(Pal.ember, Pal.gold, 0.45)),
+)
+OTHERS_AT = (0.0, 0.40, 0.60)        # when each sets out, as fractions of lo.word .. lo.advance: at the start of
+                                     # the sentence, on "or the Buddha's", on "or mine"
+OTHER_E = 7.0
 
 # the mote's one circle around the place where the I stood: a level ring seen from a little above
 ORBIT_R = 0.95
 ORBIT_TILT = (0.50, 0.85)            # how much of the ring's depth shows as height, and as depth
-ORBIT_TH0 = math.radians(205.0)      # where it waits: left of the I and a little below its middle
+ORBIT_TH0 = math.radians(-25.0)      # where it waits: right of the I and a little below its middle
 ORBIT_TURNS = 1.04
 SIDE = I_C + ORBIT_R * np.array([math.cos(ORBIT_TH0), ORBIT_TILT[0] * math.sin(ORBIT_TH0),
                                  -ORBIT_TILT[1] * math.sin(ORBIT_TH0)])
 
 # the cues, in order, each with its default distance (seconds) from the one before
-CUES = (('once', 1.5), ('answer', 2.5), ('sound', 3.0), ('sensation', 4.0), ('thought', 4.0), ('I', 2.0),
-        ('whom', 3.5), ('silence', 2.5), ('silence_end', 17.0), ('title', 1.5), ('credits', 6.5), ('end', 10.0))
+CUES = (('lo.once', 2.5), ('lo.answer', 1.7), ('lo.word', 2.2), ('lo.advance', 4.6), ('lo.sound', 5.0),
+        ('lo.sensation', 2.9), ('lo.thought', 3.2), ('lo.I', 1.1), ('lo.whom', 3.6), ('lo.silence', 5.2),
+        ('lo.silence_end', 16.0), ('lo.back', 0.0), ('lo.name', 1.55), ('lo.face', 0.96), ('lo.history', 0.97),
+        ('lo.weight', 2.26), ('lo.title', 6.0), ('lo.credits', 7.0), ('lo.end', 11.0))
 
 _C = {}
 
@@ -113,12 +175,36 @@ _C = {}
 def _fit_credits():
     """The credit size and tracking at which every line stays inside the safe area."""
     for size in (CREDIT_SIZE, 30, common.LABEL):
-        for trk in (0.24, 0.20, 0.16, 0.12):
+        for trk in CREDIT_TRACKS:
             w = max(ui.text.sprite(s, style='label', size=size, S=1.0, tracking=size * trk, upper=True)[1][0]
                     for s in CREDITS)
-            if w - 1.2 * size <= SAFE_W:          # the sprite carries 0.6 * size of padding on each side
+            if w - 1.2 * size <= CREDIT_W:        # the sprite carries 0.6 * size of padding on each side
                 return size, size * trk
-    return common.LABEL, common.LABEL * 0.12
+    return common.LABEL, common.LABEL * CREDIT_TRACKS[-1]
+
+
+def _title_like_scene1():
+    """Scene 1's title text, sizes and tracking, read from that scene so the two cards cannot drift apart;
+    this file's own copies if that scene cannot be read."""
+    try:
+        from . import s01_nothing as s01
+        return (str(s01.TITLE), str(s01.TITLE_TWO_LINES), tuple(s01.TITLE_SIZES), float(s01.TITLE_TRACK))
+    except Exception:
+        return TITLE, TITLE_TWO_LINES, TITLE_SIZES, TITLE_TRACK
+
+
+def _fit_title():
+    """The title on one line at the largest size that stays inside the safe area; failing that, on two
+    lines (the first where the single line would have been). The same rule, mote count and seed as scene 1."""
+    one, two, sizes, track = _title_like_scene1()
+    for text, lines in ((one, 1), (two, 2)):
+        for s in sizes:
+            mt = ui.MoteText(text, n=30000, style='title', size=s, tracking=s * track, cx=TITLE_AT[0],
+                             cy=TITLE_AT[1] + (lines - 1) * 0.64 * s, seed=5)
+            if (mt.tx.min() >= SAFE_X[0] and mt.tx.max() <= SAFE_X[1]
+                    and mt.ty.min() >= SAFE_Y[0] and mt.ty.max() <= SAFE_Y[1]):
+                return mt
+    return mt
 
 
 def _init():
@@ -129,12 +215,14 @@ def _init():
     C['tw'] = mt.tw
 
     # where each of those motes lives when it is dust: spread through everything the camera will see
+    # (a little further down than up, because the camera tilts down at the end)
     rng = np.random.default_rng(901)
     z = np.where(rng.random(N) < 0.55, np.clip(rng.normal(0.0, 0.9, N), -2.2, 2.2), rng.uniform(-7.5, 2.6, N))
     far = DIST + PULL + 0.05 - z
     th = math.tan(math.radians(FOV) / 2)
+    up, down = far * th * 1.2, far * (th * 1.2 + RISE / DIST)
     F = np.stack([(rng.random(N) * 2 - 1) * far * th * (core.DW / core.DH) * 1.2,
-                  (rng.random(N) * 2 - 1) * far * th * 1.2, z], 1)
+                  up - rng.random(N) * (up + down), z], 1)
     C['F'] = F
     # most of the dust is fine; some motes are large enough to see one by one; a few are bright
     kind = rng.random(N)
@@ -149,12 +237,15 @@ def _init():
     col = np.where(rng.random(N)[:, None] < 0.78, warm, cool)
     hot = np.clip((kind - 0.94) / 0.06, 0.0, 1.0)[:, None] * 0.35           # the bright ones run a little pale
     C['fcol'] = col * (1 - hot) + Pal.bone[None, :] * hot
-    C['dl'] = rng.random(N)                          # when it sets out to join the letter
-    C['dl2'] = rng.random(N)                         # when it lets go of it
+    C['dl'] = rng.random(N)                          # when it sets out to join the cloud
+    C['dl2'] = rng.random(N)                         # when it lets go of the letter
+    C['dlb'] = rng.random(N)                         # when it finds its place in the letter
     d = np.linalg.norm((F - C['I'])[:, :2], axis=1)
     C['far'] = np.clip(d / 3.2, 0.0, 1.0)            # far motes take longer to arrive
     # the letter is a gathering, not a solid: a few of its motes never quite settle
     C['rest'] = np.where(rng.random(N) < 0.09, 0.03 + 0.12 * rng.random(N) ** 2, 0.0)
+    # the thought before it says anything: a loose cloud where the letter will stand
+    C['Cl'] = I_C + rng.standard_normal((N, 3)) * np.array([0.50, 0.42, 0.25])
 
     # sound: rings of motes, and the point they leave from
     rng = np.random.default_rng(902)
@@ -183,6 +274,34 @@ def _init():
     arc = (arc - arc[0]) / (arc[-1] - arc[0])
     C['og'], C['oth'] = g, np.interp(E, arc, th)       # time 0..1 -> angle
 
+    # the three words, built exactly as scene 1 builds them, one under the other
+    C['words'] = [ui.MoteText(w, n=WORD_N, style='title', size=WORD_SIZE, cx=WORD_X, cy=WORD_YS[i],
+                              seed=WORD_SEED + i) for i, w in enumerate(WORDS)]
+    # where each word's motes go when the figure takes them in: the first word to the head and shoulders,
+    # the second to the trunk, the third to the legs, each mote to a place on its own side
+    P = common.figure_cloud()[0]
+    rng = np.random.default_rng(904)
+    y = P[:, 1]
+    bands = (y > 0.74, (y > 0.36) & (y <= 0.74), y <= 0.36)
+    C['w_to'] = []
+    for mt, band in zip(C['words'], bands):
+        idx = rng.choice(np.flatnonzero(band), size=mt.n, replace=True)
+        idx = idx[np.argsort(P[idx, 0])]
+        to = np.empty(mt.n, dtype=np.int64)
+        to[np.argsort(mt.tx)] = idx
+        C['w_to'].append(P[to] + FIG_AT)
+
+    # the ground the figure sits on: a pool of warm motes, densest under the seat, and a soft glow there
+    rng = np.random.default_rng(905)
+    m = 9000
+    r = GROUND_R * rng.random(m) ** 0.8
+    a = rng.random(m) * 2 * math.pi
+    C['gr_P'] = FIG_AT + np.stack([r * np.cos(a), rng.standard_normal(m) * 0.004, 0.08 + r * np.sin(a)], 1)
+    C['gr_r'] = r / GROUND_R
+    C['gr_tw'] = 0.4 + 1.2 * rng.random(m) ** 2
+    C['gr_G'] = FIG_AT + rng.standard_normal((36, 3)) * np.array([0.26, 0.004, 0.13]) + np.array([0.0, 0.015, 0.12])
+
+    C['title'] = _fit_title()
     C['credit'] = _fit_credits()
     _C.update(C)
     return _C
@@ -195,28 +314,51 @@ def _cues(ctx, T):
     c = {}
     at = 0.0
     for name, gap in CUES:
-        at = c[name] = ctx.cue('lo.' + name, at + gap)
+        at = c[name[3:]] = ctx.cue(name, at + gap)
+    # the three fainter lights: each sets out as its owner is named; all withdraw from lo.advance
+    gap = max(c['advance'] - c['word'], 1.5)
+    c['others'] = [c['word'] + f * gap for f in OTHERS_AT]
     # each thing pointed to has its moment, and has passed before the next is well begun
-    a = c['sound'] - 0.1
+    a = c['sound']
     c['snd'] = (a, max(a + 1.8, min(a + 4.6, c['sensation'] + 1.2)))
-    a = c['sensation'] - 0.3
-    c['sens'] = (a, max(a + 2.0, min(a + 5.4, c['thought'] + 1.4)))
-    # the I: gathering, there, loosening, gone back to dust
-    c['in'] = c['thought'] - 0.4
-    c['formed'] = max(c['I'] + 0.7, c['in'] + 2.4)
+    a = c['sensation']
+    c['sens'] = (a, max(a + 2.0, min(a + 5.4, c['thought'] + 0.6)))
+    # the I: a cloud from "a thought", the letter from "saying I", loosening, gone back to dust
+    c['in'] = c['thought']
+    c['cloud'] = max(c['I'] - c['in'], 0.8) + 0.5          # how long the cloud takes to gather
+    c['formed'] = c['I'] + 1.1
     c['rel'] = max(c['silence'] + 0.5, c['formed'] + 1.0)
     D = max(c['silence_end'] - c['rel'], 6.0)
     c['gone'] = c['rel'] + min(0.72 * D, 15.0)
+    # the questions: the sound and the sensation come once more while the I stands, and pass
+    q = max(min(c['silence'], c['rel']) - c['whom'], 2.0)
+    a = c['whom']
+    c['snd2'] = (a, a + min(3.6, 0.7 * q))
+    a = c['whom'] + 0.30 * q                                # "Does any of it obey you?"
+    c['sens2'] = (a, max(a + 2.0, min(a + 4.6, c['rel'] + 0.4)))
+    c['look'] = c['whom'] + 0.69 * q                        # "Look."
     # the mote: aside while the I stands, once round the place where it stood, then one of the motes
-    c['side'] = max(c['I'] - 0.3, c['thought'] + 1.0)
+    c['side'] = c['thought'] + 1.9
     c['c0'] = c['rel'] + min(0.15 * D, 3.5)
     c['c1'] = c['c0'] + min(0.64 * D, 11.5)
     c['d0'] = c['c0'] + 0.70 * (c['c1'] - c['c0'])
     c['d1'] = c['d0'] + min(0.33 * D, 7.5)
+    # taken back: each word gathers on its cue and has formed before the next begins; all three stay
+    # until the figure takes them in
+    wc = [c['name'], c['face'], c['history'], c['weight']]
+    c['w_in'] = wc[:3]
+    c['w_formed'] = [wc[i] + float(np.clip(0.85 * (wc[i + 1] - wc[i]), 0.6, 0.9)) for i in range(3)]
+    c['w_rel'] = max(c['weight'] + 0.9, c['w_formed'][2] + 2.8)      # the last word has had time to be read
+    c['w_gone'] = c['w_rel'] + 2.0
+    c['fig_in'] = c['weight'] + 0.3
+    c['fig_formed'] = max(c['fig_in'] + 3.2, c['w_gone'] + 0.2)
     # end card: the title, then the credits in its place, all gone before the film's last fade
-    c['t0'] = c['title']
-    c['t1'] = max(c['credits'] + 0.3, c['t0'] + 3.0)
+    c['t0'] = max(c['title'], c['fig_formed'] + 0.5)
+    c['t1'] = max(c['credits'], c['t0'] + 3.0)
+    c['t_set'] = c['t0'] + min(2.6, 0.45 * (c['t1'] - c['t0']))
+    c['t_gone'] = c['t1'] + 2.2
     c['k1'] = max(min(c['end'], T - 3.6), c['t1'] + 2.5)
+    c['rise'] = (c['t0'] - 2.5, c['t0'] + 3.0)              # the figure moves up to make room, as in scene 1
     return c
 
 
@@ -225,13 +367,15 @@ def _camera(t, T, c):
     push = float(ramp(t, -1.0, c['silence'] + 2.0))            # a slow approach while the three things appear
     pull = float(ramp(t, c['whom'], T + 1.0))                  # and a slow withdrawal from the whole field
     dist = DIST + 0.30 * (1.0 - push) + PULL * pull
-    return Camera(pos=orbit(HOME, dist, -0.03 + 0.06 * u, 0.02), target=HOME, fov=FOV, aperture=APERTURE)
+    rise = RISE * float(smoother((t - c['rise'][0]) / (c['rise'][1] - c['rise'][0])))
+    return Camera(pos=orbit(HOME, dist, -0.03 + 0.06 * u, 0.02), target=HOME - np.array([0.0, rise, 0.0]),
+                  fov=FOV, aperture=APERTURE)
 
 
 # --------------------------------------------------------------------------
 # the things pointed to
 # --------------------------------------------------------------------------
-def _sound(fr, cam, C, u):
+def _sound(fr, cam, C, u, gain=1.0):
     """Concentric ripples spreading from a point. u runs 0..1 over its time on screen."""
     du = 0.11
     life = 1.0 - (RINGS - 1) * du
@@ -245,13 +389,13 @@ def _sound(fr, cam, C, u):
         ang = C['ring_ang'][j]
         P = SOUND_AT + np.stack([rr * np.cos(ang), rr * np.sin(ang), nz[:, 1] * 0.01], 1)
         e = 0.66 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.09)) * (0.88 ** j)
-        fr.points(cam, P, SOUND_COL, energy=e * C['ring_tw'][j], px=0.6)
+        fr.points(cam, P, SOUND_COL, energy=e * gain * C['ring_tw'][j], px=0.6)
         # the point it comes from, struck each time a ring leaves
         fr.points(cam, SOUND_AT + C['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
-                  energy=2.0 * float(ramp(w, 0.0, 0.08)) * math.exp(-w / 0.10), px=0.6)
+                  energy=2.0 * gain * float(ramp(w, 0.0, 0.08)) * math.exp(-w / 0.10), px=0.6)
 
 
-def _bloom(fr, cam, C, t, u):
+def _bloom(fr, cam, C, t, u, gain=1.0):
     """A warmth that swells and passes. u runs 0..1 over its time on screen."""
     env = float(smooth(u / 0.30) * (1.0 - smooth((u - 0.46) / 0.54)))
     if env <= 0:
@@ -266,9 +410,9 @@ def _bloom(fr, cam, C, t, u):
     P[:, 1] += (0.04 + 0.16 * C['bl_ph']) * loose ** 2
     k = np.clip(r / 2.4, 0.0, 0.75)[:, None]
     col = BLOOM_COLS[0][None, :] * (1 - k) + BLOOM_COLS[1][None, :] * k
-    fr.points(cam, P, col, energy=0.52 * env * C['bl_tw'] * np.exp(-r * r / 5.0), px=0.6)
+    fr.points(cam, P, col, energy=0.52 * env * gain * C['bl_tw'] * np.exp(-r * r / 5.0), px=0.6)
     G = BLOOM_AT + C['bl_G'] * (np.array([0.22, 0.13, 0.02]) * swell)
-    fr.points(cam, G, mix(BLOOM_COLS[0], BLOOM_COLS[1], 0.3), energy=36.0 * env ** 1.5, px=36.0, kind=0)
+    fr.points(cam, G, mix(BLOOM_COLS[0], BLOOM_COLS[1], 0.3), energy=36.0 * gain * env ** 1.5, px=36.0, kind=0)
 
 
 # --------------------------------------------------------------------------
@@ -280,14 +424,37 @@ def _carry(P, t, c):
             + DRIFT * (40.0 * math.tanh((t - c['silence_end']) / 40.0)))
 
 
+def _stand_back(cam, P, c, t):
+    """How much of its light each field mote at P keeps once things are taken back: the field stands
+    back where the words, the figure, the title and the sources are, and goes on all round them."""
+    k = float(ramp(t, c['back'], c['back'] + 1.6))
+    if k <= 0:
+        return 1.0
+    sx, sy, _, _ = cam.project(P)
+    fx, fy, _, kk = cam.project((FIG_AT + np.array([0.0, 0.5, 0.0]))[None, :])
+    # the place of the words and the figure
+    q = ((sx - fx[0]) / (1.05 * kk[0])) ** 2 + ((sy - fy[0]) / (0.95 * kk[0])) ** 2
+    m = 0.90 * k / (1.0 + q * q)
+    # the band of the title, and then the block of the sources
+    kt = float(ramp(t, c['t0'] - 0.5, c['t0'] + 1.5))
+    if kt > 0:
+        kc = float(ramp(t, c['t1'], c['t1'] + 2.0))
+        q = ((sx - TITLE_AT[0]) / 900.0) ** 2 + ((sy - mix(TITLE_AT[1], CREDIT_Y, kc)) / mix(115.0, 215.0, kc)) ** 2
+        m = m + mix(0.86, 0.62, kc) * kt / (1.0 + q * q)
+    return 1.0 - np.clip(np.nan_to_num(m), 0.0, 0.92)
+
+
 def _dust(fr, cam, C, c, t, quiet):
     F = C['F']
     Fp = F + _carry(F, t, c)
-    span = c['formed'] - c['in']
-    k = smoother((t - c['in'] - C['dl'] * span * 0.3) / (span * (0.35 + 0.35 * C['far'])))
+    # gathering: first into a loose cloud, then, from "saying I", into the letter
+    span = c['cloud']
+    ka = smoother((t - c['in'] - C['dl'] * span * 0.3) / (span * (0.35 + 0.35 * C['far'])))
+    span = c['formed'] - c['I']
+    kb = smoother((t - c['I'] - C['dlb'] * span * 0.35) / (span * 0.65))
     span2 = c['gone'] - c['rel']
     rr = smoother((t - c['rel'] - C['dl2'] * span2 * 0.30) / (span2 * 0.70))
-    form = k * (1.0 - rr)                              # 0 dust, 1 in its place in the letter
+    form = ka * (1.0 - rr)                             # 0 dust, 1 gathered (cloud or letter)
 
     lvl = 0.16 * float(ramp(t, -1.0, 2.5)) + 0.84 * float(ramp(t, c['rel'] + 0.1 * span2, c['gone'] + 2.0))
     lvl *= quiet
@@ -296,6 +463,7 @@ def _dust(fr, cam, C, c, t, quiet):
                           * np.cos(0.36 * y - 0.22 * x + 0.30 * z + 0.15 * t))
     ef = E_F * lvl * C['fe'] * wave * motion.shimmer(N, t, seed=41, rate=0.9, depth=0.7)
     if float(form.max()) <= 0.0:
+        ef = ef * _stand_back(cam, Fp, c, t)
         fr.points(cam, Fp, C['fcol'], energy=ef, px=C['fpx'], kind=1, max_px=28.0)
         return
 
@@ -303,10 +471,14 @@ def _dust(fr, cam, C, c, t, quiet):
     loosen = float(ramp(t, c['rel'] - 1.5, c['rel'] + 2.5))
     Pi = I + flow(I * 5.0, t, speed=0.35, octaves=2, seed=9.0) * (0.004 + 0.022 * loosen)
     Pi = Pi + flow(I * 0.5 + F * 2.5, t, freq=1.0, speed=0.45, octaves=2, seed=12.0) * C['rest'][:, None]
+    Cl = C['Cl']
+    if float(kb.min()) < 1.0:                           # the cloud turns slowly on itself
+        Cl = Cl + flow(Cl * 1.6, t, freq=1.0, speed=0.5, octaves=2, seed=14.0) * 0.07
+        Pi = Cl + (Pi - Cl) * kb[:, None]
     Q = Fp + (Pi - Fp) * form[:, None]
     # no mote goes straight: each is turned a little by the air on its way in and on its way out
     Q = Q + flow(I * 0.9 + F * 0.2, t, freq=0.8, speed=0.2, octaves=2, seed=5.0) * (1.8 * form * (1.0 - form))[:, None]
-    a = form ** 2
+    a = ((CLOUD * ka + (1.0 - CLOUD) * kb) * (1.0 - rr)) ** 2
     breath = 1.0 + 0.16 * np.sin(2.4 * I[:, 1] - 1.1 * t)       # a slow light climbs the letter
     e = ef * (1.0 - a) + E_I * breath * C['tw'] * motion.shimmer(N, t, seed=43, rate=1.1, depth=0.45) * a
     col = C['fcol'] * (1.0 - a)[:, None] + I_COL[None, :] * a[:, None]
@@ -314,8 +486,26 @@ def _dust(fr, cam, C, c, t, quiet):
 
 
 # --------------------------------------------------------------------------
-# the single mote
+# the single mote, and the three who looked before
 # --------------------------------------------------------------------------
+def _others(fr, cam, c, t):
+    """Three fainter lights come to stand by the mote, one as each voice is named, and withdraw."""
+    for i, (stand, frm, col) in enumerate(OTHERS):
+        t0 = c['others'][i]
+        t1 = c['advance'] + 0.35 * i
+        g = float(ramp(t, t0, t0 + 0.9) * (1.0 - ramp(t, t1 + 0.3, t1 + 3.3)))
+        if g <= 0:
+            continue
+
+        def path(tt, stand=stand, frm=frm, t0=t0, t1=t1, i=i):
+            u = float(smoother((tt - t0) / 2.3))
+            out = float(smooth((tt - t1) / 3.6))
+            q = HOME + frm + (stand - frm) * u + (frm - stand) * (0.42 * out * out)
+            return q + 0.02 * np.array([math.sin(0.9 * tt + i), math.sin(1.3 * tt + 2.0 * i), 0.0])
+        alive = 1.0 + 0.12 * math.sin(t * 1.7 + 2.1 * i)
+        motion.draw_seeker(fr, cam, path, t, col, energy=OTHER_E * alive, px=1.5, trail=0.7, n=50, gain=g)
+
+
 def _seeker(fr, cam, C, c, t, quiet):
     lean_s = (SOUND_AT - HOME) / np.linalg.norm(SOUND_AT - HOME) * 0.22
     lean_b = (BLOOM_AT - HOME) / np.linalg.norm(BLOOM_AT - HOME) * 0.20
@@ -341,7 +531,8 @@ def _seeker(fr, cam, C, c, t, quiet):
             q = q + _carry(rest, tt, c)[0] * v
         return q
 
-    look = float(ramp(t, c['once'] - 0.4, c['once'] + 1.6) * (1.0 - 0.6 * ramp(t, c['answer'], c['answer'] + 2.5)))
+    look = float(ramp(t, c['once'], c['once'] + 1.6) * (1.0 - 0.6 * ramp(t, c['answer'], c['answer'] + 2.5)))
+    look += 0.8 * float(ramp(t, c['look'], c['look'] + 0.9) * (1.0 - ramp(t, c['look'] + 1.6, c['look'] + 4.5)))
     alive = 1.0 + 0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0)
     d = float(ramp(t, d0, d1))
     g_in = float(ramp(t, -0.6, 2.2))
@@ -355,6 +546,62 @@ def _seeker(fr, cam, C, c, t, quiet):
 
 
 # --------------------------------------------------------------------------
+# taken back: the words, the ground, the figure
+# --------------------------------------------------------------------------
+def _word(fr, cam, mt, to, t, t_dust, t_in, t_formed, t_rel, t_gone):
+    """One word made of motes, with the dust, the letters and the light of ui.MoteText.draw, as in
+    scene 1. Two things differ, because here the word comes back to stay: its dust is in the air from
+    t_dust and gathers from t_in; and at the end the motes do not blow away, they go to `to`, their
+    places in the figure (world positions)."""
+    if t < t_dust or t > t_gone:
+        return
+    n = mt.n
+    near = 0.45 * float(smooth((t - t_dust) / max(t_in - t_dust, 1e-3)))      # the dust drifts closer, waiting
+    span = max(t_formed - t_in, 1e-3)
+    k = smoother((t - t_in - mt.delay * span * 0.45) / (span * 0.55))
+    k = near + (1.0 - near) * k
+    P = np.stack([mt.tx / 300.0, mt.ty / 300.0, np.full(n, mt.seed * 3.1)], 1)
+    wob = flow(P, t, freq=1.4, speed=0.35, octaves=2, seed=mt.seed)
+    x = mt.sx + (mt.tx - mt.sx) * k + wob[:, 0] * (1.0 - k) * 140.0
+    y = mt.sy + (mt.ty - mt.sy) * k + wob[:, 1] * (1.0 - k) * 140.0
+    lit = np.clip((k - near) / (1.0 - near), 0.0, 1.0)
+    e = WORD_E * mt.tw * (0.25 + 0.75 * lit) * float(ramp(t, t_dust, t_dust + 1.5))
+    col = Pal.bone
+    if t > t_rel:
+        span2 = max(t_gone - t_rel, 1e-3)
+        r = np.clip((t - t_rel - mt.delay * span2 * 0.4) / (span2 * 0.6), 0.0, 1.0)
+        rs = smoother(r)
+        fx, fy, _, _ = cam.project(to)
+        P2 = np.stack([x / 260.0, y / 260.0, np.full(n, 1.7 + mt.seed)], 1)
+        w2 = flow(P2, t, freq=1.1, speed=0.3, octaves=2, seed=mt.seed + 4)
+        turn = (60.0 * rs * (1.0 - rs))
+        x = x + (np.nan_to_num(fx, nan=WORD_X) - x) * rs + w2[:, 0] * turn
+        y = y + (np.nan_to_num(fy, nan=540.0) - y) * rs + w2[:, 1] * turn
+        e = e * (1.0 - smooth((r - 0.3) / 0.7))
+        col = Pal.bone[None, :] * (1.0 - rs)[:, None] + FIG_COL[None, :] * rs[:, None]
+    fr.points2d(x, y, col, energy=e, px=0.6)
+
+
+def _ground(fr, cam, C, c, t, lev):
+    """The ground where the figure sits. It warms under the seat as the weight is felt, the warmth
+    spreads, and it stays."""
+    a = c['weight']
+    g = float(ramp(t, a, a + 2.4))
+    if g <= 0:
+        return
+    felt = 1.0 + 0.8 * float(ramp(t, a + 0.2, a + 1.6) * (1.0 - ramp(t, a + 2.6, a + 6.5)))
+    rr = C['gr_r']
+    reach = 0.22 + 0.78 * g                                # it spreads from under the seat
+    e = np.clip((reach - rr) / 0.22, 0.0, 1.0) * (1.0 - rr * rr) ** 1.3 * (0.35 + 0.65 * np.exp(-(rr / 0.5) ** 2) * felt)
+    P = C['gr_P']
+    P = P + flow(P * 3.0, t, speed=0.3, octaves=2, seed=16.0) * 0.005
+    k = np.clip(rr / 0.6, 0.0, 1.0)[:, None]
+    col = GROUND_COLS[0][None, :] * (1 - k) + GROUND_COLS[1][None, :] * k
+    fr.points(cam, P, col, energy=0.34 * lev * float(ramp(t, a, a + 0.6)) * e * C['gr_tw'], px=0.6)
+    fr.points(cam, C['gr_G'], GROUND_COLS[0], energy=5.5 * lev * float(ramp(t, a, a + 1.2)) * felt, px=20.0, kind=0)
+
+
+# --------------------------------------------------------------------------
 # the scene
 # --------------------------------------------------------------------------
 def render(fr, t, T, ctx):
@@ -362,38 +609,50 @@ def render(fr, t, T, ctx):
     c = _cues(ctx, T)
     cam = _camera(t, T, c)
 
-    quiet = 1.0 - 0.25 * float(ramp(t, c['t0'] - 1.5, c['t0'] + 2.0))      # the field is quieter behind the words
+    quiet = 1.0 - 0.30 * float(ramp(t, c['back'], c['back'] + 2.5))        # the field is quieter once things return
     _dust(fr, cam, C, c, t, quiet)
 
-    a, b = c['snd']
-    if a < t < b:
-        _sound(fr, cam, C, (t - a) / (b - a))
-    a, b = c['sens']
-    if a < t < b:
-        _bloom(fr, cam, C, t, (t - a) / (b - a))
+    for key, gain in (('snd', 1.0), ('snd2', AGAIN)):
+        a, b = c[key]
+        if a < t < b:
+            _sound(fr, cam, C, (t - a) / (b - a), gain)
+    for key, gain in (('sens', 1.0), ('sens2', AGAIN)):
+        a, b = c[key]
+        if a < t < b:
+            _bloom(fr, cam, C, t, (t - a) / (b - a), gain)
 
+    _others(fr, cam, c, t)
     _seeker(fr, cam, C, c, t, quiet)
 
-    # ---- the question, small, in the lower third; it fades as the silence begins
-    q1 = max(c['silence'] + 1.8, c['whom'] + 3.0)
-    ui.quote(fr, t, QUESTION, c['whom'] + 0.2, q1, cy=QUESTION_Y, size=QUESTION_SIZE, style='quote_i',
-             fade_in=1.5, fade_out=min(2.4, 0.6 * (q1 - c['whom'])))
+    # ---- taken back: the ground, the figure, and the three words that go into it
+    card = float(ramp(t, c['t0'] - 0.5, c['t0'] + 2.5))                    # the figure is gentler under the words
+    lev = 1.0 - 0.36 * card - 0.10 * float(ramp(t, c['t1'], c['t1'] + 2.5))
+    _ground(fr, cam, C, c, t, lev)
+    if t > c['fig_in']:
+        if t < c['fig_formed']:
+            common.draw_figure(fr, cam, t, c['fig_in'], c['fig_formed'], color=FIG_COL, energy=lev,
+                               offset=FIG_AT, spread=FIG_SPREAD, lift=(0.0, 0.3, 0.0))
+        else:
+            common.draw_figure(fr, cam, t, color=FIG_COL, energy=lev, offset=FIG_AT)
+    for i, mt in enumerate(C['words']):
+        _word(fr, cam, mt, C['w_to'][i], t, c['back'], c['w_in'][i], c['w_formed'][i], c['w_rel'], c['w_gone'])
 
-    # ---- end card: the title, then the sources in its place
+    # ---- end card: the title as scene 1 sets it, then the sources in its place
     t0, t1 = c['t0'], c['t1']
-    ui.quote(fr, t, TITLE, t0, t1, cy=TITLE_Y, size=common.TITLE, style='title',
-             fade_in=min(2.6, 0.4 * (t1 - t0)), fade_out=min(2.0, 0.35 * (t1 - t0)), dim=0.6, rise=0.0)
+    C['title'].draw(fr, t, t0, c['t_set'], t1, c['t_gone'], energy=TITLE_E, drift=0.6)
     size, trk = C['credit']
     n = len(CREDITS)
     k1 = c['k1']
-    fade = min(1.4, 0.3 * (k1 - t1))
-    head_gap = CREDIT_HEAD_GAP if 0 < CREDITS_HEADING < n else 0.0
-    y = CREDIT_Y - ((n - 1) * CREDIT_GAP + head_gap) / 2.0
+    apart = [CREDIT_APART if (0 < CREDITS_HEADING < n and i == CREDITS_HEADING - 1) or
+             (0 < CREDITS_CLOSING < n and i == n - CREDITS_CLOSING - 1) else 0.0 for i in range(n - 1)]
+    y = CREDIT_Y - ((n - 1) * CREDIT_GAP + sum(apart)) / 2.0
     for i, s in enumerate(CREDITS):
         head = i < CREDITS_HEADING
-        ti = t1 - 0.3 + min(0.45, 0.12 * (k1 - t1)) * i
-        ui.label(fr, t, s, 960.0, y, ti, k1, size=size, tracking=trk, fade=fade, dim=0.6,
+        ti = t1 + 0.5 + 0.15 * i
+        ui.label(fr, t, s, 960.0, y, ti, k1, size=size, tracking=trk, fade=0.9, dim=0.6,
                  color=ui.LABEL_COL if head else CREDIT_COL)
-        y += CREDIT_GAP + (head_gap if i == CREDITS_HEADING - 1 else 0.0)
+        if i < n - 1:
+            y += CREDIT_GAP + apart[i]
 
-    return dict(dust=0.4 + 0.6 * float(ramp(t, c['rel'], c['gone'])))
+    dust = 0.4 + 0.6 * float(ramp(t, c['rel'], c['gone'])) - 0.3 * float(ramp(t, c['back'], c['back'] + 3.0))
+    return dict(dust=dust)

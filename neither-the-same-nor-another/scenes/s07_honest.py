@@ -68,7 +68,8 @@ CUES = [('ho.easy', 1.5), ('ho.slogan', 5.5), ('ho.neither', 8.5), ('ho.hume', 1
 # ---- the labyrinth
 LAB_S = 0.36                    # world units per unit of the seed grid (one corridor width)
 LAB_C = (-0.5, 2.75)            # the grid point that sits on the world origin (middle of the whole figure)
-WALL_DENSITY = 1650             # motes per world unit of wall
+WALL_DENSITY = 1300             # motes per world unit of wall
+WALL_E = 0.45 * 1650.0 / WALL_DENSITY   # each mote's brightness: the lines stay as bright whatever the density
 MOTE_Y = 0.03                   # the mote travels just above the ground
 V_MOTE = 1.9                    # its pace, world units per second
 N_WAKE = 9000                   # the dust it leaves behind on the path
@@ -341,7 +342,7 @@ def _labyrinth(fr, cam, t, c):
     d2 = (P[:, 0] - pm[0]) ** 2 + (P[:, 2] - pm[2]) ** 2
     hot = np.exp(-d2 / (2 * 0.24 ** 2)) * sg
     col = Pal.gold[None, :] + (Pal.bone - Pal.gold)[None, :] * (0.6 * hot)[:, None]
-    fr.points(cam, Q, col, energy=0.45 * C['walls_tw'] * e * (1.0 + 1.8 * hot), px=0.55)
+    fr.points(cam, Q, col, energy=WALL_E * C['walls_tw'] * e * (1.0 + 1.8 * hot), px=0.55)
     # the ground
     gk = float(ramp(t, c['l_in'] + 1.0, c['l_formed']) * (1.0 - ramp(t, c['l_rel'], c['l_gone'] - 0.5)))
     if gk > 0:
