@@ -1,34 +1,38 @@
 """7. The honest part.
 
-Dust gathers out of a soft cloud in the middle of the dark, each mote brightening
-only as it nears its place, into a long cloud in which nothing can be read; on
+A breath after scene 6 has gone, dust gathers out of a soft cloud in the middle of
+the dark, brightening as it nears its place, into a long cloud in which nothing can be read; on
 "there is no self" it closes into those words, set as a saying, in quotation
 marks. On "Neither" they will not hold: they loosen from the left and are
 carried off, and are gone before Hume is named. On "Within two years" a
 seven-circuit labyrinth begins to be drawn on the ground the way it is drawn by
 hand, the seed first, then the arcs. The single mote goes in at the mouth and
 walks the one path, turning back on itself, while Hume's confession stands
-underneath, line by line as it is spoken; the mote is still inside when the
-walls let go.
+underneath, line by line as each line's words are spoken; the mote is still
+inside when, on "A wandering ascetic", the walls let go, all at once, into dust.
 
-A man gathers out of dust from the left and sits; facing him, the one he has
-come to ask. Their names are set under them, as Nāgasena's and the king's
-were. A question, and nothing but a breath. A second question, and nothing.
-They sit. Then the man leaves: he draws back to the left, his light going out
-gently as he goes, well inside the frame; the one who stayed stays as he is.
+As they go, a man gathers out of dust from the left and sits, whole as his name
+is said; facing him, on "the Buddha", the one he has come to ask. Their names
+are set under them, as Nāgasena's and the king's were. A question, and nothing
+but a breath. A second question, and nothing; the question and the two names
+go together, and the silence holds only the two who sit. Then the man leaves:
+he draws back to the left, his light going out gently as he goes, well inside
+the frame; the one who stayed stays as he is.
 
-What he explains is shown where the questions hung. "Yes": one firm white
-light, a core. "Of all things, not one is self": its white drains away where
-it is, and it was only ever a loose cluster of small lights in the five tints
-of the heaps; only then do they drift out, gently and in no order, into a wide
-field that fills the place where it was, and no white one is among them. By
-"and had lost it" the field is still, and it stays just as it is: nothing
-was taken. "Of each thing in turn": the small lights gather
-by tint into five, each in its turn. "To be seen": the single mote comes out of
-the one who sits; "Look at each thing" it visits the five; "whether it really
-is you" it goes back to him, and its light goes into his head. In the long
-silence after the last words everything fades, so that the next scene begins
-on an empty ground.
+What he explains is shown where the questions hung. "Yes": one solid light,
+gathered out of dust in the same warm gold as the one who sits, breathing
+slowly. "Of all things, not one is self": its gold gives way where it is, and
+it was only ever a loose cluster of small lights in the five tints of the heaps.
+It stays so, where it was and hardly wider, drifting a little, through "To say
+no ... had lost it" and the silence after: nothing bursts, nothing was taken.
+On "thinking he once had a self" a faint outline comes about it, and on "had
+lost it" the outline goes, while every light stays where it is. "Of each thing
+in turn": the small lights go from the cluster by tint into five, each in its
+turn. "To be seen": the single mote comes out of the one who sits; "Look at
+each thing" it visits the five; "whether it really is you" it rests at the last
+of them, drifts a little way on into the open and goes out there. It does not
+go back behind his eyes. In the long silence after the last words everything
+fades, so that the next scene begins on an empty ground.
 
 Cues (scene-local time in the recording in brackets; these are also the defaults):
   ho.easy [2.0]            "It would be easy to stop here, and call it a doctrine:"   (dust begins to gather)
@@ -39,20 +43,24 @@ Cues (scene-local time in the recording in brackets; these are also the defaults
   ho.labyrinth [25.1]      "I find myself involved in such a labyrinth,"   (quotation, a line at a time)
   ho.labyrinth_end [38.0]  the next sentence begins            (the quotation has gone; the walls let go)
   ho.wanderer [38.0]       "A wandering ascetic, Vacchagotta, once asked the Buddha outright:"   (the man
-                                                                gathers; the other on "the Buddha")
+                                                                gathers as the walls go, named on his
+                                                                name; the other on "the Buddha")
   ho.q1 [42.6]             "Is there a self?"                  (first question on screen)
   ho.silent1 [45.2]        "The Buddha was silent."            (the question hangs; a breath begins)
   ho.q2 [48.7]             "Then is there no self?"            (second question on screen)
   ho.silent2 [51.8]        "Silent again."                     (the question hangs; a breath begins)
-  ho.explained [57.0]      "When the man had left, the Buddha explained."   (the man draws back and goes)
+  ho.explained [57.0]      "When the man had left, the Buddha explained."   (the man draws back and goes;
+                                                                "yes", "of all things" and the next clip's
+                                                                "thinking", "had lost it" are timed from it)
   ho.taught [73.7]         "What he did say, he said of each thing in turn: this is not self."
                                                                (the small lights gather by tint into five)
   ho.notbelief [80.1]      "It is meant to be seen, not only believed."   (the single mote comes out of him)
   ho.look [83.8]           "Look at each thing you take yourself to be,"   (it visits the five)
-  ho.really [86.9]         "and see whether it really is you."   (it goes back into the one who sits)
+  ho.really [86.9]         "and see whether it really is you."   (it rests at the last of the five, then
+                                                                drifts on a little and goes out)
 
-A few moments fall on words inside a clip that no cue names (the lines of the
-quotation, "the Buddha", "yes", "of all things"). They are placed by the
+A few moments fall on words that no cue names (the lines of the quotation,
+"Vacchagotta", "the Buddha", "yes", "of all things", "thinking", "had lost it"). They are placed by the
 measured distance from the cue before them, see AT_* below. Everything else is
 derived from the cues, see _times().
 """
@@ -64,8 +72,8 @@ from . import common
 
 # ---- the words on screen
 SLOGAN = '“There is no self.”'          # a saying, marked as the film marks sayings: not the film's thesis
-HUME =("“I find myself involved in such a labyrinth,\nthat, I must confess, I neither know\n"
-        "how to correct my former opinions,\nnor how to render them consistent.”")
+HUME =("“I find myself involved in such a labyrinth,\nthat, I must confess,\n"
+        "I neither know how to correct my former opinions,\nnor how to render them consistent.”")
 HUME_BY = 'David Hume · Appendix to the Treatise, 1740'
 Q1 = '“Is there a self?”'
 Q2 = '“Then is there no self?”'
@@ -78,10 +86,14 @@ CUES = [('ho.easy', 2.0), ('ho.slogan', 5.4), ('ho.neither', 7.9), ('ho.hume', 1
         ('ho.look', 83.8), ('ho.really', 86.9)]
 
 # ---- words inside a clip that no cue names: seconds after the cue before them, measured from the recording
-HUME_LINES = (0.0, 2.94, 5.26, 7.38)    # after ho.labyrinth: the first word of each line of the quotation
-AT_BUDDHA = 3.05                # after ho.wanderer:  "the Buddha"
+HUME_LINES = (0.06, 2.94, 4.66, 7.38)   # after ho.labyrinth: the first word of each line of the quotation
+                                        # ("I find", "that,", "I neither know", "nor how")
+AT_VACCHAGOTTA = 1.46           # after ho.wanderer:  "Vacchagotta"
+AT_BUDDHA = 3.05                #                     "the Buddha"
 AT_YES = 3.27                   # after ho.explained: "yes"
 AT_ALL = 5.99                   #                     "of all things,"
+AT_THINK = 12.02                #                     "thinking he once had a self" (the next clip)
+AT_LOST = 14.02                 #                     "and had lost it"
 
 # ---- where the words sit (design px)
 SLOGAN_XY = (960, 480)
@@ -90,6 +102,8 @@ SLOGAN_E = 0.19                 # brightness of the motes that make the words (n
 SLOGAN_HAZE = (120.0, 64.0)     # how far from its letter a mote hangs while the words are still a cloud
 SLOGAN_CLOUD = (300.0, 105.0)   # where its dust starts: a soft cloud about the words, thinning to nothing outward
 SLOGAN_SET = 0.7                # seconds for the cloud to close into the words
+SLOGAN_EARLY = 0.95             # the dust is there this long before "It would be easy" (a dark breath after scene 6)
+SLOGAN_FIRST = 0.85             # and from the first it glows this much (share of a mote in place), so it is seen
 WIND = (190.0, -42.0)           # what carries them off, design px per second^1.6
 WIND_FAN = 52.0                 # and how much they fan out
 HUME_Y = 682                    # centre of the four lines: the lower third, the attribution no lower than 80%
@@ -116,6 +130,9 @@ LAB_YAW0, LAB_SWEEP = -0.09, 0.18
 LAB_SPREAD = 1.1                # its dust starts this far (gaussian, world units) from where it will lie
 LAB_PULL = 0.45                 # and drawn this much in toward the middle: one soft cloud, thin at its edges
 SEED_DRAW = 1.8                 # seconds to draw the seed, from "Within two years"
+WALL_GO = 2.2                   # seconds for the walls to let go, from "A wandering ascetic": seen at once ...
+WALL_STAGGER = 0.2              # ... because the motes set off within this share of it of one another
+WALL_SCATTER = 0.22             # and each comes away from its line this far (world units, gaussian)
 ARC_DRAW = 0.45                 # each arc takes this share of the drawing, after the seed has begun
 
 # ---- the two who sit
@@ -131,6 +148,8 @@ BREATH_DEPTH = 0.02             # how far the chest of the one who is asked move
 HERE = 0.42                     # how much brighter he is for a breath when the voice says he is silent
 ASK_BREATH, ASK_DEPTH = 4.4, 0.011          # the one who asks breathes quicker and shallower
 ARRIVE = (-0.6, 0.05, 0.0)      # the dust of the one who asks comes in from this side, from close by
+ASK_AFTER = 0.55                # he begins to gather this long after the walls begin to let go
+ASK_FORM = 1.6                  # and is whole this long after that, as his name is said
 ASK_SPREAD = 0.9                # out of a soft cloud this wide about him (world units), not over half the frame
 GO_T = 2.3                      # "When the man had left": his light goes out over this long, eased in and out
 GO_DRIFT = 0.5                  # as he draws back this far to the left (world units, about 150 px), still inside
@@ -141,34 +160,41 @@ GO_SLOW = 0.5                   # and his pace slackens to this share of it as t
 GO_LOOSE = 0.6                  # the last part of the fade (this share on) loosens him into a soft cloud
 GO_LAG = 0.1                    # the loosest of his motes trail this many seconds behind him
 
-# ---- what is explained: one white light, the many things, the five
+# ---- what is explained: one solid light, the many things, the five
 ORB_AT = np.array([-0.5, 1.06, 0.2])        # where the questions hung
-ORB_R = 0.11                    # the white light: a ball of motes this big (world units)
-ORB_IN = 1.1                    # seconds for it to gather
-ORB_LOOSEN = 0.60               # how much wider it is once its white has drained (it loosens, in place)
-ORB_E = 0.55                    # brightness of each of its motes
-REVEAL = 1.5                    # "of all things": seconds for its white to drain, showing the tints it was made of
+ORB_R = 0.11                    # the one light: a ball of motes this big (world units)
+ORB_IN = 1.4                    # seconds for it to gather, seen gathering, out of warm dust
+ORB_SPREAD = 0.5                # how far off (world units, gaussian) that dust starts
+ORB_COL = Pal.gold * 1.12       # the same warm gold as the one who sits: made of the same light as the people
+BALL_E = 0.34                   # brightness of each of its motes while it is one light (a fine grain, no flat disc)
+ORB_GLOW = 22.0                 # and of its soft halo
+ORB_BREATH = 5.2                # it breathes, slowly (seconds a breath) ...
+ORB_SWELL = 0.06                # ... swelling this much (share of its size), its light rising with it
+ORB_LOOSEN = 0.30               # how much wider it is once it has shown what it is made of: it stays where it was,
+                                # well inside 1.5 times its own size, until "What he did say"
+ORB_E = 0.55                    # brightness of each mote of the small lights
+HOLD_DRIFT = 0.010              # while it holds, each small light drifts this much about its place (world units)
+RING = 1.55                     # "thinking he once had a self": a faint outline about it, this many times its size,
+RING_E = 0.05                   # this bright a mote; gone on "had lost it", while every mote stays where it is
+REVEAL = 1.5                    # "of all things": seconds for its gold to give way to the tints it was made of
 N_THINGS = 50                   # "all things": this many small lights, ten in each of the five tints
 N_PER = 72                      # motes in each
-FIELD_C, FIELD_R = (-0.75, 1.07), (1.8, 0.92)     # where they float: an ellipse facing the viewer (world x, y)
-FIELD_Z = (-0.9, 0.5)           # and this deep
-FIELD_GAP = 0.22                # no two closer than this on screen (world units)
-FIELD_CLEAR = 0.12              # and none right on the place of the white light (the field fills it evenly)
-OPEN_SPREAD = 1.6               # once the white has gone: seconds between the first small light setting off and the
-                                # last, in no particular order, so that they drift apart rather than burst out together
-OPEN_T = 3.0                    # seconds a small light takes to drift to its place, gently eased in and out; the
-                                # farther ones take longer (0.85 to 1.3 of this), so none of them hurries
-OPEN_LAG = 0.02                 # the motes of a small light keep together on the way (no streaks)
-SWING = 0.25                    # how far a small light wanders aside on its way out (world units): a drift, not a blast
+FIELD_C, FIELD_R = (-0.75, 1.07), (1.8, 0.92)     # (an evenly scattered field; each small light's place in the
+FIELD_Z = (-0.9, 0.5)           #  cluster lies the way one point of it lies from the middle)
+FIELD_GAP = 0.22
+FIELD_CLEAR = 0.12
 HEAP_X = (-0.8, 0.6)            # the row of five runs from here to here (world x), body first
 HEAP_Y, HEAP_Z = 0.96, 0.35     # at the height of his heart, a little toward the viewer
 HEAP_RISE = 0.10                # the middle of the row stands this much higher
 HEAP_R = 0.05                   # radius of each of the five, world units
-HEAP_T = 1.5                    # seconds for a small light to join its heap
+HEAP_T = 1.8                    # seconds for a small light to go from the cluster to its heap
 HOVER = (-0.02, 0.30, 0.08)     # where the single mote waits, from the first of the five
 SEEK_OUT = 2.9                  # seconds it takes to come out of the head of the one who sits to that place
-SEEK_HOME = 2.2                 # and, at the end, to go from the last of the five back into his head
-SEEK_ARC = 0.10                 # on both ways it goes in a low arc, clear above the five
+SEEK_ARC = 0.10                 # on its way it goes in a low arc, clear above the five
+SEEK_REST = 1.5                 # at the end it rests at the last of the five, then drifts on over this long, and its
+                                # light goes out as it goes: it does not go back into the one who sits
+SEEK_ON = (0.17, 0.03, 0.04)    # how far it drifts on, past the last of the five, into the open (world units; the
+                                # one who sits is more than four times as far)
 FADE_END = 2.3                  # in the silence at the end everything fades over this long ...
 FADE_DONE = 0.36                # ... and is gone this long before the scene's end (the next scene forms after it)
 
@@ -313,9 +339,8 @@ def _field_point(rng):
 
 
 def _init_things(rng):
-    """The motes of what is explained. The same 3600 are, in turn, one white ball, a loose cluster of
-    fifty small tinted lights where the ball was, those fifty spread out in a field, and the five
-    lights of the row."""
+    """The motes of what is explained. The same 3600 are, in turn, one gold ball, a loose cluster of
+    fifty small tinted lights where the ball was, and the five lights of the row."""
     m = N_THINGS
     pts = []
     for _ in range(60000):                              # scattered evenly, apart from each other
@@ -330,10 +355,7 @@ def _init_things(rng):
     while len(pts) < m:                                 # (never, with these numbers)
         pts.append(_field_point(rng))
     at = np.array(pts)
-    far = np.hypot(at[:, 0] - ORB_AT[0], at[:, 1] - ORB_AT[1])
-    _C['th_at'] = at
     _C['th_tint'] = np.arange(m) % 5
-    _C['th_far'] = far / far.max()                      # how far each has to go
     _C['th_jit'] = rng.random(m)
     _C['th_ph'] = rng.random((m, 2))
     _C['th_size'] = 0.55 + 0.8 * rng.random(m)          # some of the small lights are larger than others
@@ -352,15 +374,17 @@ def _init_things(rng):
     k5 = np.arange(5)
     _C['heap_at'] = np.stack([np.linspace(HEAP_X[0], HEAP_X[1], 5),
                               HEAP_Y + HEAP_RISE * (1.0 - ((k5 - 2) / 2.0) ** 2), np.full(5, HEAP_Z)], 1)
-    # where each small light sits in the loose cluster the white ball turns out to be: on the side it
-    # will drift out to, so that none crosses another on the way
+    # where each small light sits in the loose cluster the ball turns out to be (all through the disc it
+    # covers, in no order of tint)
     r2 = np.random.default_rng(737)
     d = at[:, :2] - ORB_AT[None, :2]
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     rad = ORB_R * 0.95 * np.sqrt(r2.random(m))                       # filling the disc the ball covers
     _C['th_seed'] = np.stack([d[:, 0] * rad, d[:, 1] * rad, (r2.random(m) - 0.5) * ORB_R * 1.2], 1)
-    _C['th_open'] = 0.15 * _C['th_far'] + 0.85 * r2.random(m)        # the order they set off in: all but at random
-    _C['th_dur'] = OPEN_T * (0.85 + 0.35 * _C['th_far'] + 0.1 * r2.random(m))   # the farther, the longer it takes
+    nr = 900                                            # the faint outline about it, on "thinking he once had a self"
+    _C['ring_a'] = (np.arange(nr) + r2.random(nr)) * (2 * math.pi / nr)
+    _C['ring_j'] = r2.standard_normal((nr, 3)) * np.array([0.0035, 0.0035, 0.01])
+    _C['ring_tw'] = 0.4 + 1.2 * r2.random(nr) ** 2
 
 
 def _on_path(s):
@@ -392,11 +416,6 @@ def _ease(x, p):
     return smoother(np.clip(x, 0.0, 1.0) ** p)
 
 
-def _drift(x):
-    """0..1 over x in 0..1, the softest ease: no burst at the middle of the way."""
-    return smooth(np.clip(x, 0.0, 1.0))
-
-
 def _read(words):
     """Seconds a line of this many words is held at full strength."""
     return 2.5 + 0.3 * words
@@ -409,7 +428,7 @@ def _times(ctx, T):
     c = {name[3:]: ctx.cue(name, d) for name, d in CUES}
     c['T'] = T
     # the slogan: dust from "It would be easy", the words on the words, let go on "Neither"
-    c['s_in'] = min(c['easy'], c['slogan'] - 2.0)
+    c['s_in'] = min(c['easy'] - SLOGAN_EARLY, c['slogan'] - 2.0)
     c['s_formed'] = c['slogan'] + SLOGAN_SET
     c['s_rel'] = max(c['neither'], c['s_formed'] + 0.6)
     c['s_gone'] = c['s_rel'] + float(np.clip(c['hume'] - 0.8 - c['s_rel'], 3.0, 3.4))
@@ -423,14 +442,15 @@ def _times(ctx, T):
     c['l_in'] = max(c['hume'], c['s_swept'] + 0.3)
     c['l_formed'] = max(c['l_in'] + 3.0, min(c['hume'] + 5.5, c['labyrinth'] - 1.5))
     c['l_rel'] = max(c['wanderer'] + 0.05, c['l_formed'] + 2.0, c['hq1'])
-    c['l_gone'] = c['l_rel'] + 3.2
+    c['l_gone'] = c['l_rel'] + WALL_GO                  # the walls are seen to let go at once, on "A wandering"
+    c['l_cam'] = c['l_rel'] + 3.2                       # (the camera's slow orbit keeps its own pace)
     c['m0'] = c['l_formed'] - 1.5                       # the mote sets off, outside the mouth
     c['m1'] = max(c['l_rel'] + 0.8, c['m0'] + 5.0)      # and comes to rest as the walls let go
     total = _C['path'][1][-1]
     c['v'] = min(V_MOTE, 0.97 * total / (c['m1'] - c['m0'] - 1.75))
     # the two who sit: the one who asks gathers on "A wandering ascetic", the other is there on "the Buddha"
-    c['f_in'] = c['l_rel'] + 0.8                        # a beat after the walls let go, so he is not seen inside them
-    c['f_formed'] = max(c['f_in'] + 2.6, min(c['f_in'] + 3.2, c['q1'] - 0.6))
+    c['f_in'] = c['l_rel'] + ASK_AFTER                  # once the walls are loosening, so he is not seen inside them
+    c['f_formed'] = max(c['f_in'] + 1.5, min(c['f_in'] + ASK_FORM, c['q1'] - 0.6))    # whole just after his name
     c['b_in'] = max(c['f_in'] + 0.5, min(c['wanderer'] + AT_BUDDHA, c['q1'] - 1.5))
     c['b_formed'] = max(c['b_in'] + 1.3, c['q1'] - 0.2)
     c['breath'] = float(np.clip(c['silent2'] - c['silent1'], 5.0, 8.0))    # a breath begins on each "silent"
@@ -442,27 +462,32 @@ def _times(ctx, T):
     c['q1_1'] = min(max(c['q1_0'] + Q_IN + _read(4), c['silent1'] + 1.5) + Q_OUT, c['q2'] - 0.3)
     c['q2_0'] = max(c['q2'], c['q1_1'] + 0.3)
     c['q2_1'] = min(max(c['q2_0'] + Q_IN + _read(5), c['silent2'] + 1.5) + Q_OUT, c['explained'] - 1.0)
-    # their names: both in place before the first question appears
-    c['n_asks'] = c['q1_0'] - 1.3
+    # their names: his once his name has been said and he is all but whole; the other's on "the Buddha", both
+    # in place before the first question appears. Both go with the second question, so the silence holds only
+    # the two who sit.
+    c['n_asks'] = min(max(c['f_formed'] - 0.3, c['wanderer'] + AT_VACCHAGOTTA + 0.45), c['q1_0'] - 1.0)
     c['n_asked'] = c['q1_0'] - 1.05
+    c['n_off'] = c['q2_1'] - 0.3
     # "When the man had left": he draws back and his light goes out; gone well before "yes"
     c['yes'] = c['explained'] + AT_YES
     c['w_rel'] = max(c['explained'] + 0.05, c['q2_1'] + 0.3)
     c['w_gone'] = c['w_rel'] + GO_T
     # what the Buddha explains, on its words
     c['yes'] = max(c['yes'], c['w_gone'] + 0.3)
-    c['n_asked_off'] = c['yes'] + 1.05          # his name goes as the white light gathers
     c['all'] = max(c['explained'] + AT_ALL, c['yes'] + ORB_IN + 0.5)
-    c['spread'] = c['all'] + REVEAL             # the white has drained away; only now do the small lights drift out
-    # "of each thing in turn": the small lights gather by tint, one tint after another
-    c['e0'] = max(c['taught'] + 0.05, c['spread'] + OPEN_SPREAD + 1.3 * OPEN_T + 0.5)
+    c['shown'] = c['all'] + REVEAL              # the light has shown what it was made of; the cluster holds
+    c['think'] = c['explained'] + AT_THINK      # "thinking he once had a self"
+    c['lost'] = c['explained'] + AT_LOST        # "and had lost it"
+    # "of each thing in turn": the small lights gather by tint, one tint after another, from where they are
+    c['e0'] = max(c['taught'] + 0.05, c['shown'] + 1.0)
     c['e_dt'] = 0.6
     c['e_set'] = HEAP_T + 0.35                          # a heap is whole this long after its lights set off
     # and the camera goes in to sit nearer the one who stayed
     c['ce0'] = c['e0']
     c['ce1'] = max(c['ce0'] + 6.0, c['look'] - 0.3)
     # "to be seen": the single mote comes out of the head of the one who sits. "Look at each thing": it
-    # visits the five. "whether it really is you": it goes back to him, and its light goes into his head.
+    # visits the five. "whether it really is you": it rests at the last of them, then drifts a little way on,
+    # into the open, and its light goes out there. It does not go back into him.
     c['k_in'] = max(c['notbelief'] + 0.25, c['e0'] + 4.0 * c['e_dt'] + c['e_set'])
     c['k_out'] = c['k_in'] + 0.25
     c['k_look'] = max(c['look'], c['k_out'] + SEEK_OUT + 0.3)
@@ -470,16 +495,16 @@ def _times(ctx, T):
     p4 = max(c['really'] - 0.25, p0 + 4 * 0.45)
     c['p'] = [p0 + (p4 - p0) * i / 4.0 for i in range(5)]
     c['k_go'] = max(c['really'] + 0.65, p4 + 0.9)
-    c['k_home'] = c['k_go'] + SEEK_HOME
+    c['k_end'] = c['k_go'] + SEEK_REST
     # the long silence after the last words: everything fades, and is gone before the next scene forms
     c['out1'] = T - FADE_DONE
-    c['out0'] = min(max(c['out1'] - FADE_END, c['k_home'] + 1.5), c['out1'] - 1.0)
+    c['out0'] = min(max(c['out1'] - FADE_END, c['k_end'] + 2.2), c['out1'] - 1.0)
     return c
 
 
 def _camera(t, c):
     # the labyrinth: a low, slow orbit; it sits in the upper part of the frame, clear of the words
-    u = float(np.clip((t - c['l_in']) / (c['l_gone'] - c['l_in']), 0.0, 1.0))
+    u = float(np.clip((t - c['l_in']) / (c['l_cam'] - c['l_in']), 0.0, 1.0))
     yaw = LAB_YAW0 + LAB_SWEEP * u
     pos_l = orbit((0.0, 0.0, 0.0), LAB_DIST, yaw, LAB_PITCH)
     tgt_l = np.array([math.sin(yaw) * LAB_ZT, 0.0, math.cos(yaw) * LAB_ZT])
@@ -523,8 +548,9 @@ def _slogan(fr, t, c):
         x = sx + (hx - sx) * ka + wob[:, 0] * (1.0 - ka) * 60.0
         y = sy + (hy - sy) * ka + wob[:, 1] * (1.0 - ka) * 60.0
         white = float(ramp(t, c['slogan'], c['s_formed']))
-        near = 0.08 + 0.92 * ka ** 1.2                  # a mote brightens only as it nears its place
-        e = E * mt.tw * near * (0.25 + 0.75 * kb) * float(ramp(t, c['s_in'], c['s_in'] + 0.6))
+        near = 0.08 + 0.92 * ka ** 1.2                  # a mote brightens as it nears its place
+        near = near + SLOGAN_FIRST * (1.0 - ka)         # (but the soft cloud is seen from the first)
+        e = E * mt.tw * near * (0.25 + 0.75 * kb) * float(ramp(t, c['s_in'], c['s_in'] + 0.9))
         fr.points2d(x, y, mix(Pal.gold * 0.85, Pal.bone, white), energy=e, px=0.6)
         return
     # the same motes. On "Neither" the whole line loses its firmness at once: it warms and trembles,
@@ -548,6 +574,20 @@ def _slogan(fr, t, c):
     fr.points2d(x, y, col, energy=E * mt.tw * (1.0 - gone) ** 1.5, px=0.6)
 
 
+def _let_go(P, Q, e, t, t0, t1):
+    """The walls letting go: the release motion.gather gives, made to be seen at once. Every mote sets
+    off within a short time of the first (WALL_STAGGER), and its share of the way out grows from the
+    moment it sets off (not slowly, as the square of it), so the lines are seen to loosen on the first
+    words and are mostly gone a second and a half later."""
+    n = len(P)
+    span = max(t1 - t0, 1e-3)
+    r = np.clip((t - t0 - rand(n, 61) * span * WALL_STAGGER) / (span * (1.0 - WALL_STAGGER)), 0.0, 1.0)
+    w = flow(P * 0.9 + 3.1, t, freq=0.9, speed=0.25, octaves=3, seed=33.5)
+    Q = Q + (w * 1.3 + np.array([0.15, 0.7, -0.2])) * (r * LAB_SPREAD * 0.6)[:, None]
+    Q = Q + core.rand3(n, 62) * (WALL_SCATTER * np.sqrt(r))[:, None]     # the lines break into dust at once
+    return Q, e * (1.0 - r) ** 2.2
+
+
 def _labyrinth(fr, cam, t, c):
     C = _C
     P = C['walls']
@@ -564,15 +604,18 @@ def _labyrinth(fr, cam, t, c):
         else:
             g_in = c['l_in'] + 0.5 * SEED_DRAW + (span - 0.5 * SEED_DRAW - arc_t) * (g - 1) / 7.0
             g_set = g_in + arc_t
-        Q[i0:i1], k, e[i0:i1] = motion.gather(P[i0:i1], t, g_in, g_set, c['l_rel'], c['l_gone'],
-                                              seed=31 + g, spread=LAB_SPREAD, wander=0.6, lift=(0.15, 0.7, -0.2),
-                                              flatten=(1.0, 0.45, 1.0))
+        Q[i0:i1], k, e[i0:i1] = motion.gather(P[i0:i1], t, g_in, g_set, seed=31 + g, spread=LAB_SPREAD,
+                                              wander=0.6, flatten=(1.0, 0.45, 1.0))
         if t < g_set:
             Q[i0:i1] -= (1.0 - k)[:, None] * P[i0:i1] * LAB_PULL
             e[i0:i1] = (0.05 + 0.95 * k ** 1.5) * float(ramp(t, g_in, g_in + 0.6))
+    # on "A wandering ascetic" the walls let go, all of them at once
+    if t > c['l_rel']:
+        Q, e = _let_go(P, Q, e, t, c['l_rel'], c['l_gone'])
     # the mote and where it is now
     m0, m1, v = c['m0'], c['m1'], c['v']
-    sg = float(ramp(t, m0 - 1.2, m0 + 0.3) * (1.0 - ramp(t, c['l_rel'] + 0.4, c['l_rel'] + 1.6)))
+    # (it and its thread go as the walls go, before the one who asks is seen where they lay)
+    sg = float(ramp(t, m0 - 1.2, m0 + 0.3) * (1.0 - ramp(t, c['l_rel'] + 0.3, c['l_rel'] + 1.2)))
     pm = _on_path(_walked(t, m0, m1, v))
     # its light falls on the walls beside it
     d2 = (P[:, 0] - pm[0]) ** 2 + (P[:, 2] - pm[2]) ** 2
@@ -712,29 +755,29 @@ def _asked(fr, cam, t, c, out=1.0):
 
 
 def _things(fr, cam, t, c, kg, out=1.0):
-    """What is explained. "Yes": one white light. "Of all things, not one is self": its white drains
-    away where it is, and it shows itself a loose cluster of small lights in the five tints; only then
-    do they drift out, gently, into the field, and stay there unchanged through "no ... had lost it".
-    "Of each thing in turn": they gather by tint into the five of the row; each of the five is bright
-    as it becomes whole, and again while the single mote is looking at it. kg: how present the mote
-    is. out: the fade at the end of the scene."""
+    """What is explained. "Yes": one solid light, gathered out of warm dust in the gold of the one who
+    sits; it breathes. "Of all things, not one is self": its gold gives way where it is, and it shows
+    itself a loose cluster of small lights in the five tints. Through "no ... had lost it" and the silence
+    after it the cluster stays as it is, where it was, hardly wider than the light was, drifting a little;
+    only a faint outline about it comes on "thinking he once had a self" and goes on "had lost it".
+    "Of each thing in turn": the small lights go from the cluster, by tint, into the five of the row;
+    each of the five is bright as it becomes whole, and again while the single mote is looking at it.
+    kg: how present the mote is. out: the fade at the end of the scene."""
     C = _C
     if t < c['yes'] or out <= 0.0:
         return
     of, tint = C['th_of'], C['th_tint']
-    # the white drains away, and the tints show (rv); then each small light drifts out (k1) and
-    # later into its heap (k2)
+    # the gold gives way to the tints (rv); later each small light goes to its heap (k2)
     rv = float(ramp(t, c['all'], c['all'] + REVEAL))
-    t1 = c['spread'] + C['th_open'] * OPEN_SPREAD
-    k1 = _drift((t - t1) / C['th_dur'])
     t2 = c['e0'] + tint * c['e_dt'] + C['th_jit'] * 0.35
     k2 = _ease((t - t2) / HEAP_T, 0.75)
-    F = C['th_at'] + flow(C['th_at'] * 0.6, t, speed=0.3, octaves=2, seed=23.0) * 0.05      # it floats
-    F = F + flow(C['th_at'] * 0.9 + 7.0, t, speed=0.2, octaves=1, seed=29.0) * (SWING * np.sin(math.pi * k1))[:, None]
+    # it breathes: fully while it is one light, a little still as the cluster holds
+    b = motion.breathe(t - c['yes'], period=ORB_BREATH)
+    swell = 1.0 + ORB_SWELL * (b - 0.5) * (1.0 - 0.6 * rv)
+    hold = flow(C['th_seed'] * 6.0 + 5.0, t, speed=0.22, octaves=2, seed=23.0) * (HOLD_DRIFT * rv)
+    S0 = ORB_AT + C['th_seed'] * ((1.0 + ORB_LOOSEN * rv) * swell) + hold     # each small light's place in the cluster
     H = C['heap_at'][tint]
-    S0 = ORB_AT + C['th_seed'] * (1.0 + ORB_LOOSEN * rv)       # each small light's place in the loose cluster
-    ctr = S0 + (F - S0) * k1[:, None]
-    ctr = ctr + (H - ctr) * k2[:, None]
+    ctr = S0 + (H - S0) * k2[:, None]
     # the five: how bright each is
     level = np.empty(5)
     whole = np.empty(5)
@@ -748,33 +791,43 @@ def _things(fr, cam, t, c, kg, out=1.0):
     lvl = shim + (level[tint] - shim) * k2
     # the motes
     rr = C['th_rr']
-    k1m = _drift((t - t1[of] - OPEN_LAG * rr) / C['th_dur'][of])
     k2m = _ease((t - t2[of] - 0.08 * rr) / HEAP_T, 0.75)
     rvm = smoother(np.clip((t - c['all'] - 0.25 * rr) / (REVEAL * 0.8), 0.0, 1.0))
-    A = ORB_AT + C['th_orb'] * (1.0 + ORB_LOOSEN * rv)                         # the white ball
+    A = ORB_AT + C['th_orb'] * ((1.0 + ORB_LOOSEN * rv) * swell)                 # the one light
     R = S0[of] + C['th_fld'] * 0.55                                            # the same motes, by small light
     B = A + (R - A) * rvm[:, None]
-    Q = B + (F[of] + C['th_fld'] - B) * k1m[:, None]
-    Q = Q + (H[of] + C['th_heap'] - Q) * k2m[:, None]
+    Q = B + (H[of] + C['th_heap'] - B) * k2m[:, None]
     e = 1.0
     if t < c['yes'] + ORB_IN + 0.05:
-        G, k, _ = motion.gather(A, t, c['yes'], c['yes'] + ORB_IN, seed=81, spread=0.35, wander=0.2)
+        G, k, _ = motion.gather(A, t, c['yes'], c['yes'] + ORB_IN, seed=81, spread=ORB_SPREAD, wander=0.25)
         Q = Q + (G - A)
-        e = (0.4 + 0.6 * k) * float(ramp(t, c['yes'], c['yes'] + 0.3))      # its dust is there on the word
+        e = (0.25 + 0.75 * k) * float(ramp(t, c['yes'], c['yes'] + 0.3))     # its dust is there on the word
     if t > c['e0']:
         Q = Q + flow(Q * 3.0, t, speed=0.5, octaves=2, seed=9.0) * (0.010 * k2m)[:, None]
-    kc = rvm[:, None]
-    col = Pal.bone[None, :] + (Pal.five[tint[of]] - Pal.bone[None, :]) * kc
-    fr.points(cam, Q, col, energy=C['th_tw'] * (ORB_E + (1.0 - ORB_E) * k1m) * lvl[of] * e * out, px=0.6)
-    # the glow of the white light, of each small light, and of each of the five
-    ok = float(ramp(t, c['yes'] + 0.2, c['yes'] + ORB_IN) * (1.0 - ramp(t, c['all'], c['all'] + REVEAL)))
+    # each mote takes its own tint quickly, one after another (so the light is seen to be made of coloured
+    # motes, never a washed-out mixture of them)
+    kc = smoother(np.clip((t - c['all'] - 0.55 * REVEAL * rr) / (0.3 * REVEAL), 0.0, 1.0))[:, None]
+    col = ORB_COL[None, :] + (Pal.five[tint[of]] - ORB_COL[None, :]) * kc
+    lift = 1.0 + 0.22 * (b - 0.5) * (1.0 - rv)                                # its light rises with its breath
+    base = BALL_E * lift + (ORB_E - BALL_E * lift) * rvm                       # one light, then small lights
+    fr.points(cam, Q, col, energy=C['th_tw'] * (base + (1.0 - base) * k2m) * lvl[of] * e * out, px=0.6)
+    # the soft halo of the one light, the glow of each small light, and of each of the five
+    ok = float(ramp(t, c['yes'] + 0.3, c['yes'] + ORB_IN) * (1.0 - ramp(t, c['all'], c['all'] + REVEAL)))
     if ok > 0:
-        fr.points(cam, ORB_AT[None, :], Pal.bone, energy=70.0 * ok * out, px=30.0, kind=0)
-    gk = (0.45 * rv + 0.55 * k1) * (1.0 - k2) * shim * C['th_size'] * out
+        fr.points(cam, ORB_AT[None, :], ORB_COL, energy=ORB_GLOW * lift * ok * out, px=24.0 * swell, kind=0)
+    gk = (0.25 + 0.4 * rv) * rv * (1.0 - k2) * shim * C['th_size'] * out
     if gk.max() > 0:
         tc = Pal.five[tint]
         fr.points(cam, ctr, tc + (Pal.bone[None, :] - tc) * 0.3, energy=2.6 * gk, px=1.6, kind=0)
         fr.points(cam, ctr, tc, energy=7.0 * gk, px=8.0, kind=0)
+    # "thinking he once had a self": a faint outline about the cluster; "had lost it": it goes. Nothing in
+    # the cluster moves for it.
+    kr = float(ramp(t, c['think'], c['think'] + 0.6) * (1.0 - ramp(t, c['lost'], c['lost'] + 0.9))) * out
+    if kr > 0:
+        a = C['ring_a']
+        rad = ORB_R * RING * (1.0 + 0.02 * np.sin(3.0 * a + 0.7 * t))
+        Pr = ORB_AT + np.stack([rad * np.cos(a), rad * np.sin(a), np.zeros_like(a)], 1) + C['ring_j']
+        fr.points(cam, Pr, mix(ORB_COL, Pal.bone, 0.35), energy=RING_E * C['ring_tw'] * kr, px=0.6)
     for i in range(5):
         k = whole[i] * level[i] * out
         if k > 0:
@@ -785,15 +838,17 @@ def _things(fr, cam, t, c, kg, out=1.0):
 
 def _seeker(fr, cam, t, c, kg, out=1.0):
     """An invitation to look: the single mote comes out of the head of the one who sits, waits above
-    the first of the five, goes along the row, and goes back to him; its light goes into his head."""
-    gain = kg * (1.0 - float(ramp(t, c['k_home'] - 0.4, c['k_home'] + 0.7))) * out
+    the first of the five, and goes along the row. At the last of them it rests a moment, then drifts a
+    little way on into the open, toward no one, and its light goes out there. Nothing goes back to sit
+    behind his eyes: the looking was not a sixth thing."""
+    gain = kg * (1.0 - float(ramp(t, c['k_go'] + 0.3, c['k_end']))) * out
     if gain <= 0:
         return
     at = _C['heap_at']
     near = np.array([0.0, 0.0, 0.08])
     hover = at[0] + np.array(HOVER)
-    last = at[4] + near
     head = _C['head']
+    on = np.array(SEEK_ON)
     pts = [(c['k_in'], hover), (c['k_look'], hover)]
     pts += [(c['p'][i], at[i] + near) for i in range(5)]
     path = motion.Path(pts, glide=1.6, wobble=0.012)
@@ -803,8 +858,8 @@ def _seeker(fr, cam, t, c, kg, out=1.0):
         q = path(tt)
         u = float(smoother((tt - c['k_out']) / SEEK_OUT))              # out of his head, to wait above the first
         q = q + (head - hover) * (1.0 - u) + up * (SEEK_ARC * math.sin(math.pi * u))
-        v = float(smoother((tt - c['k_go']) / SEEK_HOME))              # from the last, back into his head
-        return q + (head - last) * v + up * (SEEK_ARC * math.sin(math.pi * v))
+        v = float(smoother((tt - c['k_go']) / SEEK_REST))              # from the last, a little way on
+        return q + on * v
     motion.draw_seeker(fr, cam, where, t, common.SEEK_COL, energy=70.0, px=2.6, gain=gain)
 
 
@@ -831,13 +886,13 @@ def render(fr, t, T, ctx):
     face_asked = core.rot_y(np.array([[0.0, 0.0, 1.0]]), -(math.pi / 2 - FIG_TURN))[0]
     if c['f_in'] < t < c['w_gone'] + 0.4:
         g_asks, shift = _asker(fr, cam, t, c)
-        # (the name leaves with him, a little ahead of him and with only part of his drift, so it stays in the frame)
+        # (both names go with the second question, so the silence after it holds only the two who sit)
         _named(fr, cam, t, NAME_ASKS, _feet(np.array([-FIG_X, 0.0, 0.0]) + 0.6 * shift, face_asks, FIG_SCALE),
-               c['n_asks'], c['w_gone'] + 1.0, gain=g_asks ** 1.5)
+               c['n_asks'], c['n_off'], gain=g_asks ** 1.5)
     if t > c['b_in']:
         _asked(fr, cam, t, c, out)
         _named(fr, cam, t, NAME_ASKED, _feet(np.array([FIG_X, 0.0, 0.0]), face_asked, FIG_SCALE),
-               c['n_asked'], c['n_asked_off'])
+               c['n_asked'], c['n_off'])
     ui.quote(fr, t, Q1, c['q1_0'], c['q1_1'], cx=Q1_XY[0], cy=Q1_XY[1], size=common.QUOTE, fade_in=Q_IN,
              fade_out=Q_OUT)
     ui.quote(fr, t, Q2, c['q2_0'], c['q2_1'], cx=Q2_XY[0], cy=Q2_XY[1], size=common.QUOTE, fade_in=Q_IN,

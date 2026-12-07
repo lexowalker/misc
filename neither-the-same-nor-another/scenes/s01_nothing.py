@@ -8,7 +8,8 @@ at the centre. Four things happen around it, one at a time, each in its own
 part of the frame: a sound (ripples, left), a patch of light (a window's light
 on a wall, right), a pressure (a cushion with a weight in it and no one to be
 seen, below: the very place where the figure will sit), a thought (a wisp of
-light that curls, above). They recur together: a field of happenings with no one in it.
+light that curls, above). They recur together, each on its own time and never quite the same twice (the
+pressure, once it is back, stays): a field of happenings with no one in it.
 Then the seated figure gathers in the middle, on that cushion, round the mote;
 on "somewhere behind the eyes" the mote rises into the head, at eye level, and
 everything seems to stream toward it there. The happenings thin out and the
@@ -93,21 +94,41 @@ DENT = (0.34, 0.68)           # the hollow a sitter presses into it: flat to the
 DENT_D = 0.085                # its depth under the full weight
 HAZE_H = 0.30                 # how high above the hollow the weight can be felt
 FLOOR_W = 1.40                # half width of the floor line the cushion lies on
-PERIOD = 4.0                  # how often each kind of appearance recurs in the field
-LENGTHS = (3.4, 4.0, 4.0, 2.6)        # sound, light, pressure, thought: seconds on screen (at most PERIOD)
-FIELD_AT = (-0.4, -1.8, 0.0, 0.15)    # when one of each begins, relative to "Experience is occurring". They are
-                                      # staggered, so that the field is never empty: something is always going on
-FIELD_LAST = 1.4              # nothing begins anew this close to "what we are going to look for", or after it
-SEAT_U = 0.5                  # once someone sits there the pressure no longer comes and goes: it stays at this point of its life
+LENGTHS = (3.4, 4.0, 4.0, 2.6)        # sound, light, pressure, thought: the first of each, seconds on screen at most
+# The field of happenings that recurs from "This much cannot be doubted": each kind keeps its own slightly
+# irregular time, so that they never fall into step and the field never plays as one loop. When each one
+# begins again, in seconds from "Experience is occurring" (the sound about every 3.3 s, the light about
+# every 4.9 s, the thought about every 5.7 s; the pressure, once it is there, stays). As it is said, all
+# four are there together
+FIELD_STARTS = ((-2.70, 0.65, 3.80, 7.25, 10.40),
+                (-2.00, 3.00, 7.75, 12.70),
+                (),
+                (0.10, 5.80, 11.40))
+FIELD_LENGTHS = (2.85, 4.0, 4.0, 2.6)  # seconds each is on screen there (less than the least gap between its starts)
+FIELD_LAST = 1.3              # nothing begins anew this close to "what we are going to look for", or after it
+# and no return is quite the same as the one before:
+SOUND_SHIFT = ((0.0, 0.0, 1.0), (0.07, 0.05, 0.93), (-0.03, -0.06, 1.04), (0.09, -0.02, 0.90),
+               (0.03, 0.07, 0.97))                            # the ring's source moved (x, y) and its size
+LIGHT_LEVELS = (1.0, 0.76, 1.12, 0.86)                        # the window's light, each time it comes
+THOUGHT_SHAPES = (1, 2, 0)     # which stroke each thought draws: 1 a gentle wave, 2 a crook that curls over once;
+                               # 0 is the open spiral of the first thought, and it is also the last
+PRESS_LOW = 0.72              # the pressure never goes: it eases to no less than this and back, slowly,
+PRESS_SWAY = (4.3, 6.9)       # at two unrelated rates (seconds), until someone sits on it
+SEAT_U = 0.5                  # the point of its life the pressure stays at in the field: fully pressed in
+SOUND_DOT = 0.45              # the ring's source: a small amber dot, about a third as bright as the mote, no white core
+TRAIL_V = 0.80                # the mote's trail is whole at this speed (world units a second) and shrinks with it,
+                              # to nothing as it settles
 FIG_SPREAD = 1.4              # how far off (world units) the figure's dust begins
 FIG_IN = 0.6                  # and how soon after "someone" begins that dust is at its strength
 DUST_FIRST = 0.9              # the ambient dust before the first word (0.55 under the words)
-DUST_IN = (1.0, 3.5)          # it comes up out of the black over these seconds, with the opening's own soft motes:
+DUST_IN = (1.0, 3.0)          # it comes up out of the black over these seconds, with the opening's own soft motes:
 HAZE_N = 120                  # this many, larger and slower than pin-points, so that they read on a phone
 HAZE_KEEP = 16                # of which these, near the centre, stay after "Begin with nothing" and gather into "name"
 HAZE_V = (8.0, -3.0)          # their drift, design px per second (about 5 to 9 px a second on a 1600 px frame)
 HAZE_R = (8.0, 17.0)          # radius range, design px
 HAZE_E = 0.105                # brightness per square px of radius: broad peaks some 25 to 35 levels over the ground
+HAZE_THIN = (2.2, 0.6, 0.35)  # the others: over how long after "Begin" they start to go, how long each takes,
+                              # and how much fainter all of them grow meanwhile
 
 _C = {}
 
@@ -137,6 +158,28 @@ def _wisp_curve(m=900):
     cx = -0.26 + 0.42 * (1.0 - (1.0 - s) ** 2)          # and the centre of the curl travels to the right
     x = cx - 1.45 * r * np.cos(th)
     y = 0.59 * r * np.sin(th) + 0.04 * s
+    return np.stack([x - 0.5 * (x.min() + x.max()), y], 1)
+
+
+def _stroke_curve(shape, m=900):
+    """The strokes the later thoughts draw, each a single open curve (none crosses itself, none
+    loops like a letter). 0: the open spiral of the first thought. 1: a gentle wave, drawn right
+    to left. 2: a line that rises and curls over once, half a turn, at its end."""
+    if shape == 0:
+        return _wisp_curve(m)
+    s = np.linspace(0.0, 1.0, m)
+    if shape == 1:
+        x = 0.46 - 0.92 * s
+        y = 0.075 * np.sin(2.0 * math.pi * 1.05 * s + 0.25) + 0.08 * s - 0.02
+    else:
+        w = np.clip((s - 0.30) / 0.70, 0.0, 1.0)
+        head = 0.12 + math.radians(195.0) * w ** 1.5        # its heading turns as it goes, tighter at the end
+        sp = 1.0 - 0.45 * w
+        x = np.cumsum(np.cos(head) * sp)
+        y = np.cumsum(np.sin(head) * sp) * 0.55
+        k = 0.84 / (x.max() - x.min())
+        x, y = x * k, y * k
+        y = y - 0.5 * (y.min() + y.max()) + 0.03
     return np.stack([x - 0.5 * (x.min() + x.max()), y], 1)
 
 
@@ -222,20 +265,21 @@ def _init():
     C['fl_P'] = PRESS_AT + np.stack([x, CUSH_TOP - CUSH_H + rng.standard_normal(mf) * 0.004, rng.standard_normal(mf) * 0.01], 1)
     C['fl_e'] = (0.5 + 1.0 * rng.random(mf) ** 2) * (1.0 - (np.abs(x) / FLOOR_W) ** 3)
 
-    # thought: points along the curve, spread across a broad nib
-    rng = np.random.default_rng(104)
-    cv = _wisp_curve()
-    seg = np.linalg.norm(np.diff(cv, axis=0), axis=1)
-    cum = np.concatenate([[0.0], np.cumsum(seg)])
-    m = 6500
-    a = np.sort(rng.random(m))
-    xs = np.interp(a * cum[-1], cum, cv[:, 0])
-    ys = np.interp(a * cum[-1], cum, cv[:, 1])
-    nib = np.array([math.cos(0.75), math.sin(0.75)])
-    off = (rng.random(m) * 2 - 1) * 0.030 * (0.35 + 0.65 * np.sin(math.pi * a) ** 0.5)
-    C['th_a'] = a
-    C['th_P'] = THOUGHT_AT + np.stack([xs + nib[0] * off, ys + nib[1] * off, rng.standard_normal(m) * 0.004], 1)
-    C['th_tw'] = 0.5 + 1.0 * rng.random(m) ** 2
+    # thought: points along each stroke, spread across a broad nib (the first, the spiral, exactly as it was)
+    C['th'] = []
+    for shape in range(3):
+        rng = np.random.default_rng(104 if shape == 0 else 140 + shape)
+        cv = _stroke_curve(shape)
+        seg = np.linalg.norm(np.diff(cv, axis=0), axis=1)
+        cum = np.concatenate([[0.0], np.cumsum(seg)])
+        m = 6500
+        a = np.sort(rng.random(m))
+        xs = np.interp(a * cum[-1], cum, cv[:, 0])
+        ys = np.interp(a * cum[-1], cum, cv[:, 1])
+        nib = np.array([math.cos(0.75), math.sin(0.75)])
+        off = (rng.random(m) * 2 - 1) * 0.030 * (0.35 + 0.65 * np.sin(math.pi * a) ** 0.5)
+        C['th'].append((a, THOUGHT_AT + np.stack([xs + nib[0] * off, ys + nib[1] * off, rng.standard_normal(m) * 0.004], 1),
+                        0.5 + 1.0 * rng.random(m) ** 2))
 
     # the opening's soft dust (design px): the first HAZE_KEEP lie near the centre and stay to become "name"
     rng = np.random.default_rng(106)
@@ -294,10 +338,11 @@ def _cues(ctx, T):
     a = [c['sound'] + 0.05, c['light'], c['pressure'], c['thought'] + 0.05]
     nxt = [c['light'] + 1.3, c['pressure'] + 1.4, c['thought'] + 1.0, c['doubted'] - 0.4]
     c['first'] = [(a[i], max(a[i] + 1.4, min(a[i] + LENGTHS[i], nxt[i]))) for i in range(4)]
-    # the seat is under the figure for good from the first time, once "someone" has begun, that the recurring
-    # pressure is at its full weight
-    ph = (c['someone'] - c['occurring'] - FIELD_AT[2]) % PERIOD
-    c['seated'] = c['someone'] + (SEAT_U * LENGTHS[2] - ph) % PERIOD
+    # the field: when each kind begins again (nothing new close to "what we are going to look for")
+    c['field'] = [np.array([c['occurring'] + d for d in FIELD_STARTS[i] if c['occurring'] + d <= c['lookfor'] - FIELD_LAST])
+                  for i in range(4)]
+    # the pressure stops easing and stays at its full weight as the figure comes to sit on it
+    c['seated'] = c['someone'] + FIG_IN + 1.0
     return c
 
 
@@ -313,28 +358,37 @@ def _camera(t, T, c):
 # the four appearances. Each is drawn for one occurrence: u runs 0..1 over
 # its time on screen, and it is dark at both ends.
 # --------------------------------------------------------------------------
-def _sound(fr, cam, C, t, u, gain):
-    """Concentric ripples spreading from a point."""
+def _sound(fr, cam, C, t, u, gain, var=-1):
+    """Concentric ripples spreading from a point. var: which return in the field (-1: the first sound),
+    each from a source moved a little, each a little different in size."""
+    at, R = SOUND_AT, RING_R
+    if var >= 0:
+        sx, sy, sc = SOUND_SHIFT[var % len(SOUND_SHIFT)]
+        at, R = SOUND_AT + np.array([sx, sy, 0.0]), RING_R * sc
     du = 0.13
     life = 1.0 - (RINGS - 1) * du
     for j in range(RINGS):
         w = (u - j * du) / life
         if not 0.0 < w < 1.0:
             continue
-        r = RING_R * (1.0 - (1.0 - w) ** 2.2)
+        r = R * (1.0 - (1.0 - w) ** 2.2)
         nz = C['ring_nz'][j]
         rr = r + nz[:, 0] * (0.004 + 0.012 * w)
         ang = C['ring_ang'][j]
-        P = SOUND_AT + np.stack([rr * np.cos(ang), rr * np.sin(ang), nz[:, 1] * 0.01], 1)
+        P = at + np.stack([rr * np.cos(ang), rr * np.sin(ang), nz[:, 1] * 0.01], 1)
         e = 0.62 * (1.0 - w) ** 1.5 * float(ramp(w, 0.0, 0.07)) * (0.88 ** j)
         fr.points(cam, P, SOUND_COL, energy=e * gain * C['ring_tw'][j], px=0.6)
-        # the point it comes from, struck each time a ring leaves
-        fr.points(cam, SOUND_AT + C['tick'] * 0.012, mix(SOUND_COL, Pal.bone, 0.5),
-                  energy=2.4 * gain * float(ramp(w, 0.0, 0.085)) * math.exp(-w / 0.09), px=0.6)
+        # the point it comes from, struck each time a ring leaves: a small amber dot, never as bright
+        # or as white as the mote (that is the only white point on the screen)
+        fr.points(cam, at + C['tick'] * 0.012, mix(Pal.ember, SOUND_COL, 0.55),
+                  energy=SOUND_DOT * gain * float(ramp(w, 0.0, 0.085)) * math.exp(-w / 0.09), px=0.6)
 
 
-def _light(fr, cam, C, t, u, gain):
-    """A patch of light, as from a window on a wall. It brightens and dims."""
+def _light(fr, cam, C, t, u, gain, var=-1):
+    """A patch of light, as from a window on a wall. It brightens and dims (in the field, to a
+    different strength each time it comes)."""
+    if var >= 0:
+        gain = gain * LIGHT_LEVELS[var % len(LIGHT_LEVELS)]
     env = float(smooth(u / 0.34) * (1.0 - smooth((u - 0.56) / 0.44)))
     if env <= 0:
         return
@@ -350,7 +404,7 @@ def _light(fr, cam, C, t, u, gain):
               px=1.0, kind=0)
 
 
-def _pressure(fr, cam, C, t, u, gain):
+def _pressure(fr, cam, C, t, u, gain, var=-1):
     """The pressure of sitting. A cushion seen from the side, with someone's weight in it
     though no one is to be seen: its top is pressed into a hollow, its sides swell, and it
     glows where the weight rests. Later the figure gathers in exactly that hollow."""
@@ -395,20 +449,20 @@ def _pressure(fr, cam, C, t, u, gain):
     fr.points(cam, P, PRESS_COLS[0], energy=0.75 * e * env * gain * C['hz_tw'], px=0.6)
 
 
-def _thought(fr, cam, C, t, u, gain):
-    """A quick wisp of light that draws itself, curls, and is gone."""
-    a = C['th_a']
+def _thought(fr, cam, C, t, u, gain, var=-1):
+    """A quick wisp of light that draws itself, curls, and is gone. The first is the open spiral;
+    each return in the field draws another stroke (THOUGHT_SHAPES)."""
+    a, P, tw = C['th'][THOUGHT_SHAPES[var % len(THOUGHT_SHAPES)] if var >= 0 else 0]
     age = u - 0.40 * a                    # the pen runs along the curve in the first part of the life
     live = age > 0
     if not live.any():
         return
     age = np.where(live, age, 0.0)
     fade = 1.0 - smooth((age - 0.22) / 0.36)
-    P = C['th_P']
     loose = smooth((age - 0.18) / 0.40)
     Q = P + (flow(P * 3.0, t, speed=0.5, octaves=2, seed=8.0) * 0.07 + np.array([0.02, 0.07, 0.0])) * (loose ** 2)[:, None]
     e = (0.55 + 1.5 * np.exp(-age / 0.035)) * fade * live * float(smooth(u / 0.04))     # the pen comes down softly
-    fr.points(cam, Q, THOUGHT_COL, energy=e * gain * C['th_tw'], px=0.6)
+    fr.points(cam, Q, THOUGHT_COL, energy=e * gain * tw, px=0.6)
 
 
 KINDS = (_sound, _light, _pressure, _thought)
@@ -428,9 +482,10 @@ def _haze(fr, C, c, t):
     x, y = x + w[:, 0], y + w[:, 1]
     e = C['op_e'] * a * (0.85 + 0.15 * np.sin(0.5 * t + C['op_ph']))
     r = C['op_r'].copy()
-    # the others thin away, one by one, over the three seconds after "Begin with nothing"
-    t_off = c['begin'] + 0.1 + 2.6 * C['op_off'][kk:]
-    e[kk:] *= 1.0 - smooth((t - t_off) / 1.5)
+    # the others thin away as "Begin with nothing" is said: from "Begin", one by one, most of them soon
+    # (clearly sparser by "nothing"), the last of them gone by about three seconds after it
+    t_off = c['begin'] + HAZE_THIN[0] * C['op_off'][kk:] ** 1.5
+    e[kk:] *= (1.0 - smooth((t - t_off) / HAZE_THIN[1])) * (1.0 - HAZE_THIN[2] * float(smooth((t - c['begin']) / 0.9)))
     # the keepers drift in a little toward where the word will be ...
     mt = C['words'][0]
     wx, wy = WORD_X, WORD_YS[0]
@@ -448,23 +503,33 @@ def _haze(fr, C, c, t):
 
 
 def _field(c, i, tt):
-    """Where appearance i is in its recurring life at time(s) tt: u in 0..1 while it is on screen."""
+    """Where appearance i is in its recurring life at time(s) tt: (u, k), u in 0..1 while it is on
+    screen (2 when nothing of that kind is), k which return it is. Each kind keeps its own times
+    (FIELD_STARTS); as "That self is what we are going to look for" comes near, nothing begins anew:
+    what is there plays out and fades, and the field only thins. The pressure, once there, stays."""
     tt = np.asarray(tt, dtype=np.float64)
-    x = tt - (c['occurring'] + FIELD_AT[i])
-    k = np.floor(x / PERIOD)
-    u = (x - k * PERIOD) / LENGTHS[i]
-    # as "That self is what we are going to look for" comes near, nothing begins anew:
-    # what is there plays out and fades, and the field only thins
-    u = np.where(c['occurring'] + FIELD_AT[i] + k * PERIOD > c['lookfor'] - FIELD_LAST, 2.0, u)
-    if i == 2:                                     # the pressure stays once the figure is sitting on it
-        u = np.where(tt >= c['seated'], SEAT_U, u)
-    return u
+    st = c['field'][i]
+    if i == 2:
+        return np.full(tt.shape, SEAT_U), np.zeros(tt.shape, dtype=np.int64)
+    if len(st) == 0:
+        return np.full(tt.shape, 2.0), np.zeros(tt.shape, dtype=np.int64)
+    k = np.searchsorted(st, tt, side='right') - 1
+    kc = np.clip(k, 0, len(st) - 1)
+    u = np.where(k >= 0, (tt - st[kc]) / FIELD_LENGTHS[i], 2.0)
+    return u, kc
 
 
 def _happening(c, i, tt):
     """How strongly appearance i is present at times tt (array), 0..1, in the recurring field."""
-    u = _field(c, i, tt)
+    u, _ = _field(c, i, tt)
     return np.where(u < 1.0, smooth(u / 0.25) * (1.0 - smooth((u - 0.6) / 0.4)), 0.0)
+
+
+def _press_level(c, t):
+    """How strongly the pressure is felt in the field: it eases a little and comes back, slowly and
+    never in step with anything else, and is steady once someone sits on it."""
+    w = (0.5 + 0.5 * math.sin(2 * math.pi * t / PRESS_SWAY[0] + 1.0)) * (0.65 + 0.35 * math.sin(2 * math.pi * t / PRESS_SWAY[1]))
+    return 1.0 - (1.0 - PRESS_LOW) * w * (1.0 - float(ramp(t, c['someone'], c['seated'])))
 
 
 def _streams(fr, cam, C, c, t, gain, end):
@@ -540,9 +605,9 @@ def render(fr, t, T, ctx):
     gB = float(ramp(t, c['doubted'] + 0.1, c['doubted'] + 2.4) * (1.0 - ramp(t, c['lookfor'], c['lookfor'] + 2.4)))
     if gB > 0:
         for i, fn in enumerate(KINDS):
-            u = float(_field(c, i, t))
-            if 0.0 < u < 1.0:
-                fn(fr, cam, C, t, u, 0.62 * gB)
+            u, k = _field(c, i, t)
+            if 0.0 < float(u) < 1.0:
+                fn(fr, cam, C, t, float(u), 0.62 * gB * (_press_level(c, t) if i == 2 else 1.0), int(k))
 
     # ---- someone: the figure gathers, there by "To you". Then "a self ... that receives it all":
     #      everything seems to arrive at the mote, now in its head
@@ -569,7 +634,10 @@ def render(fr, t, T, ctx):
     en = (26.0 + 8.0 * float(ramp(t, c['happening'], c['happening'] + 1.5)) + 24.0 * stir + 32.0 * look) * alive
     # it stays at its strength to the end: the cross-dissolve hands it to scene 2, which has it in the same place
     sg = float(ramp(t, c['left'] + 0.2, c['left'] + 2.6))
-    motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=en * (1.0 - 0.4 * aside), px=2.0 + 0.6 * look, gain=sg)
+    # its trail is as long as its speed now makes it, so that none is left hanging once it stops
+    v = float(np.linalg.norm(seek(t) - seek(t - 0.05))) / 0.05
+    motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=en * (1.0 - 0.4 * aside), px=2.0 + 0.6 * look, gain=sg,
+                       trail=0.9 * float(smooth(v / TRAIL_V)))
 
     # ---- the title: it gathers from its cue, holds, and has blown away by the time scene 2 has faded up
     t_set = c['title'] + float(np.clip(0.45 * (c['title_end'] - c['title']), 1.2, 3.2))
@@ -577,8 +645,8 @@ def render(fr, t, T, ctx):
     C['title'].draw(fr, t, c['title'], t_set, t_go, max(min(t_go + 3.0, T + 0.6), t_go + 1.6), energy=0.5)
 
     # ---- the ambient dust comes up out of the black with the opening's own (DUST_IN); it thins from "Begin
-    #      with nothing" until the first word is whole, and stays quieter under the words; more once things happen
+    #      with nothing" as the line is said, and stays quieter under the words; more once things happen
     first = float(ramp(t, DUST_IN[0], DUST_IN[1]))
-    first = first * mix(DUST_FIRST, 0.55, float(ramp(t, c['begin'], max(c['name'] + WORD_IN, c['begin'] + 1.0))))
+    first = first * mix(DUST_FIRST, 0.55, float(ramp(t, c['begin'], max(min(c['name'], c['begin'] + 2.5), c['begin'] + 1.0))))
     dust = first + 0.45 * float(ramp(t, c['happening'], c['occurring']))
     return dict(dust=dust)

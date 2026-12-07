@@ -1,6 +1,7 @@
 """3. The bundle and the theatre.
 
-The seated figure sits as the search left it. At "If you find more" the single
+The seated figure sits as the search left it, and once the dissolve from the search is over it
+breathes, slowly, its motes twinkling a little. At "If you find more" the single
 mote comes back beside it, alone, and stays: for the first sentence that is
 all there is to look at. At "But the rest of mankind" the figure loosens. Its
 motes are combed out sideways into a wide current in which small tinted
@@ -13,8 +14,9 @@ by line on the dark: arch, swagged curtains, a floor with footlights. Blooms ent
 re-pass, glide away. Then the theatre lets go into dust and the blooms go on
 appearing in the open dark. The mote comes back to look: a faint trace of the
 floor comes up where the boards were, and it comes apart wherever the mote goes
-along it; rows of empty seats gather and the mote passes over them; then the
-seats let go, it rises among the blooms, and where it comes to rest a bloom
+along it; rows of empty seats gather, the mote rises clear of them, looks across them in one
+quick arc and waits just above them (never riding along the backs, where it would read as someone
+sitting there); then the seats let go, it rises among the blooms, and where it comes to rest a bloom
 opens round it. Only the appearances are left.
 
 Cues (scene-local times on the recorded timeline in brackets; they are also the defaults):
@@ -34,10 +36,10 @@ Cues (scene-local times on the recorded timeline in brackets; they are also the 
                         on the words, and from here they come at full strength)
   bu.nostage [44.84]    "He could find no stage,"              (the quotation has left; a trace of the floor
                         comes up, and comes apart as the mote goes along it)
-  bu.noseats [46.65]    "no one in the seats."                 (empty seats; the mote passes over them)
+  bu.noseats [46.65]    "no one in the seats."                 (empty seats; the mote looks across them in one arc)
   bu.onlyplay [49.02]   "Only the play."                       (a third run of appearances begins on the words;
-                        the seats let go on them and are gone as "play" ends; the mote lifts off the seat
-                        backs on "Only", rises and ends as one of them)
+                        the seats let go on them and are gone as "play" ends; the mote lifts from just
+                        above the seats on "Only", rises and ends as one of them)
 
 Moments inside a clip that have no cue of their own are placed from the nearest
 cue by the measured time of the word (see _times).
@@ -58,6 +60,13 @@ MISLEAD_BY = BUNDLE_BY  # the same passage of the Treatise
 CARD_IN = 0.9           # seconds a line takes to come up
 CARD_Y = 726            # centre of both cards: the foot of the attribution stays above 80% of the frame (y 864)
 LIFT = 0.19             # how far (world units) the picture rides up while the first card is on screen
+
+# ---- the figure's breath while nothing is said: it comes in once the dissolve from the scene before is over
+#      (that scene leaves the figure exactly as this one opens on it), so the join stays seamless
+BREATH_IN = (0.75, 2.6)                   # seconds: from no breath to its full depth
+BREATH_T = 4.6                            # seconds a breath takes
+BREATH_AMP = np.array([0.007, 0.012, 0.007])   # how far the figure swells on the in-breath (about the seat)
+SHIMMER = 0.16                            # depth of a slow twinkle in its motes
 
 # ---- the single mote
 REST = np.array([0.47, 0.86, 0.40])      # beside the figure, clear of the body: where the search left it
@@ -332,6 +341,8 @@ def _init():
     lf = 0.12 * (1.0 - xn) + 0.18 * (1.0 - r / r.max()) + 0.70 * rng.random(n)
     S['lf'] = np.argsort(np.argsort(lf)) / float(n)
     S['tw2'] = 0.22 + 2.3 * rng.random(n) ** 3
+    S['sh_ph'] = rand(n, 3131) * 2 * math.pi          # the slow twinkle of the breathing figure
+    S['sh_w'] = 2 * math.pi * (0.14 + 0.22 * rand(n, 3137))    # (its own draws: the strands keep theirs)
     S['uc'] = (np.arange(n) + 0.5) / n
     S['tint'] = TINTS[j % 7][sj]
     S['tg'] = TINT_GAIN[j % 7][sj]
@@ -419,8 +430,9 @@ def _times(ctx, T):
     # and what the mote does not reach has let go by the time the seats begin to stand
     c['ns0'] = max(c['nostage'], c['q2b'])
     c['ns1'] = max(c['k1'], c['s0']) + 0.4
-    c['k2'] = c['k1'] + 1.1                               # over the seats
-    c['k3'] = max(c['k2'] + 1.0, c['onlyplay'] + 0.05)    # along the row; it lifts off the backs on "Only"
+    c['k2'] = c['k1'] + 0.7                               # up, clear above the right end of the rows
+    c['k2b'] = c['k2'] + 0.95                             # one quick look across them, on "seats"
+    c['k3'] = max(c['k2b'] + 0.5, c['onlyplay'] + 0.05)   # it waits just above them, and lifts on "Only"
     c['k4'] = c['k3'] + 2.0                               # among the blooms
     return c
 
@@ -457,6 +469,12 @@ def _stream(fr, cam, t, c, S):
     chest = np.exp(-((P[:, 1] - 0.6) / 0.22) ** 2)
     Pb = P + N * (chest * 0.006 * b)[:, None]
     Qf, ef = Pb, 1.0                          # the figure is there from the first frame, as the search left it
+    inb = float(smooth((t - BREATH_IN[0]) / (BREATH_IN[1] - BREATH_IN[0])))
+    if inb > 0.0 and t < c['left'] + c['join']:   # then it breathes, slowly, and its motes twinkle a little
+        b2 = motion.breathe(t - BREATH_IN[0], period=BREATH_T)
+        Pb = Pb * (1.0 + inb * b2 * BREATH_AMP)
+        Qf = Pb
+        ef = 1.0 + inb * (0.05 * b2 + SHIMMER * np.sin(S['sh_w'][:m] * t + S['sh_ph'][:m]))
 
     tau = c['go'] + S['lf'][:m] ** 1.5 * (c['left'] - c['go'])       # many leave early, the last few late
     a = t - tau
@@ -609,19 +627,24 @@ def _mote_stays(c):
 
 LOOK_A = np.array([-0.95, YF + 0.05, 0.30])     # along the line where the boards were
 LOOK_B = np.array([0.75, YF + 0.05, 0.30])
-LOOK_C = np.array([0.60, 0.21, 0.70])           # over the backs of the middle row
-LOOK_D = np.array([-0.55, 0.21, 0.70])
+LOOK_C = np.array([0.80, 0.30, 0.70])           # just above the rows, at their right
+LOOK_D = np.array([-0.42, 0.34, 0.70])          # the far side of its look across them: it waits here,
+LOOK_D2 = np.array([-0.46, 0.37, 0.70])         # drifting a little, clear above the backs (not among them)
 LOOK_E = np.array([-0.25, 0.80, -0.10])         # among the blooms
 
 
 def _mote_looks(c):
     """The mote comes back to look for the stage and for someone in the seats: a smooth
-    flight through timed points (cubic Hermite), at rest at both ends."""
-    ts = np.array([c['k0'], c['k1'], c['k2'], c['k3'], c['k4']])
-    ps = np.array([LOOK_A, LOOK_B, LOOK_C, LOOK_D, LOOK_E])
+    flight through timed points (cubic Hermite), at rest at both ends. Over the seats it does
+    not ride along the backs (it would read as someone sitting there): it rises clear of them,
+    looks across the empty rows in one quick arc, and waits just above them until "Only"."""
+    ts = np.array([c['k0'], c['k1'], c['k2'], c['k2b'], c['k3'], c['k4']])
+    ps = np.array([LOOK_A, LOOK_B, LOOK_C, LOOK_D, LOOK_D2, LOOK_E])
     m = np.zeros_like(ps)
     m[1:-1] = (ps[2:] - ps[:-2]) / (ts[2:] - ts[:-2])[:, None]
-    m[3, 0] = 0.0          # at the end of the row it stops going along it, and lifts off without a hook
+    m[3] = 0.0             # the look across ends at rest
+    m[4, 0] = 0.0          # it lifts off without a hook, and gently, so the wait does not dip toward the backs
+    m[4] *= 0.5
 
     def path(tt):
         if tt <= ts[0]:
