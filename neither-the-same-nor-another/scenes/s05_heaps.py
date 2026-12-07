@@ -8,16 +8,19 @@ breathes; washes of warmth pass through the tone; recognition sharpens into an o
 intentions lean one way and then the other; a soft light travels through the knowing, lighting what it
 touches. On "even the knowing is on the list" the knowing and its name brighten together. Then the three
 questions, one picture each: "does it last?" (a loosening passes along the row), "Can it satisfy?" (a
-warmth fills all five and drains away again), "Does it obey you?" (each pulls aside by itself and flickers
-back, over its own name). Under "you could tell it how to be" the five go on by themselves, more strongly.
+warmth fills all five and drains away again), "Does it obey you?" (a faint, still outline of the upright pose
+is laid over each, and each pulls off it by itself and keeps moving off it in its own way, over its own name;
+the outlines fade on "tell it how to be"). Under "you could tell it how to be" the five go on by themselves,
+more strongly.
 At "Try it" they hold still and their names step back, so that there are no words on screen while the
 viewer listens. In the silence the score strikes a bowl, and at that moment the film's sound glyph, gold
 rings spreading from a struck point on the left, crosses the row; each figure lights as it is reached,
-unasked, and takes up again what it was doing. The five dim under "This is not mine", raised so that the
-card sits above the lower fifth of the frame. Then each ghost lets go and regathers, in place and in its
+unasked, and takes up again what it was doing. The five dim under "This is not mine", raised (and sitting a
+little smaller) so that the card sits above the lower fifth of the frame with a clear space above it. Then each ghost lets go and regathers, in place and in its
 own tint, as its image from the Foam discourse: a lump of foam, a bubble on rain-dimpled water, a mirage, a
 banana trunk of four nested sheaths that peel from the outside in until only the fallen sheaths are left
-round an empty middle, and a conjured figure that condenses out of loose motes and thins away. The single
+round an empty middle, and a conjuror's flourish, a soft round cloud that billows up where the knowing sat,
+out of which a small conjured figure condenses, a little to one side, and thins away again. The single
 mote comes down through the trunk's empty middle without stopping, waits beside the conjuror's picture, and
 on "Look closely" goes through the conjured figure to rest beyond the row; inside a picture it is never
 brighter than the picture. At the end it fades beside the row, and the five loosen into five tinted streams
@@ -41,7 +44,7 @@ previewed alone; every other time is derived from these):
   he.questions [38.4]   "Of each one he asked:"               (each of the five is looked at in turn)
   he.last               "does it last?"                       (the loosening)
   he.satisfy            "Can it satisfy?"                     (the warmth that drains away)
-  he.obey               "Does it obey you?"                   (each pulls aside its own way, and flickers back)
+  he.obey               "Does it obey you?"                   (the upright pose laid over each; each moves off it)
   he.reason [45.1]      "If it were truly you ... you could tell it how to be."   (they go on by themselves)
   he.try [50.4]         "Try it. Tell the next sound not to be heard."   (the five hold still; their names step back)
   he.try_silence [53.6] six seconds without voice; the bowl is struck BOWL_AFTER seconds in (audio/score.py)
@@ -73,7 +76,9 @@ HEAPS = ['body', 'feeling', 'perception', 'intentions', 'consciousness']     # i
 # what is shown: the narration's own words ("the tone of each moment", "Recognition", "the knowing")
 HEAP_WORDS = {'body': 'body', 'feeling': 'tone', 'perception': 'recognition', 'intentions': 'intentions',
               'consciousness': 'knowing'}
-IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'conjuror’s trick']      # as spoken; each on one line
+IMAGES = ['foam', 'bubble', 'mirage', 'banana trunk', 'conjuror’s trick']      # as spoken
+# how they are set: the two long ones on two lines, so that neighbouring names keep a clear gutter
+IMAGE_LINES = ['foam', 'bubble', 'mirage', 'banana\ntrunk', 'conjuror’s\ntrick']
 NOT_MINE = ['This is not mine.', 'This is not what I am.', 'This is not my self.']
 NOT_MINE_BY = 'Saṃyutta Nikāya 22.59 · rendered from the Pali'
 
@@ -99,13 +104,16 @@ DIST_ROW = 8.0                  # ... and for the row: 292 px per world unit; th
 PITCH = 0.17
 LABEL_DY = 66                   # heap label, design px below the ground point of its slot
 IMAGE_DY = 44                   # image label, below the heap label
-TRACK = common.LABEL * 0.24     # the house tracking for the names
-TRACK2 = common.LABEL * 0.08    # the images' names, a little tighter, so that BANANA TRUNK and CONJUROR’S TRICK
-                                # each keep to one line with a clear gutter between them
-LABEL_NUDGE = [0.0, 0.0, 0.0, -10.0, 14.0]     # design px: the last two columns of names stand a little apart
+TRACK = common.LABEL * 0.12     # the names' tracking: a little tighter than the house 0.24, so that RECOGNITION and
+                                # INTENTIONS keep a clear gutter (at least about 120 px) between them
+TRACK2 = common.LABEL * 0.08    # the images' names
+LABEL_LEAD = 1.28               # (line spacing of a name set on two lines)
+LABEL_NUDGE = [0.0, 0.0, -14.0, 14.0, 12.0]    # design px: the middle columns of names stand a little apart
 QUOTE_Y = 688                   # the card's attribution ends above 80% of the frame height (y 864)
 ROW_Y = 0.275                   # camera target height for the row: its ground line sits near y = 620
-QUOTE_LIFT = 0.52               # the row rises this far (world units) so its names clear the card
+QUOTE_LIFT = 0.73               # the row rises this far (world units) so its names clear the card by about 90 px ...
+QUOTE_SHRINK = 0.12             # ... and the five sit a little smaller meanwhile, so that their heads stay well inside
+                                # the frame
 
 # ---- the sound that comes anyway: the film's sound glyph, concentric rings from a struck point on the left,
 #      centred at the row's height, which spread across the whole row and light each figure as they reach it
@@ -121,6 +129,11 @@ RING_LINE = 150.0               # energy per world unit of ring
 
 TURN = [0.40, -0.30, -0.42, 0.34, -0.38]       # "Does it obey you?": how far each turns aside (radians) ...
 TURN_DT = [0.0, 0.16, 0.06, 0.22, 0.11]        # ... and how much later than the first it begins
+SWAY_W = [1.9, 2.6, 1.5, 2.2, 3.0]             # ... and how each keeps moving off the pose, in its own way
+SWAY_PH = [0.0, 2.1, 4.0, 1.2, 5.1]            #     (radians per second, and where it starts)
+TELL_WORD = 2.58                # seconds from he.reason ("If it were truly you") to "tell it how to be", measured
+OUTLINE_E = 0.40                # "Does it obey you?": energy of the still outline of the upright pose laid over each
+OUTLINE_N = 3                   # (one mote in this many draws it)
 KNOW_REST = np.array([0.0, 0.62, 0.10])        # where the knowing rests while the five hold still
 AMBER_IN = 1.4                  # the last seconds of the scene, over which the one figure turns plain amber
 SAT_EASE = 0.4                  # "Can it satisfy?": the warmth comes in and goes out over this long
@@ -259,16 +272,33 @@ def _make_trunk(n, rng):
 TRICK_SCALE = 0.60
 TRICK_Y = 0.16
 TRICK_NF = 0.58     # share of the motes that become the conjured figure
+TRICK_SHIFT = 0.05  # the conjured figure appears a little to one side of where the knowing sat: a swap
+# the flourish: a round, soft cloud that billows. It is made of puffs, each opening from a small source in its own
+# direction (all the way round, a new one each time), widening and going ragged as it rises, brightest in
+# mid-flight and gone at either end, so that no top, side or rim of the cloud ends at an edge
+TRICK_C = np.array([0.0, 0.30, 0.0])        # where it opens from (slot-local)
+TRICK_PUFFS = 11                            # puffs at once, at staggered stages
+TRICK_OUT = 0.34                            # how far a puff's middle travels from the source ...
+TRICK_GROW = 0.045                          # ... how wide it grows meanwhile (a soft gaussian, no edge) ...
+TRICK_RISE = 0.22                           # ... and how far it rises
+TRICK_DIRS = 97
 
 
 def _make_trick(n, rng, P):
     nf = int(TRICK_NF * n)
     us = np.linspace(0.0, 1.0, 513)
-    return dict(nf=nf, per=rng.uniform(1.6, 2.8, n), ph=rng.random(n), v=0.35 + 0.65 * rng.random(n),
-                arm=rng.integers(0, 2, n) * math.pi + rng.standard_normal(n) * 0.35,
-                h=rng.uniform(0.25, 0.95, n), tw=0.45 + 1.0 * rng.random(n) ** 2,
+    j = rng.integers(0, TRICK_PUFFS, n)
+    # the directions the puffs leave in: all the way round, with a soft reach (about as tall as it is wide)
+    arm = rng.random(TRICK_DIRS) * _TAU
+    el = rng.uniform(-0.75, 0.95, TRICK_DIRS)
+    reach = 0.55 + 0.45 * rng.random(TRICK_DIRS)
+    dirs = np.stack([np.cos(arm) * np.sqrt(1.0 - el * el), el * 0.9, np.sin(arm) * np.sqrt(1.0 - el * el)], 1)
+    return dict(nf=nf, j=j, per=rng.uniform(2.2, 3.2, TRICK_PUFFS)[j],
+                ph=((np.arange(TRICK_PUFFS) + 0.5) / TRICK_PUFFS)[j] + 0.10 * rng.random(n),
+                dirs=dirs * reach[:, None], g=rng.standard_normal((n, 3)), r0=rng.uniform(0.06, 0.10, n),
+                tw=0.45 + 1.0 * rng.random(n) ** 2,
                 sp=rng.uniform(0.6, 1.4, n), sph=rng.random(n) * _TAU, inv=(smooth(us) ** 0.8, us),       # (inverse of _go)
-                TF=P[:nf] * TRICK_SCALE + np.array([0.0, TRICK_Y, 0.0]))
+                TF=P[:nf] * TRICK_SCALE + np.array([TRICK_SHIFT, TRICK_Y, 0.0]))
 
 
 def _init():
@@ -330,6 +360,7 @@ def _cues(ctx, T):
     c['last'] = q('he.last', c['questions'] + 0.25 * sp)
     c['satisfy'] = q('he.satisfy', c['questions'] + 0.43 * sp)
     c['obey'] = q('he.obey', c['questions'] + 0.64 * sp)
+    c['tell'] = c['reason'] + TELL_WORD                             # "tell it how to be": the upright pose fades
 
     # "Tell the next sound not to be heard": the sound comes anyway, with the bowl in the score.
     # One ring crosses the row before the voice returns; hit[g] is when its front reaches ghost g.
@@ -365,13 +396,17 @@ def _cues(ctx, T):
     return c
 
 
+def _lift(t, c):
+    """0..1: how far the row is raised for the three sentences (down only once the words have gone)."""
+    return float(pulse(t, c['say'] + LEAD, c['quote_end'] + 2.9, 2.2, 3.0))
+
+
 def _camera(t, c, T):
     row = float(smoother((t - c['slide0']) / (c['slide1'] - c['slide0'])))
     row *= 1.0 - float(smoother((t - c['end'] - 0.3) / (c['braid1'] - c['end'] - 0.3)))
     # room for the three sentences: up as "And of each he said" begins, down again when they have gone (the card
     # sits above the lower fifth of the frame, so the row goes up a long way)
-    lift = float(pulse(t, c['say'] + LEAD, c['quote_end'] + 2.9, 2.2, 3.0))     # (down only once the words have gone)
-    ty = mix(0.545, ROW_Y - QUOTE_LIFT * lift, row)
+    ty = mix(0.545, ROW_Y - QUOTE_LIFT * _lift(t, c), row)
     tgt = np.array([0.0, ty, 0.0])
     yaw = -0.04 + 0.08 * t / max(T, 1.0)                     # a slow drift of four or five degrees
     return Camera(pos=orbit(tgt, mix(DIST_ONE, DIST_ROW, row), yaw, PITCH), target=tgt, fov=FOV, aperture=0.012)
@@ -472,7 +507,7 @@ def _pose(g, t, c, G, act, dimq, fx):
         F = F + G['J'] * (0.022 * loosen)
         ef = ef * (1.0 - 0.5 * loosen)
     if fx['turn'] != 0.0:
-        # "Does it obey you?": it pulls one way, by itself, and flickers back; it stays over its own name
+        # "Does it obey you?": it pulls one way, by itself, off the pose laid over it; it stays over its own name
         k = fx['turn']
         h = np.clip(F[:, 1] / 1.09, 0.0, 1.2)
         F = F - _AXIS
@@ -486,16 +521,18 @@ def _pose(g, t, c, G, act, dimq, fx):
 _AXIS = np.array([0.0, 0.0, 0.086])         # the seated figure's own vertical axis (the middle of its motes)
 
 
-def _obey(tau, amp):
-    """ "Does it obey you?": a pull one way (0.55 s), a moment held, then a quick flicker back.
+def _obey(tau, amp, g, back):
+    """ "Does it obey you?": a pull one way (0.55 s), off the upright pose laid over it, and then it keeps moving
+    off that pose in its own way, swaying at its own pace, until "tell it how to be"; there it eases back by
+    itself as the pose fades (tau and back are seconds from this figure's own start).
     Returns the pull (signed, about amp at most) and a flicker 0..1 for the brightness."""
-    if tau <= 0.0 or tau > 2.2:
+    if tau <= 0.0 or tau > back + 1.6:
         return dict(turn=0.0, flick=0.0)
-    if tau < 0.9:
-        return dict(turn=amp * float(smooth(tau / 0.55)), flick=0.0)
-    u = tau - 0.9
-    back = math.exp(-u / 0.22) * math.cos(_TAU * u / 0.45)
-    return dict(turn=amp * back, flick=float(abs(math.sin(_TAU * u / 0.30)) * math.exp(-u / 0.35)))
+    pull = float(smooth(tau / 0.55))
+    sway = 0.80 + 0.40 * math.sin(SWAY_W[g] * max(tau - 0.45, 0.0) + SWAY_PH[g]) * float(smooth((tau - 0.45) / 0.8))
+    rest = 1.0 - float(smoother((tau - back) / 1.6))
+    flick = 0.5 * float(pulse(tau, 0.25, 1.0, 0.3, 0.6))
+    return dict(turn=1.7 * amp * pull * sway * rest, flick=flick)
 
 
 def _sound_rings(fr, cam, t, c):
@@ -593,7 +630,8 @@ def _bubble(t, c, G, L, cam):
     E[:n_b] = Pb
     wet = np.where(d[:, 1] < -0.6, 0.12, 1.0)                 # the part of the film that is under the water
     e[:n_b] = 0.36 * eb * wet * _film(d, ctr + SLOTS[1], cam, 0.22, 1.7, 2.5)
-    # still water, dimpled by rain: a drop falls, a ring spreads
+    # still water, dimpled by rain: a ring opens softly out of nothing and spreads. (The drop itself is not
+    # drawn: at this size a falling drop is a hairline streak, and reads as a scratch on the film.)
     E[n_b:n_b + n_s] = k['still'] + np.array([0.0, BUB_Y0, 0.0])
     e[n_b:n_b + n_s] = 0.10
     o = n_b + n_s
@@ -607,14 +645,10 @@ def _bubble(t, c, G, L, cam):
         E[o:o + n_ring, 0] = sx + rho * np.cos(a)
         E[o:o + n_ring, 1] = BUB_Y0
         E[o:o + n_ring, 2] = sz + rho * 0.8 * np.sin(a)
-        e[o:o + n_ring] = 0.42 * (1.0 - vv) ** 1.5
+        e[o:o + n_ring] = 0.42 * (1.0 - vv) ** 1.5 * float(smooth(age / 0.15))
         o += n_ring
-        dt = per - age                                        # seconds until the next one lands
-        fall = dt < 0.42
-        E[o:o + n_drop, 0] = sx
-        E[o:o + n_drop, 1] = BUB_Y0 + (2.3 * dt + 0.10 * k['du'][j] if fall else 0.0)
-        E[o:o + n_drop, 2] = sz
-        e[o:o + n_drop] = 0.5 * float(ramp(dt, 0.42, 0.34)) if fall else 0.0
+        E[o:o + n_drop] = (sx, BUB_Y0, sz)                    # (the drop's motes rest unseen on the water)
+        e[o:o + n_drop] = 0.0
         o += n_drop
     return E, e * k['tw'], None
 
@@ -726,17 +760,23 @@ def _trick(t, c, G, L, cam):
     nf = k['nf']
     t0 = c['img'][4]
     tint = Pal.five[4]
-    # a flourish: two arms of sparks wheel up out of nothing and fall back
-    u = ((t - t0) / k['per'] + k['ph']) % 1.0
+    # a flourish: a soft, round cloud that billows out of nothing, puff after puff, and fades
+    cyc = (t - t0) / k['per'] + k['ph']
+    u = cyc % 1.0
     calm = float(ramp(t, c['app0'], c['app1']))
     gone = float(ramp(t, c['pass1'] - 0.4, c['pass1'] + 1.4))
-    ang = 2.2 * (t - t0 - u * k['per']) + k['arm'] + 0.9 * u
-    rho = 0.04 + 0.42 * k['v'] * u ** 0.8
-    y = 0.04 + k['h'] * (1.0 - 0.5 * calm) * (4.0 * u * (1.0 - u)) ** 0.85
-    E = np.stack([rho * np.cos(ang), y, 0.7 * rho * np.sin(ang)], 1)
+    size = 1.0 - 0.22 * calm                                            # (a little smaller while the figure stands)
+    m = np.floor(cyc).astype(np.int64)
+    dv = k['dirs'][(k['j'] * 7 + m * 13) % TRICK_DIRS]                  # (each puff a new direction each time)
+    uo = u ** 0.6
+    E = (TRICK_C + dv * (TRICK_OUT * size * uo)[:, None]
+         + k['g'] * (k['r0'] * 0.6 + TRICK_GROW * size * uo)[:, None])
+    E[:, 1] += TRICK_RISE * size * u
+    E[:, 1] = np.maximum(E[:, 1], 0.02 + 0.03 * k['sp'])               # (none of it goes below the ground)
+    E = E + flow(E * 3.2 + 3.0, t, freq=1.0, speed=0.45, octaves=2, seed=11.0) * (0.10 * u)[:, None]   # (ragged)
     tw = k['tw'] * (0.7 + 0.3 * np.sin(k['sp'] * t + k['sph']))         # (a slow shimmer: loose motes, no sparkle)
-    level = 0.55 * (1.0 + 1.2 * float(pulse(t, t0, c['app1'], 0.6, 1.4))) * (1.0 - 0.5 * gone)
-    e = level * (1.0 - u) ** 1.3 * np.minimum(u / 0.06, 1.0) * tw
+    level = 0.42 * (1.0 + 1.2 * float(pulse(t, t0, c['app1'], 0.6, 1.4))) * (1.0 - 0.5 * gone)
+    e = level * np.sin(math.pi * u) ** 1.5 * tw
     col = np.empty((n, 3))
     col[:] = mix(tint, KNOW, 0.45)
     # out of the sparks a small seated figure appears
@@ -746,6 +786,7 @@ def _trick(t, c, G, L, cam):
     # ... and thins to nothing as the single mote goes through it
     f = np.clip((SLOTS[4, 0] + TF[:, 0] - _PASS_A[0]) / (_PASS_B[0] - _PASS_A[0]), 0.0, 1.0)
     tcross = c['pass0'] + np.interp(f, *k['inv']) * (c['pass1'] - c['pass0'])
+    tcross = tcross + 0.5 * (G['u'][:nf] - 0.5)          # (a scattered thinning round the mote's passage, not a wipe)
     thin = smooth((t - tcross - 0.05) / 1.0)
     drift = flow(TF * 3.0, t, freq=1.0, speed=0.5, octaves=2, seed=9.0) * 0.07 + np.array([0.10, 0.03, 0.0])
     E[:nf] = E[:nf] + (TF - E[:nf]) * k2[:, None] + drift * (thin * thin)[:, None]
@@ -855,6 +896,7 @@ def render(fr, t, T, ctx):
     heap, img = c['heap'], c['img']
 
     dimq = float(pulse(t, c['say'] + LEAD, c['images'] + 2.4, 2.0, 2.35))         # the five dim for the three sentences
+    fsc = 1.0 - QUOTE_SHRINK * _lift(t, c)                                        # (and sit a little smaller, raised)
     wait = float(ramp(t, c['images'] + LEAD, c['images'] + 2.2))                  # ... and come back for the images
     sd = c['slide1'] - c['slide0']
     bd = c['braid1'] - c['end']
@@ -868,6 +910,8 @@ def render(fr, t, T, ctx):
     know = None
     # "you could tell it how to be": left to themselves, they go on, and more strongly
     own = float(ramp(t, c['reason'] + LEAD, c['reason'] + 1.2) * (1.0 - ramp(t, c['tryit'] + LEAD, c['tryit'] + 1.5)))
+    # "Does it obey you?": the upright pose, still, is laid over each as a faint outline, and fades on "tell it how to be"
+    og = float(ramp(t, c['obey'] + LEAD, c['obey'] + LEAD + 0.6) * (1.0 - ramp(t, c['tell'] + LEAD, c['tell'] + LEAD + 1.2)))
     hold = float(ramp(t, c['tryit'] + LEAD, c['tryit'] + 1.6))                    # "Try it": the five hold still
     # "Notice that even the knowing is on the list": the knowing and its name brighten together from the cue,
     # hold for a second, and ease back
@@ -903,7 +947,7 @@ def render(fr, t, T, ctx):
         fx = dict(own=own, sat=sat, sat_env=sat_env,
                   still=hold * (1.0 - float(ramp(t, c['hit'][g], c['hit'][g] + 1.6))),     # until the sound reaches it
                   loosen=float(pulse(t, c['last'] + LEAD + 0.13 * g, c['last'] + 1.6 + 0.13 * g, 0.45, 0.9)),
-                  **_obey(t - c['obey'] - LEAD - TURN_DT[g], TURN[g]))
+                  **_obey(t - c['obey'] - LEAD - TURN_DT[g], TURN[g], g, c['tell'] - c['obey'] - TURN_DT[g]))
         m0, md = img[g] + LEAD, c['md'][g]
 
         # ---- the figure this population belongs to, breathing at centre
@@ -916,7 +960,12 @@ def render(fr, t, T, ctx):
             F, Nn, ef, col, px, edge = _pose(g, t, c, G, act, dimq, fx)
             a = smoother((t - c['slide0'] - G['d_slide'] * sd * 0.03) / (sd * 0.97))
             a = a + 0.05 * fan * (1.0 - a)
-            W = F + SLOTS[g] * a[:, None]
+            W = F * fsc + SLOTS[g] * a[:, None]
+            if og > 0:
+                o = slice(None, None, OUTLINE_N)
+                Wo = P[o] + SLOTS[g] * a[o, None]
+                Lo = shapes.lit(N[o], cam.pos, Wo, rim_pow=3.0, amb=0.0, k_rim=1.0, k_key=0.0)
+                fr.points(cam, Wo, mix(Pal.bone, tint, 0.2), energy=OUTLINE_E * og * Lo * tw[o], px=0.5)
             L = shapes.lit(Nn, cam.pos, W)
             if g == 0 and act > 0:
                 L = L + (shapes.lit(Nn, cam.pos, W, k_key=1.5, amb=0.16) - L) * act
@@ -945,7 +994,7 @@ def render(fr, t, T, ctx):
                 W[:, 0] += 0.016 * f * dx / d
                 W[:, 1] += 0.016 * f * dy / d
             if g == 4 and act > 0:
-                kp = _know_point(t, c, fx['still']) + SLOTS[4]
+                kp = _know_point(t, c, fx['still']) * fsc + SLOTS[4]
                 if wave is not None:
                     r, amp = wave
                     act = act * (1.0 + 1.2 * amp * math.exp(
@@ -1042,7 +1091,9 @@ def render(fr, t, T, ctx):
         x = float(sx[g]) + LABEL_NUDGE[g]
         ui.label(fr, t, HEAP_WORDS[HEAPS[g]], x, float(sy[g]) + LABEL_DY, heap[g] + 0.3, t_off,
                  size=common.LABEL, tracking=TRACK, color=mix(Pal.five[g], Pal.bone, 0.45) * 0.8, gain=gain)
-        ui.label(fr, t, IMAGES[g], x, float(sy[g]) + LABEL_DY + IMAGE_DY,
+        # (a name on two lines keeps its first line where the others' one line is)
+        extra = IMAGE_LINES[g].count('\n') * 0.5 * round(common.LABEL * LABEL_LEAD)
+        ui.label(fr, t, IMAGE_LINES[g], x, float(sy[g]) + LABEL_DY + IMAGE_DY + extra,
                  c['word'][g] + 0.03, t_off, size=common.LABEL, tracking=TRACK2,
                  color=mix(Pal.five[g], Pal.bone, 0.6) * 0.92)
 
