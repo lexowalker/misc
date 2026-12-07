@@ -116,7 +116,7 @@ TITLE_SIZES = (118, 110, 102, common.TITLE, 90, 84)     # the first that fits th
 TITLE_TRACK = 0.02                                      # tracking, as a fraction of the size
 TITLE_AT = (960.0, 742.0)
 TITLE_E = 0.5
-TITLE_BAND = (0.40, 752.0, 225.0, 1100.0)   # behind the title the field keeps this much of its light, in a soft
+TITLE_BAND = (0.18, 752.0, 225.0, 1100.0)   # behind the title the field keeps this much of its light, in a soft
                                      # band: its centre (y), half-height and half-width (design px)
 TITLE_EARLY = 0.2                    # the title's dust sets out this long before lo.title (within the 0.3 s of sync)
 TITLE_IN = 1.7                       # and the title is whole this long after it sets out

@@ -425,13 +425,14 @@ def _times(ctx, T):
     c['s3'] = c['s2'] + 1.05
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
-    c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.1)          # it has gone along the line of the boards
+    c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.45)         # it has gone along the line of the boards (and rises
+                                                          # before the front row has drawn itself, not through it)
     # a faint trace of the floor comes up where the boards were; the mote's passing scatters it,
     # and what the mote does not reach has let go by the time the seats begin to stand
     c['ns0'] = max(c['nostage'], c['q2b'])
     c['ns1'] = max(c['k1'], c['s0']) + 0.4
     c['k2'] = c['k1'] + 0.7                               # up, clear above the right end of the rows
-    c['k2b'] = c['k2'] + 0.95                             # one quick look across them, on "seats"
+    c['k2b'] = c['k2'] + 0.95 + (c['s0'] - 0.1 - c['k1'])   # one quick look across them, on "seats"
     c['k3'] = max(c['k2b'] + 0.5, c['onlyplay'] + 0.05)   # it waits just above them, and lifts on "Only"
     c['k4'] = c['k3'] + 2.0                               # among the blooms
     return c
@@ -628,8 +629,8 @@ def _mote_stays(c):
 LOOK_A = np.array([-0.95, YF + 0.05, 0.30])     # along the line where the boards were
 LOOK_B = np.array([0.75, YF + 0.05, 0.30])
 LOOK_C = np.array([0.80, 0.30, 0.70])           # just above the rows, at their right
-LOOK_D = np.array([-0.42, 0.34, 0.70])          # the far side of its look across them: it waits here,
-LOOK_D2 = np.array([-0.46, 0.37, 0.70])         # drifting a little, clear above the backs (not among them)
+LOOK_D = np.array([-0.70, 0.34, 0.70])          # the far side of its look across them: it waits here,
+LOOK_D2 = np.array([-0.74, 0.37, 0.70])         # drifting a little, clear above the backs (not among them)
 LOOK_E = np.array([-0.25, 0.80, -0.10])         # among the blooms
 
 
