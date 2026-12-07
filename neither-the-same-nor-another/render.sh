@@ -55,6 +55,6 @@ while read -r _ f; do f=${f//\'/}; [ -s "$PARTS/$f" ] || { echo "missing $f"; mi
 [ "$missing" = 0 ] || { echo "some chunks failed; run again"; exit 1; }
 ffmpeg -v error -y -f concat -safe 0 -i "$PARTS/list.txt" -c copy build/picture.mp4
 ffmpeg -v error -y -i build/picture.mp4 -i build/mix.wav -i captions.srt \
-  -map 0:v -map 1:a -map 2:s -c:v copy -c:a aac -b:a 256k -c:s mov_text -metadata:s:s:0 language=eng \
+  -map 0:v -map 1:a -map 2:s -c:v copy -c:a aac -b:a 256k -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 \
   -metadata title="Neither the Same nor Another" -movflags +faststart "out/$NAME.mp4"
 echo "out/$NAME.mp4"
