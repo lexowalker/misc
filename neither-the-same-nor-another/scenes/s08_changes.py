@@ -102,6 +102,7 @@ BOARD_TILT = 0.66       # tipped toward the viewer: seen as if from above
 BOARD_YAW = 0.30        # and turned a little, relative to the camera
 BOARD_SHIFT = -0.14     # toward screen left, so that it sits centred over the quotation
 DIE = 0.2
+BOARD_DENSITY = 0.7     # motes in the board, as a fraction of the first drawing (light is kept the same)
 PIPS = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)],
         4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)],
         6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
@@ -146,18 +147,23 @@ def _ck(k, j):
     return np.array([_pt_u(k), 0.0, sg * (BD / 2 - (j + 0.5) * CK_D)])
 
 
+def _dn(n):
+    return int(round(n * BOARD_DENSITY))
+
+
 def _checker(rng, pale):
     """One checker at the origin: a ring, and a second mark so the two sides
     differ in shape as well as in tint."""
-    P = [shapes.circle((0, 0, 0), CK_R, 520, rng, axis='y', tube=0.0035)]
-    e = [np.full(520, 1.0)]
+    n1, n2, n3 = _dn(520), _dn(260), _dn(220)
+    P = [shapes.circle((0, 0, 0), CK_R, n1, rng, axis='y', tube=0.0035)]
+    e = [np.full(n1, 1.0)]
     if pale:
-        P.append(shapes.circle((0, 0, 0), CK_R * 0.52, 260, rng, axis='y', tube=0.003))
-        e.append(np.full(260, 0.8))
+        P.append(shapes.circle((0, 0, 0), CK_R * 0.52, n2, rng, axis='y', tube=0.003))
+        e.append(np.full(n2, 0.8))
     else:
-        P.append(shapes.disk((0, 0, 0), CK_R * 0.9, 220, rng, axis='y'))
-        e.append(np.full(220, 0.3))
-    return np.vstack(P), np.concatenate(e)
+        P.append(shapes.disk((0, 0, 0), CK_R * 0.9, n3, rng, axis='y'))
+        e.append(np.full(n3, 0.3))
+    return np.vstack(P), np.concatenate(e) / BOARD_DENSITY
 
 
 def _build_board():
@@ -167,21 +173,21 @@ def _build_board():
     def add(pts, c, e):
         P.append(pts)
         col.append(np.broadcast_to(c, (len(pts), 3)))
-        en.append(np.broadcast_to(np.asarray(e, dtype=np.float64), (len(pts),)))
+        en.append(np.broadcast_to(np.asarray(e, dtype=np.float64) / BOARD_DENSITY, (len(pts),)))
 
     hw, hd = BAR / 2 + 6 * BW, BD / 2
     for w, d, n, e in ((hw, hd, 12500, 0.42), (hw + BORDER, hd + BORDER, 15500, 0.6)):
-        add(shapes.polyline([(-w, 0, -d), (w, 0, -d), (w, 0, d), (-w, 0, d)], n, rng, tube=0.004, closed=True),
+        add(shapes.polyline([(-w, 0, -d), (w, 0, -d), (w, 0, d), (-w, 0, d)], _dn(n), rng, tube=0.004, closed=True),
             COL_BOARD, e)
     for sx in (-1, 1):
-        add(shapes.line((sx * BAR / 2, 0, -hd), (sx * BAR / 2, 0, hd), 2900, rng, tube=0.004), COL_BOARD, 0.5)
+        add(shapes.line((sx * BAR / 2, 0, -hd), (sx * BAR / 2, 0, hd), _dn(2900), rng, tube=0.004), COL_BOARD, 0.5)
     for k in range(1, 25):
         sg = 1.0 if k <= 12 else -1.0
         u, base, tip = _pt_u(k), sg * hd, sg * (hd - PT_LEN)
-        add(shapes.polyline([(u - BW / 2, 0, base), (u, 0, tip), (u + BW / 2, 0, base)], 1500, rng, tube=0.003),
+        add(shapes.polyline([(u - BW / 2, 0, base), (u, 0, tip), (u + BW / 2, 0, base)], _dn(1500), rng, tube=0.003),
             COL_BOARD, 0.34)
         if k % 2:       # alternate points are drawn dense
-            a, b = rng.random(1500), rng.random(1500)
+            a, b = rng.random(_dn(1500)), rng.random(_dn(1500))
             s = np.sqrt(a)
             q = (1 - s)[:, None] * np.array([u, 0, tip]) + (s * (1 - b))[:, None] * np.array([u - BW / 2, 0, base]) \
                 + (s * b)[:, None] * np.array([u + BW / 2, 0, base])
@@ -193,7 +199,7 @@ def _build_board():
                 if (k, j) in moving:
                     continue
                 q, e = _checker(rng, pale)
-                add(q + _ck(k, j), c, e * (0.62 if pale else 0.7))
+                add(q + _ck(k, j), c, e * (0.62 if pale else 0.7) * BOARD_DENSITY)     # (_checker has scaled e already)
     P, col, en = np.vstack(P), np.vstack(col), np.concatenate(en)
     tw = 0.55 + 0.9 * rng.random(len(P)) ** 2
     out = dict(P=P, col=col, en=en * tw)
@@ -249,7 +255,7 @@ def _build_mass():
     N /= np.linalg.norm(N, axis=1, keepdims=True)
     depth = 1.0 - 0.1 * rng.random(n) ** 2
     return dict(P=q * depth[:, None] * MASS_R, N=N, part=rng.choice(3, n, p=MASS_SHARE),
-                tw=0.55 + 0.9 * rng.random(n) ** 2)
+                tw=0.55 + 0.9 * rng.random(n) ** 2, even=np.arange(n) % 2 == 0)
 
 
 def _build_patch():
@@ -504,6 +510,13 @@ def _camera(t, c):
     return Camera(pos=orbit(tgt, dist, _yaw(t, c), 0.07), target=tgt, fov=35, aperture=0.012), back
 
 
+def _lit(N, cam_pos, P, **kw):
+    """shapes.lit, guarded: where a normal points exactly at the camera its
+    rim term can round to a negative number raised to a power."""
+    with np.errstate(invalid='ignore'):
+        return np.nan_to_num(shapes.lit(N, cam_pos, P, **kw), nan=0.1)
+
+
 def _breath(t, c):
     """0..1, an in-breath beginning exactly at wc.breath."""
     return motion.breathe(t - c['breath'] + 100 * BREATH_PERIOD, period=BREATH_PERIOD)
@@ -561,7 +574,7 @@ def _figure(fr, cam, t, c, back):
     if loose > 0:           # its edge stops being an edge
         Q = Q + _C['loose'] * loose
     Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=7.0) * 0.005
-    L = shapes.lit(Nb, cam.pos, Pb)
+    L = _lit(Nb, cam.pos, Pb)
     # under the weight it is dull; with the burden down it turns toward gold
     gold = float(ramp(t, c['burden'] + 0.4, c['burden'] + 0.4 + c['lay'] + 1.5))
     answer = float(pulse(t, c['name'] + 1.0, c['name'] + 3.8, 0.7, 1.8))
@@ -599,7 +612,7 @@ def _loved(fr, cam, t, c):
         Q, k, e = motion.gather(Pr, t, c['love'] - 0.4, c['lv_formed'], c['lv_rel'], c['lv_rel'] + 3.5, seed=seed,
                                 spread=1.5, lift=(side * 0.5, 0.45, 0.0))
         Q = Q + flow(Q * 4.0, t, speed=0.35, octaves=2, seed=float(seed)) * 0.005
-        L = shapes.lit(Nr, cam.pos, Pr, key=(-0.5 * side, 0.8, 0.6))
+        L = _lit(Nr, cam.pos, Pr, key=(-0.5 * side, 0.8, 0.6))
         fr.points(cam, Q, COL_LOVED, energy=0.15 * (common.FIG_N / len(P)) * 0.62 * tw * L * e, px=0.55)
 
 
@@ -621,7 +634,7 @@ def _look(fr, cam, t, c):
 
 def _seeing(fr, cam, t, c):
     """A slanted patch of pale light, with the shaft that carries it."""
-    t1 = min(c['seeing'] + 4.2, max(c['love'] + 1.2, c['seeing'] + 2.6))
+    t1 = min(c['seeing'] + 6.0, max(c['love'] + 1.2, c['seeing'] + 2.6))
     k = float(pulse(t, c['seeing'] - 0.5, t1, 1.4, min(2.2, 0.5 * (t1 - c['seeing']))))
     if k <= 0:
         return
@@ -661,13 +674,16 @@ def _rings(fr, cam, t, center, R, U, t0, count, gap, life, rmax, col, energy, se
 
 def _hearing(fr, cam, t, c):
     """Ripples spreading from a point."""
-    if t < c['hearing'] - 0.5 or t > c['hearing'] + 6.5:
+    gap = 0.55
+    count = int(min(9, max(4, round((c['love'] - c['hearing'] + 0.8) / gap))))     # they go on until love is named
+    last = c['hearing'] + (count - 1) * gap
+    if t < c['hearing'] - 0.5 or t > last + 2.7:
         return
     cs = _camera(c['hearing'], c)[0]
     o = TGT + cs.right * 1.62 + cs.up * 0.5
-    _rings(fr, cam, t, o, cs.right, cs.up, c['hearing'], 5, 0.55, 2.6, 0.76, COL_HEARING, 0.95, 300)
-    k = float(pulse(t, c['hearing'] - 0.2, c['hearing'] + 3.6, 0.3, 1.6))
-    beat = 0.6 + 0.4 * math.cos((t - c['hearing']) / 0.55 * 6.2832)
+    _rings(fr, cam, t, o, cs.right, cs.up, c['hearing'], count, gap, 2.6, 0.76, COL_HEARING, 0.95, 300)
+    k = float(pulse(t, c['hearing'] - 0.2, last + 1.4, 0.3, 1.6))
+    beat = 0.6 + 0.4 * math.cos((t - c['hearing']) / gap * 6.2832)
     fr.points(cam, o[None, :] + rand3(160, 330) * 0.012, COL_HEARING, energy=1.2 * k * beat, px=0.8)
 
 
@@ -711,6 +727,7 @@ def _weight(fr, cam, t, c):
     key = np.array([-0.45, 0.8, 0.4])
     lam = np.clip(M['N'] @ (key / np.linalg.norm(key)), 0.0, 1.0)
     L = smooth(nv / 0.35 + 0.15) * (0.07 + 1.0 * lam ** 1.4 + 0.3 * (1.0 - np.clip(nv, 0, 1)) ** 3)
+    thin = float(ramp(t, c['m_rel'] + 0.3, c['m_rel'] + 1.5))     # as dust, half the motes carry the same light
     for i, t_in in enumerate((c['weight'], c['defended'], c['same'])):     # more of it arrives each time it is named
         if t < t_in - 0.9:
             continue
@@ -718,7 +735,13 @@ def _weight(fr, cam, t, c):
         Q, k, e = motion.gather(P[sel], t, t_in - 0.9, t_in + 2.0, c['m_rel'], c['m_gone'], seed=61 + i, spread=1.4,
                                 lift=(0.15, 1.2, 0.0), flatten=(1.0, 0.6, 1.0), turbulence=1.3)
         lit = L[sel] * k + 0.25 * (1.0 - k)         # loose dust is not shaded
-        fr.points(cam, Q, COL_WEIGHT, energy=0.62 * M['tw'][sel] * lit * e, px=0.55 + 0.5 * k, kind=0)
+        en, px = 0.62 * M['tw'][sel] * lit * e, 0.55 + 0.5 * k
+        if thin > 0:
+            ev = M['even'][sel]
+            en = en * np.where(ev, 1.0 + thin, 1.0 - thin)
+            if thin >= 1.0:
+                Q, en, px = Q[ev], en[ev], px[ev]
+        fr.points(cam, Q, COL_WEIGHT, energy=en, px=px, kind=0)
 
 
 def _board(fr, cam, t, c):
@@ -857,11 +880,12 @@ def _field(fr, cam, t, c, fin):
     kr = float(ramp(t, c['words'] - 1.0, c['words'] + 2.5)) * fin
     if k <= 0:
         return
-    P = F['P'] + np.array([0.03, 0.012, 0.0]) * (t - c['leans'])
+    m = len(F['P']) if kr > 0 else F['n_room']      # the other regions come up with the threads
+    P = F['P'][:m] + np.array([0.03, 0.012, 0.0]) * (t - c['leans'])
     P = P + flow(P * 0.3, t, speed=0.12, octaves=2, seed=5.0) * 0.3
-    tw = 0.55 + 0.45 * np.sin(t * 0.5 + F['ph'])
-    lev = np.where(np.arange(len(P)) < F['n_room'], k, 0.8 * kr)       # the other regions come up with the threads
-    fr.points(cam, P, F['col'], energy=F['en'] * tw * lev, px=0.6, max_px=22.0)
+    tw = 0.55 + 0.45 * np.sin(t * 0.5 + F['ph'][:m])
+    lev = np.where(np.arange(m) < F['n_room'], k, 0.8 * kr)
+    fr.points(cam, P, F['col'][:m], energy=F['en'][:m] * tw * lev, px=0.6, max_px=22.0)
 
 
 # --------------------------------------------------------------------------

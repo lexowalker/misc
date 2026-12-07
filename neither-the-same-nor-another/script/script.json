@@ -24,7 +24,7 @@
     "c113",
     "c114"
    ],
-   "tts": "Begin with nothing.\n\nNo name. No body. No history.\n\nSet them aside for a few minutes. You can have them back.\n\nWhat is left?\n\nSomething is happening.\n\nA sound.\n\nA patch of light.\n\nA pressure, where you are sitting.\n\nA thought, and then no thought.\n\nThis much cannot be doubted while it is going on.\n\nExperience is occurring.\n\nAnd it seems to be occurring to someone. To you.\n\nTo a self, somewhere behind the eyes, that receives it all.\n\nThat self is what we are going to look for."
+   "tts": "Begin with nothing.\n\nNo name. No face. No history.\n\nSet them aside for a few minutes. You can have them back.\n\nWhat is left?\n\nSomething is happening.\n\nA sound.\n\nA patch of light.\n\nA pressure, where you are sitting.\n\nA thought, and then no thought.\n\nThis much cannot be doubted while it is going on.\n\nExperience is occurring.\n\nAnd it seems to be occurring to someone. To you.\n\nTo a self, somewhere behind the eyes, that receives it all.\n\nThat self is what we are going to look for."
   },
   {
    "id": "u2",
@@ -37,9 +37,11 @@
     "c206",
     "c207",
     "c208",
-    "c209"
+    "c209",
+    "c210",
+    "c211"
    ],
-   "tts": "In 1739, a Scotsman of twenty-seven published the results of exactly this search.\n\nDavid Hume turned his attention around, to catch himself in the act of being himself. He wrote:\n\n\"For my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure.\"\n\n\"I never can catch myself at any time without a perception, and never can observe anything but the perception.\"\n\nDo not take his word for it. Try it now.\n\nLook for the one who is looking.\n\nPerhaps you found something. A sense of presence in the head. A slight effort around the eyes.\n\nBut whatever you found, you found as something noticed. It is one more thing in view.\n\nAnd the noticing itself? Does it stay, or does it come and go with what it notices?"
+   "tts": "In 1739, a Scotsman of twenty-seven published an account of just such a search.\n\nDavid Hume held that every real idea must come from some experience.\n\nSo he turned his attention around, to catch himself in the act of being himself. He wrote:\n\n\"For my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure.\n\nI never can catch myself at any time without a perception, and never can observe anything but the perception.\"\n\nDo not take his word for it. Try it now.\n\nIf the looking turns unsettling, stop, and feel your feet on the floor.\n\nLook for the one who is looking.\n\nPerhaps you found something. A sense of presence in the head. A slight effort around the eyes.\n\nBut whatever you found, you found as something noticed. It is one more thing in view.\n\nAnd the noticing itself? Does it stay, or does it come and go with what it notices?"
   },
   {
    "id": "u3",
@@ -50,10 +52,9 @@
     "c304",
     "c305",
     "c306",
-    "c307",
-    "c308"
+    "c307"
    ],
-   "tts": "Others, Hume allowed, might find otherwise. But of the rest of mankind, he ventured that they are \"nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.\"\n\nHe reached for an image.\n\n\"The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away.\"\n\nAnd then he took the theatre away.\n\n\"The comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind.\"\n\nNo stage that he could find.\n\nNo one in the seats.\n\nOnly the play."
+   "tts": "Setting a few philosophers aside, Hume ventured that the rest of mankind are \"nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.\"\n\nHe reached for an image.\n\n\"The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away\".\n\nAnd then he took the theatre away.\n\n\"The comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind\".\n\nHe could find no stage, and no one in the seats.\n\nOnly the play."
   },
   {
    "id": "u4",
@@ -74,9 +75,10 @@
     "c414",
     "c415",
     "c416",
-    "c417"
+    "c417",
+    "c418"
    ],
-   "tts": "Nearly nineteen centuries before Hume, as an old Buddhist dialogue tells it, a Greek king named /mɪˈlɪndə/ questions a monk. He begins by asking his name.\n\nI am called /ˌnɑːɡəˈseɪnə/, says the monk.\n\nBut that is only a name, a designation in common use. No person is found in it.\n\nThe king protests. Then who keeps your vows? And if a man killed you, would there be no murder?\n\n/ˌnɑːɡəˈseɪnə/ answers with a question. How did you come here? By chariot. Then show me the chariot.\n\nIs it the pole? No.\n\nThe axle? No.\n\nThe wheels, the frame, the yoke, the reins? No.\n\nAll of them together? No.\n\nSomething apart from them? No.\n\nThen, ask as I may, I find no chariot.\n\nThe king sees it. Because of the pole, the axle, the wheels, the word \"chariot\" comes into use.\n\nJust so, says /ˌnɑːɡəˈseɪnə/, with my name.\n\nHe quotes a nun, /ˈvʌdʒɪrɑː/.\n\nJust as, when the parts are assembled, the word \"chariot\" is used, so, when the heaps are present, we speak, by convention, of \"a being\".\n\nNotice what is not being said. The chariot is not an illusion. It still carries the king home.\n\nThe name still works. It only does not point to one more thing, hidden among the parts."
+   "tts": "Nearly nineteen centuries before Hume, as an old Buddhist dialogue tells it, a Greek king named /mɪˈlɪndə/ questions a monk. He begins by asking his name.\n\nI am called /ˌnɑːɡəˈseɪnə/, says the monk.\n\nBut that is only a name, a designation in common use. No person is found here.\n\nThe king protests. Then who keeps your vows? And if a man killed you, would there be no murder?\n\n/ˌnɑːɡəˈseɪnə/ answers with a question. How did you come here? By chariot. Then tell me what the chariot is.\n\nIs it the pole? No.\n\nThe axle? No.\n\nThe wheels, the frame, the yoke, the reins? No.\n\nAll of them together? No.\n\nSomething apart from them? No.\n\nThen, ask as I may, I find no chariot. So what did you come in?\n\nThe king sees it. Because of the pole, the axle, the wheels, the word \"chariot\" comes into use.\n\nJust so, says /ˌnɑːɡəˈseɪnə/, with my name.\n\nHe quotes a nun, /ˈvʌdʒɪrɑː/.\n\nJust as, when the parts come together, the word \"chariot\" is used, so, when the heaps are there, we speak, by convention, of \"a being\".\n\nNotice what is not being said. The chariot is not an illusion. It still carries the king home.\n\nThe vows are still kept, and a killing is still a murder.\n\nThe name still works. It only does not point to one more thing, hidden among the parts or apart from them."
   },
   {
    "id": "u5",
@@ -98,7 +100,7 @@
     "c515",
     "c516"
    ],
-   "tts": "And the parts of a person? The Buddha counted five heaps.\n\nThe body, and the world it meets.\n\nThe tone of each moment: pleasant, painful, or neither.\n\nRecognition: this is a face, that is a bell.\n\nThe intentions, that lean toward one thing and away from another.\n\nAnd the knowing of each of these, as it comes.\n\nNotice that the knowing is on the list.\n\nOf each one he asked: does it last? Does it obey you?\n\nAnd of each he said: \"This is not mine. This I am not. This is not my self.\"\n\nHe gave each a picture.\n\nThe body, a lump of foam.\n\nFeeling, a bubble on the water.\n\nPerception, a mirage.\n\nIntentions, the trunk of a banana tree: peel away layer after layer, and there is no core.\n\nConsciousness, a conjuror's trick.\n\nLook closely, he said, and each one turns out hollow."
+   "tts": "And the parts of a person? The Buddha counted five heaps.\n\nThe body, and the world it meets.\n\nThe tone of each moment: pleasant, painful, or neither.\n\nRecognition: this is a face, that is a bell.\n\nThe intentions, that lean toward one thing and away from another.\n\nAnd the knowing itself: of a sight, a sound, a thought, as each comes.\n\nNotice that the knowing is on the list.\n\nOf each one he asked: does it last? Can it satisfy? Does it obey you?\n\nAnd of each he said: \"This is not mine. This I am not. This is not my self.\"\n\nHe gave each a picture.\n\nThe body, a lump of foam.\n\nThe tone of the moment, a bubble on the water.\n\nRecognition, a mirage.\n\nIntentions, the trunk of a banana tree: peel away layer after layer, and there is no core.\n\nAnd the knowing, a conjuror's trick.\n\nLook closely, he said, and you will find no core in any of them."
   },
   {
    "id": "u6",
@@ -115,7 +117,7 @@
     "c610",
     "c611"
    ],
-   "tts": "Then why does it feel like one thing, the same from childhood until now?\n\nHume's answer: each moment resembles the one before it, and gives rise to the next.\n\nMemory shows us the chain, and the mind glides along it so smoothly that it takes a succession for a single thing.\n\nKing /mɪˈlɪndə/ asks whether one who is born stays the same, or becomes another.\n\n/ˌnɑːɡəˈseɪnə/ points to a lamp, burning all night.\n\nIs the flame of the last watch the same as the flame of the first? It is not.\n\nThen were there two lamps? No. One light, all night through.\n\nNeither the same, nor another.\n\nLess like a stone, then, than like that flame.\n\nNot a thing that lasts.\n\nA burning that continues."
+   "tts": "Then why does it feel like one thing, the same from childhood until now?\n\nHume's answer: each memory resembles the moment it recalls, and each moment gives rise to the next.\n\nMemory shows us the chain, and the mind glides along it so smoothly that it takes a succession for a single thing.\n\nKing /mɪˈlɪndə/ asks whether one who is born stays the same, or becomes another.\n\n/ˌnɑːɡəˈseɪnə/ points to a lamp, burning all night.\n\nIs the flame of the last watch the same as the flame of the first? It is not.\n\nThen were there two lamps? No. One lamp, alight all night through.\n\n\"Neither the same nor another.\"\n\nLess like a stone, then, than like that flame.\n\nNot a thing that lasts.\n\nA burning that continues."
   },
   {
    "id": "u7",
@@ -130,9 +132,12 @@
     "c708",
     "c709",
     "c710",
-    "c711"
+    "c711",
+    "c712",
+    "c713",
+    "c714"
    ],
-   "tts": "It would be easy to stop here, and call it a doctrine: there is no self.\n\nNeither man will let you.\n\nWithin two years, Hume went back over his account, and confessed that he could not explain what binds the passing perceptions into one mind.\n\n\"I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.\"\n\nA wanderer, /ˌvʌtʃəˈɡɒtə/, once asked the Buddha outright: Is there a self?\n\nThe Buddha was silent.\n\nThen is there no self?\n\nSilent again.\n\nAfterwards he explained. Either answer would have been taken for one more theory, and the man was confused already.\n\nWhat he taught is said of each thing in turn: this is not self.\n\nIt is offered less as a belief than as a way of looking, at each thing you take yourself to be, to see whether it really is."
+   "tts": "It would be easy to stop here, and call it a doctrine: there is no self.\n\nNeither man leaves it there.\n\nWithin two years, Hume went back over his account. He stood by what he had found.\n\nBut he confessed that he could not explain what binds the passing perceptions into one mind.\n\n\"I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.\"\n\nA wanderer, /ˌvʌtʃəˈɡɒtə/, once asked the Buddha outright: Is there a self?\n\nThe Buddha was silent.\n\nThen is there no self?\n\nSilent again.\n\nWhen the man had gone, he explained. To say yes would have gone against the knowledge that all things are not self.\n\nTo say no would have left a confused man thinking he once had a self, and had lost it.\n\nWhat he did say, he said of each thing in turn: this is not self.\n\nIt is meant to be seen, not only believed.\n\nLook at each thing you take yourself to be, and see whether it really is you."
   },
   {
    "id": "u8",
@@ -152,7 +157,7 @@
     "c813",
     "c814"
    ],
-   "tts": "And if you look, and find no owner?\n\nNothing has been taken from you.\n\nSeeing goes on. Hearing goes on.\n\nThe people you love are still loved.\n\nYour name still answers when it is called, and your promises still bind.\n\nWhat can fall away is a weight.\n\nThe one who had to be defended. The one who had to be the same tomorrow as yesterday.\n\nThe Buddha called the five heaps, held as me and mine, a burden. One that can be laid down.\n\nHume laid nothing down. The question left him low, and what rescued him was not insight, but dinner.\n\n\"I dine, I play a game of backgammon, I converse, and am merry with my friends.\"\n\nAnd the line you draw around yourself may be a line of convenience.\n\nThe breath in your chest was, a moment ago, the air of the room.\n\nYour words were given to you by others.\n\nThis moment of you leans on everything that is not you."
+   "tts": "And if you look, and find no owner?\n\nNothing has been taken from you.\n\nSeeing goes on. Hearing goes on.\n\nThe people you love are still loved.\n\nYour name still answers when it is called, and your promises still bind.\n\nWhat can fall away is a weight.\n\nThe effort of defending a self. The effort of staying the same tomorrow as yesterday.\n\nThe Buddha called the five heaps, held as me and mine, a burden. Craving picks it up, he said. And it can be laid down.\n\nHume claimed no such release. His doubts about reason itself had left him low, and what rescued him was not more reasoning, but dinner.\n\n\"I dine, I play a game of backgammon, I converse, and am merry with my friends\".\n\nAnd the line you draw around yourself may be a line of convenience.\n\nThe breath in your chest was, a moment ago, the air of the room.\n\nYour words were given to you by others.\n\nThis moment of you leans on everything that is not you."
   },
   {
    "id": "u9",
@@ -162,9 +167,11 @@
     "c903",
     "c904",
     "c905",
-    "c906"
+    "c906",
+    "c907",
+    "c908"
    ],
-   "tts": "So look once more. Not for an answer.\n\nAnd not on Hume's word, or the Buddha's, or mine.\n\nHere is a sound.\n\nHere is a sensation.\n\nHere is a thought, saying \"I\".\n\nDoes any of it belong to someone? Look."
+   "tts": "So look once more. Not for an answer.\n\nAnd not on Hume's word, or the Buddha's, or mine.\n\nHere is a sound.\n\nHere is a sensation.\n\nHere is a thought, saying \"I\".\n\nDoes any of it last? Does any of it obey you? Look.\n\nNow take them back. Your name. Your face. Your history.\n\nAnd feel your weight, where you are sitting."
   }
  ],
  "scenes": [
@@ -183,11 +190,11 @@
     },
     {
      "clip": "c102",
-     "text": "No name. No body. No history.",
+     "text": "No name. No face. No history.",
      "after": 1.0,
      "cues": {
       "no.name": "No name",
-      "no.body": "No body",
+      "no.body": "No face",
       "no.history": "No history"
      }
     },
@@ -305,19 +312,25 @@
    "items": [
     {
      "clip": "c201",
-     "text": "In 1739, a Scotsman of twenty-seven published the results of exactly this search.",
+     "text": "In 1739, a Scotsman of twenty-seven published an account of just such a search.",
      "after": 0.8,
      "cues": {}
     },
     {
      "clip": "c202",
-     "text": "David Hume turned his attention around, to catch himself in the act of being himself. He wrote:",
-     "after": 1.3,
+     "text": "David Hume held that every real idea must come from some experience.",
+     "after": 0.7,
      "cues": {}
     },
     {
      "clip": "c203",
-     "text": "“For my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure.”",
+     "text": "So he turned his attention around, to catch himself in the act of being himself. He wrote:",
+     "after": 1.3,
+     "cues": {}
+    },
+    {
+     "clip": "c204",
+     "text": "“For my part, when I enter most intimately into what I call myself, I always stumble on some particular perception or other, of heat or cold, light or shade, love or hatred, pain or pleasure.",
      "after": 1.3,
      "cues": {
       "se.enter": "when I enter",
@@ -333,24 +346,32 @@
      }
     },
     {
-     "clip": "c204",
-     "text": "“I never can catch myself at any time without a perception, and never can observe anything but the perception.”",
+     "clip": "c205",
+     "text": "I never can catch myself at any time without a perception, and never can observe anything but the perception.”",
      "after": 3.5,
      "cues": {
       "se.never": "@start"
      }
     },
     {
-     "clip": "c205",
+     "clip": "c206",
      "text": "Do not take his word for it. Try it now.",
-     "after": 1.8,
+     "after": 1.3,
      "cues": {
       "se.never_end": "@start",
       "se.try": "Try it now"
      }
     },
     {
-     "clip": "c206",
+     "clip": "c207",
+     "text": "If the looking turns unsettling, stop, and feel your feet on the floor.",
+     "after": 2.0,
+     "cues": {
+      "se.care": "@start"
+     }
+    },
+    {
+     "clip": "c208",
      "text": "Look for the one who is looking.",
      "after": 0.0,
      "cues": {
@@ -361,7 +382,7 @@
      "wait": 12.0
     },
     {
-     "clip": "c207",
+     "clip": "c209",
      "text": "Perhaps you found something. A sense of presence in the head. A slight effort around the eyes.",
      "after": 1.3,
      "cues": {
@@ -369,7 +390,7 @@
      }
     },
     {
-     "clip": "c208",
+     "clip": "c210",
      "text": "But whatever you found, you found as something noticed. It is one more thing in view.",
      "after": 2.0,
      "cues": {
@@ -378,7 +399,7 @@
      }
     },
     {
-     "clip": "c209",
+     "clip": "c211",
      "text": "And the noticing itself? Does it stay, or does it come and go with what it notices?",
      "after": 3.0,
      "cues": {
@@ -394,7 +415,7 @@
    "items": [
     {
      "clip": "c301",
-     "text": "Others, Hume allowed, might find otherwise. But of the rest of mankind, he ventured that they are “nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.”",
+     "text": "Setting a few philosophers aside, Hume ventured that the rest of mankind are “nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.”",
      "after": 2.2,
      "cues": {
       "bu.conclusion": "@start",
@@ -413,7 +434,7 @@
     },
     {
      "clip": "c303",
-     "text": "“The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away.”",
+     "text": "“The mind is a kind of theatre, where several perceptions successively make their appearance; pass, re-pass, glide away”.",
      "after": 2.0,
      "cues": {
       "bu.theatre": "The mind",
@@ -430,7 +451,7 @@
     },
     {
      "clip": "c305",
-     "text": "“The comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind.”",
+     "text": "“The comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind”.",
      "after": 2.2,
      "cues": {
       "bu.mislead": "@start",
@@ -439,22 +460,15 @@
     },
     {
      "clip": "c306",
-     "text": "No stage that he could find.",
-     "after": 0.9,
+     "text": "He could find no stage, and no one in the seats.",
+     "after": 1.0,
      "cues": {
-      "bu.nostage": "@start"
+      "bu.nostage": "@start",
+      "bu.noseats": "no one in the seats"
      }
     },
     {
      "clip": "c307",
-     "text": "No one in the seats.",
-     "after": 0.9,
-     "cues": {
-      "bu.noseats": "@start"
-     }
-    },
-    {
-     "clip": "c308",
      "text": "Only the play.",
      "after": 3.0,
      "cues": {
@@ -484,7 +498,7 @@
     },
     {
      "clip": "c403",
-     "text": "But that is only a name, a designation in common use. No person is found in it.",
+     "text": "But that is only a name, a designation in common use. No person is found here.",
      "after": 1.8,
      "cues": {
       "ch.onlyname": "only a name"
@@ -498,7 +512,7 @@
     },
     {
      "clip": "c405",
-     "text": "Nāgasena answers with a question. How did you come here? By chariot. Then show me the chariot.",
+     "text": "Nāgasena answers with a question. How did you come here? By chariot. Then tell me what the chariot is.",
      "after": 1.5,
      "cues": {
       "ch.howcome": "How did you come"
@@ -550,7 +564,7 @@
     },
     {
      "clip": "c411",
-     "text": "Then, ask as I may, I find no chariot.",
+     "text": "Then, ask as I may, I find no chariot. So what did you come in?",
      "after": 2.6,
      "cues": {
       "ch.nochariot": "@start"
@@ -578,7 +592,7 @@
     },
     {
      "clip": "c415",
-     "text": "Just as, when the parts are assembled, the word “chariot” is used, so, when the heaps are present, we speak, by convention, of “a being”.",
+     "text": "Just as, when the parts come together, the word “chariot” is used, so, when the heaps are there, we speak, by convention, of “a being”.",
      "after": 3.5,
      "cues": {
       "ch.verse": "@start"
@@ -595,7 +609,15 @@
     },
     {
      "clip": "c417",
-     "text": "The name still works. It only does not point to one more thing, hidden among the parts.",
+     "text": "The vows are still kept, and a killing is still a murder.",
+     "after": 0.9,
+     "cues": {
+      "ch.deeds": "@start"
+     }
+    },
+    {
+     "clip": "c418",
+     "text": "The name still works. It only does not point to one more thing, hidden among the parts or apart from them.",
      "after": 3.0,
      "cues": {}
     }
@@ -649,7 +671,7 @@
     },
     {
      "clip": "c506",
-     "text": "And the knowing of each of these, as it comes.",
+     "text": "And the knowing itself: of a sight, a sound, a thought, as each comes.",
      "after": 1.8,
      "cues": {
       "he.knowing": "@start"
@@ -665,7 +687,7 @@
     },
     {
      "clip": "c508",
-     "text": "Of each one he asked: does it last? Does it obey you?",
+     "text": "Of each one he asked: does it last? Can it satisfy? Does it obey you?",
      "after": 1.2,
      "cues": {
       "he.questions": "@start"
@@ -698,7 +720,7 @@
     },
     {
      "clip": "c512",
-     "text": "Feeling, a bubble on the water.",
+     "text": "The tone of the moment, a bubble on the water.",
      "after": 1.1,
      "cues": {
       "he.bubble": "@start"
@@ -706,7 +728,7 @@
     },
     {
      "clip": "c513",
-     "text": "Perception, a mirage.",
+     "text": "Recognition, a mirage.",
      "after": 1.1,
      "cues": {
       "he.mirage": "@start"
@@ -723,7 +745,7 @@
     },
     {
      "clip": "c515",
-     "text": "Consciousness, a conjuror’s trick.",
+     "text": "And the knowing, a conjuror’s trick.",
      "after": 2.0,
      "cues": {
       "he.trick": "@start"
@@ -731,7 +753,7 @@
     },
     {
      "clip": "c516",
-     "text": "Look closely, he said, and each one turns out hollow.",
+     "text": "Look closely, he said, and you will find no core in any of them.",
      "after": 1.0,
      "cues": {
       "he.hollow": "@start"
@@ -761,7 +783,7 @@
     },
     {
      "clip": "c602",
-     "text": "Hume’s answer: each moment resembles the one before it, and gives rise to the next.",
+     "text": "Hume’s answer: each memory resembles the moment it recalls, and each moment gives rise to the next.",
      "after": 0.9,
      "cues": {
       "fl.answer": "@start",
@@ -807,7 +829,7 @@
     },
     {
      "clip": "c607",
-     "text": "Then were there two lamps? No. One light, all night through.",
+     "text": "Then were there two lamps? No. One lamp, alight all night through.",
      "after": 2.0,
      "cues": {
       "fl.notanother": "@start"
@@ -815,7 +837,7 @@
     },
     {
      "clip": "c608",
-     "text": "Neither the same, nor another.",
+     "text": "“Neither the same nor another.”",
      "after": 3.5,
      "cues": {
       "fl.neither": "@start"
@@ -864,7 +886,7 @@
     },
     {
      "clip": "c702",
-     "text": "Neither man will let you.",
+     "text": "Neither man leaves it there.",
      "after": 1.8,
      "cues": {
       "ho.neither": "@start"
@@ -872,14 +894,20 @@
     },
     {
      "clip": "c703",
-     "text": "Within two years, Hume went back over his account, and confessed that he could not explain what binds the passing perceptions into one mind.",
-     "after": 1.1,
+     "text": "Within two years, Hume went back over his account. He stood by what he had found.",
+     "after": 0.7,
      "cues": {
       "ho.hume": "@start"
      }
     },
     {
      "clip": "c704",
+     "text": "But he confessed that he could not explain what binds the passing perceptions into one mind.",
+     "after": 1.1,
+     "cues": {}
+    },
+    {
+     "clip": "c705",
      "text": "“I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.”",
      "after": 3.5,
      "cues": {
@@ -887,7 +915,7 @@
      }
     },
     {
-     "clip": "c705",
+     "clip": "c706",
      "text": "A wanderer, Vacchagotta, once asked the Buddha outright: Is there a self?",
      "after": 1.3,
      "cues": {
@@ -897,7 +925,7 @@
      }
     },
     {
-     "clip": "c706",
+     "clip": "c707",
      "text": "The Buddha was silent.",
      "after": 2.0,
      "cues": {
@@ -905,7 +933,7 @@
      }
     },
     {
-     "clip": "c707",
+     "clip": "c708",
      "text": "Then is there no self?",
      "after": 1.3,
      "cues": {
@@ -913,7 +941,7 @@
      }
     },
     {
-     "clip": "c708",
+     "clip": "c709",
      "text": "Silent again.",
      "after": 0.0,
      "cues": {
@@ -924,28 +952,41 @@
      "wait": 4.0
     },
     {
-     "clip": "c709",
-     "text": "Afterwards he explained. Either answer would have been taken for one more theory, and the man was confused already.",
-     "after": 1.8,
+     "clip": "c710",
+     "text": "When the man had gone, he explained. To say yes would have gone against the knowledge that all things are not self.",
+     "after": 0.8,
      "cues": {
       "ho.explained": "@start"
      }
     },
     {
-     "clip": "c710",
-     "text": "What he taught is said of each thing in turn: this is not self.",
+     "clip": "c711",
+     "text": "To say no would have left a confused man thinking he once had a self, and had lost it.",
+     "after": 2.0,
+     "cues": {}
+    },
+    {
+     "clip": "c712",
+     "text": "What he did say, he said of each thing in turn: this is not self.",
      "after": 1.2,
      "cues": {
       "ho.taught": "@start"
      }
     },
     {
-     "clip": "c711",
-     "text": "It is offered less as a belief than as a way of looking, at each thing you take yourself to be, to see whether it really is.",
+     "clip": "c713",
+     "text": "It is meant to be seen, not only believed.",
+     "after": 0.9,
+     "cues": {
+      "ho.notbelief": "@start"
+     }
+    },
+    {
+     "clip": "c714",
+     "text": "Look at each thing you take yourself to be, and see whether it really is you.",
      "after": 3.0,
      "cues": {
-      "ho.notbelief": "@start",
-      "ho.look": "a way of looking",
+      "ho.look": "@start",
       "ho.really": "whether it really"
      }
     }
@@ -1007,24 +1048,25 @@
     },
     {
      "clip": "c807",
-     "text": "The one who had to be defended. The one who had to be the same tomorrow as yesterday.",
+     "text": "The effort of defending a self. The effort of staying the same tomorrow as yesterday.",
      "after": 1.4,
      "cues": {
       "wc.defended": "@start",
-      "wc.same": "The one who had to be the same"
+      "wc.same": "The effort of staying"
      }
     },
     {
      "clip": "c808",
-     "text": "The Buddha called the five heaps, held as me and mine, a burden. One that can be laid down.",
+     "text": "The Buddha called the five heaps, held as me and mine, a burden. Craving picks it up, he said. And it can be laid down.",
      "after": 2.6,
      "cues": {
-      "wc.burden": "a burden"
+      "wc.burden": "a burden",
+      "wc.laid": "And it can be"
      }
     },
     {
      "clip": "c809",
-     "text": "Hume laid nothing down. The question left him low, and what rescued him was not insight, but dinner.",
+     "text": "Hume claimed no such release. His doubts about reason itself had left him low, and what rescued him was not more reasoning, but dinner.",
      "after": 0.9,
      "cues": {
       "wc.hume": "@start"
@@ -1032,7 +1074,7 @@
     },
     {
      "clip": "c810",
-     "text": "“I dine, I play a game of backgammon, I converse, and am merry with my friends.”",
+     "text": "“I dine, I play a game of backgammon, I converse, and am merry with my friends”.",
      "after": 3.2,
      "cues": {
       "wc.backgammon": "@start"
@@ -1121,7 +1163,7 @@
     },
     {
      "clip": "c906",
-     "text": "Does any of it belong to someone? Look.",
+     "text": "Does any of it last? Does any of it obey you? Look.",
      "after": 1.0,
      "cues": {
       "lo.whom": "@start"
@@ -1137,7 +1179,26 @@
      "mark": "lo.silence_end"
     },
     {
-     "wait": 1.5
+     "clip": "c907",
+     "text": "Now take them back. Your name. Your face. Your history.",
+     "after": 1.3,
+     "cues": {
+      "lo.back": "@start",
+      "lo.name": "Your name",
+      "lo.face": "Your face",
+      "lo.history": "Your history"
+     }
+    },
+    {
+     "clip": "c908",
+     "text": "And feel your weight, where you are sitting.",
+     "after": 0.0,
+     "cues": {
+      "lo.weight": "@start"
+     }
+    },
+    {
+     "wait": 3.5
     },
     {
      "mark": "lo.title"

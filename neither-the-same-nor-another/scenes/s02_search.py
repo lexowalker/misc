@@ -18,6 +18,8 @@ Cues (scene-local defaults in brackets):
   se.found [60]   "Perhaps you found something."       (end of the silence)
   se.seen [68]    "whatever you found, you found as something seen"
   se.onemore [76] "It is one more thing in view."
+  se.noticing [onemore + 6] "And the noticing itself? Does it stay, or does it come and go?"
+                  (the mote itself, attention, wavers: it too comes and goes)
 """
 import math
 import numpy as np
@@ -46,6 +48,7 @@ def _cues(ctx):
              seen=ctx.cue('se.seen', 68.0), onemore=ctx.cue('se.onemore', 76.0))
     st = ctx.cue('se.stumble', c['enter'] + 5.0)
     c['p'] = [ctx.cue('se.' + name, st + 0.85 * i) for i, (name, _) in enumerate(PERCEPTS)]
+    c['noticing'] = ctx.cue('se.noticing', c['onemore'] + 6.0)
     return c
 
 
@@ -112,6 +115,11 @@ def render(fr, t, T, ctx):
             q = q + (np.array([0.0, 0.78, 0.25]) - q) * v
         return q
     sg = float(ramp(t, c['enter'] - 6.0, c['enter'] - 4.0))
+    # "and the noticing itself?": the mote that has done all the looking dims and returns, twice
+    un = t - (c['noticing'] + 1.2)
+    if un > 0:
+        wav = 0.5 - 0.5 * math.cos(un * 2.0 * math.pi / 3.4)
+        sg *= 1.0 - 0.82 * wav * float(ramp(un, 0.0, 0.6)) * (1.0 - float(ramp(un, 6.2, 6.8)))
     motion.draw_seeker(fr, cam, seek, t, common.SEEK_COL, energy=60.0 * (1.0 - 0.5 * inside), px=2.4, gain=sg)
 
     # ---- what it stumbles on

@@ -1308,6 +1308,7 @@ search of mine named a page.
 | Confirmed by my own search (the brief's strict sense) | **0** | The search allowance was spent before I started. |
 | LF2-confirmed: matches the local source file, read by me | 28 | V4-1 to V4-28. Together they cover every quotation the dossier labels LF. |
 | Corrected or qualified in place | 6 | V3-a, V3-b, V3-c are slips (a vowel length, a misdescribed marker, a word count). V3-d, V3-e, V3-f narrow claims that said slightly more than the files support. |
+| Corrected in the first agent's summary to the workflow, not in this file | 1 | V5: Nagasena's counter-question closes PTS 26; the summary line gave PTS 27. |
 | Unverifiable | 24 | V6-1 to V6-24. |
 
 What this means for the film:

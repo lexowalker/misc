@@ -43,7 +43,7 @@ S = '@start'
 SCENES = [
     dict(id='s01_nothing', name='1. Nothing granted', lead=3.5, tail=1.5, items=[
         C('Begin with nothing.', 2.0, {'no.begin': S}, para=True),
-        C('No name. No body. No history.', 1.0, {'no.name': 'No name', 'no.body': 'No body', 'no.history': 'No history'}),
+        C('No name. No face. No history.', 1.0, {'no.name': 'No name', 'no.body': 'No face', 'no.history': 'No history'}),
         C('Set them aside for a few minutes. You can have them back.', 2.2, {'no.aside': S}, para=True),
         C('What is left?', 2.6, {'no.left': S}, para=True),
         C('Something is happening.', 1.2, {'no.happening': S}),
@@ -69,7 +69,8 @@ SCENES = [
            'se.pleasure': 'pleasure'}),
         C('I never can catch myself at any time without a perception, and never can observe anything but the '
           'perception.”', 3.5, {'se.never': S}, para=True),
-        C('Do not take his word for it. Try it now.', 1.8, {'se.never_end': S, 'se.try': 'Try it now'}, para=True),
+        C('Do not take his word for it. Try it now.', 1.3, {'se.never_end': S, 'se.try': 'Try it now'}),
+        C('If the looking turns unsettling, stop, and feel your feet on the floor.', 2.0, {'se.care': S}, para=True),
         C('Look for the one who is looking.', 0.0, {'se.look': S}, para=True),
         W(12.0),
         C('Perhaps you found something. A sense of presence in the head. A slight effort around the eyes.', 1.3,
@@ -119,6 +120,7 @@ SCENES = [
           'we speak, by convention, of “a being”.', 3.5, {'ch.verse': S}, para=True),
         C('Notice what is not being said. The chariot is not an illusion. It still carries the king home.', 0.9,
           {'ch.verse_end': S, 'ch.carries': 'It still carries'}),
+        C('The vows are still kept, and a killing is still a murder.', 0.9, {'ch.deeds': S}),
         C('The name still works. It only does not point to one more thing, hidden among the parts or apart from them.', 3.0, para=True),
     ]),
     dict(id='s05_heaps', name='5. The five heaps', lead=2.0, tail=2.0, items=[
@@ -140,7 +142,7 @@ SCENES = [
         C('Intentions, the trunk of a banana tree: peel away layer after layer, and there is no core.', 1.1,
           {'he.trunk': S, 'he.nocore': 'there is no core'}),
         C('And the knowing, a conjuror’s trick.', 2.0, {'he.trick': S}, para=True),
-        C('Look closely, he said, and each one turns out hollow.', 1.0, {'he.hollow': S}, para=True),
+        C('Look closely, he said, and you will find no core in any of them.', 1.0, {'he.hollow': S}, para=True),
         M('he.end'), W(2.5),
     ]),
     dict(id='s06_flame', name='6. Then why does it feel like one?', lead=2.0, tail=2.5, items=[
@@ -155,7 +157,7 @@ SCENES = [
         C('Is the flame of the last watch the same as the flame of the first? It is not.', 1.0,
           {'fl.same': S, 'fl.notsame': 'It is not'}),
         C('Then were there two lamps? No. One lamp, alight all night through.', 2.0, {'fl.notanother': S}, para=True),
-        C('Neither the same, nor another.', 3.5, {'fl.neither': S}, para=True),
+        C('“Neither the same nor another.”', 3.5, {'fl.neither': S}, para=True),
         C('Less like a stone, then, than like that flame.', 0.9, {'fl.neither_end': S, 'fl.stone': S}),
         C('Not a thing that lasts.', 0.9, {'fl.notthing': S}),
         C('A burning that continues.', 3.0, {'fl.burning': S}, para=True),
@@ -163,7 +165,7 @@ SCENES = [
     dict(id='s07_honest', name='7. The honest part', lead=2.0, tail=2.5, items=[
         C('It would be easy to stop here, and call it a doctrine: there is no self.', 1.0,
           {'ho.easy': S, 'ho.slogan': 'there is no self'}),
-        C('Neither man will let you.', 1.8, {'ho.neither': S}, para=True),
+        C('Neither man leaves it there.', 1.8, {'ho.neither': S}, para=True),
         C('Within two years, Hume went back over his account. He stood by what he had found.', 0.7, {'ho.hume': S}),
         C('But he confessed that he could not explain what binds the passing perceptions into one mind.', 1.1),
         C('“I find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my '
@@ -179,7 +181,7 @@ SCENES = [
         C('To say no would have left a confused man thinking he once had a self, and had lost it.', 2.0, para=True),
         C('What he did say, he said of each thing in turn: this is not self.', 1.2, {'ho.taught': S}),
         C('It is meant to be seen, not only believed.', 0.9, {'ho.notbelief': S}),
-        C('Look at each thing you take yourself to be, and see whether it really is.', 3.0,
+        C('Look at each thing you take yourself to be, and see whether it really is you.', 3.0,
           {'ho.look': S, 'ho.really': 'whether it really'}, para=True),
     ]),
     dict(id='s08_changes', name='8. What changes', lead=2.0, tail=2.5, items=[
@@ -189,10 +191,10 @@ SCENES = [
         C('The people you love are still loved.', 0.9, {'wc.love': S}),
         C('Your name still answers when it is called, and your promises still bind.', 2.4, {'wc.name': S}, para=True),
         C('What can fall away is a weight.', 1.0, {'wc.weight': S}),
-        C('The one who had to be defended. The one who had to be the same tomorrow as yesterday.', 1.4,
-          {'wc.defended': S, 'wc.same': 'The one who had to be the same'}),
-        C('The Buddha called the five heaps, held as me and mine, a burden. One that can be laid down.', 2.6,
-          {'wc.burden': 'a burden'}, para=True),
+        C('The effort of defending a self. The effort of staying the same tomorrow as yesterday.', 1.4,
+          {'wc.defended': S, 'wc.same': 'The effort of staying'}),
+        C('The Buddha called the five heaps, held as me and mine, a burden. Craving picks it up, he said. '
+          'And it can be laid down.', 2.6, {'wc.burden': 'a burden', 'wc.laid': 'And it can be'}, para=True),
         C('Hume claimed no such release. His doubts about reason itself had left him low, and what rescued him was '
           'not more reasoning, but dinner.', 0.9, {'wc.hume': S}),
         C('“I dine, I play a game of backgammon, I converse, and am merry with my friends”.', 3.2,
@@ -209,9 +211,12 @@ SCENES = [
         C('Here is a sound.', 1.6, {'lo.sound': S}),
         C('Here is a sensation.', 1.6, {'lo.sensation': S}),
         C('Here is a thought, saying “I”.', 2.4, {'lo.thought': S, 'lo.I': 'saying'}, para=True),
-        C('Does any of it belong to someone? Look.', 1.0, {'lo.whom': S}, para=True),
-        M('lo.silence'), W(16.0), M('lo.silence_end'), W(1.5), M('lo.title'), W(7.0), M('lo.credits'), W(11.0),
-        M('lo.end'),
+        C('Does any of it last? Does any of it obey you? Look.', 1.0, {'lo.whom': S}, para=True),
+        M('lo.silence'), W(16.0), M('lo.silence_end'),
+        C('Now take them back. Your name. Your face. Your history.', 1.3,
+          {'lo.back': S, 'lo.name': 'Your name', 'lo.face': 'Your face', 'lo.history': 'Your history'}),
+        C('And feel your weight, where you are sitting.', 0.0, {'lo.weight': S}, para=True),
+        W(3.5), M('lo.title'), W(7.0), M('lo.credits'), W(11.0), M('lo.end'),
     ]),
 ]
 
@@ -229,8 +234,12 @@ def build():
     words = 0
     md.append('# %s: narration\n' % TITLE)
     md.append('Generated by `script/narration.py`; edit that file, not this one. Spoken text only. '
-              'Bracketed lines are silences. Words inside quotation marks are exact quotations '
-              '(sources in `SOURCES.md`); everything else is the film\'s own wording.\n')
+              'Bracketed lines are silences. Passages inside quotation marks are quotations, sourced in '
+              '`SOURCES.md`: Hume\'s and Rhys Davids\'s words are exact, apart from the trims and the one '
+              'spelling noted there, and the Buddha\'s formula is the film\'s own rendering from the Pali. '
+              'The single words “chariot”, “a being” and “I” are words being mentioned, not quotations. '
+              'A few short phrases of Rhys Davids\'s are used without quotation marks and are credited in '
+              '`SOURCES.md`. Everything else is the film\'s own wording.\n')
     for si, sc in enumerate(SCENES):
         items, ids, para = [], [], []
         n = 0

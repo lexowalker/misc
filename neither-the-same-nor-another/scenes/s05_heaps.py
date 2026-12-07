@@ -1,0 +1,692 @@
+"""5. The five heaps.
+
+The seated figure gathers at centre in one colour. At "counted five" each of
+its motes takes one of five tints, and the five interleaved populations slide
+apart into a row of five ghost figures, each a single tint and a fifth as
+dense. Each is named and shows what it does: the body breathes; washes of
+warmth pass through feeling; perception sharpens into an outline and softens;
+intentions lean one way and then the other; a soft light travels through the
+knowing, lighting what it touches. The five dim under "This is not mine".
+Then each ghost lets go and regathers, in place and in its own tint, as its
+image from the Foam discourse: a lump of foam, a bubble on rain-dimpled water,
+a mirage, a plantain trunk that peels to nothing, a conjured figure that thins
+away when the single mote passes through it. At the end the five loosen into
+five tinted streams that braid back into the one seated figure.
+
+The same 150,000 motes are on screen from the first frame to the last.
+
+Cues (scene-local defaults in brackets):
+  he.parts [1.5]       "What are the parts of a person?"
+  he.five [5]          "The Buddha counted five."            (five tints, then the row)
+  he.body [8.5]        "The body, and what it senses."
+  he.feeling [12]      "The tone of each moment:"
+  he.pleasant he.unpleasant he.neither
+                       "pleasant, unpleasant, or neither"    (three washes; spaced between
+                                                              he.feeling and he.perception if missing)
+  he.perception [17]   "Recognition:"
+  he.face he.bell      "this is a face, that is a bell"      (two moments of sharpness; spaced
+                                                              between he.perception and he.intentions)
+  he.intentions [22]   "The impulses and intentions that lean toward one thing ..."
+  he.knowing [28]      "And the bare knowing of each of these as it comes."
+  he.questions [33.5]  "Of each one he asked the same questions."
+  he.last he.obey      "Does it last? Does it do what you tell it?"   (a loosening passes along
+                                                              the row and back; spaced before he.notmine)
+  he.notmine [41]      "This is not mine."                   (quotation on screen, the five dim)
+  he.iamnot he.notself the second and third sentences        (spaced before he.notmine_end if missing)
+  he.notmine_end [50]
+  he.images [51.5]     "He offered five images, to be turned over slowly."
+  he.foam [56]         "The body is like a lump of foam."
+  he.bubble [60]       "Feeling is like a bubble."
+  he.mirage [63.5]     "Perception is like a mirage."
+  he.trunk [67]        "Intentions are like the trunk of a banana tree:"
+  he.nocore [72]       "and there is no core."               (the last sheath is leaving)
+  he.trick [76]        "And consciousness is like a magic trick."
+  he.end [82]          the five braid back into one figure
+"""
+import math
+import numpy as np
+from engine import core, shapes, ui, motion
+from engine.core import Camera, Pal, flow, orbit, ramp, pulse, smooth, smoother, mix
+from . import common
+
+# ---- words on screen
+HEAPS = ['body', 'feeling', 'perception', 'intentions', 'consciousness']
+IMAGES = ['foam', 'bubble', 'mirage', 'plantain trunk', 'magic trick']
+NOT_MINE = ['This is not mine.', 'This I am not.', 'This is not my self.']
+NOT_MINE_BY = 'Saṃyutta Nikāya 22.59'
+
+HEAP_CUES = [('body', 8.5), ('feeling', 12.0), ('perception', 17.0), ('intentions', 22.0), ('knowing', 28.0)]
+IMAGE_CUES = [('foam', 56.0), ('bubble', 60.0), ('mirage', 63.5), ('trunk', 67.0), ('trick', 76.0)]
+
+# ---- layout
+SLOT_DX = 1.10                  # world units between neighbours (330 px when the row is open)
+SLOTS = np.array([[(g - 2) * SLOT_DX, 0.0, 0.0] for g in range(5)])
+FOV = 26.0
+DIST_ONE = 5.5                  # camera distance for the single figure
+DIST_ROW = 7.8                  # ... and for the row: 300 px per world unit
+PITCH = 0.17
+LABEL_DY = 62                   # heap label, design px below the ground point of its slot
+IMAGE_DY = 44                   # image label, below the heap label
+TRACK = common.LABEL * 0.17     # a little tighter than usual: CONSCIOUSNESS must fit its slot
+QUOTE_Y = 806
+
+FIG_E = 0.15                    # energy per mote of the figure (as in common.draw_figure)
+WARM = mix(Pal.gold, Pal.bone, 0.35)
+KNOW = mix(Pal.ice, Pal.bone, 0.5)
+
+_C = {}
+_TAU = 2.0 * math.pi
+
+
+# --------------------------------------------------------------------------
+# static geometry, built once
+# --------------------------------------------------------------------------
+def _dirs(rng, n):
+    v = rng.standard_normal((n, 3))
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def _make_foam(n, rng):
+    """A heap of bubbles: big ones in the middle, small ones clinging on."""
+    radii = [0.200, 0.165, 0.150, 0.130, 0.120, 0.110, 0.100, 0.095, 0.090, 0.085, 0.080, 0.075,
+             0.070, 0.065, 0.060, 0.060, 0.055, 0.050, 0.050, 0.045, 0.040, 0.040]
+    cs = [np.array([0.03, radii[0] * 0.62, 0.0])]
+    rs = [radii[0]]
+    for r in radii[1:]:
+        for _ in range(6000):
+            x = rng.uniform(-0.46, 0.46)
+            if abs(x) + r > 0.50:
+                continue
+            z = rng.uniform(-0.15, 0.15)
+            top = 0.64 * (1.0 - (x / 0.54) ** 2)
+            y = rng.uniform(0.45 * r, max(0.5 * r, top - 0.6 * r))
+            p = np.array([x, y, z])
+            d = np.linalg.norm(np.array(cs) - p, axis=1)
+            s = r + np.array(rs)
+            if np.all(d > 0.70 * s) and np.any(d < 0.97 * s):
+                cs.append(p)
+                rs.append(r)
+                break
+    cs, rs = np.array(cs), np.array(rs)
+    n_w = int(0.13 * n)
+    nb = n - n_w
+    w = rs ** 1.7
+    return dict(c=cs, r=rs, bi=rng.choice(len(rs), size=nb, p=w / w.sum()), d=_dirs(rng, nb),
+                wx=rng.uniform(-0.54, 0.54, n_w), wz=rng.uniform(-0.12, 0.12, n_w),
+                ph=rng.random(len(rs)) * _TAU, tw=0.5 + rng.random(n) ** 2, nb=nb)
+
+
+BUB_Y0 = 0.02       # the water
+BUB_R = 0.44        # the bubble at its largest
+BUB_PER = 4.6       # seconds from one burst to the next
+BUB_SITES = 6
+
+
+def _make_bubble(n, rng):
+    n_s = int(0.14 * n)
+    n_ring = int(0.032 * n)
+    n_drop = 70
+    n_h = int(0.045 * n)
+    n_b = n - n_s - BUB_SITES * (n_ring + n_drop) - n_h
+    # the shell, with a denser crescent at the upper left where the light catches it
+    th = rng.uniform(0.45, 1.25, n_h)
+    rho = 0.80 + rng.standard_normal(n_h) * 0.012
+    dh = np.stack([-rho * np.sin(th), rho * np.cos(th), np.sqrt(np.maximum(1.0 - rho * rho, 0.0))], 1)
+    d = np.vstack([_dirs(rng, n_b), dh])
+    a = rng.random(n_s) * _TAU
+    rr = np.sqrt(rng.random(n_s))
+    still = np.stack([0.54 * rr * np.cos(a), np.zeros(n_s), 0.30 * rr * np.sin(a)], 1)
+    sa = rng.random(BUB_SITES) * _TAU
+    sr = 0.25 + 0.75 * np.sqrt((np.arange(BUB_SITES) + 0.5) / BUB_SITES)
+    site = np.stack([0.40 * sr * np.cos(sa), 0.22 * sr * np.sin(sa)], 1)
+    return dict(d=d, still=still, site=site, per=rng.uniform(2.1, 3.3, BUB_SITES), ph=rng.random(BUB_SITES),
+                ra=rng.random((BUB_SITES, n_ring)) * _TAU, du=rng.random((BUB_SITES, n_drop)),
+                tw=0.5 + rng.random(n) ** 2, n_b=len(d), n_s=n_s, n_ring=n_ring, n_drop=n_drop,
+                wob=rng.random(3) * _TAU)
+
+
+MIR_YH = 0.26       # the horizon
+MIR_BANDS = 6
+MIR_ZMAX = 9.0
+
+
+def _make_mirage(n, rng):
+    n_h = int(0.07 * n)
+    n_g = int(0.30 * n)
+    n_w = int(0.10 * n)
+    n_b = n - n_h - n_g - n_w
+    yp, a, b = MIR_YH + 0.25, 0.46, 0.19
+    yj = yp + b * (-0.80 + 1.6 * np.arange(MIR_BANDS) / (MIR_BANDS - 1))
+    wj = a * np.sqrt(1.0 - ((yj - yp) / b) ** 2)
+    bj = rng.choice(MIR_BANDS, size=n_b, p=wj / wj.sum())
+    return dict(hx=rng.uniform(-0.53, 0.53, n_h), hy=rng.standard_normal(n_h) * 0.0025,
+                gX=rng.uniform(-1.0, 1.0, n_g) * 0.53 * MIR_ZMAX, gZ=rng.uniform(1.0, MIR_ZMAX, n_g),
+                bj=bj, bu=rng.uniform(-1.0, 1.0, n_b), by=yj, bw=wj, bn=rng.standard_normal(n_b) * 0.0035,
+                bph=rng.random((MIR_BANDS, 4)) * _TAU,
+                wc=rng.integers(0, 7, n_w), wu=rng.random(n_w), wn=rng.standard_normal(n_w) * 0.004,
+                wph=rng.random(7) * _TAU, tw=0.5 + rng.random(n) ** 2, n_h=n_h, n_g=n_g, n_b=n_b, n_w=n_w, top=yp + b)
+
+
+TRUNK_R = np.array([0.175, 0.142, 0.109, 0.076, 0.043])
+TRUNK_H = 1.0
+
+
+def _make_trunk(n, rng):
+    J = len(TRUNK_R)
+    w = TRUNK_R + 0.04
+    j = rng.choice(J, size=n, p=w / w.sum())
+    fib = (26 * TRUNK_R[j] / TRUNK_R[0] + 9).astype(int)            # fibres round each sheath
+    phi = (np.floor(rng.random(n) * fib) + 0.5 + rng.standard_normal(n) * 0.10) * _TAU / fib
+    s = rng.random(n)
+    rim = rng.random(n)
+    s = np.where(rim < 0.15, 1.0 - rng.random(n) * 0.012, s)       # the cut top shows the rings
+    s = np.where(rim > 0.95, rng.random(n) * 0.012, s)
+    phi = np.where((rim < 0.15) | (rim > 0.95), rng.random(n) * _TAU, phi)
+    return dict(j=j, phi=phi, s=s, u=rng.random(n), v=rng.random(n), zn=rng.standard_normal(n),
+                tw=0.5 + rng.random(n) ** 2)
+
+
+TRICK_SCALE = 0.60
+TRICK_Y = 0.16
+TRICK_NF = 0.58     # share of the motes that become the conjured figure
+
+
+def _make_trick(n, rng, P):
+    nf = int(TRICK_NF * n)
+    us = np.linspace(0.0, 1.0, 513)
+    return dict(nf=nf, per=rng.uniform(1.5, 2.7, n), ph=rng.random(n), v=0.35 + 0.65 * rng.random(n),
+                al=rng.random(n) * _TAU, h=rng.uniform(0.22, 0.92, n), tw=0.3 + 1.4 * rng.random(n) ** 2,
+                sp=rng.uniform(2.0, 5.0, n), sph=rng.random(n) * _TAU, inv=(smoother(us), us),
+                TF=P[:nf] * TRICK_SCALE + np.array([0.0, TRICK_Y, 0.0]))
+
+
+def _init():
+    P, N, tw = common.figure_cloud()
+    n = len(P) // 5
+    rng = np.random.default_rng(55)
+    perm = rng.permutation(len(P))[:n * 5].reshape(5, n)
+    gs = []
+    for g in range(5):
+        i = perm[g]
+        Pg = P[i].copy()
+        gs.append(dict(P=Pg, N=N[i].copy(), tw=tw[i].copy(), chest=np.exp(-((Pg[:, 1] - 0.6) / 0.22) ** 2),
+                       d_tint=rng.random(n), d_slide=rng.random(n), d_morph=rng.random(n),
+                       d_braid=rng.random(n), u=rng.random(n), J=rng.standard_normal((n, 3))))
+    _C['n'] = n
+    _C['foam'] = _make_foam(n, np.random.default_rng(61))
+    _C['bubble'] = _make_bubble(n, np.random.default_rng(62))
+    _C['mirage'] = _make_mirage(n, np.random.default_rng(63))
+    _C['trunk'] = _make_trunk(n, np.random.default_rng(64))
+    _C['trick'] = _make_trick(n, np.random.default_rng(65), gs[4]['P'])
+    _C['g'] = gs
+    return _C
+
+
+# --------------------------------------------------------------------------
+# timing: everything is derived from the narration cues
+# --------------------------------------------------------------------------
+def _cues(ctx, T):
+    q = ctx.cue
+    c = dict(parts=q('he.parts', 1.5), five=q('he.five', 5.0), questions=q('he.questions', 33.5),
+             notmine=q('he.notmine', 41.0), notmine_end=q('he.notmine_end', 50.0),
+             images=q('he.images', 51.5), nocore=q('he.nocore', 72.0), end=q('he.end', 82.0))
+    a = c['heap'] = [q('he.' + k, d) for k, d in HEAP_CUES]
+    im = c['img'] = [q('he.' + k, d) for k, d in IMAGE_CUES]
+
+    # the five tints, then the slide apart, which should be over as the body is named
+    gap = max(a[0] - c['five'], 1.0)
+    c['tint_dt'] = min(0.28, gap / 12.0)
+    c['slide0'] = c['five'] + min(1.5, 0.43 * gap)
+    c['slide1'] = max(c['slide0'] + 1.4, min(c['slide0'] + 3.0, a[0] + 0.3))
+
+    sp = float(np.clip(a[2] - a[1], 2.0, 7.0))
+    c['wash'] = [q('he.pleasant', a[1] + 0.26 * sp), q('he.unpleasant', a[1] + 0.52 * sp),
+                 q('he.neither', a[1] + 0.76 * sp)]
+    sp = float(np.clip(a[3] - a[2], 2.0, 7.0))
+    c['sharp'] = [q('he.face', a[2] + 0.30 * sp), q('he.bell', a[2] + 0.64 * sp)]
+    c['lean_per'] = float(np.clip(a[4] - a[3], 4.0, 8.0))
+    sp = max(c['notmine'] - c['questions'], 2.0)
+    c['last'] = q('he.last', c['questions'] + 0.38 * sp)
+    c['obey'] = q('he.obey', c['questions'] + 0.60 * sp)
+
+    st = min(2.8, max(c['notmine_end'] - c['notmine'], 3.0) / 3.2)
+    c['says'] = [c['notmine'], q('he.iamnot', c['notmine'] + st), q('he.notself', c['notmine'] + 2.0 * st)]
+    c['quote_end'] = max(c['says'][2] + 2.5, min(c['notmine_end'] + 1.8, im[0] + 0.3))
+
+    # how long each ghost takes to become its image
+    nxt = [im[1], im[2], im[3], c['nocore'], c['end']]
+    k = [0.75, 0.75, 0.75, 0.40, 0.33]
+    c['md'] = [float(np.clip(k[g] * (nxt[g] - im[g]), 1.4, 2.6)) for g in range(5)]
+    c['burst'] = im[1] + float(np.clip(0.9 * (im[2] - im[1]), 2.6, 3.4))
+    c['peel0'] = im[3] + c['md'][3] - 0.1
+    c['peel1'] = max(c['peel0'] + 1.6, c['nocore'] + 0.2)          # the last sheath starts to go
+    sp = max(c['end'] - im[4], 3.0)
+    c['app0'], c['app1'] = im[4] + 0.16 * sp, im[4] + 0.44 * sp    # the conjured figure appears
+    c['pass0'], c['pass1'] = im[4] + 0.42 * sp, im[4] + 0.84 * sp  # the single mote goes through it
+    c['seek_in'] = min(c['nocore'] + 0.2, c['pass0'] - 2.0)
+    c['seek_at'] = min(c['seek_in'] + 2.6, c['pass0'] - 0.2)
+
+    c['braid1'] = c['end'] + float(np.clip(T - c['end'] - 0.9, 2.4, 4.2))
+    c['release'] = max(T - 0.6, c['braid1'] + 0.2)
+    return c
+
+
+def _camera(t, c, T):
+    row = float(smoother((t - c['slide0']) / (c['slide1'] - c['slide0'])))
+    row *= 1.0 - float(smoother((t - c['end'] - 0.3) / (c['braid1'] - c['end'] - 0.3)))
+    lift = float(pulse(t, c['notmine'] - 4.0, c['quote_end'] + 3.5, 4.5, 4.5))    # room for the quotation
+    ty = mix(0.545, 0.275 - 0.10 * lift, row)
+    tgt = np.array([0.0, ty, 0.0])
+    yaw = -0.045 + 0.09 * t / max(T, 1.0)
+    return Camera(pos=orbit(tgt, mix(DIST_ONE, DIST_ROW, row), yaw, PITCH), target=tgt, fov=FOV, aperture=0.012)
+
+
+# --------------------------------------------------------------------------
+# the five ghosts: what each one does
+# --------------------------------------------------------------------------
+def _pose(g, t, c, G, act, hot, dimq, loosen):
+    """Figure-local positions of ghost g, an energy factor per mote, its colour
+    and mote size. act 0..1 is how strongly it shows its own behaviour."""
+    P, N = G['P'], G['N']
+    n = len(P)
+    tint = Pal.five[g]
+    a_cue = c['heap'][g]
+    b = motion.breathe(t)
+    amp, lift_y = 0.006, 0.004
+    ef = np.ones(n)
+    col = tint
+    px = 0.55
+    if g == 0 and act > 0:
+        # the body: solid, lit, breathing
+        b2 = motion.breathe(t - a_cue + 0.6, period=4.4)
+        b = mix(b, b2, min(1.0, act * 1.5))
+        amp += 0.030 * act
+        lift_y += 0.016 * act
+        ef = ef * (1.0 + 0.45 * act * b)
+    F = P + N * (G['chest'] * amp * b)[:, None]
+    F = F * np.array([1.0, 1.0 + lift_y * b, 1.0])
+
+    if g == 1:
+        # feeling: slow washes pass through it, warm, then cool, then neither
+        y = P[:, 1]
+        w = np.zeros((3, n))
+        for j, tj in enumerate(c['wash']):
+            u = (t - (tj - 0.5)) / 2.5
+            if 0.0 < u < 1.0:
+                w[j] = np.exp(-((y - (-0.3 + 1.7 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
+        idle = float(ramp(t, c['heap'][2] + 1.0, c['heap'][2] + 3.0)) * (1.0 - 0.75 * dimq)
+        if idle > 0:
+            u = ((t - c['heap'][2]) / 6.5) % 1.0 / 0.42
+            if u < 1.0:
+                w[0] += 0.45 * idle * np.exp(-((y - (-0.3 + 1.7 * u)) / 0.27) ** 2) * math.sin(math.pi * u) ** 0.5
+        if w.any():
+            col = (tint[None, :] + (WARM - tint)[None, :] * (0.85 * w[0])[:, None]
+                   + (Pal.violet - tint)[None, :] * (0.85 * w[1])[:, None]
+                   + (Pal.bone - tint)[None, :] * (0.45 * w[2])[:, None])
+            ef = ef * (1.0 + 2.6 * w[0] + 0.5 * w[1] + 1.1 * w[2])
+    elif g == 2:
+        # perception: soft, then for a moment a crisp outline, then soft again
+        soft = float(pulse(t, a_cue - 0.2, c['heap'][3] + 0.8, 0.9, 1.2))
+        sharp = max(float(pulse(t, ts - 0.55, ts + 1.35, 0.55, 0.9)) for ts in c['sharp'])
+        idle = float(ramp(t, c['heap'][3] + 1.0, c['heap'][3] + 3.0)) * (1.0 - 0.75 * dimq)
+        blur = soft * (1.0 - sharp) + 0.55 * idle * (0.5 - 0.5 * math.cos(_TAU * (t - c['heap'][3]) / 6.5))
+        if blur > 0:
+            F = F + G['J'] * (0.040 * blur)
+            px = 0.55 + 1.5 * blur
+            ef = ef * (1.0 + 0.5 * blur)
+        G['_sharp'] = sharp * soft
+    elif g == 3 and act > 0:
+        # intentions: lean one way, then the other, with stragglers streaming ahead
+        per = c['lean_per']
+        lag = 0.7 * G['u'] ** 2
+        lean = np.sin(_TAU * (t - a_cue - 0.2 - lag) / per) * act
+        lean = np.where(t - a_cue - 0.2 - lag > 0, lean, 0.0)
+        h = np.clip(F[:, 1] / 1.09, 0.0, 1.2)
+        reach = np.where(G['d_tint'] < 0.3, G['u'] ** 2 * 0.22, 0.0)
+        F[:, 0] -= lean * (0.26 * h ** 1.3 + reach * (0.3 + h))
+        F[:, 1] -= np.abs(lean) * 0.035 * h ** 2
+        ef = ef * (1.0 + 0.5 * np.abs(lean) * (reach > 0))
+    elif g == 4 and act > 0:
+        # consciousness: a soft light travels through it, lighting what it touches
+        W = _know_point(t - a_cue)
+        d2 = ((P - W) ** 2).sum(1)
+        glow = np.exp(-d2 / (2.0 * 0.17 ** 2)) * act
+        ef = ef * (1.0 - 0.45 * act * (1.0 - dimq) + 7.0 * glow)
+        col = tint[None, :] + (KNOW - tint)[None, :] * (0.7 * np.minimum(glow, 1.0))[:, None]
+
+    if loosen > 0:
+        F = F + flow(P * 2.2 + g, t, freq=1.0, speed=0.5, octaves=2, seed=3.0 + g) * (0.10 * loosen)
+        F = F + G['J'] * (0.022 * loosen)
+        ef = ef * (1.0 - 0.5 * loosen)
+    return F, ef, col, px
+
+
+def _know_point(tau):
+    """Where the knowing is, in figure coordinates: it wanders through the body."""
+    return np.array([0.30 * math.sin(0.85 * tau + 0.3), 0.56 + 0.42 * math.sin(0.62 * tau - 0.9),
+                     0.08 + 0.08 * math.cos(0.5 * tau)])
+
+
+# --------------------------------------------------------------------------
+# the five images. Each returns slot-local positions and energy per mote.
+# --------------------------------------------------------------------------
+def _foam(t, c, G, L):
+    f = _C['foam']
+    nb = f['nb']
+    cb = core.rot_y(f['c'], 0.45 * math.sin(0.11 * t))
+    cb[:, 1] += 0.012 * np.sin(0.8 * t + f['ph'])
+    cb[:, 0] += 0.03 * math.sin(0.23 * t)
+    r = f['r'] * (1.0 + 0.035 * np.sin(1.1 * t + 2.0 * f['ph']))
+    B = cb[f['bi']] + f['d'] * r[f['bi']][:, None]
+    wx = f['wx']
+    wy = 0.010 * np.sin(8.0 * wx - 1.0 * t) + 0.005 * np.sin(15.0 * wx + 1.6 * t)
+    E = np.vstack([B, np.stack([wx, wy, f['wz']], 1)])
+    e = np.empty(len(E))
+    e[:nb] = np.where(B[:, 1] > 0.0, 0.20, 0.03)
+    e[nb:] = 0.16 * np.sqrt(np.maximum(1.0 - (wx / 0.54) ** 2, 0.0))
+    return E, e * f['tw']
+
+
+def _bubble(t, c, G, L):
+    k = _C['bubble']
+    n = _C['n']
+    n_b, n_s, n_ring, n_drop = k['n_b'], k['n_s'], k['n_ring'], k['n_drop']
+    E = np.empty((n, 3))
+    e = np.empty(n)
+    d = k['d']
+    # one large bubble swells, bursts into motes, and another forms from them
+    cyc = math.floor((t - c['burst']) / BUB_PER)
+    tau = (t - c['burst']) - cyc * BUB_PER
+    x_old, x_new = 0.07 * math.sin(2.4 * cyc), 0.07 * math.sin(2.4 * (cyc + 1))
+    v = min(tau / 0.9, 1.0)
+    c_old = np.array([x_old, BUB_Y0 + 0.6 * BUB_R, 0.0])
+    Pb = c_old + d * (BUB_R * (1.0 + 0.28 * (1.0 - (1.0 - v) ** 2)))
+    Pb[:, 1] -= 0.45 * v * v
+    eb = (1.0 - v) ** 1.6 + 0.05
+    w = (tau - 0.7) / (BUB_PER - 0.7)
+    if w > 0:
+        r = 0.05 + (BUB_R - 0.05) * (1.0 - (1.0 - w) ** 2.2)
+        wob = k['wob']
+        rr = r * (1.0 + 0.022 * (np.sin(3.0 * d[:, 1] + 2.1 * t + wob[0]) + np.sin(4.0 * d[:, 0] - 1.7 * t + wob[1])))
+        Pn = np.array([x_new, BUB_Y0 + 0.6 * r, 0.0]) + d * rr[:, None]
+        s = float(smooth((tau - 0.55) / 0.9))
+        Pb = Pb + (Pn - Pb) * s
+        eb = eb * (1.0 - s) + s
+    below = Pb[:, 1] < BUB_Y0
+    Pb[:, 1] = np.maximum(Pb[:, 1], BUB_Y0 - 0.03)
+    E[:n_b] = Pb
+    e[:n_b] = 0.26 * eb * np.where(below, 0.12, 1.0)
+    # still water, dimpled by rain: a drop falls, a ring spreads
+    st = k['still']
+    E[n_b:n_b + n_s] = st + np.array([0.0, BUB_Y0, 0.0])
+    e[n_b:n_b + n_s] = 0.10
+    o = n_b + n_s
+    for j in range(BUB_SITES):
+        per = k['per'][j]
+        fr_ = ((t / per) + k['ph'][j]) % 1.0
+        age = fr_ * per                                   # seconds since this site's drop landed
+        vv = min(age / 1.6, 1.0)
+        rho = 0.012 + 0.15 * vv ** 0.8
+        sx, sz = k['site'][j]
+        a = k['ra'][j]
+        E[o:o + n_ring, 0] = sx + rho * np.cos(a)
+        E[o:o + n_ring, 1] = BUB_Y0
+        E[o:o + n_ring, 2] = sz + rho * 0.8 * np.sin(a)
+        e[o:o + n_ring] = 0.42 * (1.0 - vv) ** 1.5
+        o += n_ring
+        dt = per - age                                    # seconds until the next drop lands
+        fall = dt < 0.42
+        E[o:o + n_drop, 0] = sx
+        E[o:o + n_drop, 1] = BUB_Y0 + (2.3 * dt + 0.10 * k['du'][j] if fall else 0.0)
+        E[o:o + n_drop, 2] = sz
+        e[o:o + n_drop] = 0.5 * float(ramp(dt, 0.42, 0.34)) if fall else 0.0
+        o += n_drop
+    return E, e * k['tw']
+
+
+def _mirage(t, c, G, L):
+    k = _C['mirage']
+    n = _C['n']
+    n_h, n_g, n_b, n_w = k['n_h'], k['n_g'], k['n_b'], k['n_w']
+    E = np.zeros((n, 3))
+    e = np.empty(n)
+    # a flat horizon
+    E[:n_h, 0] = k['hx']
+    E[:n_h, 1] = MIR_YH + k['hy']
+    e[:n_h] = 0.16 * np.sqrt(np.maximum(1.0 - (k['hx'] / 0.53) ** 2, 0.0))
+    # the ground comes toward you all the time, and the water stays where it was
+    o = n_h
+    Z = 1.0 + (k['gZ'] - 1.0 - 0.45 * t) % (MIR_ZMAX - 1.0)
+    x = k['gX'] / Z
+    E[o:o + n_g, 0] = np.clip(x, -0.56, 0.56)
+    E[o:o + n_g, 1] = MIR_YH * (1.0 - 1.0 / Z)
+    edge = np.clip((0.53 - np.abs(x)) / 0.05, 0.0, 1.0)
+    e[o:o + n_g] = 0.20 * edge * np.clip((Z - 1.0) / 0.4, 0.0, 1.0) * np.clip((MIR_ZMAX - Z) / 1.5, 0.0, 1.0)
+    # shimmering bands of what looks like water, hanging above the horizon
+    o += n_g
+    j = k['bj']
+    ph = k['bph']
+    xb = k['bu'] * k['bw'][j]
+    yb = (k['by'][j] + 0.013 * np.sin(13.0 * xb + 1.5 * t + ph[j, 0])
+          + 0.007 * np.sin(29.0 * xb - 2.2 * t + ph[j, 1]) + k['bn'])
+    E[o:o + n_b, 0] = xb
+    E[o:o + n_b, 1] = yb
+    glint = 0.30 + 0.70 * (0.5 + 0.5 * np.sin(6.0 * xb - 1.1 * t * (1.0 + 0.2 * j) + ph[j, 2])) ** 2
+    waver = 0.55 + 0.45 * np.sin(0.45 * t + ph[j, 3])
+    e[o:o + n_b] = 0.26 * glint * waver * np.sqrt(np.maximum(1.0 - k['bu'] ** 2, 0.0))
+    # heat rising
+    o += n_b
+    wc = k['wc']
+    wy = k['top'] + 0.02 + 0.30 * k['wu']
+    E[o:, 0] = (wc - 3.0) * 0.105 + 0.016 * np.sin(16.0 * wy - 2.4 * t + k['wph'][wc]) + k['wn']
+    E[o:, 1] = wy
+    e[o:] = 0.07 * (1.0 - k['wu']) * (0.6 + 0.4 * np.sin(0.8 * t + k['wph'][wc]))
+    return E, e * k['tw']
+
+
+def _trunk(t, c, G, L):
+    k = _C['trunk']
+    J = len(TRUNK_R)
+    j, phi, s = k['j'], k['phi'], k['s']
+    r = TRUNK_R[j] * (1.10 - 0.18 * s)
+    cs = np.cos(phi)
+    side = np.where(cs >= 0, 1.0, -1.0)
+    y = TRUNK_H * s
+    z = r * np.sin(phi)
+    # each sheath, from the outside in, parts down the middle and bends away
+    tj = c['peel0'] + (c['peel1'] - c['peel0']) * (j / (J - 1.0))
+    p = np.clip((t - tj) / 2.0, 0.0, 1.0)
+    th = np.maximum(0.95 * smoother(p) * s, 1e-4)             # bend angle grows along the sheath
+    R = TRUNK_H * s / th
+    off = r * (1.0 - np.abs(cs))                              # how far inside the hinge line this mote is
+    x = side * (r + (R + off) * (1.0 - np.cos(th)) - off)
+    y = (R + off) * np.sin(th) + (y - R * th)
+    # ... and comes apart from the tip down, to lie as dust where it fell
+    q = smooth((p - 0.30 - 0.30 * (1.0 - s) - 0.10 * k['u']) / 0.30)
+    xf = side * (TRUNK_R[j] + 0.07 + 0.30 * k['v'])
+    yf = 0.008 + 0.02 * k['u']
+    zf = z * 1.4 + 0.07 * k['zn']
+    E = np.stack([x + (xf - x) * q, y + (yf - y) * q * q, z + (zf - z) * q], 1)
+    e = 0.17 * (1.0 + 0.5 * (s > 0.98)) * (1.0 - 0.80 * q) * k['tw']
+    return E, e
+
+
+def _trick(t, c, G, L):
+    k = _C['trick']
+    n = _C['n']
+    nf = k['nf']
+    t0 = c['img'][4]
+    # a fountain of sparks
+    u = ((t - t0) / k['per'] + k['ph']) % 1.0
+    calm = float(ramp(t, c['app0'], c['app1']))
+    rho = 0.05 + 0.44 * k['v'] * u ** 0.75
+    ang = k['al'] + 1.9 * u + 0.3 * (t - t0)
+    y = 0.05 + k['h'] * (1.0 - 0.5 * calm) * (4.0 * u * (1.0 - u)) ** 0.85
+    E = np.stack([rho * np.cos(ang), y, 0.7 * rho * np.sin(ang)], 1)
+    tw = k['tw'] * (0.35 + 0.65 * (0.5 + 0.5 * np.sin(k['sp'] * t + k['sph'])) ** 2)
+    gone = float(ramp(t, c['pass1'] - 0.4, c['pass1'] + 1.4))
+    level = 0.30 * (1.0 + 1.5 * float(pulse(t, t0, c['app1'], 0.6, 1.4))) * (1.0 - 0.45 * gone)
+    e = level * (1.0 - u) ** 1.3 * np.minimum(u / 0.06, 1.0) * tw
+    # out of which a small seated figure appears
+    span = max(c['app1'] - c['app0'], 0.5)
+    k2 = smoother((t - c['app0'] - G['u'][:nf] * span * 0.45) / (span * 0.55))
+    TF = k['TF'] + np.array([0.0, 0.012 * math.sin(0.9 * t), 0.0])
+    # and thins to nothing as the single mote goes through it
+    f = np.clip((SLOTS[4, 0] + TF[:, 0] - _PASS_A[0]) / (_PASS_B[0] - _PASS_A[0]), 0.0, 1.0)
+    tcross = c['pass0'] + np.interp(f, *k['inv']) * (c['pass1'] - c['pass0'])
+    thin = smooth((t - tcross - 0.05) / 1.0)
+    drift = flow(TF * 3.0, t, freq=1.0, speed=0.5, octaves=2, seed=9.0) * 0.07 + np.array([0.10, 0.03, 0.0])
+    E[:nf] = E[:nf] + (TF - E[:nf]) * k2[:, None] + drift * (thin * thin)[:, None]
+    ef = FIG_E * 2.1 * G['tw'][:nf] * L[:nf]
+    e[:nf] = (e[:nf] + (ef - e[:nf]) * k2) * (1.0 - thin) ** 1.5
+    return E, e
+
+
+IMAGE_FN = [_foam, _bubble, _mirage, _trunk, _trick]
+
+# the single mote: it waits in the hollow of the trunk, then goes through the conjured figure
+_HOLLOW = SLOTS[3] + np.array([0.0, 0.50, 0.0])
+_ABOVE = SLOTS[3] + np.array([0.0, 1.32, 0.25])
+_PASS_A = _HOLLOW
+_PASS_B = SLOTS[4] + np.array([0.52, 0.66, 0.12])
+_HEART = np.array([0.0, 0.76, 0.22])
+
+
+def _seeker(c):
+    def seek(tt):
+        u = float(smoother((tt - c['seek_in']) / (c['seek_at'] - c['seek_in'])))
+        q = _ABOVE + (_HOLLOW - _ABOVE) * u
+        q = q + 0.03 * u * np.array([math.sin(1.3 * tt), math.sin(1.7 * tt + 1.0), 0.0])
+        u = float(smoother((tt - c['pass0']) / (c['pass1'] - c['pass0'])))
+        q = q + (_PASS_B - q) * u
+        u = float(smoother((tt - c['end']) / (c['braid1'] - c['end'])))
+        return q + (_HEART - q) * u
+    return seek
+
+
+# --------------------------------------------------------------------------
+def render(fr, t, T, ctx):
+    C = _C if _C else _init()
+    c = _cues(ctx, T)
+    cam = _camera(t, c, T)
+    heap, img = c['heap'], c['img']
+
+    dimq = float(pulse(t, c['notmine'] - 1.6, c['images'] + 1.4, 2.2, 2.6))      # the five dim for the quotation
+    wait = float(ramp(t, c['images'] - 1.0, c['images'] + 1.5))                   # ... and come back for the images
+    sd = c['slide1'] - c['slide0']
+    bd = c['braid1'] - c['end']
+    dusty = t < 3.0 or t > c['release'] - 0.05
+    know = None
+
+    for g in range(5):
+        G = C['g'][g]
+        P, N, tw = G['P'], G['N'], G['tw']
+        tint = Pal.five[g]
+        nxt = heap[g + 1] if g < 4 else c['questions']
+        hot = float(pulse(t, heap[g] - 0.3, nxt + 0.6, 0.9, 1.6))
+        named = float(ramp(t, heap[g] - 0.3, heap[g] + 0.7))
+        act = max(hot, 0.45 * named) * (1.0 - 0.6 * dimq)
+        level = (1.0 + 0.5 * named + 1.9 * hot + 0.4 * wait) * (1.0 - 0.6 * dimq)
+        loosen = min(1.0, float(pulse(t, c['last'] + 0.3 * g - 0.2, c['last'] + 0.3 * g + 1.6, 0.6, 1.0))
+                     + float(pulse(t, c['obey'] + 0.3 * (4 - g) - 0.2, c['obey'] + 0.3 * (4 - g) + 1.6, 0.6, 1.0)))
+        m0, md = img[g] - 0.2, c['md'][g]
+
+        # ---- the figure this population belongs to, breathing at centre
+        b = motion.breathe(t)
+        Fc = (P + N * (G['chest'] * 0.006 * b)[:, None]) * np.array([1.0, 1.0 + 0.004 * b, 1.0])
+        px = 0.55
+        col = tint
+
+        if t < m0 + md:
+            # ---- as a ghost in the row
+            F, ef, col, px = _pose(g, t, c, G, act, hot, dimq, loosen)
+            a = smoother((t - c['slide0'] - G['d_slide'] * sd * 0.25) / (sd * 0.75))
+            W = F + SLOTS[g] * a[:, None]
+            L = shapes.lit(N, cam.pos, W)
+            if g == 0 and act > 0:
+                L = L + (shapes.lit(N, cam.pos, W, k_key=1.5, amb=0.16) - L) * act
+            if g == 2 and G.get('_sharp', 0.0) > 0:
+                edge = shapes.lit(N, cam.pos, W, rim_pow=3.0, amb=0.02, k_rim=4.2, k_key=0.1)
+                L = L + (edge - L) * G['_sharp']
+                col = mix(tint, Pal.bone, 0.35 * G['_sharp'])
+            e = FIG_E * tw * L * ef * level
+            # the five tints arrive one after another, each with a small flash
+            tg = c['five'] - 0.1 + c['tint_dt'] * g
+            if t < tg + 1.6:
+                kt = smooth((t - tg - 0.3 * G['d_tint']) / 0.6)
+                col = Pal.ember[None, :] + (np.asarray(col) - Pal.ember)[None, :] * kt[:, None] \
+                    if np.ndim(col) == 1 else col
+                e = e * (1.0 + 1.5 * float(pulse(t, tg, tg + 1.4, 0.3, 1.1)))
+            if g == 4 and act > 0 and t > heap[4] - 0.3:
+                know = (_know_point(t - heap[4]) + SLOTS[4], act)
+            if t > m0:
+                # ---- it lets go and regathers, in place, as its image
+                E, eE = IMAGE_FN[g](t, c, G, L)
+                k = smoother((t - m0 - G['d_morph'] * md * 0.4) / (md * 0.6))
+                loose = np.sin(math.pi * k)
+                turb = flow(P * 1.3 + 2.0 * g, t, freq=0.9, speed=0.3, octaves=2, seed=20.0 + g)
+                W = W + (E + SLOTS[g] - W) * k[:, None] + (turb * 0.16 + np.array([0.0, 0.05, 0.0])) * loose[:, None]
+                e = (e + (eE * _image_level(t, c, g) - e) * k) * (1.0 - 0.4 * loose)
+                if np.ndim(col) == 2:
+                    col = col + (tint[None, :] - col) * k[:, None]
+        else:
+            L = shapes.lit(N, cam.pos, Fc + SLOTS[g]) if g == 4 else None
+            E, eE = IMAGE_FN[g](t, c, G, L)
+            W = E + SLOTS[g]
+            e = eE * _image_level(t, c, g)
+
+        if t > c['end']:
+            # ---- five streams braid back into the one figure
+            k = smoother((t - c['end'] - G['d_braid'] * bd * 0.45) / (bd * 0.55))
+            loose = np.sin(math.pi * k)
+            psi = _TAU * 1.15 * k + _TAU * g / 5.0
+            rad = 0.22 * loose ** 1.2
+            tw_ = np.zeros_like(W)
+            if g == 2:
+                tw_[:, 0], tw_[:, 2] = rad * 0.8 * np.cos(psi), rad * 0.8 * np.sin(psi)
+            else:
+                tw_[:, 1], tw_[:, 2] = rad * np.cos(psi), rad * np.sin(psi)
+            W = W + (Fc - W) * k[:, None] + tw_ + G['J'] * (0.03 * loose)[:, None]
+            e = e + (FIG_E * tw * shapes.lit(N, cam.pos, Fc) - e) * k
+
+        if dusty:
+            Q, _, ge = motion.gather(Fc, t, -3.0, 2.6, c['release'], c['release'] + 4.5, seed=7 + 10 * g, spread=1.8)
+            W = W + (Q - Fc)
+            e = e * ge
+        W = W + flow(W * 4.0, t, speed=0.35, octaves=2, seed=7.0 + g) * 0.005
+        fr.points(cam, W, col, energy=e, px=px)
+
+    # ---- the knowing: a soft light inside the fifth ghost
+    if know is not None:
+        kp, ka = know
+        vis = ka * (1.0 - float(ramp(t, img[4] - 0.2, img[4] + 0.8)))
+        fr.points(cam, kp[None, :], KNOW, energy=26.0 * vis, px=7.0, kind=0)
+        fr.points(cam, kp[None, :], KNOW, energy=7.0 * vis, px=1.8, kind=0)
+
+    # ---- the single mote
+    sg = float(ramp(t, c['seek_in'], c['seek_in'] + 1.4)) * (1.0 - float(ramp(t, c['release'], c['release'] + 1.5)))
+    motion.draw_seeker(fr, cam, _seeker(c), t, common.SEEK_COL, energy=60.0, px=2.4, gain=sg)
+
+    # ---- names
+    t_off = c['end'] + 0.9
+    sx, sy, _, _ = cam.project(SLOTS + np.array([0.0, 0.0, 0.2]))
+    for g in range(5):
+        lc = mix(Pal.five[g], Pal.bone, 0.45) * 0.8
+        shown = float(ramp(t, img[g] + 1.0, img[g] + 2.5))
+        gain = (1.0 - 0.5 * dimq) * (1.0 - 0.35 * shown)
+        ui.label(fr, t, HEAPS[g], float(sx[g]), float(sy[g]) + LABEL_DY, heap[g] + 0.15, t_off,
+                 size=common.LABEL, tracking=TRACK, color=lc, gain=gain)
+        ui.label(fr, t, IMAGES[g], float(sx[g]), float(sy[g]) + LABEL_DY + IMAGE_DY, img[g] + 1.0, t_off,
+                 size=common.LABEL, tracking=TRACK, color=mix(Pal.five[g], Pal.bone, 0.6) * 0.92)
+
+    # ---- "This is not mine."
+    ui.quote(fr, t, '\n'.join(NOT_MINE), c['notmine'], c['quote_end'], cy=QUOTE_Y, size=common.QUOTE,
+             times=c['says'], attribution=NOT_MINE_BY, attr_size=common.LABEL)
+    return dict(dust=1.0)
+
+
+def _image_level(t, c, g):
+    """An image is brightest while it is being spoken of."""
+    img = c['img']
+    nxt = img[g + 1] if g < 4 else c['end']
+    return 0.78 + 0.34 * float(pulse(t, img[g] - 0.2, nxt + 1.0, 1.0, 2.0))
