@@ -9,7 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-JOBS=${JOBS:-4}; SCALE=${SCALE:-1}; CRF=${CRF:-17}
+JOBS=${JOBS:-4}; SCALE=${SCALE:-1}; CRF=${CRF:-24}; PRESET=${PRESET:-medium}
+export X264_THREADS=${X264_THREADS:-1}       # one encoder thread per worker: the workers already fill the cores
 NAME=neither-the-same-nor-another
 PARTS=build/parts; [ "$SCALE" = "1" ] || PARTS="build/parts_$SCALE"
 mkdir -p "$PARTS" out
@@ -46,7 +47,7 @@ open(os.path.join(parts, 'jobs.txt'), 'w').write('\n'.join(todo) + ('\n' if todo
 print('%d chunks, %d to render' % (len(jobs), len(todo)))
 PY
 if [ -s "$PARTS/jobs.txt" ]; then
-  xargs -P "$JOBS" -L 1 bash -c 'python3 -m engine.film render "$0" "$1" "$2.tmp.mp4" --scale '"$SCALE"' --crf '"$CRF"' >/dev/null 2>&1 && mv "$2.tmp.mp4" "$2" || echo "FAILED $2"' < "$PARTS/jobs.txt"
+  xargs -P "$JOBS" -L 1 bash -c 'python3 -m engine.film render "$0" "$1" "$2.tmp.mp4" --scale '"$SCALE"' --crf '"$CRF"' --preset '"$PRESET"' >/dev/null 2>&1 && mv "$2.tmp.mp4" "$2" || echo "FAILED $2"' < "$PARTS/jobs.txt"
 fi
 if [ -n "${ONLY:-}" ]; then echo "rendered the inside of: $ONLY"; exit 0; fi
 missing=0

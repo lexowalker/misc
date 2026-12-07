@@ -183,11 +183,13 @@ def contact_sheet(times, path, scale=0.25, cols=4, label=True, only=None):
     save_png(path, sheet)
 
 
-def render_range(f0, f1, out, scale=1.0, crf=17, preset='slow'):
+def render_range(f0, f1, out, scale=1.0, crf=24, preset='medium'):
+    # crf 24 / medium: the grain is kept at about 5 Mb/s; crf 17 / slow costs 60 Mb/s and three times the time
     w, h = int(round(core.DW * scale)), int(round(core.DH * scale))
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
            '-s', '%dx%d' % (w, h), '-r', str(FPS), '-i', '-',
            '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p',
+           '-threads', os.environ.get('X264_THREADS', '0'),
            '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:keyint=60:min-keyint=60:scenecut=0',
            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
            '-movflags', '+faststart', out]
@@ -266,8 +268,8 @@ def main(argv):
         save_png(argv[4], render_frame(int(round(t * FPS)), scale=scale))
     elif cmd == 'render':
         f0, f1 = int(argv[1]), int(argv[2])
-        crf = int(argv[argv.index('--crf') + 1]) if '--crf' in argv else 17
-        preset = argv[argv.index('--preset') + 1] if '--preset' in argv else 'slow'
+        crf = int(argv[argv.index('--crf') + 1]) if '--crf' in argv else 24
+        preset = argv[argv.index('--preset') + 1] if '--preset' in argv else 'medium'
         render_range(f0, f1, argv[3], scale=scale, crf=crf, preset=preset)
     else:
         print(__doc__)
