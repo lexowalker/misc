@@ -22,10 +22,10 @@ the score is synthesised in numpy.
 | `scenes/` | One module per movement. Each is a pure function of time, so any frame renders on its own. |
 | `tools/vo.py` | Narration takes: cut into clips, level, find when each word is spoken. |
 | `tools/timeline.py` | Places the clips, turns cue phrases into times: `script/timeline.json`, `captions.srt`. |
-| `tools/cues.py`, `tools/checkcues.py` | What is spoken and which cues fire in a scene; whether every cue a scene asks for exists. |
+| `tools/cues.py`, `tools/checkcues.py` | What is spoken (each word, with `--words`) and which cues fire in a scene; whether every cue a scene asks for exists. |
 | `tools/captions_off.py` | Marks the caption track of a finished MP4 as off by default (ffmpeg always marks it on). |
 | `audio/score.py`, `audio/mix.py` | The score (keyed to the same cues) and the final mix. |
-| `audio/takes/`, `audio/vo/` | The recorded narration: chosen takes and the clips cut from them. |
+| `audio/takes/`, `audio/vo/` | The recorded narration: takes by voice, the chosen ones (`chosen.json`) and the clips cut from them. |
 | `assets/fonts/` | Cormorant Garamond, EB Garamond (SIL Open Font License), Inter. |
 
 `build/` is scratch and is not committed. The rendered film is not committed either
@@ -79,19 +79,25 @@ python3 -m tools.cues s04_chariot       # each clip and cue of the scene, with i
 
 `script/script.json` lists one "unit" per movement with the exact text to send to the
 speech engine (`tts`; Pali names are given in IPA). Record each unit as one take, save it
-under `audio/takes/`, name the take you keep in `audio/takes/chosen.json`, then:
+in a folder for the voice under `audio/takes/`, name the take you keep in
+`audio/takes/chosen.json`, then:
 
 ```
-python3 -m tools.vo check audio/takes/u4.mp3 u4     # pace, pitch, alignment, odd words
-python3 -m tools.vo unit  audio/takes/u4.mp3 u4     # cut into clips with word times
-python3 -m tools.vo units                           # or cut every chosen take at once
+python3 -m tools.vo check audio/takes/kenneth/u4_a.mp3 u4   # pace, pitch, alignment, odd words
+python3 -m tools.vo unit  audio/takes/kenneth/u4_a.mp3 u4   # cut into clips with word times
+python3 -m tools.vo units                                   # or cut every chosen take at once
 ```
 
-Then rebuild the timeline, the score and the mix, as under "Build".
+Then rebuild the timeline, the score and the mix, as under "Build". Most of the picture
+follows the new timing by itself, but a few moments are set as a number of seconds after
+a cue, measured from the voice. After a new recording, compare
+`python3 -m tools.cues <scene> --words` with the same listing from before and move those
+numbers to the same words.
 
-The voice used is "Frederick Surrey" (ElevenLabs, model `eleven_v4`), unprocessed apart
-from levelling. Pauses between sentences are set in `script/narration.py`, not by the
-voice.
+The voice is "Kenneth - American Storyteller" (ElevenLabs, model `eleven_v4`),
+unprocessed apart from levelling. Pauses between sentences are set in
+`script/narration.py`, not by the voice. An earlier cut used a British voice
+("Frederick Surrey"); its takes are kept in `audio/takes/frederick/`.
 
 ## How timing works
 
