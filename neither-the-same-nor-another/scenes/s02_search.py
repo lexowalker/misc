@@ -84,14 +84,15 @@ STUMBLE_AT = np.array([0.06, 0.40, 0.09])  # where it first stumbles on somethin
 FEET = np.array([0.0, 0.065, 0.47])
 FEET_ENDS = np.array([[-0.43, 0.0, 0.12], [0.43, 0.0, 0.12]])   # the ground the seated figure covers (as scene 4)
 REST = np.array([0.47, 0.86, 0.40])      # where it ends up after the search, clear of the body
-EYE_R, EYE_TURN = 0.14, 2.1              # "an eye cannot see itself": one circle, this wide, run in this long,
-EYE_AT, EYE_ARC = 0.40, math.radians(312.0)  # from this long after "eye"; it stops short of where it began, by more
-                                         # than its own glow, so a dark gap shows: the ring it leaves never closes
+EYE_R, EYE_TURN = 0.14, 1.96             # "an eye cannot see itself": one circle, this wide, run in this long (it ends
+EYE_AT, EYE_ARC = 0.34, math.radians(312.0)  # as "you may say" ends), from this long after "eye"; it stops short of
+                                         # where it began, by more than its own glow, so a dark gap shows: the ring it
+                                         # leaves never closes
 EYE_FADE = 0.45                          # and fades this long after it stops
 EYE_TRAIL = 1.2                          # how bright that ring is, against the mote's ordinary trail
 NOTICE_RING = 0.22                       # and how faint the ring that goes out from it on "Then look at the noticing"
-PULSE = (0.2, 1.2)                       # "Then look at the noticing": the mote brightens once, slowly, with a faint
-                                         # ring going out from it, from this long after the cue, for this long
+PULSE = (0.27, 1.2)                      # "Then look at the noticing": the mote brightens once, slowly, with a faint
+                                         # ring going out from it, from this long after the cue (on "look"), for this long
 ORBIT_R = 0.74
 IDEA_AT = np.array([0.0, 1.0, 0.04])     # an idea, in the head
 EXP_AT = np.array([1.38, 1.04, 0.10])    # the experience it came from, out in the dark
@@ -110,8 +111,9 @@ SKY_HOLD = 0.3                  # and the sky it has come into all but holds sti
                                 # it comes back to its pace on "Perhaps you found something"
 AHEAD = 1.6                     # and the mote, once the camera is near, keeps about this far ahead of it
 AP, AP_IN = 0.012, 0.0045
-REFORM = (0.62, 3.75)           # after "whatever you found" the sky begins to fall back into the body at the first, and
-                                # the camera, coming out, lands on the seated figure at the second (seconds)
+REFORM = (0.57, 3.47)           # after "whatever you found" the sky begins to fall back into the body at the first (on
+                                # "found"), and the camera, coming out, lands on the seated figure at the second, just
+                                # before "It is one more thing in view" (seconds)
 REFORM_SPREAD = 0.6             # how far apart in that time the motes set off (the head's first, the body's after)
 BACK_NEAR = (0.40, 0.8)         # coming out, the camera first leaves the head to this distance from its centre, in this
                                 # long, while the sky still stands; from there it backs away at an even pace in how big
@@ -201,33 +203,33 @@ def _cues(ctx, T):
         c['p'][i] = max(c['p'][i], c['p'][i - 1] + 0.3)
     # words without a cue of their own, by their measured distance from the nearest cue
     e = c['enter']
-    c['idea'] = e - 13.06          # "Every real IDEA"
-    c['comes'] = e - 11.75         # "MUST come from"
-    c['exp'] = e - 10.57           # "some EXPERIENCE"
-    c['turn'] = e - 8.25           # "So he TURNED his attention"
-    c['around'] = e - 7.32         # "AROUND"
-    c['david'] = e - 18.62         # "DAVID Hume": his name under the figure, until just before "So he turned"
-    c['david1'] = c['turn'] - 0.6   # gone before "So he turned" begins
-    c['lines'] = [c['never'] + d for d in (0.0, 1.44, 3.83, 5.50)]      # I never / at any time / and never / but the
-    c['stop'] = c['care'] + 2.01   # "STOP"
-    c['feel'] = c['care'] + 2.98   # "and FEEL your feet"
-    c['floor'] = c['care'] + 4.08  # "on the FLOOR"
-    c['effort'] = c['found'] + 4.26      # "A slight EFFORT around the eyes"
+    c['idea'] = e - 12.58          # "Every real IDEA"
+    c['comes'] = e - 11.07         # "MUST come from"
+    c['exp'] = e - 9.93            # "some EXPERIENCE"
+    c['turn'] = e - 7.71           # "So he TURNED his attention"
+    c['around'] = e - 6.86         # "AROUND"
+    c['david'] = e - 17.85         # "DAVID Hume": his name under the figure, until just before "So he turned"
+    c['david1'] = c['turn'] - 0.58  # gone before "So he turned" begins
+    c['lines'] = [c['never'] + d for d in (0.0, 1.46, 3.77, 5.37)]      # I never / at any time / and never / but the
+    c['stop'] = c['care'] + 1.99   # "STOP"
+    c['feel'] = c['care'] + 2.91   # "and FEEL your feet"
+    c['floor'] = c['care'] + 3.94  # "on the FLOOR"
+    c['effort'] = c['found'] + 4.36      # "A slight EFFORT around the eyes"
     n = c['noticing']
-    c['go'] = n + 2.80             # "Does it stay, OR come and go"
-    c['come1'] = n + 3.53          # "WITH what it notices"
+    c['go'] = n + 3.06             # "Does it stay, OR come and go"
+    c['come1'] = n + 3.85          # "WITH what it notices"
     c['come2'] = c['come1'] + 2.5
     # Hume's sentence: each line on its own words. It stands through "Do not take his word for
     # it" and leaves on "Try it now"; it has gone well before the next thing is said
     c['q_out'] = 1.1
     c['q1'] = min(max(c['try_'], c['lines'][3] + HUME_FADE_IN + 3.4) + c['q_out'], c['care'] - 0.4)
     # the instruction: there as "Look" is said, at full strength 4.6 s, then gone early in the silence
-    c['look0'] = c['look'] + 0.06
+    c['look0'] = c['look'] + 0.04  # "LOOK for the one who is looking"
     c['look1'] = min(c['look0'] + LOOK_FADE[0] + 4.6 + LOOK_FADE[1], c['found'] - 1.0)
     # the silence is kept calm: the camera goes in slowly, eased in and out, the figure thins into a sky in
     # its last part; the camera has done turning, and the sky all but holds still, for the last two seconds
     # or so before the voice returns
-    c['go0'] = c['look'] + 4.49
+    c['go0'] = c['look'] + 4.53    # 2.68 s after "looking" ends, 9.49 s before the voice returns
     c['turn0'] = c['look'] + 1.0
     c['go1'] = max(c['go0'] + 6.0, c['found'] - 1.49)
     c['turn1'] = max(c['turn0'] + 4.0, min(c['go1'], c['found'] - TURN_REST))
@@ -237,7 +239,7 @@ def _cues(ctx, T):
     c['back0'] = c['seen'] + 0.02  # the camera comes out again from here
     c['land'] = c['seen'] + REFORM[1]    # and is on the seated figure here, as "It is one more thing in view" begins
     c['back'] = c['land'] - c['back0']
-    c['shut'] = 3.4                # seconds the presence takes to be carried back into the head
+    c['shut'] = 3.12               # seconds the presence takes to be carried back into the head (home just before "It")
     c['reform'] = c['seen'] + REFORM[0]   # the sky falls back into the body from here (on "you found as something
     c['reform_d'] = c['land'] - c['reform']   # noticed"), the head first, so that it is round before we are out
     c['lights_off'] = c['eye'] - 0.15

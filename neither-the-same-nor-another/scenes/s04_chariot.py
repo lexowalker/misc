@@ -62,7 +62,7 @@ VERSE_BY = 'The nun Vajirā · Saṃyutta Nikāya 5.10 · rendered from the Pali
 # ---- sizes and places of the words (design px)
 NAME_SIZE = 132                 # the name made of motes
 NAME_RISE = 150                 # its centre stands this far above the crown of the monk's head
-NAME_FORM = 1.1                 # seconds it takes to form, so that it reads as the word "Nagasena" ends
+NAME_FORM = 1.2                 # seconds it takes to form, so that it reads as the word "Nagasena" ends
 PART_SIZE = 30                  # labels on the parts and under the things that have names
 VERSE_Y = 666                   # centre of the four lines: below the picture, the credit ending above 80% of the height
 UNDER = 62                      # a word under a thing sits this far below the ground it stands on
@@ -392,7 +392,8 @@ LABEL_AFTER = dict(axle=1.3, reins=1.0, flagstaff=0.8, goad=0.6)   # seconds aft
 LIFT = 2.0                      # seconds a part takes to be lifted away
 LIFT_OF = dict(flagstaff=1.5, goad=1.4)     # (the two the voice leaves out go quicker, to be out before "All of them")
 HOME = 1.7                      # and to come home
-RETURN = dict(pole=0.46, body=0.8, axle=1.25, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
+RETURN = dict(pole=0.53, body=0.8, axle=1.33, yoke=1.45, wheels=1.95, reins=1.7, flagstaff=2.0, goad=2.2)
+                                # (after ch.word: the pole, axle and wheels on "pole", "axle", "wheels")
 STIR = 0.10                     # "Because of ...": all the parts start for home by this much, at once
 SQUEEZE = 0.27                  # "all of them together": how far the parts lean in
 MID = _scr(0.10, 0.50)          # the empty middle, where the chariot stood
@@ -514,21 +515,21 @@ def _times(ctx):
     c['k_in'] = c['king']                       # the king gathers on "In an old Buddhist dialogue, a Greek king"
     c['k_formed'] = c['king'] + 3.2
     c['m_formed'] = max(c['name'] - 0.8, c['king'] + 4.5)
-    c['m_in'] = min(c['king'] + 3.9, c['m_formed'] - 2.2)        # the monk on "a monk"
-    c['k_label'] = c['king'] + 2.85             # "... named Milinda"
-    c['m_says'] = c['name'] - 0.65              # "I am called"
-    c['n_rel'] = c['onlyname'] + 2.2            # the name loosens after "No person is found"
+    c['m_in'] = min(c['king'] + 4.1, c['m_formed'] - 2.2)        # the monk on "a monk"
+    c['k_label'] = c['king'] + 3.06             # "... named Milinda"
+    c['m_says'] = c['name'] - 0.66              # "I am called"
+    c['n_rel'] = c['onlyname'] + 2.34           # the name loosens after "No person is found"
     c['m_label'] = c['n_rel'] + 2.45            # the small label under him comes once the name above has
                                                 # scattered, so that one form of his name is shown at a time
-    c['look'] = c['onlyname'] + 1.15            # "No person is found here": the mote looks him over
-    c['protest'] = c['onlyname'] + 4.7          # "The king protests."
-    c['answers'] = c['howcome'] - 2.4           # "Nagasena answers with a question."
+    c['look'] = c['onlyname'] + 1.32            # "No person is found here": the mote looks him over
+    c['protest'] = c['onlyname'] + 4.94         # "The king protests."
+    c['answers'] = c['howcome'] - 2.57          # "Nagasena answers with a question."
     c['f_rel'] = c['howcome'] + 0.9             # the two let go as the chariot gathers
     c['f_gone'] = c['howcome'] + 5.0
 
     # ---- the chariot and its parts
     c['c_in'] = c['howcome']
-    c['c_formed'] = min(c['howcome'] + 4.4, c['parts'] - 0.4)
+    c['c_formed'] = min(c['howcome'] + 4.48, c['parts'] - 0.4)    # formed as "... what the chariot is" ends
     tp = {}
     for i, k in enumerate(SPOKEN):
         tp[k] = cue('ch.' + k, c['parts'] + 0.35 + i * (c['together'] - 2.6 - c['parts']) / 5.0)
@@ -541,20 +542,21 @@ def _times(ctx):
     c['spread'] = tp['reins'] + 1.5             # the camera has widened by now
     c['home'] = {k: c['word'] + RETURN['wheels' if k == 'spokes' else k] for k in ORDER}
     c['lab_off'] = c['word'] + 1.95             # every part's label has gone by now, all of them together
-    c['whole'] = c['word'] + 3.2                # "the word 'chariot'": everything is home, or nearly
-    c['sees'] = c['word'] - 1.45                # "The king sees it."
+    c['whole'] = c['word'] + 3.32               # "the word 'chariot'": everything is home, or nearly
+    c['sees'] = c['word'] - 1.53                # "The king sees it."
 
     # ---- the word, and the monk beside it
-    c['mb_in'] = c['word'] + 6.05               # "Just so, says Nagasena, with my name."
+    c['mb_in'] = c['word'] + 6.14               # "Just so, says Nagasena, with my name."
     c['mb_formed'] = c['mb_in'] + 2.8
-    c['mb_label'] = c['word'] + 7.3             # "... Nagasena ..."
+    c['mb_label'] = c['word'] + 7.38            # "... Nagasena ..."
     # "He quotes a nun, Vajira": the two names stay under the two while the camera makes room for the verse,
     # and go just before it; her credit comes in with the verse's first line, so that it is first seen as
     # the credit under a quotation and never under the monk in place of his name
     c['cam_verse'] = c['verse'] - 5.4           # the camera makes room for the verse
     c['w_off'] = c['verse'] - 0.25              # the two names have gone before the verse and her credit come in
     c['by'] = c['verse']                        # her credit, with the first line
-    c['v_times'] = [c['verse'], min(c['verse'] + 1.45, c['verse2'] - 0.4), c['verse2'], c['verse2'] + 2.05]
+    c['v_times'] = [c['verse'], min(c['verse'] + 1.48, c['verse2'] - 0.4), c['verse2'], c['verse2'] + 2.1]
+                                                # (line 2 on "the word 'chariot' is used", line 4 on "by convention")
     c['v_off'] = c['verse_end'] + 0.7           # the card has gone
     # the picture shows the verse's parallel: the chariot brightens as "the word 'chariot' is used" is spoken,
     # and settles; then the monk, the same way, on "by convention we say 'a being'"
@@ -565,14 +567,14 @@ def _times(ctx):
     c['roll'] = c['verse_end']
     c['ride'] = c['carries']                    # the king gathers in the chariot
     c['ride_formed'] = c['carries'] + 2.6
-    c['works'] = c['deeds'] + 4.3               # "The name still works."
+    c['works'] = c['deeds'] + 4.55              # "The name still works."
     c['catch'] = c['works'] + CATCH_AFTER              # "It simply does not point ...": the camera begins to catch
                                                 # the chariot up (the two stay in view through "The name still works")
     c['names_off'] = c['catch'] + 0.6           # the two names, set again on "The name still works", go together
     # after the last words the camera stops going along, and the chariot rolls on out of the frame to the
     # right, quickening, the king in it and its wheels turning; the empty road is left as the scene ends
-    c['stop'] = c['works'] + 6.9                # the camera comes to rest over STOP seconds from here
-    c['go'] = c['works'] + 7.0                  # the chariot quickens from here
+    c['stop'] = c['works'] + 6.79               # just after "them": the camera comes to rest over STOP seconds
+    c['go'] = c['works'] + 6.89                 # the chariot quickens from here
     return c
 
 
@@ -596,7 +598,7 @@ def _anchor(p, o):
 
 def _lean(tt, c):
     """Less than 1 while the parts lean in on "all of them together"."""
-    return 1.0 - SQUEEZE * float(pulse(tt, c['together'] + 0.1, c['together'] + 2.7, 1.1, 1.3))
+    return 1.0 - SQUEEZE * float(pulse(tt, c['together'] + 0.1, c['together'] + 2.83, 1.1, 1.3))   # lets go on "No"
 
 
 def _smooth_int(x, span):
@@ -872,12 +874,12 @@ def _seek_chariot(c):
     stops = [(c['parts'], None, ch['pole']['at'] + UP * 0.5 + F0 * 0.25)]      # it comes in over the pole
     for k in SPOKEN:
         stops.append((c['part'][k] + 0.15, k, None))
-    stops.append((c['together'] + 1.0, None, MID + UP * 0.05))
-    stops.append((c['apart'] + 1.35, None, AWAY))
+    stops.append((c['together'] + 1.11, None, MID + UP * 0.05))     # in the middle as "together?" ends
+    stops.append((c['apart'] + 1.31, None, AWAY))                   # out there as "... from them?" ends
     stops.append((c['nochariot'] + 1.4, None, MID))
     stops.sort(key=lambda s: s[0])
     ts = np.array([s[0] for s in stops])
-    t_away, t_mid = c['apart'] + 1.35, c['nochariot'] + 1.4
+    t_away, t_mid = c['apart'] + 1.31, c['nochariot'] + 1.4
 
     def at(i, tt):
         _, k, p = stops[i]
@@ -904,9 +906,10 @@ def _seek_chariot(c):
         elif tt > t_mid:                          # it circles the place where a chariot ought to be; then,
             # through "So what did you come in?", the pause and "The king sees it", it goes on circling
             # there, slower and closer in, and comes to rest in the middle as the parts start for home
+            # (it slows from just before "So")
             x = tt - t_mid
-            a = 1.25 * x - (1.25 - HOLD_RATE) * _smooth_int(x - 2.0, 2.5)
-            r = 0.36 * float(smooth(x / 1.4) * (1.0 - (1.0 - HOLD_R / 0.36) * smooth((x - 2.0) / 1.9))
+            a = 1.25 * x - (1.25 - HOLD_RATE) * _smooth_int(x - 2.14, 2.5)
+            r = 0.36 * float(smooth(x / 1.4) * (1.0 - (1.0 - HOLD_R / 0.36) * smooth((x - 2.14) / 1.9))
                              * (1.0 - smooth((tt - c['word']) / 1.6)))
             q = q + r * (R0 * math.cos(a) + UP * 0.62 * math.sin(a) + F0 * 0.5 * math.sin(a * 1.31))
         return q
@@ -941,8 +944,9 @@ def render(fr, t, T, ctx):
     monk_face = r_t * math.cos(FIG_TURN) + f_t * math.sin(FIG_TURN)
     king_face = -r_t * math.cos(FIG_TURN) + f_t * math.sin(FIG_TURN)
     if t < c['f_gone'] + 0.2:
-        says_m = float(pulse(t, c['m_says'], c['onlyname'] + 3.2, 0.7, 1.4) + pulse(t, c['answers'], c['f_rel'] + 1.0, 0.7, 1.2))
-        says_k = float(pulse(t, c['protest'], c['protest'] + 6.3, 0.7, 1.4))
+        # (the monk's glow falls from "is found here"; the king's from "murder")
+        says_m = float(pulse(t, c['m_says'], c['onlyname'] + 3.39, 0.7, 1.4) + pulse(t, c['answers'], c['f_rel'] + 1.0, 0.7, 1.2))
+        says_k = float(pulse(t, c['protest'], c['protest'] + 6.4, 0.7, 1.4))
         let_go = 1.0 - float(ramp(t, c['f_rel'], c['f_rel'] + FIG_FADE))   # they fade before they drift far
         if t > c['m_in']:
             _person(fr, cam, t, monk_at, monk_face, FIG_SCALE, Pal.gold * 1.1, c['m_in'], c['m_formed'],
@@ -970,17 +974,18 @@ def render(fr, t, T, ctx):
         mouth_m, chest_m = monk_at + UP * (0.95 * h) + monk_face * 0.14, monk_at + UP * (0.72 * h) + monk_face * 0.12
         mouth_k, chest_k = king_at + UP * (0.95 * h) + king_face * 0.14, king_at + UP * (0.72 * h) + king_face * 0.12
         sk = 1.0 - float(ramp(t, c['f_rel'] + 0.2, c['f_rel'] + 2.2))
-        _speech(fr, cam, t, mouth_k, chest_m, c['protest'] + 0.1, c['protest'] + 5.4, mix(Pal.ember, Pal.bone, 0.35), 51, sk)
+        _speech(fr, cam, t, mouth_k, chest_m, c['protest'] + 0.1, c['protest'] + 5.48,     # until "murder" ends
+                mix(Pal.ember, Pal.bone, 0.35), 51, sk)
         _speech(fr, cam, t, mouth_m, chest_k, c['answers'], c['f_rel'], mix(Pal.gold, Pal.bone, 0.35), 54, sk)
         # "No person is found here": the single mote looks him over
-        sg = float(pulse(t, c['look'], c['look'] + 4.6, 0.5, 1.3))
+        sg = float(pulse(t, c['look'], c['look'] + 4.66, 0.5, 1.3))     # gone as "The king protests" ends
         if sg > 0:
             motion.draw_seeker(fr, cam, _seek_person(c, monk_at, monk_face, f_t), t, common.SEEK_COL,
                                energy=70.0, px=2.6, gain=sg)
 
     # ---- the chariot
     if t > c['c_in']:
-        all_hot = 0.55 * float(pulse(t, c['together'] + 0.05, c['together'] + 2.5, 0.6, 1.2))
+        all_hot = 0.55 * float(pulse(t, c['together'] + 0.05, c['together'] + 2.63, 0.6, 1.2))   # dims on "No"
         named_hot = 0.35 * float(pulse(t, c['whole'], c['whole'] + 2.6, 0.5, 1.6))
         said = SAID * float(pulse(t, c['said'], c['said'] + 3.0, 0.6, 1.4))     # "the word 'chariot' is used"
         real = 0.30 * float(ramp(t, c['verse_end'], c['verse_end'] + 2.0))                 # "is not an illusion"
@@ -1061,14 +1066,14 @@ def render(fr, t, T, ctx):
         at = MONK_AT - HEAD * rolled                                # he stays where he sat
         face = R0 * math.cos(0.55) + F0 * math.sin(0.55)
         being = SAID * float(pulse(t, c['being'], c['being'] + 3.0, 0.6, 1.4))     # "by convention we say 'a being'"
-        kept = 0.40 * float(pulse(t, c['deeds'], c['deeds'] + 3.6, 0.6, 1.5))           # "the vows are still kept"
+        kept = 0.40 * float(pulse(t, c['deeds'], c['deeds'] + 3.81, 0.6, 1.5))          # "the vows are still kept"
         _person(fr, cam, t, at, face, FIG_SCALE, Pal.gold * 1.1, c['mb_in'], c['mb_formed'], seed=5,
                 glow=(0.88 + being + kept) * (1.0 - 0.2 * verse * (1.0 - being / SAID)), phase=2.0)
         _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['mb_label'], c['w_off'], fade=1.0)
         # "The name still works": his name is set under him again, and has gone before he leaves the frame
         _named(fr, cam, t, NAME, _feet(at, face, FIG_SCALE, r_now), c['works'], c['names_off'], fade=0.8)
     if t > c['ride']:
-        alive = 0.40 * float(pulse(t, c['deeds'] + 1.65, c['deeds'] + 4.6, 0.6, 1.5))   # "a killing is still a murder"
+        alive = 0.40 * float(pulse(t, c['deeds'] + 1.81, c['deeds'] + 4.94, 0.6, 1.5))  # "a killing is still a murder"
         _person(fr, cam, t, _w([0.0, FLOOR, KING_Z])[0], HEAD, KING_SCALE, Pal.ember, c['ride'], c['ride_formed'],
                 seed=6, glow=(1.0 + alive) * tail, king='standing')
 

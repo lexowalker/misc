@@ -201,8 +201,9 @@ OTHERS = (
     (np.array([0.60, 0.20, 0.0]), mix(Pal.gold, Pal.bone, 0.62)),
     (np.array([0.03, -0.52, 0.15]), mix(Pal.bone, Pal.ice, 0.55)),
 )
-OTHERS_AT = (0.20, 0.48, 0.65)       # when each appears, as fractions of lo.word .. lo.advance, measured from the
-                                     # recording: on "Hume's", on "the Buddha's", on "mine"
+OTHERS_AT = (0.197, 0.452, 0.624)    # when each appears, as fractions of lo.word .. lo.advance, measured from the
+                                     # recording: on "Hume's", on "the Buddha's", on "mine" (0.04, 0.05 and 0.06 s
+                                     # after each word begins)
 OTHER_E = (12.0, 10.5, 10.0)         # each clearly less than the mote itself (25 and more); the paler ones look
                                      # brighter than their energy, so they are given less
 OTHER_FROM = 0.38                    # each comes in from this much further out along its own line from the mote
@@ -238,7 +239,7 @@ LEAD = (3.6, 0.2)                    # as the field thickens it keeps its lead (
                                      # any other mote until it moves): from this long before the thickening ends (at
                                      # lo.silence_end) until this long before, ever so gently, its core fills a little
                                      # and its halo grows a touch, and whiter (never to its light while it was losing
-                                     # its glow, at 715 s); and the brightest of the field are held a little under it
+                                     # its glow, at 719 s); and the brightest of the field are held a little under it
 LEAD_POINT = (2.5, 17.0, 34.0, 8.6, 0.68)   # by then: the radius (px) and energy of its core, the energy and
                                      # radius (px) of its halo, and how white that halo is (0 gold .. 1 bone; 0.35
                                      # before)
@@ -435,9 +436,9 @@ def _cues(ctx, T, C):
     q = max(min(c['silence'], c['rel']) - c['whom'], 2.0)
     a = c['whom']
     c['snd2'] = (a, a + min(3.6, 0.7 * q))
-    a = c['whom'] + 0.30 * q                                # "Does any of it obey you?"
+    a = c['whom'] + 0.287 * q                               # "Does any of it obey you?"
     c['sens2'] = (a, max(a + 2.0, min(a + 4.6, c['rel'] + 0.4)))
-    c['look'] = c['whom'] + 0.69 * q                        # "Look."
+    c['look'] = c['whom'] + 0.693 * q                       # "Look."
     # the silence: the I holds a while (and at least until "Look." has been said), then loosens back into motes
     # as the field comes back sparse; the field thickens evenly over the silence's last seconds
     c['i0'] = max(c['silence'] + I_HOLD, c['look'] + 0.9, c['formed'] + 1.0)
@@ -670,7 +671,7 @@ def _others(fr, cam, c, t):
     aways, span, step = OTHER_AWAY
     for i, (stand, col) in enumerate(OTHERS):
         t0 = c['others'][i]
-        t1 = c['advance'] + 0.08 + step * i                 # "And" begins 0.06 s after the clip
+        t1 = c['advance'] + 0.07 + step * i                 # "And" begins 0.05 s after the clip
         away = aways[i]
         g = float(ramp(t, t0, t0 + 0.45) * (1.0 - ramp(t, t1 + 0.15, t1 + 0.92 * span)))
         if g <= 0:

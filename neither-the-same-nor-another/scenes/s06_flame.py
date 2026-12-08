@@ -58,7 +58,7 @@ BY_Y = QUOTE_Y + 62 + 0.35 * common.TITLE      # where ui.quote would put the at
 CARD_OUT = 0.8                                  # seconds the card takes to let go
 WATCH_Y = 962
 MARK_Y = 918
-WORD_LAG = 0.35                 # from "the flame" (the cue) to the hour's own word, about half a second later
+WORD_LAG = 0.38                 # from "the flame" (the cue) to the hour's own word, about half a second later
 REL_X = [585, 960, 1300]
 REL_Y = 842
 
@@ -126,7 +126,7 @@ LAMP_D = 2.5                                # "were there three lamps?": how far
 TR_OUT = 0.55                               # the two others slide out of the lamp, and brighten, in this long
 TR_IN = 0.8                                 # on "One lamp" they slide back onto it in this long
 TR_HOLD = 0.7                               # at full strength for this much of the way back (about 84% in); then they fade
-LN_DUR = 1.0                                # the line through the three hours, drawn on "all night through"
+LN_DUR = 1.02                               # the line through the three hours, drawn on "all night through"
 LAMP_CX = -0.66                             # the middle of lamp and flame together, from the wick tip
 N_GROUND = 5000
 N_STAR = 640
@@ -378,9 +378,9 @@ def _times(ctx, T):
     # by 0.75 s), so the two scenes' figures never share the frame; the child gathers
     # a little faster than the rest and is whole as "why" is said
     g0 = min(JOIN_IN, c['why'] - 1.2)
-    done = max(g0 + FIG_SPAN + 1.0, min(c['childhood'] + 1.8, c['answer'] - 0.3, c['resembles'] - 0.5))
+    done = max(g0 + FIG_SPAN + 1.0, min(c['childhood'] + 1.78, c['answer'] - 0.3, c['resembles'] - 0.5))   # just after "now"
     c['fig_in'] = [g0 + (done - FIG_SPAN - g0) * i / (ROW - 1.0) for i in range(ROW)]
-    c['fig_span'] = [max(1.2, min(FIG_SPAN, c['why'] + 0.25 - g0))] + [FIG_SPAN] * (ROW - 1)
+    c['fig_span'] = [max(1.2, min(FIG_SPAN, c['why'] + 0.28 - g0))] + [FIG_SPAN] * (ROW - 1)   # whole as "why" begins
     c['row_done'] = done
     # "each memory resembles the moment it recalls": a pale likeness looks back along the row
     c['mem0'] = max(c['resembles'] + 0.05, done)
@@ -391,16 +391,16 @@ def _times(ctx, T):
     c['tau'] = p0 + (p_end - p0) * np.arange(ROW) / (ROW - 1.0)
     # the thread, then the single mote along it
     c['th0'] = max(c['memory'], p0 + 0.6)
-    c['th1'] = max(c['th0'] + 0.8, min(c['th0'] + 1.9, c['glides'] - 0.5))
+    c['th1'] = max(c['th0'] + 0.8, min(c['th0'] + 1.71, c['glides'] - 0.44))   # drawn as "chain" ends; done before "mind"
     c['gl'] = max(c['glides'], c['th0'] + 0.5)
     c['se1'] = max(c['gl'] + 1.6, c['single'] - 0.3)
     c['fuse'] = max(c['single'], c['gl'] + 1.0)
     # the king's question: the child, then the adult, stand clear at the two ends of the streak
     c['q0'] = max(c['milinda'] + 0.1, c['se1'] + SM_DUR)
-    c['q1'] = c['q0'] + 1.4
+    c['q1'] = c['q0'] + 1.43                                    # the adult on "person"
     # the streak pours into the lamp, which settles as "a lamp" is said; the mote lights it
-    c['po1'] = max(c['lamp'] + 1.1, c['q1'] + 3.0)
-    c['po0'] = max(c['q1'] + 1.0, c['po1'] - 3.4)
+    c['po1'] = max(c['lamp'] + 0.84, c['q1'] + 3.0)             # (so fk0 falls just before "burning")
+    c['po0'] = max(c['q1'] + 1.0, c['po1'] - 3.05)              # the pour sets out just after "another"
     c['fk0'] = c['po1'] - 0.35
     c['fk1'] = c['fk0'] + 2.6
     # the night: the sky turns from "all night"; each hour is named on its own cue
@@ -413,9 +413,9 @@ def _times(ctx, T):
     # before the two others come out of the lamp on "three lamps"; on "One lamp" they slide
     # back onto it, bowl on bowl and flame on flame, and on "all night through" one line is
     # drawn through the three hours. The camera comes back in once the hours have gone.
-    c['tr0'] = max(c['notanother'] + 0.72, c['dye'] + 0.8)
+    c['tr0'] = max(c['notanother'] + 0.84, c['dye'] + 0.8)      # on "three"
     c['tr1'] = max(c['onelamp'] + 0.02, c['tr0'] + TR_OUT + 0.6)
-    c['ln0'] = max(c['onelamp'] + 0.95, c['tr1'] + TR_IN)       # "all night through"
+    c['ln0'] = max(c['onelamp'] + 0.99, c['tr1'] + TR_IN)       # "all night through"
     c['cam3'] = (max(c['notanother'], c['dye'] + 1.2), c['tr0'])
     c['w_end'] = max(c['neither'] - 0.1, c['ln0'] + 2.2)        # the hours and their line are gone before the card
     c['cam3_back'] = max(c['w_end'], c['ln0'] + LN_DUR + 0.4)      # (once the hours have gone)
@@ -423,15 +423,15 @@ def _times(ctx, T):
     # the card: in on the spoken line, held through the quiet and through "Less like a stone"
     # (its gloss), and gone before "More like that flame"; the source needs ~5.8 s to read
     c['card0'] = max(c['neither'], c['w_end'] - 0.2)
-    c['card1'] = max(min(c['neither_end'] + 1.5, c['flame'] - 0.05), c['card0'] + 3.0)
+    c['card1'] = max(min(c['neither_end'] + 1.52, c['flame'] - 0.05), c['card0'] + 3.0)   # (cap: just before "More")
     # the stone, and the flame that is a person
     c['sn_in'] = max(c['stone'], c['card0'] + 2.0)
     c['sn_formed'] = max(c['sn_in'] + 1.2, min(c['sn_in'] + 1.4, c['notthing'] - 0.3))
     c['flare'] = max(c['flame'], c['sn_in'] + 0.8)
     c['sn_rel'] = max(c['notthing'], c['sn_formed'] + 0.3)
     # "Not a thing that lasts": the stone stays whole through "lasts", then dims away, still whole,
-    # while the lamp slides to the middle of the frame
-    c['sn_fade'] = (max(c['notthing'] + 1.62, c['sn_formed'] + 0.5), max(c['notthing'] + 2.72, c['sn_formed'] + 1.6))
+    # while the lamp slides to the middle of the frame (0.2 s after "lasts" to just after "A burning" begins)
+    c['sn_fade'] = (max(c['notthing'] + 1.71, c['sn_formed'] + 0.5), max(c['notthing'] + 2.84, c['sn_formed'] + 1.6))
     c['to_fig'] = c['sn_fade'][0] - 0.6
     c['m0'] = max(c['burning'], c['sn_rel'] + 0.4)
     c['m1'] = c['m0'] + 2.6
@@ -583,8 +583,8 @@ def _memory(fr, cam, t, c, C):
     if g <= 0:
         return
     tA0 = c['mem0'] + 0.35
-    tA1 = max(tA0 + 0.5, min(c['resembles'] + 1.0, c['mem1'] - 2.1))     # it arrives on "moment"
-    tA2 = tA1 + 0.55                                                     # and rests through "it recalls"
+    tA1 = max(tA0 + 0.5, min(c['resembles'] + 1.03, c['mem1'] - 1.91))   # it arrives on "moment"
+    tA2 = tA1 + 0.53                                                     # and rests through "it recalls"
     if t < tA2:
         cg = (ROW - 1.0) - (ROW - 1.0 - MEM_REST) * float(smoother((t - tA0) / (tA1 - tA0)))
     else:
@@ -629,7 +629,7 @@ def _thread_wick(fr, cam, t, c, C, glow, side):
 def _seeker(fr, cam, t, c, C):
     a, b = _thread(TH_C0)[0] + np.array([0.0, 0.0, 0.06]), _thread(TH_C1)[0] + np.array([0.0, 0.0, 0.06])
     start = a + np.array([0.12, 0.42, 0.20])           # it comes down onto the near end of the thread
-    t_in = c['gl'] - 0.5            # "and the mind": it is there just as it is named, and sets out on "glides"
+    t_in = c['gl'] - 0.44           # "and the mind": it is there just as it is named, and sets out on "glides"
 
     def seek(tt):
         if tt <= c['gl']:
@@ -642,7 +642,7 @@ def _seeker(fr, cam, t, c, C):
             q = (1 - v) ** 2 * b + 2 * (1 - v) * v * (FB + np.array([0.9, 1.5, 0.2])) + v * v * (FB + np.array([0.0, 0.03, 0.0]))
         still = 1.0 - float(ramp(tt, c['fk0'] - 1.0, c['fk0']))
         return q + 0.012 * still * np.sin(tt * np.array([0.7, 0.93, 1.16]) + np.array([5.0, 7.1, 9.2]))
-    sg = float(ramp(t, t_in, t_in + 0.5) * (1.0 - ramp(t, c['fk0'] + 0.3, c['fk0'] + 1.8)))
+    sg = float(ramp(t, t_in, t_in + 0.44) * (1.0 - ramp(t, c['fk0'] + 0.3, c['fk0'] + 1.8)))   # (fully there on "glides")
     # the trail follows the mote's own speed: on the way down it shortens as the mote slows,
     # and is nothing as it lands on the thread; from there it is drawn along the thread only
     TRAIL = 0.9                     # (draw_seeker's own trail, in seconds)
@@ -978,7 +978,7 @@ def render(fr, t, T, ctx):
     # ---- words, over everything
     for i, name in enumerate(RELATIONS):
         ti = [c['mem0'], c['tau'][0], c['th0']][i]
-        ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.1, max(c['gl'] + 2.6, ti + 4.2), size=common.LABEL, fade=1.0)
+        ui.label(fr, t, name, REL_X[i], REL_Y, ti + 0.1, max(c['gl'] + 2.71, ti + 4.2), size=common.LABEL, fade=1.0)   # gone as "many" begins
     _watches(fr, t, c, T)
     # the card: the line arrives as it is spoken, its source with it (ui.quote would bring the source in later)
     ui.quote(fr, t, NEITHER, c['card0'], c['card1'], cy=QUOTE_Y, size=common.TITLE, fade_in=0.6, fade_out=CARD_OUT)

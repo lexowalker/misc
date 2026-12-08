@@ -33,7 +33,7 @@ Nothing begins before its words. Cues (scene-local defaults in brackets):
   no.occurring [37]   "Experience is occurring."     (all four are there together)
   no.someone [40]     "And it seems to be occurring to someone. To you."    (the figure gathers)
   no.self [43.5]      "To a self, somewhere behind the eyes, that receives it all."  (the mote rises into the
-                      head by "eyes", 1.72 s after the cue; the streams end on it)
+                      head by "eyes", 1.88 s after the cue; the streams end on it)
   no.lookfor [48]     "That self is what we are going to look for."  (the rest fades, the mote brightens)
   no.title [52.5]     the title begins to gather, the figure rises and dims
   no.title_end [61]   the title lets go
@@ -330,12 +330,12 @@ def _cues(ctx, T):
              someone=q('no.someone', 40.0), self=q('no.self', 43.5), lookfor=q('no.lookfor', 48.0),
              title=q('no.title', 52.5), title_end=q('no.title_end', 61.0))
     # "To a self, somewhere behind the EYES": the word, by its measured distance from the cue on "self"
-    c['eyes'] = c['self'] + 1.72
+    c['eyes'] = c['self'] + 1.88
     # the figure lets go at the end of the scene (the mote stays: scene 2 takes it over)
     c['release'] = min(max(c['title_end'] + 0.5, T - 3.0), T - 1.5)
     c['gone'] = c['release'] + 3.0
     # each first appearance begins on its words, never before them, has its moment, and passes as the next one comes
-    a = [c['sound'] + 0.05, c['light'], c['pressure'], c['thought'] + 0.05]
+    a = [c['sound'] + 0.05, c['light'], c['pressure'], c['thought'] + 0.03]   # sound, thought: on their first word, "A"
     nxt = [c['light'] + 1.3, c['pressure'] + 1.4, c['thought'] + 1.0, c['doubted'] - 0.4]
     c['first'] = [(a[i], max(a[i] + 1.4, min(a[i] + LENGTHS[i], nxt[i]))) for i in range(4)]
     # the field: when each kind begins again (nothing new close to "what we are going to look for")
@@ -628,8 +628,8 @@ def render(fr, t, T, ctx):
     look = float(ramp(t, c['lookfor'], c['lookfor'] + 2.5))
     aside = float(ramp(t, c['someone'], c['someone'] + 2.0)) * (1.0 - look)      # quieter while the figure arrives
     alive = 1.0 + 0.14 * math.sin(t * 1.9) + 0.06 * math.sin(t * 4.3 + 1.0)
-    stir = float(ramp(t, c['happening'], c['happening'] + 0.7)                   # "Something is happening": it swells once
-                 * (1.0 - ramp(t, c['happening'] + 0.7, c['happening'] + 2.2)))
+    stir = float(ramp(t, c['happening'], c['happening'] + 0.84)                  # "Something is happening": it swells once,
+                 * (1.0 - ramp(t, c['happening'] + 0.84, c['happening'] + 2.34)))   # at its height on "happening"
     # it brightens as it is named the thing we will look for, to the strength scene 2 takes it up at (66)
     en = (26.0 + 8.0 * float(ramp(t, c['happening'], c['happening'] + 1.5)) + 24.0 * stir + 32.0 * look) * alive
     # it stays at its strength to the end: the cross-dissolve hands it to scene 2, which has it in the same place

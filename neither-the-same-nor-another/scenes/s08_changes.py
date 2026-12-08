@@ -89,20 +89,20 @@ NAME = 'David Hume'
 NAME_SIZE = 30
 UNDER = 62
 FEET_ENDS = np.array([[-0.43, 0.0, 0.12], [0.43, 0.0, 0.12]])   # the ground the seated figure covers (as scene 2)
-NAME_W = 0.16           # it begins to come up this long after wc.hume ("Hume", at 0.04)
+NAME_W = 0.17           # it begins to come up this long after wc.hume ("Hume", at 0.05)
 NAME_FADE = 1.0
 
 # ---- the single mote: set to False to leave it out of the opening
 SEEKER_LOOKS = True     # "if you look": it passes through the figure once more
 
 # ---- words inside a clip with no cue of their own: seconds after the cue before them, as recorded
-LOVE_W = 0.63           # "love"             (after wc.love)
-PROMISE_W = 2.85        # "promises"         (after wc.name)
-BIND_W = 3.85           # "bind"
-LOW_W = 4.48            # "left him low"     (after wc.hume)
-RESCUE_W = 5.73         # "what rescued him"
-DINNER_W = 8.07         # "but dinner"
-CRAVE_W = 1.45          # "Craving picks it up" (after wc.burden; the word is at 1.21): the strain begins to build
+LOVE_W = 0.72           # "love"             (after wc.love)
+PROMISE_W = 2.95        # "promises"         (after wc.name)
+BIND_W = 4.03           # "bind"
+LOW_W = 4.39            # "left him low"     (after wc.hume)
+RESCUE_W = 5.71         # "what rescued him"
+DINNER_W = 8.11         # "but dinner"
+CRAVE_W = 1.36          # "Craving picks it up" (after wc.burden; the word is at 1.12): the strain begins to build
 
 # ---- colours (all from the house palette)
 COL_FIG = Pal.ember                         # the one who sits: the figure of scenes 1, 2, 3 and 5
@@ -174,7 +174,7 @@ HIDE = 1.0              # how much of what lies behind the head, inside its outl
 # appears whole above the head on "a weight", in the dull cool grey of the stone in
 # scene 6, comes down onto the crown in one short eased descent and is held there.
 # On "the five heaps" each stone takes its own heap's colour where it lies.
-WEIGHT_W = 1.36                     # "a weight" (after wc.weight): it appears
+WEIGHT_W = 1.46                     # "a weight" (after wc.weight): it appears
 DROP_WAIT, DROP_LEN = 0.12, 0.70    # it hangs whole for a moment, then comes down onto the head in this long
 DROP_H = 0.25                       # from this far above the crown
 APPEAR = 0.30                       # it comes up to full light, its motes drawn in, in this long
@@ -194,7 +194,7 @@ SETTLE = 0.10                       # as it lands the head dips a little past wh
 EFFORT_EVERY = 2.75                 # seconds between tries
 EFFORT_UP, EFFORT_DOWN = 0.8, 1.2   # how long it lifts, how long it is pressed down
 EFFORT_LIFT = (0.45, 0.32, 0.20)    # how much of the bow each try takes back: less each time
-FIVE_AT = 0.65                      # "the five heaps": fraction of wc.same .. wc.burden; the colours begin
+FIVE_AT = 0.664                     # "the five heaps": fraction of wc.same .. wc.burden; the colours begin
 FIVE_STEP, FIVE_LEN = 0.30, 0.70    # each stone in turn from the top, and how long each takes
 # "it is laid down": lifted up off the crown and out to the side, clear of the head; then carried on
 # in a high arc up and to the left, well above the head of the one at the left, and only beyond that
@@ -236,9 +236,9 @@ LOW_BOW = 0.36          # "left him low": the three sink a little
 LOW_DIM = 0.22          # and the two dim this much
 LOW_GLOW = 0.62         # the glow of the one in the middle sinks by this much of its light (about a third, as seen)
 LOW_SINK = 0.022        # and the shoulders and head of the one in the middle sink this far
-FRIENDS_AT = 0.575      # "and what rescued him": fraction of wc.hume .. wc.backgammon
-LINE2_AT = 0.262        # "I converse": fraction of wc.backgammon .. wc.backgammon_end
-MERRY_AT = 0.355        # "and am merry with my friends"
+FRIENDS_AT = 0.564      # "and what rescued him": fraction of wc.hume .. wc.backgammon
+LINE2_AT = 0.260        # "I converse": fraction of wc.backgammon .. wc.backgammon_end
+MERRY_AT = 0.339        # "and am merry with my friends"
 
 # ---- the backgammon board, in its own plane (x across, z toward the near player, y up)
 BW = 0.2                # width of one point
@@ -559,13 +559,13 @@ def _cues(ctx, T):
     c['f_formed'] = max(c['look'], FORM_IN + 1.0)
     # the mote comes to rest in the chest after "Nothing has been taken from you", and opens out into
     # the figure before "Seeing goes on"
-    c['dis0'] = c['nothing'] + 1.6
+    c['dis0'] = c['nothing'] + 1.66     # (0.06 s after "you" ends)
     c['dis1'] = max(min(c['dis0'] + 0.8, c['seeing'] - 0.2), c['dis0'] + 0.4)
     # the loved ones: they begin to gather on "The people you love" and can be read by "love";
     # the light on them eases down in the pause after "your promises still bind", and is
     # low (never out) before the weight is named
     c['lv_formed'] = c['love'] + max(0.9, 1.6 * LOVE_W)
-    c['lv_rel'] = max(min(c['name'] + 4.6, c['weight'] - 2.2), c['name'] + 1.5)
+    c['lv_rel'] = max(min(c['name'] + 4.70, c['weight'] - 2.2), c['name'] + 1.5)     # (0.20 s after "bind" ends)
     c['lv_low'] = max(c['weight'] - 0.4, c['lv_rel'] + 1.5)
     c['promise'] = c['name'] + PROMISE_W
     c['bind'] = c['name'] + BIND_W
@@ -676,7 +676,7 @@ def _press(t, c):
     dip = SETTLE * math.sin(math.pi * u) if 0.0 < u < 1.0 else 0.0
     p = float(0.5 * smooth((t - c['w_land'] + 0.05) / 0.9) + dip + 0.25 * ramp(t, c['defended'] + 0.15, c['defended'] + 2.2)
               + 0.25 * ramp(t, c['same'] + 0.15, c['same'] + 2.2) + 0.08 * ramp(t, c['burden'], c['burden'] + 1.6)
-              + 0.06 * ramp(t, c['burden'] + 1.15, c['burden'] + 2.2))     # ("Craving picks it up": it settles deeper)
+              + 0.06 * ramp(t, c['burden'] + 1.06, c['burden'] + 2.10))     # ("Craving picks it up": it settles deeper)
     return p * (1.0 + STRAIN * math.sin(6.2832 * (t - c['w_land']) / STRAIN_PERIOD))
 
 
@@ -858,7 +858,7 @@ def _figure(fr, cam, t, c, cr, fin, occ=None):
     # out into it the whole figure brightens a little, for about half a second, and settles
     whole = float(ramp(t, c['nothing'], c['nothing'] + 0.9) * (1.0 - ramp(t, c['dis1'] - 0.1, c['dis1'] + 1.6)))
     taken_in = float(pulse(t, c['dis0'] + 0.15, c['dis1'] + 0.35, 0.35, 0.55))
-    answer = float(pulse(t, c['name'] + 1.0, c['name'] + 3.8, 0.7, 1.8))
+    answer = float(pulse(t, c['name'] + 1.08, c['name'] + 3.88, 0.7, 1.8))     # (from just after "answers" begins)
     # under the weight it is dull; with the burden down it turns toward gold. Hume claimed no such
     # release: from his name the gold goes back to the plain warm colour of the one at the table,
     # it dims while he is low, and it warms again with dinner
@@ -992,7 +992,7 @@ def _look(fr, cam, t, c):
     d = max(c['nothing'] - c['look'], 1.0)
     path = motion.Path([(c['look'], np.array([1.35, 0.9, 1.3])), (c['look'] + 0.45 * d, np.array([0.03, 0.66, 0.2])),
                         (c['look'] + 0.75 * d, HEAD + np.array([0.0, -0.02, 0.06])),
-                        (c['nothing'] + 0.2, np.array([-0.06, 0.4, 0.12])), (c['nothing'] + 1.6, HEART + np.array([0, 0, 0.08]))],
+                        (c['nothing'] + 0.2, np.array([-0.06, 0.4, 0.12])), (c['nothing'] + 1.66, HEART + np.array([0, 0, 0.08]))],     # (at dis0, after "you")
                        glide=1.4, wobble=0.012)
     if t > c['dis1']:
         return
@@ -1004,7 +1004,7 @@ def _look(fr, cam, t, c):
 def _seeing(fr, cam, t, c):
     """Seeing goes on: the light of a window on a wall, drawn as scene 1 draws it
     (two panes across, three down, leaning to the right, warm), to screen left."""
-    t1 = min(c['seeing'] + 6.0, max(c['love'] + 0.6, c['seeing'] + 2.6))
+    t1 = min(c['seeing'] + 6.0, max(c['love'] + 0.69, c['seeing'] + 2.6))     # (out just before "love")
     env = float(pulse(t, c['seeing'], t1, 1.1, min(2.2, 0.5 * (t1 - c['seeing']))))
     if env <= 0:
         return
@@ -1088,8 +1088,8 @@ def _name(fr, cam, t, c):
     ang = math.atan2(float(d @ U), float(d @ R))
     reach = 0.8 * float(np.linalg.norm(d))
     _rings(fr, cam, t, caller, R, U, c['name'], 3, 0.4, 1.6, reach, COL_CALL, 1.1, 340, toward=ang, half=0.6)
-    _rings(fr, cam, t, HEAD - d * 0.12, R, U, c['name'] + 1.5, 2, 0.45, 1.7, reach, Pal.bone, 1.0, 350,
-           toward=ang + math.pi, half=0.6)
+    _rings(fr, cam, t, HEAD - d * 0.12, R, U, c['name'] + 1.58, 2, 0.45, 1.7, reach, Pal.bone, 1.0, 350,
+           toward=ang + math.pi, half=0.6)     # (the answer: just after "answers" ends)
 
 
 THREAD_N = 1800

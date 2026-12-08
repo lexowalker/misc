@@ -87,9 +87,9 @@ HEAP_CUES = [('he.body', 7.6), ('he.feeling', 11.1), ('he.perception', 16.4), ('
 IMAGE_CUES = [('he.foam', 72.0), ('he.bubble', 75.2), ('he.mirage', 79.1), ('he.trunk', 82.4), ('he.trick', 89.9)]
 # seconds from the start of each image's sentence to the image's own word ("foam", "bubble", "mirage",
 # "trunk", "conjuror's"), and to "peel away", measured from the recording
-IMAGE_WORD = [1.31, 1.42, 1.19, 1.25, 1.14]
-PEEL_WORD = 2.93
-NOCORE_WORD = 0.50              # from the cue he.nocore ("there") to "no", measured from the recording
+IMAGE_WORD = [1.30, 1.46, 1.18, 1.30, 1.25]
+PEEL_WORD = 3.14
+NOCORE_WORD = 0.40              # from the cue he.nocore ("there") to "no", measured from the recording
 PEEL_DT = 0.70                  # seconds between one sheath splitting and the next
 FORM_IN = 0.27                  # the opening figure begins to gather (scene 4 is dark by now)
 LEAD = 0.05                     # nothing begins before its cue: the voice starts a few hundredths after it
@@ -131,7 +131,7 @@ TURN = [0.40, -0.30, -0.42, 0.34, -0.38]       # "Does it obey you?": how far ea
 TURN_DT = [0.0, 0.16, 0.06, 0.22, 0.11]        # ... and how much later than the first it begins
 SWAY_W = [1.9, 2.6, 1.5, 2.2, 3.0]             # ... and how each keeps moving off the pose, in its own way
 SWAY_PH = [0.0, 2.1, 4.0, 1.2, 5.1]            #     (radians per second, and where it starts)
-TELL_WORD = 2.58                # seconds from he.reason ("If it were truly you") to "tell it how to be", measured
+TELL_WORD = 2.76                # seconds from he.reason ("If it were truly you") to "tell it how to be", measured
 OUTLINE_E = 0.40                # "Does it obey you?": energy of the still outline of the upright pose laid over each
 OUTLINE_N = 3                   # (one mote in this many draws it)
 KNOW_REST = np.array([0.0, 0.62, 0.10])        # where the knowing rests while the five hold still

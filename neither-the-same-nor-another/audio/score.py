@@ -115,8 +115,8 @@ def compose(tl):
     if s0('s02_search') is not None:
         a, b = s0('s02_search'), s1('s02_search')
         look, found = c('se.look', a + (b - a) * 0.5), c('se.found', a + (b - a) * 0.7)
-        S.chord(a, look + 2.0, ['D2', 'A2', 'D3', 'A3'], amp=0.75, seed=11)
-        S.chord(look + 2.0, found, ['A3'], amp=0.14, seed=12, xf=5.0, harmonics=3)      # the silence
+        S.chord(a, look + 2.0, ['D2', 'A2', 'D3', 'A3'], amp=0.75, seed=11)           # with the mote reaching the head (s02)
+        S.chord(look + 2.0, found, ['A3'], amp=0.14, seed=12, xf=5.0, harmonics=3)     # the silence
         S.chord(found, b, ['D2', 'G3', 'A3', 'D4'], amp=0.7, seed=13)
         for i, nm in enumerate(PERCEPTS):
             S.tone(c('se.' + nm), PENTA[[5, 2, 8, 3, 6, 1, 9, 4][i]], amp=0.10, dur=4.0, tau=1.2,
@@ -168,7 +168,7 @@ def compose(tl):
             for i, nm in enumerate(order):
                 S.pluck(a + times['part'][nm], PENTA[i], amp=0.2, p=(i / 8.0 - 0.5) * 1.1, seed=400 + i)
             # the parts stand together: all nine at once is one word
-            tw = a + times['word'] + 3.2
+            tw = a + times['word'] + 3.32       # "the word 'chariot'": 0.02 s after "chariot" begins
             for i, nm in enumerate(order):
                 S.pluck(tw + i * 0.085, PENTA[i], amp=0.13, p=(i / 8.0 - 0.5) * 1.1, seed=420 + i)
         except Exception as e:
@@ -189,7 +189,7 @@ def compose(tl):
         # "Tell the next sound not to be heard": the sound comes anyway
         ts = c('he.try_silence')
         if ts is not None:
-            S.bowl(ts + 2.3, 'A4', amp=0.22, seed=545, dur=12.0)
+            S.bowl(ts + 2.3, 'A4', amp=0.22, seed=545, dur=12.0)       # 2.3 s into the silence (= BOWL_AFTER in s05)
         # together
         for i in range(5):
             S.tone(end, FIVE[i], amp=0.15, dur=12.0, tau=4.5, p=(i - 2) * 0.32, seed=540 + i)
@@ -241,7 +241,8 @@ def compose(tl):
         w = c('wc.weight', a + (b - a) * 0.28)
         bd = c('wc.burden', a + (b - a) * 0.42)
         hm = c('wc.hume', a + (b - a) * 0.5)
-        ln = c('wc.backgammon_end', b - 2.0) - 4.5      # the open chord arrives in the pause after the dinner
+        ln = c('wc.backgammon_end', b - 2.0) - 4.67     # the open chord arrives in the pause after the dinner,
+                                                        # 0.50 s after "friends"
         S.bowl(a + 0.5, 'D4', amp=0.16, seed=81)
         S.chord(a, w, ['D2', 'A2', 'D3', 'A3'], amp=0.7, seed=82)
         S.chord(w, bd + 1.5, ['D2', 'C3', 'G3'], amp=0.8, seed=83, xf=4.0)          # the weight

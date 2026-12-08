@@ -384,9 +384,9 @@ def _times(ctx, T):
     for k in ORDER:
         prev = c[k] = max(c[k], prev + 0.2)
     # words without a cue of their own, by their measured distance from the nearest cue
-    c['right'] = c['conclusion'] + 2.32       # "YOU may be right"
-    c['of'] = c['bundle'] + 1.94              # "OF different perceptions"
-    c['must'] = c['mislead'] + 1.35           # "MUST not mislead us"
+    c['right'] = c['conclusion'] + 2.35       # "YOU may be right"
+    c['of'] = c['bundle'] + 2.04              # "OF different perceptions"
+    c['must'] = c['mislead'] + 1.39           # "MUST not mislead us"
     # the single mote comes back at "If you find more" and stays
     c['m0'] = c['conclusion'] + 0.05
     # the figure loosens at "But the rest of mankind": first mote leaves, last mote leaves,
@@ -405,12 +405,12 @@ def _times(ctx, T):
     c['q1b'] = max(c['q1'][1] + CARD_IN + 6.1 + 1.6, c['image'] - 0.15)
     # the theatre gathers at "The mind is a kind of theatre" and stands when "theatre" has been said
     c['th0'] = max(c['theatre'], c['q1b'] - 1.2)
-    c['th1'] = max(c['th0'] + 2.0, min(c['theatre'] + 2.1, c['appear'] + 0.3))
+    c['th1'] = max(c['th0'] + 2.0, min(c['theatre'] + 2.13, c['appear'] + 0.3))   # 0.29 s after "theatre" ends
     c['th2'] = max(c['away'], c['th1'] + 1.0)
     c['th3'] = max(c['th2'] + 2.5, min(c['th2'] + 4.5, c['mislead'] + 0.8))
     # the second quotation waits until the floor has gone: nine words, so 5.2 s at full strength,
     # and gone before "He could find no stage"
-    q2a = max(c['mislead'] + 0.05, c['th2'] + 1.2)
+    q2a = max(c['mislead'] + 0.07, c['th2'] + 1.2)       # first line just as "The comparison" begins
     c['q2'] = [q2a, max(q2a + 1.0, c['must'])]
     c['q2b'] = max(c['q2'][1] + CARD_IN + 5.2 + 1.1, c['nostage'] - 0.2)
     # the players on the stage
@@ -421,8 +421,8 @@ def _times(ctx, T):
     # they let go on "Only the play": mostly broken up by "play" and gone as it ends
     c['s0'] = max(c['noseats'], c['q2b'] + 0.1)
     c['s1'] = c['s0'] + 0.85
-    c['s2'] = max(c['s1'] + 0.8, c['onlyplay'] - 0.1)     # the first motes stir as "Only" is said
-    c['s3'] = c['s2'] + 1.05
+    c['s2'] = max(c['s1'] + 0.8, c['onlyplay'] - 0.11)    # the first motes stir as "Only" is said
+    c['s3'] = c['s2'] + 0.99                              # gone just as "play" ends
     # the mote comes back to look: along where the boards were, over the seats, up among the blooms
     c['k0'] = max(c['nostage'] + 0.05, c['q2b'])
     c['k1'] = max(c['k0'] + 1.2, c['s0'] - 0.45)         # it has gone along the line of the boards (and rises
@@ -432,8 +432,8 @@ def _times(ctx, T):
     c['ns0'] = max(c['nostage'], c['q2b'])
     c['ns1'] = max(c['k1'], c['s0']) + 0.4
     c['k2'] = c['k1'] + 0.7                               # up, clear above the right end of the rows
-    c['k2b'] = c['k2'] + 0.95 + (c['s0'] - 0.1 - c['k1'])   # one quick look across them, on "seats"
-    c['k3'] = max(c['k2b'] + 0.5, c['onlyplay'] + 0.05)   # it waits just above them, and lifts on "Only"
+    c['k2b'] = c['k2'] + 0.81 + (c['s0'] - 0.1 - c['k1'])   # one quick look across them, on "seats"
+    c['k3'] = max(c['k2b'] + 0.5, c['onlyplay'] + 0.04)   # it waits just above them, and lifts on "Only"
     c['k4'] = c['k3'] + 2.0                               # among the blooms
     return c
 

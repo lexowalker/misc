@@ -88,15 +88,15 @@ CUES = [('ho.easy', 2.0), ('ho.slogan', 5.4), ('ho.neither', 7.9), ('ho.hume', 1
         ('ho.look', 83.8), ('ho.really', 86.9)]
 
 # ---- words inside a clip that no cue names: seconds after the cue before them, measured from the recording
-HUME_LINES = (0.06, 2.94, 4.66, 7.38)   # after ho.labyrinth: the first word of each line of the quotation
+HUME_LINES = (0.03, 2.73, 4.42, 7.20)   # after ho.labyrinth: the first word of each line of the quotation
                                         # ("I find", "that,", "I neither know", "nor how")
-AT_VACCHAGOTTA = 1.46           # after ho.wanderer:  "Vacchagotta"
-AT_BUDDHA = 3.05                #                     "the Buddha"
-AT_YES = 3.27                   # after ho.explained: "yes"
-AT_ALL = 5.99                   #                     "of all things,"
-AT_HE = 12.38                   #                     "he once had a self" (the next clip): the outline traces
+AT_VACCHAGOTTA = 1.40           # after ho.wanderer:  "Vacchagotta"
+AT_BUDDHA = 3.00                #                     "the Buddha"
+AT_YES = 3.30                   # after ho.explained: "yes"
+AT_ALL = 6.14                   #                     "of all things,"
+AT_HE = 12.72                   #                     "he once had a self" (the next clip): the outline traces
                                 #                     itself round
-AT_LOST = 13.89                 #                     "had lost it": the outline breaks and drifts off
+AT_LOST = 14.13                 #                     "had lost it": the outline breaks and drifts off
 
 # ---- where the words sit (design px)
 SLOGAN_XY = (960, 480)
@@ -152,7 +152,7 @@ HERE = 0.42                     # how much brighter he is for a breath when the 
 ASK_BREATH, ASK_DEPTH = 4.4, 0.011          # the one who asks breathes quicker and shallower
 ARRIVE = (-0.6, 0.05, 0.0)      # the dust of the one who asks comes in from this side, from close by
 ASK_AFTER = 0.55                # he begins to gather this long after the walls begin to let go
-ASK_FORM = 1.6                  # and is whole this long after that, as his name is said
+ASK_FORM = 1.54                 # and is whole this long after that, as his name is said ("Vacchagotta")
 ASK_SPREAD = 0.9                # out of a soft cloud this wide about him (world units), not over half the frame
 GO_T = 2.3                      # "When the man had left": his light goes out over this long, eased in and out
 GO_DRIFT = 0.5                  # as he draws back this far to the left (world units, about 150 px), still inside
