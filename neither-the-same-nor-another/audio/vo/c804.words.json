@@ -1,49 +1,49 @@
 {
 "text": "The people you love are still loved.",
-"method": "aligned (median 0.17s from estimate)",
+"method": "aligned (median 0.15s from estimate)",
 "unit": "u8",
-"duration": 2.36,
+"duration": 2.38,
 "words": [
 {
 "w": "The",
 "k": "the",
-"t0": 0.05,
-"t1": 0.13
+"t0": 0.04,
+"t1": 0.15
 },
 {
 "w": "people",
 "k": "people",
-"t0": 0.13,
-"t1": 0.45
+"t0": 0.15,
+"t1": 0.48
 },
 {
 "w": "you",
 "k": "you",
-"t0": 0.45,
-"t1": 0.63
+"t0": 0.48,
+"t1": 0.72
 },
 {
 "w": "love",
 "k": "love",
-"t0": 0.63,
-"t1": 1.12
+"t0": 0.72,
+"t1": 1.09
 },
 {
 "w": "are",
 "k": "are",
-"t0": 1.12,
-"t1": 1.18
+"t0": 1.09,
+"t1": 1.29
 },
 {
 "w": "still",
 "k": "still",
-"t0": 1.18,
-"t1": 1.67
+"t0": 1.29,
+"t1": 1.7
 },
 {
 "w": "loved",
 "k": "loved",
-"t0": 1.67,
+"t0": 1.7,
 "t1": 2.18
 }
 ]

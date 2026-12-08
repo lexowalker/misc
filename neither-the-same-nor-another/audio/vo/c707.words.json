@@ -1,32 +1,32 @@
 {
 "text": "The Buddha was silent.",
-"method": "aligned (median 0.36s from estimate)",
+"method": "aligned (median 0.24s from estimate)",
 "unit": "u7",
-"duration": 1.54,
+"duration": 1.44,
 "words": [
 {
 "w": "The",
 "k": "the",
-"t0": 0.03,
-"t1": 0.11
+"t0": 0.06,
+"t1": 0.18
 },
 {
 "w": "Buddha",
 "k": "buddha",
-"t0": 0.11,
-"t1": 0.63
+"t0": 0.18,
+"t1": 0.53
 },
 {
 "w": "was",
 "k": "was",
-"t0": 0.63,
-"t1": 0.73
+"t0": 0.53,
+"t1": 0.68
 },
 {
 "w": "silent",
 "k": "silent",
-"t0": 0.73,
-"t1": 1.39
+"t0": 0.68,
+"t1": 1.24
 }
 ]
 }

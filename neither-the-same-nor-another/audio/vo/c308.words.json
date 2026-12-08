@@ -1,26 +1,26 @@
 {
 "text": "Only the play.",
-"method": "aligned (median 0.29s from estimate)",
+"method": "aligned (median 0.14s from estimate)",
 "unit": "u3",
-"duration": 1.16,
+"duration": 1.08,
 "words": [
 {
 "w": "Only",
 "k": "only",
-"t0": 0.05,
-"t1": 0.36
+"t0": 0.04,
+"t1": 0.35
 },
 {
 "w": "the",
 "k": "the",
-"t0": 0.36,
-"t1": 0.48
+"t0": 0.35,
+"t1": 0.46
 },
 {
 "w": "play",
 "k": "play",
-"t0": 0.48,
-"t1": 0.99
+"t0": 0.46,
+"t1": 0.92
 }
 ]
 }

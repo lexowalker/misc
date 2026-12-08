@@ -15,15 +15,15 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TITLE = 'Neither the Same nor Another'
-VOICE = dict(name='Frederick Surrey', voice_id='j9jfwdrw7BRfcR43Qohk', model='eleven_v4')
+VOICE = dict(name='Kenneth - American Storyteller', voice_id='8z82LG47qQ2qjeeQB8lk', model='eleven_v4')
 
-# how the speech engine is told to say the Pali names (IPA between slashes)
+# how the speech engine is told to say the Pali names (IPA between slashes; American vowels)
 SAY = {
     'Nāgasena': '/ˌnɑːɡəˈseɪnə/',
     'Milinda': '/mɪˈlɪndə/',
     'Vajirā': '/ˈvʌdʒɪrɑː/',
-    'Vacchagotta': '/ˌvʌtʃəˈɡɒtə/',
-    're-pass': '/ˌriːˈpɑːs/',
+    'Vacchagotta': '/ˌvʌtʃəˈɡoʊtə/',
+    're-pass': '/ˌriːˈpæs/',
     '1739': 'seventeen thirty-nine',
 }
 

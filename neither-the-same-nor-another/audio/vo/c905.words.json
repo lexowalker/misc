@@ -1,32 +1,32 @@
 {
 "text": "Here is a sensation.",
-"method": "aligned (median 0.19s from estimate)",
+"method": "aligned (median 0.23s from estimate)",
 "unit": "u9",
-"duration": 1.63,
+"duration": 1.64,
 "words": [
 {
 "w": "Here",
 "k": "here",
 "t0": 0.03,
-"t1": 0.37
+"t1": 0.41
 },
 {
 "w": "is",
 "k": "is",
-"t0": 0.37,
+"t0": 0.41,
 "t1": 0.56
 },
 {
 "w": "a",
 "k": "a",
 "t0": 0.56,
-"t1": 0.59
+"t1": 0.6
 },
 {
 "w": "sensation",
 "k": "sensation",
-"t0": 0.59,
-"t1": 1.46
+"t0": 0.6,
+"t1": 1.47
 }
 ]
 }

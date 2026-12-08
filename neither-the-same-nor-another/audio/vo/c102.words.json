@@ -1,44 +1,44 @@
 {
 "text": "No name. No face. No history.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 3.02,
+"duration": 3.06,
 "words": [
 {
 "w": "No",
 "k": "no",
-"t0": 0.05,
-"t1": 0.15
+"t0": 0.06,
+"t1": 0.26
 },
 {
 "w": "name",
 "k": "name",
-"t0": 0.15,
-"t1": 0.97
+"t0": 0.26,
+"t1": 1.03
 },
 {
 "w": "No",
 "k": "no",
-"t0": 0.97,
-"t1": 1.17
+"t0": 1.03,
+"t1": 1.19
 },
 {
 "w": "face",
 "k": "face",
-"t0": 1.17,
-"t1": 1.83
+"t0": 1.19,
+"t1": 1.87
 },
 {
 "w": "No",
 "k": "no",
-"t0": 2.06,
-"t1": 2.26
+"t0": 2.1,
+"t1": 2.32
 },
 {
 "w": "history",
 "k": "history",
-"t0": 2.26,
-"t1": 2.86
+"t0": 2.32,
+"t1": 2.88
 }
 ]
 }

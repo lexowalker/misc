@@ -1,68 +1,68 @@
 {
 "text": "This much cannot be doubted while it is going on.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 2.79,
+"duration": 2.84,
 "words": [
 {
 "w": "This",
 "k": "this",
-"t0": 0.05,
-"t1": 0.28
+"t0": 0.02,
+"t1": 0.31
 },
 {
 "w": "much",
 "k": "much",
-"t0": 0.28,
-"t1": 0.57
+"t0": 0.31,
+"t1": 0.58
 },
 {
 "w": "cannot",
 "k": "cannot",
-"t0": 0.57,
-"t1": 0.97
+"t0": 0.58,
+"t1": 1.05
 },
 {
 "w": "be",
 "k": "be",
-"t0": 0.97,
-"t1": 1.1
+"t0": 1.05,
+"t1": 1.18
 },
 {
 "w": "doubted",
 "k": "doubted",
-"t0": 1.1,
-"t1": 1.53
+"t0": 1.18,
+"t1": 1.57
 },
 {
 "w": "while",
 "k": "while",
-"t0": 1.53,
-"t1": 1.73
+"t0": 1.57,
+"t1": 1.82
 },
 {
 "w": "it",
 "k": "it",
-"t0": 1.73,
-"t1": 1.86
+"t0": 1.82,
+"t1": 1.89
 },
 {
 "w": "is",
 "k": "is",
-"t0": 1.86,
-"t1": 1.98
+"t0": 1.89,
+"t1": 2.02
 },
 {
 "w": "going",
 "k": "going",
-"t0": 1.98,
-"t1": 2.26
+"t0": 2.02,
+"t1": 2.32
 },
 {
 "w": "on",
 "k": "on",
-"t0": 2.26,
-"t1": 2.61
+"t0": 2.32,
+"t1": 2.66
 }
 ]
 }

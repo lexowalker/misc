@@ -1,32 +1,32 @@
 {
 "text": "A burning that continues.",
-"method": "aligned (median 0.22s from estimate)",
+"method": "aligned (median 0.18s from estimate)",
 "unit": "u6",
-"duration": 1.93,
+"duration": 1.87,
 "words": [
 {
 "w": "A",
 "k": "a",
 "t0": 0.04,
-"t1": 0.1
+"t1": 0.13
 },
 {
 "w": "burning",
 "k": "burning",
-"t0": 0.1,
-"t1": 0.75
+"t0": 0.13,
+"t1": 0.72
 },
 {
 "w": "that",
 "k": "that",
-"t0": 0.75,
-"t1": 0.91
+"t0": 0.72,
+"t1": 0.87
 },
 {
 "w": "continues",
 "k": "continues",
-"t0": 0.91,
-"t1": 1.79
+"t0": 0.87,
+"t1": 1.69
 }
 ]
 }

@@ -1,44 +1,44 @@
 {
 "text": "And the knowing, a conjuror\u2019s trick.",
-"method": "aligned (median 0.24s from estimate)",
+"method": "aligned (median 0.33s from estimate)",
 "unit": "u5",
-"duration": 2.4,
+"duration": 2.52,
 "words": [
 {
 "w": "And",
 "k": "and",
-"t0": 0.04,
-"t1": 0.16
+"t0": 0.05,
+"t1": 0.19
 },
 {
 "w": "the",
 "k": "the",
-"t0": 0.16,
-"t1": 0.24
+"t0": 0.19,
+"t1": 0.26
 },
 {
 "w": "knowing",
 "k": "knowing",
-"t0": 0.24,
+"t0": 0.26,
 "t1": 0.81
 },
 {
 "w": "a",
 "k": "a",
-"t0": 1.07,
-"t1": 1.14
+"t0": 1.16,
+"t1": 1.25
 },
 {
 "w": "conjuror's",
 "k": "conjuror's",
-"t0": 1.14,
-"t1": 1.78
+"t0": 1.25,
+"t1": 1.94
 },
 {
 "w": "trick",
 "k": "trick",
-"t0": 1.78,
-"t1": 2.23
+"t0": 1.94,
+"t1": 2.32
 }
 ]
 }

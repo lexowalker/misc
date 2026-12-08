@@ -1,56 +1,56 @@
 {
 "text": "N\u0101gasena points to a lamp, burning all night.",
-"method": "aligned (median 0.22s from estimate)",
+"method": "aligned (median 0.18s from estimate)",
 "unit": "u6",
-"duration": 3.32,
+"duration": 3.22,
 "words": [
 {
 "w": "N\u0101gasena",
 "k": "nagasena",
-"t0": 0.07,
-"t1": 0.71
+"t0": 0.08,
+"t1": 0.72
 },
 {
 "w": "points",
 "k": "points",
-"t0": 0.71,
+"t0": 0.72,
 "t1": 1.09
 },
 {
 "w": "to",
 "k": "to",
 "t0": 1.09,
-"t1": 1.25
+"t1": 1.23
 },
 {
 "w": "a",
 "k": "a",
-"t0": 1.25,
-"t1": 1.29
+"t0": 1.23,
+"t1": 1.26
 },
 {
 "w": "lamp",
 "k": "lamp",
-"t0": 1.29,
-"t1": 2.03
+"t0": 1.26,
+"t1": 1.75
 },
 {
 "w": "burning",
 "k": "burning",
-"t0": 2.03,
-"t1": 2.42
+"t0": 1.75,
+"t1": 2.36
 },
 {
 "w": "all",
 "k": "all",
-"t0": 2.42,
-"t1": 2.73
+"t0": 2.36,
+"t1": 2.63
 },
 {
 "w": "night",
 "k": "night",
-"t0": 2.73,
-"t1": 3.15
+"t0": 2.63,
+"t1": 3.03
 }
 ]
 }

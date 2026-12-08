@@ -1,6 +1,6 @@
 {
 "text": "Begin with nothing.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
 "duration": 1.46,
 "words": [
@@ -8,18 +8,18 @@
 "w": "Begin",
 "k": "begin",
 "t0": 0.0,
-"t1": 0.47
+"t1": 0.51
 },
 {
 "w": "with",
 "k": "with",
-"t0": 0.47,
-"t1": 0.64
+"t0": 0.51,
+"t1": 0.69
 },
 {
 "w": "nothing",
 "k": "nothing",
-"t0": 0.64,
+"t0": 0.69,
 "t1": 1.37
 }
 ]

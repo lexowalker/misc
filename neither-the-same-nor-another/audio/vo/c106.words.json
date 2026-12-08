@@ -1,8 +1,8 @@
 {
 "text": "A sound.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 0.93,
+"duration": 0.97,
 "words": [
 {
 "w": "A",
@@ -14,7 +14,7 @@
 "w": "sound",
 "k": "sound",
 "t0": 0.1,
-"t1": 0.77
+"t1": 0.84
 }
 ]
 }

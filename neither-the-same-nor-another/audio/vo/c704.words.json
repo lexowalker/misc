@@ -1,110 +1,110 @@
 {
 "text": "But he could not explain what binds the passing perceptions into one mind, and he said so.",
-"method": "aligned (median 0.36s from estimate)",
+"method": "aligned (median 0.24s from estimate)",
 "unit": "u7",
-"duration": 5.52,
+"duration": 5.6,
 "words": [
 {
 "w": "But",
 "k": "but",
-"t0": 0.02,
-"t1": 0.15
+"t0": 0.0,
+"t1": 0.13
 },
 {
 "w": "he",
 "k": "he",
-"t0": 0.15,
-"t1": 0.27
+"t0": 0.13,
+"t1": 0.25
 },
 {
 "w": "could",
 "k": "could",
-"t0": 0.27,
-"t1": 0.44
+"t0": 0.25,
+"t1": 0.39
 },
 {
 "w": "not",
 "k": "not",
-"t0": 0.44,
-"t1": 0.73
+"t0": 0.39,
+"t1": 0.63
 },
 {
 "w": "explain",
 "k": "explain",
-"t0": 0.73,
-"t1": 1.29
+"t0": 0.63,
+"t1": 1.18
 },
 {
 "w": "what",
 "k": "what",
-"t0": 1.29,
+"t0": 1.18,
 "t1": 1.46
 },
 {
 "w": "binds",
 "k": "binds",
 "t0": 1.46,
-"t1": 2.02
+"t1": 1.99
 },
 {
 "w": "the",
 "k": "the",
-"t0": 2.02,
-"t1": 2.1
+"t0": 1.99,
+"t1": 2.08
 },
 {
 "w": "passing",
 "k": "passing",
-"t0": 2.1,
-"t1": 2.54
+"t0": 2.08,
+"t1": 2.56
 },
 {
 "w": "perceptions",
 "k": "perceptions",
-"t0": 2.54,
-"t1": 3.21
+"t0": 2.56,
+"t1": 3.26
 },
 {
 "w": "into",
 "k": "into",
-"t0": 3.21,
-"t1": 3.37
+"t0": 3.26,
+"t1": 3.48
 },
 {
 "w": "one",
 "k": "one",
-"t0": 3.37,
-"t1": 3.72
+"t0": 3.48,
+"t1": 3.8
 },
 {
 "w": "mind",
 "k": "mind",
-"t0": 3.72,
-"t1": 4.3
+"t0": 3.8,
+"t1": 4.38
 },
 {
 "w": "and",
 "k": "and",
-"t0": 4.53,
-"t1": 4.65
+"t0": 4.54,
+"t1": 4.68
 },
 {
 "w": "he",
 "k": "he",
-"t0": 4.65,
-"t1": 4.74
+"t0": 4.68,
+"t1": 4.77
 },
 {
 "w": "said",
 "k": "said",
-"t0": 4.74,
-"t1": 4.99
+"t0": 4.77,
+"t1": 5.02
 },
 {
 "w": "so",
 "k": "so",
-"t0": 4.99,
-"t1": 5.32
+"t0": 5.02,
+"t1": 5.4
 }
 ]
 }

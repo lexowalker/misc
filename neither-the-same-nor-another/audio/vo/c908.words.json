@@ -1,68 +1,68 @@
 {
 "text": "Now take them back. Your name. Your face. Your history.",
-"method": "aligned (median 0.19s from estimate)",
+"method": "aligned (median 0.23s from estimate)",
 "unit": "u9",
-"duration": 4.44,
+"duration": 4.57,
 "words": [
 {
 "w": "Now",
 "k": "now",
-"t0": 0.02,
-"t1": 0.18
+"t0": 0.06,
+"t1": 0.21
 },
 {
 "w": "take",
 "k": "take",
-"t0": 0.18,
-"t1": 0.5
+"t0": 0.21,
+"t1": 0.46
 },
 {
 "w": "them",
 "k": "them",
-"t0": 0.5,
-"t1": 0.67
+"t0": 0.46,
+"t1": 0.62
 },
 {
 "w": "back",
 "k": "back",
-"t0": 0.67,
-"t1": 1.08
+"t0": 0.62,
+"t1": 1.04
 },
 {
 "w": "Your",
 "k": "your",
-"t0": 1.55,
-"t1": 1.72
+"t0": 1.5,
+"t1": 1.65
 },
 {
 "w": "name",
 "k": "name",
-"t0": 1.72,
-"t1": 2.31
+"t0": 1.65,
+"t1": 2.23
 },
 {
 "w": "Your",
 "k": "your",
-"t0": 2.51,
-"t1": 2.62
+"t0": 2.45,
+"t1": 2.56
 },
 {
 "w": "face",
 "k": "face",
-"t0": 2.62,
-"t1": 3.35
+"t0": 2.56,
+"t1": 3.21
 },
 {
 "w": "Your",
 "k": "your",
-"t0": 3.48,
-"t1": 3.65
+"t0": 3.41,
+"t1": 3.53
 },
 {
 "w": "history",
 "k": "history",
-"t0": 3.65,
-"t1": 4.26
+"t0": 3.53,
+"t1": 4.18
 }
 ]
 }

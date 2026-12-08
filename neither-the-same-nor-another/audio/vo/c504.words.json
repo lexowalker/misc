@@ -1,62 +1,62 @@
 {
 "text": "Recognition: this is a face, that is a bell.",
-"method": "aligned (median 0.24s from estimate)",
+"method": "aligned (median 0.33s from estimate)",
 "unit": "u5",
-"duration": 4.1,
+"duration": 4.06,
 "words": [
 {
 "w": "Recognition",
 "k": "recognition",
-"t0": 0.1,
-"t1": 0.86
+"t0": 0.08,
+"t1": 0.85
 },
 {
 "w": "this",
 "k": "this",
-"t0": 1.25,
-"t1": 1.63
+"t0": 1.31,
+"t1": 1.67
 },
 {
 "w": "is",
 "k": "is",
-"t0": 1.63,
-"t1": 1.8
+"t0": 1.67,
+"t1": 1.84
 },
 {
 "w": "a",
 "k": "a",
-"t0": 1.8,
-"t1": 1.84
+"t0": 1.84,
+"t1": 1.88
 },
 {
 "w": "face",
 "k": "face",
-"t0": 1.84,
+"t0": 1.88,
 "t1": 2.5
 },
 {
 "w": "that",
 "k": "that",
-"t0": 2.77,
-"t1": 3.29
+"t0": 2.74,
+"t1": 3.22
 },
 {
 "w": "is",
 "k": "is",
-"t0": 3.29,
-"t1": 3.4
+"t0": 3.22,
+"t1": 3.41
 },
 {
 "w": "a",
 "k": "a",
-"t0": 3.4,
-"t1": 3.48
+"t0": 3.41,
+"t1": 3.46
 },
 {
 "w": "bell",
 "k": "bell",
-"t0": 3.48,
-"t1": 3.94
+"t0": 3.46,
+"t1": 3.9
 }
 ]
 }

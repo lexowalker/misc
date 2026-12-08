@@ -1,62 +1,62 @@
 {
 "text": "Notice that even the knowing is on the list.",
-"method": "aligned (median 0.24s from estimate)",
+"method": "aligned (median 0.33s from estimate)",
 "unit": "u5",
-"duration": 2.66,
+"duration": 2.52,
 "words": [
 {
 "w": "Notice",
 "k": "notice",
-"t0": 0.05,
-"t1": 0.44
+"t0": 0.06,
+"t1": 0.42
 },
 {
 "w": "that",
 "k": "that",
-"t0": 0.44,
-"t1": 0.64
+"t0": 0.42,
+"t1": 0.59
 },
 {
 "w": "even",
 "k": "even",
-"t0": 0.64,
-"t1": 0.94
+"t0": 0.59,
+"t1": 0.9
 },
 {
 "w": "the",
 "k": "the",
-"t0": 0.94,
-"t1": 1.02
+"t0": 0.9,
+"t1": 0.97
 },
 {
 "w": "knowing",
 "k": "knowing",
-"t0": 1.02,
-"t1": 1.6
+"t0": 0.97,
+"t1": 1.54
 },
 {
 "w": "is",
 "k": "is",
-"t0": 1.6,
-"t1": 1.76
+"t0": 1.54,
+"t1": 1.67
 },
 {
 "w": "on",
 "k": "on",
-"t0": 1.76,
-"t1": 1.88
+"t0": 1.67,
+"t1": 1.8
 },
 {
 "w": "the",
 "k": "the",
-"t0": 1.88,
-"t1": 1.95
+"t0": 1.8,
+"t1": 1.87
 },
 {
 "w": "list",
 "k": "list",
-"t0": 1.95,
-"t1": 2.51
+"t0": 1.87,
+"t1": 2.32
 }
 ]
 }

@@ -1,8 +1,8 @@
 {
 "text": "A patch of light.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 1.2,
+"duration": 1.14,
 "words": [
 {
 "w": "A",
@@ -14,19 +14,19 @@
 "w": "patch",
 "k": "patch",
 "t0": 0.12,
-"t1": 0.4
+"t1": 0.42
 },
 {
 "w": "of",
 "k": "of",
-"t0": 0.4,
-"t1": 0.48
+"t0": 0.42,
+"t1": 0.51
 },
 {
 "w": "light",
 "k": "light",
-"t0": 0.48,
-"t1": 1.05
+"t0": 0.51,
+"t1": 0.92
 }
 ]
 }

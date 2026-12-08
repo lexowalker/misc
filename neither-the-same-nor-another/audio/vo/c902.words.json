@@ -1,68 +1,68 @@
 {
 "text": "Take nothing on Hume\u2019s word, or the Buddha\u2019s, or mine.",
-"method": "aligned (median 0.19s from estimate)",
+"method": "aligned (median 0.23s from estimate)",
 "unit": "u9",
-"duration": 3.64,
+"duration": 3.77,
 "words": [
 {
 "w": "Take",
 "k": "take",
-"t0": 0.04,
-"t1": 0.22
+"t0": 0.05,
+"t1": 0.26
 },
 {
 "w": "nothing",
 "k": "nothing",
-"t0": 0.22,
-"t1": 0.76
+"t0": 0.26,
+"t1": 0.77
 },
 {
 "w": "on",
 "k": "on",
-"t0": 0.76,
-"t1": 0.89
+"t0": 0.77,
+"t1": 0.9
 },
 {
 "w": "Hume's",
 "k": "hume's",
-"t0": 0.89,
-"t1": 1.39
+"t0": 0.9,
+"t1": 1.37
 },
 {
 "w": "word",
 "k": "word",
-"t0": 1.39,
-"t1": 1.87
+"t0": 1.37,
+"t1": 1.81
 },
 {
 "w": "or",
 "k": "or",
-"t0": 1.87,
-"t1": 2.06
+"t0": 1.81,
+"t1": 2.01
 },
 {
 "w": "the",
 "k": "the",
-"t0": 2.06,
-"t1": 2.18
+"t0": 2.01,
+"t1": 2.11
 },
 {
 "w": "Buddha's",
 "k": "buddha's",
-"t0": 2.18,
-"t1": 2.78
+"t0": 2.11,
+"t1": 2.75
 },
 {
 "w": "or",
 "k": "or",
-"t0": 2.78,
-"t1": 2.96
+"t0": 2.75,
+"t1": 2.92
 },
 {
 "w": "mine",
 "k": "mine",
-"t0": 2.96,
-"t1": 3.47
+"t0": 2.92,
+"t1": 3.39
 }
 ]
 }

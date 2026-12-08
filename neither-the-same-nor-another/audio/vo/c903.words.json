@@ -1,68 +1,68 @@
 {
 "text": "And do not decide in advance what you will find.",
-"method": "aligned (median 0.19s from estimate)",
+"method": "aligned (median 0.23s from estimate)",
 "unit": "u9",
-"duration": 2.84,
+"duration": 2.9,
 "words": [
 {
 "w": "And",
 "k": "and",
-"t0": 0.06,
-"t1": 0.2
+"t0": 0.05,
+"t1": 0.18
 },
 {
 "w": "do",
 "k": "do",
-"t0": 0.2,
-"t1": 0.35
+"t0": 0.18,
+"t1": 0.3
 },
 {
 "w": "not",
 "k": "not",
-"t0": 0.35,
-"t1": 0.5
+"t0": 0.3,
+"t1": 0.51
 },
 {
 "w": "decide",
 "k": "decide",
-"t0": 0.5,
-"t1": 0.94
+"t0": 0.51,
+"t1": 1.0
 },
 {
 "w": "in",
 "k": "in",
-"t0": 0.94,
-"t1": 1.06
+"t0": 1.0,
+"t1": 1.14
 },
 {
 "w": "advance",
 "k": "advance",
-"t0": 1.06,
-"t1": 1.67
+"t0": 1.14,
+"t1": 1.77
 },
 {
 "w": "what",
 "k": "what",
-"t0": 1.67,
-"t1": 1.87
+"t0": 1.77,
+"t1": 1.92
 },
 {
 "w": "you",
 "k": "you",
-"t0": 1.87,
-"t1": 1.98
+"t0": 1.92,
+"t1": 2.06
 },
 {
 "w": "will",
 "k": "will",
-"t0": 1.98,
-"t1": 2.08
+"t0": 2.06,
+"t1": 2.16
 },
 {
 "w": "find",
 "k": "find",
-"t0": 2.08,
-"t1": 2.67
+"t0": 2.16,
+"t1": 2.69
 }
 ]
 }

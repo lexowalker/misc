@@ -1,38 +1,38 @@
 {
 "text": "He gave each a picture.",
-"method": "aligned (median 0.24s from estimate)",
+"method": "aligned (median 0.33s from estimate)",
 "unit": "u5",
-"duration": 1.58,
+"duration": 1.66,
 "words": [
 {
 "w": "He",
 "k": "he",
-"t0": 0.05,
-"t1": 0.14
+"t0": 0.04,
+"t1": 0.17
 },
 {
 "w": "gave",
 "k": "gave",
-"t0": 0.14,
-"t1": 0.42
+"t0": 0.17,
+"t1": 0.46
 },
 {
 "w": "each",
 "k": "each",
-"t0": 0.42,
-"t1": 0.76
+"t0": 0.46,
+"t1": 0.82
 },
 {
 "w": "a",
 "k": "a",
-"t0": 0.76,
-"t1": 0.82
+"t0": 0.82,
+"t1": 0.89
 },
 {
 "w": "picture",
 "k": "picture",
-"t0": 0.82,
-"t1": 1.37
+"t0": 0.89,
+"t1": 1.49
 }
 ]
 }

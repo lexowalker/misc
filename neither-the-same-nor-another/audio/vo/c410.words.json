@@ -1,38 +1,38 @@
 {
 "text": "Something apart from them? No.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 2.16,
+"duration": 2.32,
 "words": [
 {
 "w": "Something",
 "k": "something",
-"t0": 0.07,
-"t1": 0.42
+"t0": 0.05,
+"t1": 0.44
 },
 {
 "w": "apart",
 "k": "apart",
-"t0": 0.42,
-"t1": 0.78
+"t0": 0.44,
+"t1": 0.75
 },
 {
 "w": "from",
 "k": "from",
-"t0": 0.78,
-"t1": 0.98
+"t0": 0.75,
+"t1": 0.93
 },
 {
 "w": "them",
 "k": "them",
-"t0": 0.98,
-"t1": 1.23
+"t0": 0.93,
+"t1": 1.19
 },
 {
 "w": "No",
 "k": "no",
-"t0": 1.57,
-"t1": 2.0
+"t0": 1.71,
+"t1": 2.06
 }
 ]
 }

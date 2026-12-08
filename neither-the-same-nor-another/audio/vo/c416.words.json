@@ -1,13 +1,13 @@
 {
 "text": "The chariot is not an illusion. It still carries the king home.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 3.84,
+"duration": 3.9,
 "words": [
 {
 "w": "The",
 "k": "the",
-"t0": 0.05,
+"t0": 0.04,
 "t1": 0.13
 },
 {
@@ -20,61 +20,61 @@
 "w": "is",
 "k": "is",
 "t0": 0.66,
-"t1": 0.8
+"t1": 0.83
 },
 {
 "w": "not",
 "k": "not",
-"t0": 0.8,
-"t1": 1.15
+"t0": 0.83,
+"t1": 1.13
 },
 {
 "w": "an",
 "k": "an",
-"t0": 1.15,
-"t1": 1.25
+"t0": 1.13,
+"t1": 1.24
 },
 {
 "w": "illusion",
 "k": "illusion",
-"t0": 1.25,
-"t1": 1.81
+"t0": 1.24,
+"t1": 1.85
 },
 {
 "w": "It",
 "k": "it",
-"t0": 2.04,
-"t1": 2.16
+"t0": 2.15,
+"t1": 2.26
 },
 {
 "w": "still",
 "k": "still",
-"t0": 2.16,
-"t1": 2.45
+"t0": 2.26,
+"t1": 2.54
 },
 {
 "w": "carries",
 "k": "carries",
-"t0": 2.45,
-"t1": 2.9
+"t0": 2.54,
+"t1": 2.94
 },
 {
 "w": "the",
 "k": "the",
-"t0": 2.9,
-"t1": 2.97
+"t0": 2.94,
+"t1": 3.02
 },
 {
 "w": "king",
 "k": "king",
-"t0": 2.97,
-"t1": 3.2
+"t0": 3.02,
+"t1": 3.29
 },
 {
 "w": "home",
 "k": "home",
-"t0": 3.2,
-"t1": 3.69
+"t0": 3.29,
+"t1": 3.7
 }
 ]
 }

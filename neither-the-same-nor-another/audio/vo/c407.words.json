@@ -1,26 +1,26 @@
 {
 "text": "The axle? No.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 1.62,
+"duration": 1.66,
 "words": [
 {
 "w": "The",
 "k": "the",
-"t0": 0.05,
-"t1": 0.17
+"t0": 0.04,
+"t1": 0.2
 },
 {
 "w": "axle",
 "k": "axle",
-"t0": 0.17,
-"t1": 0.67
+"t0": 0.2,
+"t1": 0.63
 },
 {
 "w": "No",
 "k": "no",
-"t0": 1.01,
-"t1": 1.38
+"t0": 1.05,
+"t1": 1.47
 }
 ]
 }

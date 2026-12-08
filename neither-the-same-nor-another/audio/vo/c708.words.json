@@ -1,38 +1,38 @@
 {
 "text": "Then is there no self?",
-"method": "aligned (median 0.36s from estimate)",
+"method": "aligned (median 0.24s from estimate)",
 "unit": "u7",
-"duration": 1.82,
+"duration": 1.8,
 "words": [
 {
 "w": "Then",
 "k": "then",
 "t0": 0.03,
-"t1": 0.55
+"t1": 0.5
 },
 {
 "w": "is",
 "k": "is",
-"t0": 0.55,
-"t1": 0.71
+"t0": 0.5,
+"t1": 0.69
 },
 {
 "w": "there",
 "k": "there",
-"t0": 0.71,
-"t1": 0.83
+"t0": 0.69,
+"t1": 0.84
 },
 {
 "w": "no",
 "k": "no",
-"t0": 0.83,
-"t1": 1.13
+"t0": 0.84,
+"t1": 1.11
 },
 {
 "w": "self",
 "k": "self",
-"t0": 1.13,
-"t1": 1.66
+"t0": 1.11,
+"t1": 1.59
 }
 ]
 }

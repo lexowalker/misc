@@ -1,13 +1,13 @@
 {
 "text": "A thought, and then no thought.",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 2.48,
+"duration": 2.46,
 "words": [
 {
 "w": "A",
 "k": "a",
-"t0": 0.06,
+"t0": 0.04,
 "t1": 0.11
 },
 {
@@ -19,26 +19,26 @@
 {
 "w": "and",
 "k": "and",
-"t0": 1.01,
-"t1": 1.15
+"t0": 0.92,
+"t1": 1.11
 },
 {
 "w": "then",
 "k": "then",
-"t0": 1.15,
-"t1": 1.63
+"t0": 1.11,
+"t1": 1.65
 },
 {
 "w": "no",
 "k": "no",
-"t0": 1.63,
-"t1": 1.84
+"t0": 1.65,
+"t1": 1.87
 },
 {
 "w": "thought",
 "k": "thought",
-"t0": 1.84,
-"t1": 2.31
+"t0": 1.87,
+"t1": 2.26
 }
 ]
 }

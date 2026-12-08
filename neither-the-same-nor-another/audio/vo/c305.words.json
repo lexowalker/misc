@@ -1,50 +1,50 @@
 {
 "text": "And then he took the theatre away.",
-"method": "aligned (median 0.29s from estimate)",
+"method": "aligned (median 0.14s from estimate)",
 "unit": "u3",
-"duration": 2.08,
+"duration": 2.18,
 "words": [
 {
 "w": "And",
 "k": "and",
-"t0": 0.06,
-"t1": 0.22
+"t0": 0.05,
+"t1": 0.21
 },
 {
 "w": "then",
 "k": "then",
-"t0": 0.22,
-"t1": 0.51
+"t0": 0.21,
+"t1": 0.53
 },
 {
 "w": "he",
 "k": "he",
-"t0": 0.51,
-"t1": 0.66
+"t0": 0.53,
+"t1": 0.74
 },
 {
 "w": "took",
 "k": "took",
-"t0": 0.66,
-"t1": 0.89
+"t0": 0.74,
+"t1": 1.0
 },
 {
 "w": "the",
 "k": "the",
-"t0": 0.89,
-"t1": 0.98
+"t0": 1.0,
+"t1": 1.08
 },
 {
 "w": "theatre",
 "k": "theatre",
-"t0": 0.98,
-"t1": 1.46
+"t0": 1.08,
+"t1": 1.53
 },
 {
 "w": "away",
 "k": "away",
-"t0": 1.46,
-"t1": 1.89
+"t0": 1.53,
+"t1": 1.98
 }
 ]
 }

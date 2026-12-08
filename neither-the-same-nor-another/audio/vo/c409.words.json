@@ -1,38 +1,38 @@
 {
 "text": "All of them together? No.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 1.93,
+"duration": 2.02,
 "words": [
 {
 "w": "All",
 "k": "all",
-"t0": 0.04,
-"t1": 0.2
+"t0": 0.05,
+"t1": 0.23
 },
 {
 "w": "of",
 "k": "of",
-"t0": 0.2,
-"t1": 0.3
+"t0": 0.23,
+"t1": 0.32
 },
 {
 "w": "them",
 "k": "them",
-"t0": 0.3,
-"t1": 0.44
+"t0": 0.32,
+"t1": 0.47
 },
 {
 "w": "together",
 "k": "together",
-"t0": 0.44,
-"t1": 0.94
+"t0": 0.47,
+"t1": 1.05
 },
 {
 "w": "No",
 "k": "no",
-"t0": 1.31,
-"t1": 1.71
+"t0": 1.44,
+"t1": 1.84
 }
 ]
 }

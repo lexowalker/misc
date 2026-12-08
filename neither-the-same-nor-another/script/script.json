@@ -1,8 +1,8 @@
 {
  "title": "Neither the Same nor Another",
  "voice": {
-  "name": "Frederick Surrey",
-  "voice_id": "j9jfwdrw7BRfcR43Qohk",
+  "name": "Kenneth - American Storyteller",
+  "voice_id": "8z82LG47qQ2qjeeQB8lk",
   "model": "eleven_v4"
  },
  "units": [
@@ -56,7 +56,7 @@
     "c307",
     "c308"
    ],
-   "tts": "If you find more, Hume allowed, you may be right.\n\nBut the rest of mankind, he ventured, are nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.\n\nHe reached for an image.\n\nThe mind is a kind of theatre, where several perceptions successively make their appearance; pass, /ˌriːˈpɑːs/, glide away.\n\nAnd then he took the theatre away.\n\nThe comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind.\n\nHe could find no stage, and no one in the seats.\n\nOnly the play."
+   "tts": "If you find more, Hume allowed, you may be right.\n\nBut the rest of mankind, he ventured, are nothing but a bundle or collection of different perceptions, which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement.\n\nHe reached for an image.\n\nThe mind is a kind of theatre, where several perceptions successively make their appearance; pass, /ˌriːˈpæs/, glide away.\n\nAnd then he took the theatre away.\n\nThe comparison of the theatre must not mislead us. They are the successive perceptions only, that constitute the mind.\n\nHe could find no stage, and no one in the seats.\n\nOnly the play."
   },
   {
    "id": "u4",
@@ -141,7 +141,7 @@
     "c713",
     "c714"
    ],
-   "tts": "It would be easy to stop here, and call it a doctrine: there is no self.\n\nNeither Hume nor the Buddha leaves it there.\n\nWithin two years, Hume went back over his account. He stood by what he had found.\n\nBut he could not explain what binds the passing perceptions into one mind, and he said so.\n\nI find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.\n\nA wandering ascetic, /ˌvʌtʃəˈɡɒtə/, once asked the Buddha outright: Is there a self?\n\nThe Buddha was silent.\n\nThen is there no self?\n\nSilent again.\n\nWhen the man had left, the Buddha explained. To say yes would have gone against what he knew: of all things, not one is self.\n\nTo say no would have left a confused man thinking he once had a self, and had lost it.\n\nWhat he did say, he said of each thing in turn: this is not self.\n\nIt is meant to be seen, not only believed.\n\nLook at each thing you take yourself to be, and see whether it really is you."
+   "tts": "It would be easy to stop here, and call it a doctrine: there is no self.\n\nNeither Hume nor the Buddha leaves it there.\n\nWithin two years, Hume went back over his account. He stood by what he had found.\n\nBut he could not explain what binds the passing perceptions into one mind, and he said so.\n\nI find myself involved in such a labyrinth, that, I must confess, I neither know how to correct my former opinions, nor how to render them consistent.\n\nA wandering ascetic, /ˌvʌtʃəˈɡoʊtə/, once asked the Buddha outright: Is there a self?\n\nThe Buddha was silent.\n\nThen is there no self?\n\nSilent again.\n\nWhen the man had left, the Buddha explained. To say yes would have gone against what he knew: of all things, not one is self.\n\nTo say no would have left a confused man thinking he once had a self, and had lost it.\n\nWhat he did say, he said of each thing in turn: this is not self.\n\nIt is meant to be seen, not only believed.\n\nLook at each thing you take yourself to be, and see whether it really is you."
   },
   {
    "id": "u8",

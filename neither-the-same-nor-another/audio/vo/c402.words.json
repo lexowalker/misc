@@ -1,50 +1,50 @@
 {
 "text": "I am called N\u0101gasena, says the monk.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 2.71,
+"duration": 2.74,
 "words": [
 {
 "w": "I",
 "k": "i",
-"t0": 0.06,
-"t1": 0.17
+"t0": 0.05,
+"t1": 0.2
 },
 {
 "w": "am",
 "k": "am",
-"t0": 0.17,
-"t1": 0.3
+"t0": 0.2,
+"t1": 0.35
 },
 {
 "w": "called",
 "k": "called",
-"t0": 0.3,
+"t0": 0.35,
 "t1": 0.7
 },
 {
 "w": "N\u0101gasena",
 "k": "nagasena",
 "t0": 0.7,
-"t1": 1.5
+"t1": 1.6
 },
 {
 "w": "says",
 "k": "says",
 "t0": 1.84,
-"t1": 2.1
+"t1": 2.09
 },
 {
 "w": "the",
 "k": "the",
-"t0": 2.1,
-"t1": 2.16
+"t0": 2.09,
+"t1": 2.17
 },
 {
 "w": "monk",
 "k": "monk",
-"t0": 2.16,
-"t1": 2.52
+"t0": 2.17,
+"t1": 2.53
 }
 ]
 }

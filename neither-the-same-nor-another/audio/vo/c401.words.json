@@ -1,140 +1,140 @@
 {
 "text": "Go back nearly nineteen centuries before Hume. In an old Buddhist dialogue, a Greek king named Milinda asks a monk his name.",
-"method": "aligned (median 0.42s from estimate)",
+"method": "aligned (median 0.38s from estimate)",
 "unit": "u4",
-"duration": 8.66,
+"duration": 8.88,
 "words": [
 {
 "w": "Go",
 "k": "go",
 "t0": 0.0,
-"t1": 0.23
+"t1": 0.2
 },
 {
 "w": "back",
 "k": "back",
-"t0": 0.23,
-"t1": 0.52
+"t0": 0.2,
+"t1": 0.47
 },
 {
 "w": "nearly",
 "k": "nearly",
-"t0": 0.52,
+"t0": 0.47,
 "t1": 0.78
 },
 {
 "w": "nineteen",
 "k": "nineteen",
 "t0": 0.78,
-"t1": 1.44
+"t1": 1.43
 },
 {
 "w": "centuries",
 "k": "centuries",
-"t0": 1.44,
-"t1": 2.13
+"t0": 1.43,
+"t1": 2.12
 },
 {
 "w": "before",
 "k": "before",
-"t0": 2.13,
-"t1": 2.53
+"t0": 2.12,
+"t1": 2.55
 },
 {
 "w": "Hume",
 "k": "hume",
-"t0": 2.53,
-"t1": 3.08
+"t0": 2.55,
+"t1": 3.07
 },
 {
 "w": "In",
 "k": "in",
 "t0": 3.52,
-"t1": 3.63
+"t1": 3.64
 },
 {
 "w": "an",
 "k": "an",
-"t0": 3.63,
-"t1": 3.72
+"t0": 3.64,
+"t1": 3.76
 },
 {
 "w": "old",
 "k": "old",
-"t0": 3.72,
-"t1": 4.01
+"t0": 3.76,
+"t1": 4.05
 },
 {
 "w": "Buddhist",
 "k": "buddhist",
-"t0": 4.01,
-"t1": 4.42
+"t0": 4.05,
+"t1": 4.5
 },
 {
 "w": "dialogue",
 "k": "dialogue",
-"t0": 4.42,
-"t1": 5.05
+"t0": 4.5,
+"t1": 5.19
 },
 {
 "w": "a",
 "k": "a",
-"t0": 5.25,
-"t1": 5.31
+"t0": 5.34,
+"t1": 5.45
 },
 {
 "w": "Greek",
 "k": "greek",
-"t0": 5.31,
-"t1": 5.61
+"t0": 5.45,
+"t1": 5.8
 },
 {
 "w": "king",
 "k": "king",
-"t0": 5.61,
-"t1": 6.0
+"t0": 5.8,
+"t1": 6.2
 },
 {
 "w": "named",
 "k": "named",
-"t0": 6.0,
-"t1": 6.31
+"t0": 6.2,
+"t1": 6.52
 },
 {
 "w": "Milinda",
 "k": "milinda",
-"t0": 6.31,
-"t1": 7.03
+"t0": 6.52,
+"t1": 7.18
 },
 {
 "w": "asks",
 "k": "asks",
-"t0": 7.03,
-"t1": 7.42
+"t0": 7.18,
+"t1": 7.62
 },
 {
 "w": "a",
 "k": "a",
-"t0": 7.42,
-"t1": 7.47
+"t0": 7.62,
+"t1": 7.67
 },
 {
 "w": "monk",
 "k": "monk",
-"t0": 7.47,
-"t1": 7.81
+"t0": 7.67,
+"t1": 8.07
 },
 {
 "w": "his",
 "k": "his",
-"t0": 7.81,
-"t1": 7.97
+"t0": 8.07,
+"t1": 8.25
 },
 {
 "w": "name",
 "k": "name",
-"t0": 7.97,
-"t1": 8.51
+"t0": 8.25,
+"t1": 8.68
 }
 ]
 }

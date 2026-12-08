@@ -1,86 +1,86 @@
 {
 "text": "If the looking turns unsettling, stop, and feel your feet on the floor.",
-"method": "aligned (median 0.99s from estimate)",
+"method": "aligned (median 1.13s from estimate)",
 "unit": "u2",
-"duration": 4.76,
+"duration": 4.64,
 "words": [
 {
 "w": "If",
 "k": "if",
-"t0": 0.05,
-"t1": 0.16
+"t0": 0.06,
+"t1": 0.19
 },
 {
 "w": "the",
 "k": "the",
-"t0": 0.16,
-"t1": 0.26
+"t0": 0.19,
+"t1": 0.27
 },
 {
 "w": "looking",
 "k": "looking",
-"t0": 0.26,
-"t1": 0.64
+"t0": 0.27,
+"t1": 0.66
 },
 {
 "w": "turns",
 "k": "turns",
-"t0": 0.64,
-"t1": 1.03
+"t0": 0.66,
+"t1": 1.02
 },
 {
 "w": "unsettling",
 "k": "unsettling",
-"t0": 1.03,
-"t1": 1.8
+"t0": 1.02,
+"t1": 1.78
 },
 {
 "w": "stop",
 "k": "stop",
-"t0": 2.01,
-"t1": 2.6
+"t0": 1.99,
+"t1": 2.52
 },
 {
 "w": "and",
 "k": "and",
-"t0": 2.89,
-"t1": 2.98
+"t0": 2.78,
+"t1": 2.91
 },
 {
 "w": "feel",
 "k": "feel",
-"t0": 2.98,
-"t1": 3.36
+"t0": 2.91,
+"t1": 3.23
 },
 {
 "w": "your",
 "k": "your",
-"t0": 3.36,
-"t1": 3.5
+"t0": 3.23,
+"t1": 3.36
 },
 {
 "w": "feet",
 "k": "feet",
-"t0": 3.5,
-"t1": 3.92
+"t0": 3.36,
+"t1": 3.77
 },
 {
 "w": "on",
 "k": "on",
-"t0": 3.92,
-"t1": 4.02
+"t0": 3.77,
+"t1": 3.88
 },
 {
 "w": "the",
 "k": "the",
-"t0": 4.02,
-"t1": 4.08
+"t0": 3.88,
+"t1": 3.94
 },
 {
 "w": "floor",
 "k": "floor",
-"t0": 4.08,
-"t1": 4.48
+"t0": 3.94,
+"t1": 4.45
 }
 ]
 }

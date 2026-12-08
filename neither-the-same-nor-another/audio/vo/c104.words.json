@@ -1,26 +1,26 @@
 {
 "text": "What is left?",
-"method": "aligned (median 0.18s from estimate)",
+"method": "aligned (median 0.22s from estimate)",
 "unit": "u1",
-"duration": 1.18,
+"duration": 1.02,
 "words": [
 {
 "w": "What",
 "k": "what",
-"t0": 0.05,
-"t1": 0.24
+"t0": 0.07,
+"t1": 0.23
 },
 {
 "w": "is",
 "k": "is",
-"t0": 0.24,
-"t1": 0.38
+"t0": 0.23,
+"t1": 0.36
 },
 {
 "w": "left",
 "k": "left",
-"t0": 0.38,
-"t1": 0.94
+"t0": 0.36,
+"t1": 0.84
 }
 ]
 }
