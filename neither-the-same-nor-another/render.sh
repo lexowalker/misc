@@ -57,4 +57,5 @@ ffmpeg -v error -y -f concat -safe 0 -i "$PARTS/list.txt" -c copy build/picture.
 ffmpeg -v error -y -i build/picture.mp4 -i build/mix.wav -i captions.srt \
   -map 0:v -map 1:a -map 2:s -c:v copy -c:a aac -b:a 256k -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 \
   -metadata title="Neither the Same nor Another" -movflags +faststart "out/$NAME.mp4"
+python3 -m tools.captions_off "out/$NAME.mp4" >/dev/null   # ffmpeg marks the caption track on; turn it off
 echo "out/$NAME.mp4"

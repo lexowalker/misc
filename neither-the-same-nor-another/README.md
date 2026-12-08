@@ -23,6 +23,7 @@ the score is synthesised in numpy.
 | `tools/vo.py` | Narration takes: cut into clips, level, find when each word is spoken. |
 | `tools/timeline.py` | Places the clips, turns cue phrases into times: `script/timeline.json`, `captions.srt`. |
 | `tools/cues.py`, `tools/checkcues.py` | What is spoken and which cues fire in a scene; whether every cue a scene asks for exists. |
+| `tools/captions_off.py` | Marks the caption track of a finished MP4 as off by default (ffmpeg always marks it on). |
 | `audio/score.py`, `audio/mix.py` | The score (keyed to the same cues) and the final mix. |
 | `audio/takes/`, `audio/vo/` | The recorded narration: chosen takes and the clips cut from them. |
 | `assets/fonts/` | Cormorant Garamond, EB Garamond (SIL Open Font License), Inter. |
@@ -49,8 +50,21 @@ The full render takes about forty minutes on four cores. `render.sh` keeps each 
 under `build/parts/`, so after changing one scene `REDO="s04_chariot" ./render.sh` renders
 only the chunks that scene touches and joins again (the header of `render.sh` has the
 other options). The picture is H.264 at CRF 24 (about 550 MB for the whole film); the
-English captions are carried as a subtitle track that is off by default. Scene 4 caches
-its standing figure in `build/cache/` and rebuilds it if the file is missing.
+English captions are carried as a subtitle track that is off by default (ffmpeg marks it
+on, so `render.sh` then turns it off with `tools/captions_off.py`). Scene 4 caches its
+standing figure in `build/cache/` and rebuilds it if the file is missing.
+
+Smaller copies for sending, both 1920×1080 with the same sound and captions: about 350 MB
+at CRF 24 and about 140 MB at CRF 28, for a phone (the higher setting mostly smooths the
+fine grain).
+
+```
+for q in "hq 24" "phone 28"; do set -- $q
+  ffmpeg -i out/neither-the-same-nor-another.mp4 -map 0 -c:v libx264 -preset slow -crf $2 \
+    -c:a copy -c:s copy -movflags +faststart out/neither-the-same-nor-another-$1.mp4
+  python3 -m tools.captions_off out/neither-the-same-nor-another-$1.mp4
+done
+```
 
 Looking at one moment or one scene:
 
