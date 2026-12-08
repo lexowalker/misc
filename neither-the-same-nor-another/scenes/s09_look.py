@@ -23,7 +23,10 @@ always the one clear point in the field (the field keeps back a little round
 it, and the mote keeps about twice the light of the brightest motes near it as
 the field grows). It drifts slowly back near the centre and hovers there. Only
 over the last five seconds does the field thicken, evenly, ready for what
-comes back.
+comes back; as it does, the mote's core fills a little and its halo grows a
+touch, and whiter, and the brightest of the field are held a little under it,
+so that on a phone it keeps about twice the light of any other mote until it
+moves.
 
 Then what scene 1 set aside is taken back. On "Now take them back" the mote
 comes back to its light and goes on a short arc, with a short trail, up to
@@ -231,6 +234,20 @@ POINT_SETTLE = 7.5                   # DIST) over this long, from the middle of 
 HOVER = 0.014                        # its slow hover there (world units)
 POINT_HOLD = (0.40, 60.0)            # the field keeps this much of its light within about this radius (px) of it,
                                      # so that the field's thickening never swallows it
+LEAD = (3.6, 0.2)                    # as the field thickens it keeps its lead (on a phone, about twice the light of
+                                     # any other mote until it moves): from this long before the thickening ends (at
+                                     # lo.silence_end) until this long before, ever so gently, its core fills a little
+                                     # and its halo grows a touch, and whiter (never to its light while it was losing
+                                     # its glow, at 715 s); and the brightest of the field are held a little under it
+LEAD_POINT = (2.5, 17.0, 34.0, 8.6, 0.68)   # by then: the radius (px) and energy of its core, the energy and
+                                     # radius (px) of its halo, and how white that halo is (0 gold .. 1 bone; 0.35
+                                     # before)
+LEAD_HOLD = (0.34, 85.0)             # the field round it keeps this much of its light within about this radius (px)
+FIELD_CAP = (0.115, 2.0, 5.0)        # and no field mote looks much brighter than this on a phone (linear light, a
+                                     # soft knee: about half the point's there). It comes in over the first seconds of
+                                     # the thickening (s), when no mote is yet near it, holds until the point has moved,
+                                     # and lets go over this long (s), while the field quiets and stands back for the
+                                     # words
 SWEEP = (0.20, 1.10, 0.28)           # "Now take them back": from this long after lo.back it comes back to nearly its
                                      # full light and, over this long, arcs (bowed by this fraction of the way) to
                                      # where the first word will stand
@@ -588,10 +605,20 @@ def _dust(fr, cam, C, c, t, quiet, pt=None):
     wave = 0.72 + 0.28 * (np.sin(0.42 * x + 0.33 * y - 0.20 * t + 1.1 * np.sin(0.31 * y - 0.27 * x + 0.11 * t))
                           * np.cos(0.36 * y - 0.22 * x + 0.30 * z + 0.15 * t))
     ef = E_F * lvl * C['fe'] * wave * motion.shimmer(N, t, seed=41, rate=0.9, depth=0.7)
-    if pt is not None and pt['hold'] > 0.0:            # round the single mote the field keeps back a little
-        sx, sy, _, _ = cam.project(Fp)
-        d2 = ((np.nan_to_num(sx, nan=-1e4) - pt['x']) ** 2 + (np.nan_to_num(sy, nan=-1e4) - pt['y']) ** 2)
-        ef = ef * (1.0 - (1.0 - POINT_HOLD[0]) * pt['hold'] * np.exp(-d2 / (POINT_HOLD[1] ** 2)))
+    if pt is not None and (pt['hold'] > 0.0 or pt['cap'] > 0.0):
+        sx, sy, zz, _ = cam.project(Fp)
+        if pt['cap'] > 0.0:
+            # as the field thickens, its brightest motes are held a little under the single mote, so that it stays
+            # the one clear point: a soft knee on how bright each mote looks on a small screen (its light over the
+            # area it is spread on, softened by a phone's scaling, and the glow it raises round itself)
+            r = np.minimum(np.sqrt(C['fpx'] ** 2 + cam.coc(np.nan_to_num(zz, nan=1.0)) ** 2), 28.0)
+            s2 = np.where(r >= 3.0, 0.5, 1.0) * r * r + 0.75      # a disc as a gaussian of its peak, then the scaling
+            pk = ef * (1.0 / (2.0 * np.pi * s2) + 0.008)
+            knee = (1.0 + (pk / FIELD_CAP[0]) ** 3) ** (-1.0 / 3.0)
+            ef = ef * (1.0 - pt['cap'] * (1.0 - knee))
+        if pt['hold'] > 0.0:                           # and round the single mote the field keeps back a little
+            d2 = ((np.nan_to_num(sx, nan=-1e4) - pt['x']) ** 2 + (np.nan_to_num(sy, nan=-1e4) - pt['y']) ** 2)
+            ef = ef * (1.0 - (1.0 - pt['hold_k']) * pt['hold'] * np.exp(-d2 / (pt['hold_px'] ** 2)))
     if float(form.max()) <= 0.0 or t >= c['i1']:      # dust not yet gathered, or the I has gone out: the field
         ef = ef * _stand_back(cam, Fp, c, t)
         fr.points(cam, Fp, C['fcol'], energy=ef, px=C['fpx'], kind=1, max_px=28.0)
@@ -711,18 +738,27 @@ def _point(cam, C, c, t):
     # in the silence: its glow goes, its light stays, as bright beside the field as the field grows
     dim = float(ramp(t, d0, d1)) * (1.0 - float(ramp(t, s0 - 0.15, s0 + 0.45)))
     thick = float(ramp(t, c['th0'], c['th1']))
-    floor = mix(POINT_FLOOR[0], POINT_FLOOR[1], thick) * (1.0 + 0.06 * math.sin(0.9 * t + 0.4))
+    # over the field's last seconds of thickening it keeps its lead: a slightly fuller core and a touch more,
+    # and whiter, halo; the brightest of the field are held under it (in _dust) until it has moved
+    a = max(c['th1'] - LEAD[0], c['th0'])
+    lead = float(smoother((t - a) / max(c['th1'] - LEAD[1] - a, 0.5)))
+    floor = mix(mix(POINT_FLOOR[0], POINT_FLOOR[1], thick), LEAD_POINT[1], lead) * (1.0 + 0.06 * math.sin(0.9 * t + 0.4))
     back = 0.92 + 0.08 * (1.0 - float(ramp(t, s0 - 0.15, s0 + 0.45)))         # nearly its full light, swept
     e = math.exp(mix(math.log(e_full * back), math.log(floor), dim))
-    px = mix(px_full, POINT_FLOOR[2], dim)
+    px = mix(px_full, mix(POINT_FLOOR[2], LEAD_POINT[0], lead), dim)
     # lo.name: it brightens, and breaks into the haze the word grows from
     gone = float(smooth((t - t_b) / BURST[1]))
     e *= (1.0 + 0.45 * float(ramp(t, t_b, t_b + BURST[0]))) * (1.0 - gone)
     px *= 1.0 + 1.6 * gone
     xy = seek2(t)
     return dict(x=float(xy[0]), y=float(xy[1]), path=seek2, world=seek, e=e, px=px, dim=dim,
-                halo=POINT_HALO[0] * dim * (1.0 - gone), trail=mix(0.9, SWEEP_TRAIL, float(ramp(t, d0, d0 + 1.5))),
-                hold=float(ramp(t, d0, d1)) * (1.0 - float(ramp(t, s0, s0 + 0.8))), on=t < t_b + BURST[1])
+                halo=mix(POINT_HALO[0], LEAD_POINT[2], lead) * dim * (1.0 - gone),
+                halo_px=mix(POINT_HALO[1], LEAD_POINT[3], lead), halo_w=mix(0.35, LEAD_POINT[4], lead),
+                trail=mix(0.9, SWEEP_TRAIL, float(ramp(t, d0, d0 + 1.5))),
+                hold=float(ramp(t, d0, d1)) * (1.0 - float(ramp(t, s0, s0 + 0.8))),
+                hold_k=mix(POINT_HOLD[0], LEAD_HOLD[0], lead), hold_px=mix(POINT_HOLD[1], LEAD_HOLD[1], lead),
+                cap=float(ramp(t, c['th0'], c['th0'] + FIELD_CAP[1])) * (1.0 - float(ramp(t, s0, s0 + FIELD_CAP[2]))),
+                on=t < t_b + BURST[1])
 
 
 def _seeker(fr, cam, c, t, P):
@@ -746,8 +782,8 @@ def _seeker(fr, cam, c, t, P):
     if dim < 1.0:
         fr.points2d(pts[:1, 0], pts[:1, 1], common.SEEK_COL, energy=e * 2.5 * (1.0 - dim), px=px * 5.0)
     if P['halo'] > 0.0:
-        fr.points2d(pts[:1, 0], pts[:1, 1], mix(Pal.gold, Pal.bone, 0.35), energy=P['halo'] * g_in,
-                    px=POINT_HALO[1])
+        fr.points2d(pts[:1, 0], pts[:1, 1], mix(Pal.gold, Pal.bone, P['halo_w']), energy=P['halo'] * g_in,
+                    px=P['halo_px'])
 
 
 # --------------------------------------------------------------------------

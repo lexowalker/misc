@@ -25,14 +25,19 @@ three times, less each time. At "the five heaps" each stone takes its own
 heap's colour where it lies, scene 5's colours from body at the top to knowing
 at the foot, whole by "a burden". From "Craving picks it up" the strain builds:
 the shoulders sink, the figure dims. At "laid down" the cairn is lifted up off
-the crown and out to the side, clear of the head, then carried down past the
-shoulder and arm (never through or over anyone's head) and set on the ground
-beside the figure, just outside its left knee, with a short settle; it rests
-there, dims slowly and fades with the thread as Hume is named. The figure straightens
-and turns toward gold. It is whole throughout: what goes is the weight.
+the crown and out to the side, clear of the head, then carried on in a high arc
+up and to the left, well clear above the head of the one at the left, and only
+beyond that one's outline brought straight down (it passes over no shoulder, arm
+or lap) and set on the open ground to the left of the one at the left, its foot
+on the line that one sits on, an upright, square stack, with a short settle; it
+touches no one. It rests there, dims slowly and fades with the thread as Hume is
+named. The figure straightens and turns toward gold. It is whole throughout:
+what goes is the weight.
 
-Hume: the gold goes out of the figure ("no such release"); the framing holds,
-and at "left him low" the three dim and sink a little. At "what rescued him"
+Hume: the gold goes out of the figure ("no such release") and his name comes up
+under it, as scene 2 set it, until "what rescued him"; the framing holds, and at
+"left him low" the three sink a little, the two dim a little and the glow of the
+one in the middle sinks by about a third. At "what rescued him"
 the camera rises and draws back until it looks down on the three as on a
 table, and the two come round to sit at either end of where the board will
 be; at "but dinner" the three warm again, a candle gathers between them and
@@ -77,6 +82,15 @@ QUOTE_CY = 736          # lower third: the attribution's last pixel sits at y 86
 Q_FADE_IN = 0.8
 Q_FADE_OUT = 1.1
 Q_READ = 2.5 + 0.3 * 16 + 0.2   # seconds the whole card stays at full strength (16 words, and a little over)
+# the one in the middle has been "you"; on "Hume claimed" it is named, as scene 2 names Hume (the same
+# label, size, fine bracket as wide as the lap and gap below the ground; the drawing is duplicated here),
+# and the name is gone before "what rescued him", long before the quotation card or the candle
+NAME = 'David Hume'
+NAME_SIZE = 30
+UNDER = 62
+FEET_ENDS = np.array([[-0.43, 0.0, 0.12], [0.43, 0.0, 0.12]])   # the ground the seated figure covers (as scene 2)
+NAME_W = 0.16           # it begins to come up this long after wc.hume ("Hume", at 0.04)
+NAME_FADE = 1.0
 
 # ---- the single mote: set to False to leave it out of the opening
 SEEKER_LOOKS = True     # "if you look": it passes through the figure once more
@@ -182,17 +196,24 @@ EFFORT_UP, EFFORT_DOWN = 0.8, 1.2   # how long it lifts, how long it is pressed 
 EFFORT_LIFT = (0.45, 0.32, 0.20)    # how much of the bow each try takes back: less each time
 FIVE_AT = 0.65                      # "the five heaps": fraction of wc.same .. wc.burden; the colours begin
 FIVE_STEP, FIVE_LEN = 0.30, 0.70    # each stone in turn from the top, and how long each takes
-# "it is laid down": lifted up off the crown and out to the side, clear of the head, and only then
-# carried down past the shoulder and arm (never through or over anyone's head) and set on the ground
-# beside the one who sits, just outside its left knee, with a short settle; it rests there, dims
-# slowly, and fades with the thread as Hume is named
-REST_AT = np.array([-0.65, 0.0, 0.90])   # where it is set down (world; its foot on the ground): beside the
-                                    # one who sits, outside its left knee, on the ground in front of the
-                                    # one at the left; clear of both knees as the camera sees it
-LIFT_UP, LIFT_SIDE = 0.08, -0.42    # it is first lifted this far off the crown and taken this far to screen
-                                    # left (more than the foot stone's half-width and the head's) ...
-LIFT_FRAC, DOWN_FROM = 0.35, 0.25   # ... over this part of the carry; it starts down only after DOWN_FROM
-LAY_CARRY = 2.5                     # seconds from "it is laid" until it is on the ground
+# "it is laid down": lifted up off the crown and out to the side, clear of the head; then carried on
+# in a high arc up and to the left, well above the head of the one at the left, and only beyond that
+# one's outline brought straight down, so that it passes over no shoulder, arm or lap; set on the
+# open ground to the left of the one at the left, its foot on the line that one sits on, as an
+# upright, square stack (the stones that were laid by hand not quite level are set square on the
+# way down), with a short settle; it rests there, dims slowly, and fades with the thread as Hume is
+# named. It touches no one, and is put in no one's lap.
+REST_AT = np.array([-1.65, 0.0, -0.35])  # where it is set down (world; its foot on the ground): left of the
+                                    # one at the left, about 60 px clear of its outline, the foot stone's
+                                    # front edge on the same ground line as that one's crossed legs
+LIFT_UP = 0.08                      # it is first lifted this far off the crown (by 0.3 of the carry), as it
+                                    # sets off to screen left ...
+ARC_UP, ARC_PEAK = 0.16, 0.38       # ... and rises this much higher, at the top of the arc by this part of the carry;
+OVER = 0.64                         # it goes left from the start, in one even ease, above the open ground by this part,
+DOWN_FROM = 0.38                    # and starts down only after this part (it comes straight down at the last)
+BACK = (0.10, 0.62)                 # it goes back to the ground line of the one at the left over this part
+SQUARE = (0.35, 0.90)               # the stones are set square over this part of the carry
+LAY_CARRY = 2.7                     # seconds from "it is laid" until it is on the ground
 REST_DIM = 0.30                     # how far it dims while it rests
 SETTLE_DOWN = 0.006                 # the stones settle onto each other as it lands (world units, at the top stone)
 # "Craving picks it up ... and when craving ends": the strain builds until "it is laid down"
@@ -212,7 +233,8 @@ FRIEND_TURN = {-1.0: 0.75, 1.0: 0.40}     # they face the board, turned this far
 FRIEND_N = 42000
 LOVED_LOW = 0.25        # the light left on the two while the weight is carried
 LOW_BOW = 0.36          # "left him low": the three sink a little
-LOW_DIM = 0.22          # and dim this much
+LOW_DIM = 0.22          # and the two dim this much
+LOW_GLOW = 0.62         # the glow of the one in the middle sinks by this much of its light (about a third, as seen)
 LOW_SINK = 0.022        # and the shoulders and head of the one in the middle sink this far
 FRIENDS_AT = 0.575      # "and what rescued him": fraction of wc.hume .. wc.backgammon
 LINE2_AT = 0.262        # "I converse": fraction of wc.backgammon .. wc.backgammon_end
@@ -371,7 +393,7 @@ def _build_cairn():
     area = np.array([s['area'] for s in stones])
     side = np.array([s['side'] for s in stones])
     count = np.round(CAIRN_N * area / area.sum()).astype(int)
-    P, N, heap, lum, lift = [], [], [], [], []
+    P, N, heap, lum, lift, square = [], [], [], [], [], []
     for s, m, A_, S_ in zip(stones, count, area, side):
         g, yb, yt, V, E, Ln, o, tilt = s['g'], s['yb'], s['yt'], s['V'], s['E'], s['Ln'], s['o'], s['tilt']
         c = 0.27 * (yt - yb)                      # chamfer height
@@ -408,11 +430,14 @@ def _build_cairn():
         Pk = np.vstack([Ps, Pt, Pb])
         Nk = np.vstack([Ns, Nt, Nb])
         Pk = Pk - Nk * (0.004 * rng.random(m) ** 2)[:, None]        # a little depth under the skin
+        # the same stone set square: level, and centred over the middle of the stack
+        Pq = Pk - np.array([0.5 * (Pk[:, 0].min() + Pk[:, 0].max()), 0.0, 0.5 * (Pk[:, 2].min() + Pk[:, 2].max())])
         if tilt[0] or tilt[1]:                    # laid by hand: not quite level
             ctr = np.array([o[0], 0.5 * (yb + yt), o[1]])
             Pk = core.rot_x(core.rot_z(Pk - ctr, tilt[0]), tilt[1]) + ctr
             Nk = core.rot_x(core.rot_z(Nk, tilt[0]), tilt[1])
         P.append(Pk)
+        square.append(Pq - Pk)
         N.append(Nk)
         heap.append(np.full(m, g))
         # equal light per area for every stone, then the heap's own balance (as the cairn was first lit)
@@ -421,7 +446,7 @@ def _build_cairn():
     P, N, heap = np.vstack(P), np.vstack(N), np.concatenate(heap)
     lum = np.concatenate(lum)
     lum /= lum.mean()
-    return dict(P=P, N=N, heap=heap, five=Pal.five[heap], lum=lum, level=np.concatenate(lift),
+    return dict(P=P, N=N, heap=heap, five=Pal.five[heap], lum=lum, level=np.concatenate(lift), square=np.vstack(square),
                 idx=[np.nonzero(heap == g)[0] for g in range(5)],
                 tw=0.55 + 0.9 * rng.random(len(P)) ** 2, jit=rng.standard_normal((len(P), 3)))
 
@@ -560,12 +585,15 @@ def _cues(ctx, T):
     c['crave0'] = c['burden'] + CRAVE_W
     c['crave1'] = max(c['laid'] - 0.1, c['crave0'] + 1.0)
     c['lay'] = min(2.0, max(1.5, 0.5 * (c['hume'] - c['laid'])))
-    c['w_rest'] = c['laid'] + min(LAY_CARRY, max(c['lay'], c['hume'] - c['laid'] - 1.2))     # it is on the ground
+    c['w_rest'] = c['laid'] + min(LAY_CARRY, max(c['lay'], c['hume'] - c['laid'] - 1.0))     # it is on the ground
     c['out0'] = c['hume'] + 0.05            # the thread and the stones go together
     c['out1'] = c['hume'] + 0.95
     # Hume: "left him low", and "but dinner"
     c['low'] = c['hume'] + LOW_W
     c['dinner'] = c['hume'] + DINNER_W
+    # his name under the one in the middle: up on "Hume claimed", gone as "what rescued him" begins
+    c['nm0'] = c['hume'] + NAME_W
+    c['nm1'] = c['hume'] + RESCUE_W + 0.3
     # the camera holds while he is low; from "what rescued him" it rises and draws back to make
     # room for the board, and comes to rest early in the quotation's first line
     c['cr0'] = c['hume'] + RESCUE_W
@@ -837,7 +865,7 @@ def _figure(fr, cam, t, c, cr, fin, occ=None):
     rel = float(ramp(t, c['laid'] + 0.3, c['laid'] + c['lay'] + 1.0) * (1.0 - ramp(t, c['hume'], c['hume'] + 1.5)))
     warm = float(ramp(t, c['dinner'], c['dinner'] + 1.4))
     level = (1.0 - 0.25 * min(bow, 1.2) + 0.15 * rel + 0.3 * whole + 0.22 * taken_in + 0.3 * answer + 0.12 * warm
-             + 0.15 * _merry(t, c) - LOW_DIM * low - CRAVE_DIM * crave) * _far(cam, TGT) * fin
+             + 0.15 * _merry(t, c) - CRAVE_DIM * crave) * (1.0 - LOW_GLOW * low) * _far(cam, TGT) * fin
     col = mix(COL_FIG, Pal.gold, 0.7 * rel + 0.2 * answer + 0.3 * whole + 0.15 * taken_in + 0.3 * warm)
     en = 0.15 * tw * L * e * level
     u = (t - c['dis0']) / (c['dis1'] + 0.6 - c['dis0'])
@@ -1123,21 +1151,25 @@ def _cairn_state(t, c):
     fall = 1.0 - float(smooth((t - c['w_drop']) / DROP_LEN))
     p0 = seat + np.array([0.0, DROP_H * fall, 0.0])
     # laid down: first lifted off the crown and taken out to screen left, clear of the head
-    # (it follows the head as it straightens, and does not start down until it is clear of
-    # it); only then down past the shoulder and arm to the ground beside the one who sits
+    # (it follows the head as it straightens); then on, higher, in an arc over the head of the
+    # one at the left, and only when it is past that one's outline straight down to the ground
     s = (t - c['laid']) / (c['w_rest'] - c['laid'])
+    sq = 0.0
     if s > 0.0:
         up = float(smooth(s / 0.30))                            # up off the crown
-        e1 = float(smoother(s / LIFT_FRAC))                     # out to the side
-        e2 = float(smoother((s - 0.42) / 0.58))                 # (down beside the arm first) then out to where it is set down
+        hi = float(smooth(s / ARC_PEAK))                        # up into the arc
+        ex = float(smooth(s / OVER))                            # to screen left, to above where it is set down
         ey = float(smoother((s - DOWN_FROM) / (1.0 - DOWN_FROM)))   # down
-        ez = float(smoother((s - 0.15) / 0.85))                 # and toward the camera
-        C = np.array([p0[0] + LIFT_SIDE * e1 + (REST_AT[0] - p0[0] - LIFT_SIDE) * e2,
-                      (p0[1] + LIFT_UP * up) * (1.0 - ey) + REST_AT[1] * ey,
+        ez = float(smoother((s - BACK[0]) / (BACK[1] - BACK[0])))   # and back, to the ground the one at the left sits on
+        C = np.array([p0[0] + (REST_AT[0] - p0[0]) * ex,
+                      (p0[1] + LIFT_UP * up + ARC_UP * hi) * (1.0 - ey) + REST_AT[1] * ey,
                       p0[2] + (REST_AT[2] - p0[2]) * ez])
+        sq = float(smoother((s - SQUARE[0]) / (SQUARE[1] - SQUARE[0])))
     else:
         C = p0
     P = M['P'] + C
+    if sq > 0.0:                    # set square on the way down: upright, level, centred
+        P = P + M['square'] * sq
     # as it reaches the ground the stones settle onto each other, a little
     v = (t - c['w_rest'] + 0.15) / 0.45
     if 0.0 < v < 1.0:
@@ -1312,6 +1344,26 @@ def _board(fr, cam, t, c):
         fr.points(cam, Q, mix(COL_CK_A, Pal.bone, 0.6 * hot), energy=0.62 * BOARD_LEVEL * (1.0 + 1.2 * hot) * em * e, px=0.55)
 
 
+def _named(fr, cam, t, word, pts, t0, t1, fade=1.0):
+    """A name set under the figure as scene 2 (and scene 4) set their names: a fine bracket as wide as
+    the figure's lap, and the word in small capitals beneath it. pts: the two ends of the ground it
+    covers. (Duplicated from s02_search, not imported.)"""
+    k = float(ramp(t, t0, t0 + fade) * (1.0 - ramp(t, t1 - fade, t1)))
+    if k <= 0:
+        return
+    sx, sy, z, _ = cam.project(np.asarray(pts, dtype=np.float64))
+    if not np.all(z > 0.2):
+        return
+    x0, x1 = float(np.min(sx)), float(np.max(sx))
+    y = float(np.max(sy)) + UNDER
+    xs = np.linspace(x0, x1, max(40, int((x1 - x0) / 1.4)))
+    fr.points2d(xs, np.full_like(xs, y - 34), ui.LABEL_COL, energy=0.15 * k, px=0.6)
+    ys = np.linspace(y - 45, y - 34, 12)
+    for xe in (x0, x1):
+        fr.points2d(np.full_like(ys, xe), ys, ui.LABEL_COL, energy=0.15 * k, px=0.6)
+    ui.label(fr, t, word, 0.5 * (x0 + x1), y, t0, t1, size=NAME_SIZE, fade=fade)
+
+
 def _card(fr, t, c):
     ui.quote(fr, t, HUME, c['bg'], c['q_out'], cy=QUOTE_CY, size=common.QUOTE, times=[c['bg'], c['q2']],
              fade_in=Q_FADE_IN, fade_out=Q_FADE_OUT, attribution=HUME_BY, attr_size=common.LABEL, attr_gap=54)
@@ -1338,5 +1390,6 @@ def render(fr, t, T, ctx):
     _weight(fr, cam, t, c, st)
     _dinner(fr, cam, t, c, fin)
     _board(fr, cam, t, c)
+    _named(fr, cam, t, NAME, FEET_ENDS, c['nm0'], c['nm1'], fade=NAME_FADE)
     _card(fr, t, c)
     return dict(dust=1.0)
