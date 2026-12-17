@@ -16,7 +16,8 @@ import os
 import sys
 import numpy as np
 from PIL import ImageFont
-from watercolor import Painting, bezier
+import cv2
+from watercolor import Painting, bezier, fractal_noise, blur
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
@@ -218,14 +219,39 @@ P.apply(disc * (0.2 + 0.6 * P.mottle) * 0.5, VIOLET)
 P.apply(disc * np.exp(-(dm / (MR * 0.55)) ** 2) * (0.5 + 0.5 * P.mottle) * 0.35, GOLD)
 P.apply(disc * (0.15 + 0.35 * P.mottle) * 0.6, CRIMSON)
 del field
-for x in [MX - 300, MX - 210, MX - 90, MX + 70, MX + 180, MX + 290]:
-    column(x + R.uniform(-20, 20), R.uniform(30, 90), MY - MR, MY + MR, [ROSE_DEEP, CRIMSON, ROSE][R.integers(3)],
-           R.uniform(0.25, 0.5), mask_fn=inside)
-# ghosts of everything at work in it: orbits, weather, minds, ripples (barely visible: not apparent)
-for i in range(6):   # wet blooms where unseen things stir
-    a, r_ = R.uniform(0, 2 * np.pi), MR * math.sqrt(R.uniform(0.15, 0.7))
-    P.soft(MX + r_ * math.cos(a), MY + r_ * math.sin(a), R.uniform(60, 120), R.uniform(50, 100),
-           [VIOLET, GOLD, ROSE_DEEP][i % 3], 0.18)
+# pigments left to run into one another: marbled veils with no edge you could point to
+bx0, by0, S = int(MX - MR), int(MY - MR), int(2 * MR)
+n1 = fractal_noise(S, S, 170, SEED + 21, 4)
+n2 = fractal_noise(S, S, 150, SEED + 22, 4)
+n3 = fractal_noise(S, S, 210, SEED + 23, 4)
+gy_, gx_ = np.mgrid[0:S, 0:S].astype(np.float32)
+wx_, wy_ = gx_ + (n1 - 0.5) * 300, gy_ + (n2 - 0.5) * 300
+marble = cv2.remap(n3, wx_, wy_, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+marble2 = cv2.remap(n1, wx_ + (n3 - 0.5) * 160, wy_ - (n3 - 0.5) * 160, cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REFLECT)
+mk = inside(gx_ + bx0, gy_ + by0)
+P.apply(mk * blur(np.clip(marble - 0.42, 0, None), 3) * 1.9, INDIGO, bx0, by0)
+P.apply(mk * blur(np.clip(0.58 - marble, 0, None), 3) * 1.5, CRIMSON, bx0, by0)
+P.apply(mk * np.clip(marble2 - 0.5, 0, None) * 1.2, VIOLET, bx0, by0)
+vein = blur(np.exp(-((marble2 - 0.5) / 0.014) ** 2), 1.2)        # tide lines where two washes met
+P.apply(mk * vein * 0.45, OXBLOOD, bx0, by0)
+vein2 = blur(np.exp(-((marble - 0.62) / 0.01) ** 2), 1.0)
+P.apply(mk * vein2 * 0.3, INDIGO, bx0, by0)
+# salt blooms: pale starbursts where the pigment was pushed away
+salt = np.zeros((S, S), np.float32)
+for i in range(70):
+    sx, sy = R.uniform(30, S - 30), R.uniform(30, S - 30)
+    rr = R.uniform(3, 11)
+    x0, y0 = int(sx - 3 * rr), int(sy - 3 * rr)
+    ly, lx = np.mgrid[y0:y0 + int(6 * rr), x0:x0 + int(6 * rr)].astype(np.float32)
+    ang, dist = np.arctan2(ly - sy, lx - sx), np.sqrt((lx - sx) ** 2 + (ly - sy) ** 2)
+    star = np.exp(-(dist / (rr * (0.75 + 0.35 * np.cos(ang * R.integers(5, 9) + R.uniform(0, 6))))) ** 2)
+    salt[y0:y0 + star.shape[0], x0:x0 + star.shape[1]] = np.maximum(salt[y0:y0 + star.shape[0],
+                                                                         x0:x0 + star.shape[1]], star)
+full = np.zeros((H, W), np.float32)
+full[by0:by0 + S, bx0:bx0 + S] = salt * mk * 0.55
+P.lift(full, 1.0)
+del n1, n2, n3, gy_, gx_, wx_, wy_, marble, marble2, mk, vein, vein2, salt, full
 # stars of the unseen: tiny lifted flecks across the field
 for i in range(160):
     a, r_ = R.uniform(0, 2 * np.pi), MR * math.sqrt(R.uniform(0.02, 0.92))
@@ -252,8 +278,10 @@ for wx in (LX, RX):
     P.lift(arch_mask(wx, WT, WH, WB), 0.95)
     P.wash(arch_poly(wx, WT, WH, WB)[0], ROSE_PALE, 0.22, layers=12, var=0.01, wet=10, edge=0.4)
     fn = arch_fn(wx, WT, WH, WB)
-    for x, w, d in [(wx - 270, 54, 0.3), (wx - 190, 24, 0.24), (wx + 200, 30, 0.24), (wx + 285, 62, 0.3)]:
-        column(x + R.uniform(-8, 8), w, WT + 170, WB, ROSE, d, mask_fn=fn)
+    for i in range(3):
+        clipped_wash(fn, ellipse(wx + R.uniform(-200, 200), R.uniform(WT + 250, GY - 80), R.uniform(150, 260),
+                                 R.uniform(70, 130), 40), [ROSE, VIOLET, GOLD][i], 0.16, layers=12, var=0.08, wet=22,
+                     edge=0.3)
     gnd = np.array([[wx - WH - 20, GY + 10], [wx - 150, GY - 8], [wx, GY + 2], [wx + 160, GY - 10],
                     [wx + WH + 20, GY + 4], [wx + WH + 20, WB + 20], [wx - WH - 20, WB + 20]], np.float32)
     clipped_wash(fn, gnd, OXBLOOD, 0.9, layers=20, var=0.02, edge=1.6, gran=0.6)
@@ -280,7 +308,14 @@ for k in range(3):
 SPX, SPY = DX + 75, DY - 25
 P.lift(np.exp(-(((XX - SPX) ** 2 + (YY - SPY) ** 2) / 900)) * 0.5, 1.0)
 P.soft(SPX, SPY, 38, 38, OCHRE, 0.4, noise_amt=0.2)          # lit up by being looked at
-P.wash(ellipse(SPX, SPY, 7.5, 7.5, 20), CRIMSON, 1.0, layers=14, var=0.04, edge=1.6)
+# a little tangle of red thread: a story looping back on itself
+tt = np.linspace(0, 2 * np.pi * 2, 1400)
+wob = 1 + 0.18 * np.sin(7 * tt + 0.4) + 0.08 * tt / (4 * np.pi)
+knot = np.c_[SPX + 6.2 * wob * (np.sin(tt) + 2 * np.sin(2 * tt)) + 3 * np.sin(3.5 * tt),
+             SPY + 6.2 * wob * (np.cos(tt) - 2 * np.cos(2 * tt)) + 3 * np.cos(2.5 * tt)]
+P.pen(knot, 0.95, layer='ink2', amount=0.95, jitter=0.2)
+P.pen(bezier([knot[-1], knot[-1] + [10, 4], knot[-1] + [14, 16], knot[-1] + [24, 20]], 30), 0.95, layer='ink2',
+      amount=0.9)   # a loose end
 del dd, dmask
 P.drybrush(arc(DX, DY, DR + 4, 0, 361, 600), 9, OCHRE, density=0.7, bristles=8, dryness=0.25, taper=(0, 0),
            run_out=0.1)
@@ -290,7 +325,7 @@ figure(FXl, GY + 2, 0.95, 1)
 eye = np.array([FXl + 30, GY - 124 * 0.95])
 v = np.array([SPX, SPY]) - eye
 nv = np.array([-v[1], v[0]]) / np.linalg.norm(v)
-beam = np.array([eye + nv * 3, eye - nv * 3, [SPX, SPY] - nv * 16, [SPX, SPY] + nv * 16])
+beam = np.array([eye + nv * 6, eye - nv * 6, [SPX, SPY] - nv * 30, [SPX, SPY] + nv * 30])
 P.wash(beam, GOLD, 0.6, layers=14, var=0.01, wet=5, edge=0.6)
 P.wash(beam, OCHRE, 0.25, layers=8, var=0.01, wet=2, edge=0.3)
 
@@ -399,7 +434,7 @@ arrowhead(big[-1] + [-2, 2], big[-1] - big[-14], 66, CRIMSON, 0.95)
 
 # --- from the moment down to the two windows: mirrored dashed paths
 for sgn in (-1, 1):
-    start = (MX + sgn * MR * 0.62, MY + MR * 0.86)
+    start = (MX, MY + 20) if sgn < 0 else (MX + 215, MY + 12)
     end = (CX + sgn * 640, WT - 150)
     path = bezier([start, [start[0] + sgn * 40, start[1] + 150], [end[0] - sgn * 120, end[1] - 110], end], 120)
     P.pen(path, 2.2, amount=0.7, jitter=0.6, dash=(14, 10))
@@ -483,10 +518,11 @@ P.text((RX, WB + 115), 'more than 99.99% of this moment', pf, anchor='ma', layer
 P.text((RX, WB + 190), 'yet we barely acknowledge them', c2, anchor='ma', **INK)
 # left window annotations
 P.text((SPX - 32, SPY - 52), 'thoughts & story', hand(42), anchor='ra', **INK)
-P.pen(bezier([[SPX - 30, SPY - 62], [SPX - 14, SPY - 52], [SPX - 10, SPY - 30], [SPX - 9, SPY - 12]], 30), 1.8,
+P.pen(bezier([[SPX - 30, SPY - 62], [SPX - 14, SPY - 52], [SPX - 14, SPY - 38], [SPX - 14, SPY - 26]], 30), 1.8,
       amount=0.8)
 P.text((DX, DY + DR - 52), 'what appears', hand(40), anchor='ma', amount=0.7)
-P.text((FXl + 40, GY - 155), 'attention', hand(38), anchor='la', layer='ink2', amount=0.85, rotate=50)
+P.text_on_path(np.array([eye + v * 0.30, eye + v * 0.80]), 'attention', hand(38), offset=24, align='center',
+               layer='ink2', amount=0.95)
 # right window annotations
 lf = hand(44)
 P.text((RX, 1615), 'F = G m\u2081m\u2082 / r\u00b2', serif_it_m(44), anchor='ma', **INK)
