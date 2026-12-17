@@ -6,12 +6,15 @@ The message, top to bottom:
 
 1. This moment is everything, and almost all of it is out of sight. What appears (what we see,
    hear, feel and think) is less than 1% of 1%. What doesn't appear is more than 99.99%.
-2. Inside what appears, our thoughts and story are a sliver of that sliver, yet they get almost
-   all of our attention.
-3. Everything else is quietly at work (planets turn, weather shifts, moods follow, and so does
-   everything we do), yet it gets almost none of our attention.
-4. The unseen moves us at least as much as our thoughts do (if they do at all).
-5. So why give our thoughts nearly all of our attention? Now what?
+2. Magnify what appears 10,000x and the same picture repeats: our thoughts and story are a speck,
+   less than 1% of 1% of what appears, yet our attention is fixed on it, and we treat it as the
+   cause and the truth.
+3. Pull on a few threads of what doesn't appear: the mathematics beneath it all -> planets turn,
+   seasons change -> weather shifts -> moods follow, and so does everything we do. Behind them,
+   countless connections we barely acknowledge. They move us, moment to moment, season to season.
+4. More than 99.99% of this moment is unseen, and any of it could be moving us. Yet the part we
+   trust as the cause, and as the truth, is our thoughts: less than a millionth of a percent of it.
+   Now what?
 
 The page is built on a centre line: the moment as one ensō, with what appears and what doesn't
 mirrored on either side, then two matching arched windows joined by one arrow.

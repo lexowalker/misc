@@ -245,70 +245,120 @@ enso = np.c_[MX + rr * np.cos(t), MY + rr * np.sin(t)]
 P.drybrush(enso, 58, OXBLOOD, density=0.85, bristles=34, dryness=0.3, taper=(0.03, 0.3), run_out=0.6)
 
 # ============================================================================== 3. the two windows
-WT, WB, WH = 1560, 2440, 370           # arch top, bottom, half-width
+WT, WB, WH = 1560, 2455, 370           # arch top, bottom, half-width
 LX, RX = CX - 640, CX + 640
 GY = WB - 115                          # the same horizon in both windows
 for wx in (LX, RX):
     P.lift(arch_mask(wx, WT, WH, WB), 0.95)
     P.wash(arch_poly(wx, WT, WH, WB)[0], ROSE_PALE, 0.22, layers=12, var=0.01, wet=10, edge=0.4)
     fn = arch_fn(wx, WT, WH, WB)
-    for x, w, d in [(wx - 270, 54, 0.32), (wx - 190, 24, 0.26), (wx + 200, 30, 0.26), (wx + 285, 62, 0.32)]:
+    for x, w, d in [(wx - 270, 54, 0.3), (wx - 190, 24, 0.24), (wx + 200, 30, 0.24), (wx + 285, 62, 0.3)]:
         column(x + R.uniform(-8, 8), w, WT + 170, WB, ROSE, d, mask_fn=fn)
     gnd = np.array([[wx - WH - 20, GY + 10], [wx - 150, GY - 8], [wx, GY + 2], [wx + 160, GY - 10],
                     [wx + WH + 20, GY + 4], [wx + WH + 20, WB + 20], [wx - WH - 20, WB + 20]], np.float32)
     clipped_wash(fn, gnd, OXBLOOD, 0.9, layers=20, var=0.02, edge=1.6, gran=0.6)
 
-# --- left window: our thoughts and story (a figure lost inside one big thought)
-TCX, TCY = LX + 85, 1880
-th = np.linspace(0, 2 * np.pi, 140, endpoint=False)
-puff = 1 + 0.10 * np.abs(np.sin(th * 4.5))
-thought = np.c_[TCX + 215 * np.cos(th) * puff, TCY + 150 * np.sin(th) * puff]
-P.soft(TCX, TCY, 260, 190, GOLD, 0.45)
-P.wash(thought, '#f6e3bf', 0.55, layers=26, var=0.02, edge=2.6, gran=0.3)
-P.wash(thought * 0.97 + [TCX * 0.03, TCY * 0.03], OCHRE, 0.12, layers=10, var=0.03, wet=8)
-FXl = LX - 165
-figure(FXl, GY + 2, 1.65, 1)
-hx, hy = FXl + 22 * 1.65, GY - 124 * 1.65
-for k, (bx, by, br) in enumerate([(hx + 40, hy - 40, 10), (hx + 78, hy - 92, 16), (hx + 125, hy - 148, 22)]):
-    P.wash(ellipse(bx, by, br, br * 0.85, 24), '#f6e3bf', 0.6, layers=12, var=0.03, edge=2.6)
-# the story, scribbled inside the thought
-story = [("I should have\u2026", -150, -70, -4), ("what if they\u2026", -60, -10, 3), ("my plan", 40, 40, -2),
-         ("if only", -150, 58, 2), ("me, me, me", 10, -88, -3), ("they said\u2026", 70, 90, 4)]
-for s_, dx, dy, rot in story:
-    P.text((TCX + dx, TCY + dy), s_, hand(40), anchor='lm', amount=0.6, rotate=rot)
-# a faint loop: the story going round and round on itself
-loop = arc(TCX, TCY, 250, 205, 505, 300, ry=185)
-P.pen(loop, 2.6, amount=0.55, dash=(16, 12))
-arrowhead(loop[-1], loop[-1] - loop[-8], 20, SEPIA, pen=True)
+# --- left window: what appears, magnified 10,000x -- and the speck inside it that holds our attention
+DX, DY, DR = LX + 10, 1915, 268
+dd = np.sqrt((XX - DX) ** 2 + (YY - DY) ** 2)
+dmask = np.clip((DR - dd) / 3, 0, 1)
+P.lift(dmask, 1.0)
+P.apply(dmask * (0.35 + 0.3 * P.mottle), '#f6e3bf')
+P.apply(dmask * np.exp(-(dd / (DR * 0.8)) ** 2) * 0.35, GOLD)
+indisc = lambda X, Y: np.clip((DR - 5 - np.sqrt((X - DX) ** 2 + (Y - DY) ** 2)) / 3, 0, 1)
+# faint things that appear: a horizon, a sun, a bird, a sound
+clipped_wash(indisc, np.array([[DX - DR, DY + 120], [DX - 120, DY + 70], [DX + 40, DY + 110], [DX + 160, DY + 60],
+                               [DX + DR, DY + 100], [DX + DR, DY + DR], [DX - DR, DY + DR]], np.float32),
+             SAGE, 0.45, layers=16, var=0.02, edge=1.4)
+P.wash(ellipse(DX - 120, DY - 110, 30, 30, 24), OCHRE, 0.5, layers=12, var=0.05)
+for bx, by in [(DX + 60, DY - 150), (DX + 105, DY - 125)]:
+    P.pen(bezier([[bx - 16, by - 6], [bx - 8, by - 10], [bx - 4, by - 4], [bx, by], [bx + 4, by - 4], [bx + 8, by - 10],
+                  [bx + 16, by - 6]], 30), 2.2, amount=0.55)
+for k in range(3):
+    P.pen(arc(DX - 190, DY + 10, 22 + k * 16, -40, 40, 60), 2.0, amount=0.4)
+# the speck: our thoughts and story -- about as small in here as what appears is in the whole moment
+SPX, SPY = DX + 75, DY - 25
+P.lift(np.exp(-(((XX - SPX) ** 2 + (YY - SPY) ** 2) / 900)) * 0.5, 1.0)
+P.soft(SPX, SPY, 38, 38, OCHRE, 0.4, noise_amt=0.2)          # lit up by being looked at
+P.wash(ellipse(SPX, SPY, 7.5, 7.5, 20), CRIMSON, 1.0, layers=14, var=0.04, edge=1.6)
+del dd, dmask
+P.drybrush(arc(DX, DY, DR + 4, 0, 361, 600), 9, OCHRE, density=0.7, bristles=8, dryness=0.25, taper=(0, 0),
+           run_out=0.1)
+# the one who attends, and the beam of attention fixed on the speck
+FXl = LX - 250
+figure(FXl, GY + 2, 0.95, 1)
+eye = np.array([FXl + 30, GY - 124 * 0.95])
+v = np.array([SPX, SPY]) - eye
+nv = np.array([-v[1], v[0]]) / np.linalg.norm(v)
+beam = np.array([eye + nv * 3, eye - nv * 3, [SPX, SPY] - nv * 16, [SPX, SPY] + nv * 16])
+P.wash(beam, GOLD, 0.6, layers=14, var=0.01, wet=5, edge=0.6)
+P.wash(beam, OCHRE, 0.25, layers=8, var=0.01, wet=2, edge=0.3)
 
-# --- right window: everything else at work (the same horizon, the world going on)
-SXr, SYr = RX - 205, 1765
-P.soft(SXr, SYr, 120, 90, GOLD, 0.4)
-P.wash(ellipse(SXr, SYr, 32, 32, 30), OCHRE, 0.9, layers=24, var=0.05, edge=1.6)
+# --- right window: a few threads of everything else at work
+rin = arch_fn(RX, WT, WH, WB)
+# the web: countless connections, never acknowledged (kept to the gaps between the named threads)
+KX, KY, KA, KB = RX - 95, 1722, 92, 36
+SXr, SYr = RX - 185, 1875
+CXr, CYr = RX + 120, 2040
+FXr = RX - 10
+keep_out = [(RX - 185, 1560, RX + 185, 1665), (KX - KA - 15, KY - 55, RX + 340, KY + 55),
+            (SXr - 115, SYr - 80, SXr + 390, SYr + 60), (CXr - 430, CYr - 75, CXr + 150, CYr + 110),
+            (FXr - 80, GY - 230, FXr + 340, GY + 20), (RX - 330, GY - 70, RX - 120, GY + 20)]
+free = lambda x, y: all(not (x0 - 14 < x < x1 + 14 and y0 - 14 < y < y1 + 14) for x0, y0, x1, y1 in keep_out)
+pts = []
+tries = 0
+while len(pts) < 90 and tries < 20000:
+    tries += 1
+    x, y = R.uniform(RX - WH + 20, RX + WH - 20), R.uniform(WT + 20, GY - 10)
+    if rin(np.array([x]), np.array([y]))[0] > 0.9 and free(x, y):
+        pts.append((x, y))
+pts = np.array(pts)
+for i, p in enumerate(pts):
+    d = np.linalg.norm(pts - p, axis=1)
+    for j in np.argsort(d)[1:3]:
+        if d[j] > 130 or not all(free(*(p + (pts[j] - p) * f)) for f in np.linspace(0, 1, 9)):
+            continue
+        P.brush(np.array([p, pts[j]]), 1.5, ROSE_DEEP, 0.22, taper=(0.1, 0.1), wobble=0.2, layers=4, gran=0.2)
+    P.wash(ellipse(p[0], p[1], 2.4, 2.4, 10), OCHRE, 0.45, layers=4, var=0.05)
+# the mathematics beneath: an orbit and the law that draws it
+kf = math.sqrt(KA * KA - KB * KB)
+t = np.linspace(0, 2 * np.pi, 200)
+P.pen(np.c_[KX + KA * np.cos(t), KY + KB * np.sin(t)], 2.2, amount=0.8, jitter=0.4)
+P.wash(ellipse(KX - kf, KY, 7, 7, 16), OCHRE, 0.9, layers=8, var=0.04)
+P.wash(ellipse(KX + kf, KY, 3, 3, 12), SEPIA, 0.6, layers=6, var=0.04)
+pa = math.radians(-60)
+ppos = (KX + KA * math.cos(pa), KY + KB * math.sin(pa))
+P.wash(ellipse(ppos[0], ppos[1], 6, 6, 14), TEAL, 0.9, layers=8, var=0.04)
+P.pen(np.array([[KX - kf, KY], ppos]), 1.6, amount=0.7, dash=(8, 6))
+P.text(((KX - kf + ppos[0]) / 2 - 6, (KY + ppos[1]) / 2 - 4), 'r', serif_it(34), anchor='rs', amount=0.8)
+# planets turn, seasons change
+SXr, SYr = RX - 185, 1875
+P.soft(SXr, SYr, 110, 80, GOLD, 0.4)
+P.wash(ellipse(SXr, SYr, 30, 30, 30), OCHRE, 0.9, layers=24, var=0.05, edge=1.6)
 tilt = math.radians(-14)
-for a, ang, col, pr in [(66, 210, TEAL, 9), (104, 330, INDIGO, 12)]:
-    inkring(SXr, SYr, a, a * 0.4, tilt, '#4a2a22', 3.0, 0.75, 2)
+for a, ang, col, pr in [(60, 210, TEAL, 8), (95, 330, INDIGO, 11)]:
+    inkring(SXr, SYr, a, a * 0.4, tilt, '#4a2a22', 2.8, 0.75, 2)
     th_ = math.radians(ang)
     x, y = a * math.cos(th_), a * 0.4 * math.sin(th_)
     P.wash(ellipse(SXr + x * math.cos(tilt) - y * math.sin(tilt), SYr + x * math.sin(tilt) + y * math.cos(tilt),
                    pr, pr, 20), col, 0.85, layers=16, var=0.05, edge=1.8)
-CXr, CYr = RX + 115, 1960
+# weather shifts
+CXr, CYr = RX + 120, 2040
 th = np.linspace(0, 2 * np.pi, 100, endpoint=False)
 bump = 1 + 0.22 * np.abs(np.sin(th * 3.5)) * (np.sin(th) < 0)
-cloud = np.c_[CXr + 120 * np.cos(th) * bump, CYr + np.where(np.sin(th) < 0, 62, 26) * np.sin(th) * bump]
-P.soft(CXr, CYr, 150, 80, '#a9a3b8', 0.3)
+cloud = np.c_[CXr + 115 * np.cos(th) * bump, CYr + np.where(np.sin(th) < 0, 58, 24) * np.sin(th) * bump]
+P.soft(CXr, CYr, 145, 75, '#a9a3b8', 0.3)
 P.wash(cloud, '#8f8aa0', 0.5, layers=22, var=0.03, wet=3, edge=1.2, gran=0.5)
 for i in range(9):
-    x = CXr + R.uniform(-95, 95)
-    P.brush(np.array([[x, CYr + 22], [x - 12, CYr + R.uniform(75, 120)]]), R.uniform(2.5, 4), INDIGO,
+    x = CXr + R.uniform(-90, 90)
+    P.brush(np.array([[x, CYr + 20], [x - 10, CYr + R.uniform(60, 95)]]), R.uniform(2.5, 4), INDIGO,
             R.uniform(0.25, 0.5), taper=(0.05, 0.85), wobble=0.3, gran=0.6)
-# a person under the weather, their mood stirring
+# moods follow, and so does everything we do
 FXr = RX - 10
 figure(FXr, GY + 2, 1.0, -1)
 sp = [[FXr - 22 + (2 + 3.6 * u) * math.cos(u), GY - 175 + (2 + 3.6 * u) * math.sin(u) * 0.8]
       for u in np.linspace(0, 4.2 * np.pi, 200)]
 P.brush(np.array(sp), 4, CRIMSON, 0.8, taper=(0.02, 0.35), wobble=0.2)
-# and everything downstream: rings spreading out across the ground, to houses and trees
 for i, a in enumerate(np.linspace(55, 330, 6)):      # ripples lifted out of the ground
     t = np.radians(np.linspace(0, 180, 220))
     ring = np.c_[FXr + 10 + a * np.cos(t), GY + 30 + a * 0.13 * np.sin(t)]
@@ -316,7 +366,7 @@ for i, a in enumerate(np.linspace(55, 330, 6)):      # ripples lifted out of the
     x0, y0, x1, y1 = P._bbox(poly, 4)
     m = np.zeros((H, W), np.float32)
     m[y0:y1, x0:x1] = P._fill([poly], (y1 - y0, x1 - x0), x0, y0) * (0.85 - i * 0.1)
-    m *= arch_fn(RX, WT, WH, WB)(XX, YY)
+    m *= rin(XX, YY)
     P.lift(m, 1.0)
     P.apply(m * 0.35, GOLD)
     del m
@@ -328,18 +378,19 @@ for x, kind in [(RX - 300, 'house'), (RX - 235, 'tree'), (RX - 150, 'house')]:
     else:
         P.pen(np.array([[x, y], [x, y - 26]]), 2.6)
         P.wash(ellipse(x, y - 38, 16, 20, 16), SAGE, 0.9, layers=10, var=0.06)
-# the chain of influence, softly
-for a_, b_ in [((SXr + 70, SYr + 40), (CXr - 135, CYr - 20)), ((CXr - 70, CYr + 120), (FXr + 10, GY - 215))]:
-    path = bezier([a_, [a_[0] + 40, (a_[1] + b_[1]) / 2 + 20], [b_[0] - 30, (a_[1] + b_[1]) / 2], b_], 50)
-    P.pen(path, 2.2, amount=0.65, dash=(12, 9))
-    arrowhead(path[-1], path[-1] - path[-6], 18, SEPIA, pen=True)
+# the chain, softly: law -> planets -> weather -> mood
+for a_, b_ in [((KX - 40, KY + 45), (SXr + 20, SYr - 52)), ((SXr + 70, SYr + 38), (CXr - 130, CYr - 22)),
+               ((CXr - 70, CYr + 110), (FXr + 10, GY - 215))]:
+    path = bezier([a_, [a_[0] + 30, (a_[1] + b_[1]) / 2 + 12], [b_[0] - 25, (a_[1] + b_[1]) / 2], b_], 50)
+    P.pen(path, 2.2, amount=0.7, dash=(12, 9))
+    arrowhead(path[-1], path[-1] - path[-6], 17, SEPIA, pen=True)
 
 for wx in (LX, RX):
     P.drybrush(arch_poly(wx, WT, WH, WB)[0][list(range(120)) + [120, 121, 0]], 12, OXBLOOD, density=0.75,
                bristles=9, dryness=0.25, taper=(0, 0), run_out=0.1)
 
 # --- the great arrow between them: the unseen moves us
-ay = 2010
+ay = 2030
 big = bezier([[RX - WH - 20, ay + 40], [CX + 140, ay - 130], [CX - 140, ay - 130], [LX + WH + 24, ay + 40]], 200)
 P.wash(P.stroke_poly(big, 110, (0.1, 0.3), 0.1), ROSE, 0.25, layers=10, var=0.01, base_depth=1, layer_depth=1,
        wet=10, edge=0.6)
@@ -363,7 +414,7 @@ for (cx, cy, rx, ry_, col, d) in [(300, 3000, 620, 200, ROSE_PALE, 0.4), (2100, 
     pts = ellipse(cx, cy, rx, ry_, 60)
     pts = np.vstack([pts[pts[:, 1] <= cy + 5], [[cx + rx, 3080], [cx - rx, 3080]]])
     P.wash(pts, col, d, layers=22, var=0.025, edge=1.4, gran=0.3)
-calm = np.exp(-(((XX - CX) / 1150) ** 2 + ((YY - 2835) / 130) ** 2))   # a quiet lighter wash behind the question
+calm = np.exp(-(((XX - CX) / 1150) ** 2 + ((YY - 2860) / 135) ** 2))   # a quiet lighter wash behind the question
 P.lift(calm * 0.6, 1.0)
 del calm
 lowx = np.linspace(W + 20, -20, 120)
@@ -409,40 +460,58 @@ for (x, anc, h_, s1, s2, pct) in [
     P.text((x, 868), s1, sub_f, anchor=anc, amount=0.9)
     P.text((x, 928), s2, sub_f, anchor=anc, amount=0.9)
     P.text((x, 1010), pct, pct_f, anchor=anc, layer='ink2', amount=0.95)
-# mirrored leaders: one to the pinprick, one into the field
 for sgn, end in [(-1, (MX - 22, MY)), (1, (MX + 215, MY))]:
     x0 = (lx_r + 14) if sgn < 0 else (rx_l - 14)
     P.pen(bezier([[x0, 905], [x0 - sgn * 120, 920], [end[0] + sgn * 140, end[1] + 25], end], 80), 2.4, amount=0.85)
     P.wash(ellipse(end[0], end[1], 4.5, 4.5, 12), SEPIA, 0.9, layers=4, var=0.02)
+# connector notes
+P.text((CX - 470, 1300), 'magnify the pinprick 10,000\u00d7', hand(44), anchor='ra', amount=0.85, layer='ink2')
+P.text((CX + 470, 1300), 'pull on a few of its threads', hand(44), anchor='la', amount=0.85, layer='ink2')
 
 # window headings and captions, mirrored
-hf = fit(serif_it, 'Everything else at work', 76, 2 * WH)
-P.text((LX, WT - 118), 'Our thoughts and story', hf, anchor='ma', **INK)
-P.text((RX, WT - 118), 'Everything else at work', hf, anchor='ma', **INK)
-cf = fit(serif_it_m, 'a sliver of that sliver', 60, 2 * WH)
-c2 = fit(hand, 'yet it gets almost none of our attention', 56, 2 * WH + 60)
-P.text((LX, WB + 45), 'a sliver of that sliver', cf, anchor='ma', layer='ink2', amount=0.95)
-P.text((LX, WB + 130), 'yet it gets almost all of our attention', c2, anchor='ma', **INK)
-P.text((RX, WB + 45), 'nearly all of this moment', cf, anchor='ma', layer='ink2', amount=0.95)
-P.text((RX, WB + 130), 'yet it gets almost none of our attention', c2, anchor='ma', **INK)
-# right-window annotations
-lf = hand(46)
-P.text((SXr + 125, SYr - 25), 'planets turn', lf, anchor='la', **INK)
-P.text((CXr - 140, CYr + 2), 'weather shifts', lf, anchor='ra', **INK)
+hf = fit(serif_it, "Inside what doesn\u2019t appear", 76, 2 * WH)
+P.text((LX, WT - 118), 'Inside what appears', hf, anchor='ma', **INK)
+P.text((RX, WT - 118), "Inside what doesn\u2019t appear", hf, anchor='ma', **INK)
+cf = serif_it(62)
+pf = fit(serif_it_m, 'less than 1% of 1% of what appears', 56, 2 * WH)
+c2 = fit(hand, 'yet we treat them as the cause, and the truth', 54, 2 * WH + 60)
+P.text((LX, WB + 35), 'our thoughts and story', cf, anchor='ma', **INK)
+P.text((LX, WB + 115), 'less than 1% of 1% of what appears', pf, anchor='ma', layer='ink2', amount=0.95)
+P.text((LX, WB + 190), 'yet we treat them as the cause, and the truth', c2, anchor='ma', **INK)
+P.text((RX, WB + 35), 'countless connections', cf, anchor='ma', **INK)
+P.text((RX, WB + 115), 'more than 99.99% of this moment', pf, anchor='ma', layer='ink2', amount=0.95)
+P.text((RX, WB + 190), 'yet we barely acknowledge them', c2, anchor='ma', **INK)
+# left window annotations
+P.text((SPX - 32, SPY - 52), 'thoughts & story', hand(42), anchor='ra', **INK)
+P.pen(bezier([[SPX - 30, SPY - 62], [SPX - 14, SPY - 52], [SPX - 10, SPY - 30], [SPX - 9, SPY - 12]], 30), 1.8,
+      amount=0.8)
+P.text((DX, DY + DR - 52), 'what appears', hand(40), anchor='ma', amount=0.7)
+P.text((FXl + 40, GY - 155), 'attention', hand(38), anchor='la', layer='ink2', amount=0.85, rotate=50)
+# right window annotations
+lf = hand(44)
+P.text((RX, 1615), 'F = G m\u2081m\u2082 / r\u00b2', serif_it_m(44), anchor='ma', **INK)
+P.text((KX + KA + 22, KY - 26), 'the mathematics', hand(40), anchor='la', **INK)
+P.text((KX + KA + 22, KY + 16), 'beneath it all', hand(40), anchor='la', **INK)
+P.text((SXr + 112, SYr - 34), 'planets turn,', lf, anchor='la', **INK)
+P.text((SXr + 112, SYr + 14), 'seasons change', lf, anchor='la', **INK)
+P.text((CXr - 135, CYr + 2), 'weather shifts', lf, anchor='ra', **INK)
 P.text((FXr + 40, GY - 175), 'moods follow', lf, anchor='la', **INK)
-P.text((FXr + 40, GY - 120), 'and so does', lf, anchor='la', amount=0.9)
-P.text((FXr + 40, GY - 72), 'everything we do', lf, anchor='la', amount=0.9)
+P.text((FXr + 40, GY - 122), 'and so does', lf, anchor='la', amount=0.9)
+P.text((FXr + 40, GY - 76), 'everything we do', lf, anchor='la', amount=0.9)
 
-# the arrow's words: the one claim, said plainly
+# the arrow's words
 P.text((CX, ay - 215), 'moves us', hand(70), anchor='ma', **INK)
-P.text((CX, ay + 72), 'at least as much', hand(52), anchor='ma', layer='ink2', amount=0.95)
-P.text((CX, ay + 128), 'as our thoughts do', hand(52), anchor='ma', layer='ink2', amount=0.95)
-P.text((CX, ay + 182), '(if they do at all)', hand(44), anchor='ma', layer='ink2', amount=0.8)
+P.text((CX, ay + 72), 'moment to moment,', hand(52), anchor='ma', layer='ink2', amount=0.95)
+P.text((CX, ay + 128), 'season to season', hand(52), anchor='ma', layer='ink2', amount=0.95)
 
-# the question, then the open end
-qf = fit(serif_it, 'If the unseen moves us at least as much as our thoughts do,', 76, 2050)
-P.text((CX, 2785), 'If the unseen moves us at least as much as our thoughts do,', qf, anchor='ma', **INK)
-P.text((CX, 2875), 'why give our thoughts nearly all of our attention?', qf, anchor='ma', **INK)
+# the point, then the open end
+qf = fit(serif_it, 'Yet the part we trust as the cause, and as the truth, is our thoughts:', 64, 2060)
+P.text((CX, 2765), 'More than 99.99% of this moment is unseen, and any of it could be moving us.', qf,
+       anchor='ma', **INK)
+P.text((CX, 2840), 'Yet the part we trust as the cause, and as the truth, is our thoughts:', qf, anchor='ma',
+       **INK)
+P.text((CX, 2917), 'less than a millionth of a percent of it.', serif_it_m(qf.size + 4), anchor='ma',
+       layer='ink2', amount=0.95)
 P.text((CX, 3185), 'Now what?', serif_it(180), anchor='ma', **INK)
 
 P.finish_ink(SEPIA, CRIMSON)
