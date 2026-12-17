@@ -2,12 +2,21 @@
 
 A watercolour infographic of a handwritten contemplation, painted entirely in code.
 
-The contemplation: this moment, which is everything, divides into the **apparent**
-(< 1% of 1% of …) and the **not apparent** (≥ 99.999… %). Within the apparent, thoughts
-and story are smaller again (< 0.01% of 0.01% of …), so why give them so much attention? If
-you conceive that the not apparent might affect the apparent just as much (or more) than the
-apparent affects itself (if it even does), now what? Examples: celestial motion → weather →
-psychology → everything downstream of psychology.
+The message, top to bottom:
+
+1. This moment is everything, and almost all of it is out of sight. What appears (what we see,
+   hear, feel and think) is less than 1% of 1%. What doesn't appear is more than 99.99%.
+2. Inside what appears, our thoughts and story are a sliver of that sliver, yet they get almost
+   all of our attention.
+3. Everything else is quietly at work (planets turn, weather shifts, moods follow, and so does
+   everything we do), yet it gets almost none of our attention.
+4. The unseen moves us at least as much as our thoughts do (if they do at all).
+5. So why give our thoughts nearly all of our attention? Now what?
+
+The page is built on a centre line: the moment as one ensō, with what appears and what doesn't
+mirrored on either side, then two matching arched windows joined by one arrow.
+
+`paint_v1.py` is the first composition, which followed the handwritten sketch's layout.
 
 ## How it is made
 
