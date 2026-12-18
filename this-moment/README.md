@@ -61,7 +61,7 @@ An optional first argument changes the random seed (the brush's "hand").
 ## Moving version
 
 ```
-python3 animate.py        # writes out/this-moment.gif (900 px wide) and out/this-moment.mp4; needs ffmpeg
+python3 animate.py        # writes out/this-moment.gif (1080 px tall, loops forever) and out/this-moment.mp4; needs ffmpeg
 ```
 
 `animate.py` re-paints the whole plate for each frame of one loop (default 36 frames at 10 fps,
@@ -70,4 +70,4 @@ checkpoints (`reseed` in `paint.py`), so the still paint is identical in every f
 living parts move: the veils inside the moment drift and its stars twinkle, the pinprick breathes,
 the tangle of thought writhes, the planet runs its Kepler orbit (quicker past the sun), the planets
 turn, rain falls, the mood spiral turns, ripples spread, the dashed threads flow, and light runs
-along the great arrow. Arguments: `python3 animate.py [frames] [width] [fps]`.
+along the great arrow. Arguments: `python3 animate.py [frames] [height] [fps]`. Both outputs fit X (Twitter): the GIF stays inside its 1280 × 1080 cap for animated GIFs.
