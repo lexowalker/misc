@@ -23,6 +23,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 os.makedirs(OUT, exist_ok=True)
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 11
+# animation: animate.py sets MOMENT_T (0..1, one loop) for each frame; a still is t = 0
+T = float(os.environ.get('MOMENT_T', '0'))
+TAU = 2 * math.pi * T
+FRAME_OUT = os.environ.get('MOMENT_OUT')
+AR = np.random.default_rng(SEED + 999)      # phases for moving things, kept apart from the painting's own dice
+wave = lambda ph, k=1: math.sin(k * TAU + ph)
+
+
+def reseed(k):
+    """Fix the painting's dice at a checkpoint, so that whatever moves before it cannot shift the
+    brushwork after it: every frame of the animation then shares the same still paint."""
+    global R
+    P.rng = R = np.random.default_rng(SEED * 1000 + k)
 
 W, H = 2400, 3400
 CX = W / 2
@@ -38,9 +51,11 @@ def font(name, size, var=None):
     return f
 
 
+# one family, two postures: upright roman capitals name things, italic reads
 serif_it = lambda s: font('CormorantItalic.ttf', s, 'Light Italic')
 serif_it_m = lambda s: font('CormorantItalic.ttf', s, 'Italic')
-hand = lambda s: font('Caveat.ttf', s, 'Regular')
+serif_it_md = lambda s: font('CormorantItalic.ttf', s, 'Medium Italic')
+roman = lambda s, w='Medium': font('Cormorant.ttf', s, w)
 
 
 def fit(maker, text, size, maxw):
@@ -225,7 +240,9 @@ n1 = fractal_noise(S, S, 170, SEED + 21, 4)
 n2 = fractal_noise(S, S, 150, SEED + 22, 4)
 n3 = fractal_noise(S, S, 210, SEED + 23, 4)
 gy_, gx_ = np.mgrid[0:S, 0:S].astype(np.float32)
-wx_, wy_ = gx_ + (n1 - 0.5) * 300, gy_ + (n2 - 0.5) * 300
+drift = 22                                  # the veils slowly turn over, and come back round
+wx_ = gx_ + (n1 - 0.5) * 300 + drift * np.sin(TAU + gy_ / 140) + 14 * np.sin(2 * TAU + gx_ / 90)
+wy_ = gy_ + (n2 - 0.5) * 300 + drift * np.cos(TAU + gx_ / 160) + 14 * np.cos(2 * TAU + gy_ / 110)
 marble = cv2.remap(n3, wx_, wy_, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 marble2 = cv2.remap(n1, wx_ + (n3 - 0.5) * 160, wy_ - (n3 - 0.5) * 160, cv2.INTER_LINEAR,
                     borderMode=cv2.BORDER_REFLECT)
@@ -246,6 +263,7 @@ for i in range(70):
     ly, lx = np.mgrid[y0:y0 + int(6 * rr), x0:x0 + int(6 * rr)].astype(np.float32)
     ang, dist = np.arctan2(ly - sy, lx - sx), np.sqrt((lx - sx) ** 2 + (ly - sy) ** 2)
     star = np.exp(-(dist / (rr * (0.75 + 0.35 * np.cos(ang * R.integers(5, 9) + R.uniform(0, 6))))) ** 2)
+    star *= 0.55 + 0.45 * (0.5 + 0.5 * wave(AR.uniform(0, 6.3), int(AR.integers(1, 3))))   # twinkle
     salt[y0:y0 + star.shape[0], x0:x0 + star.shape[1]] = np.maximum(salt[y0:y0 + star.shape[0],
                                                                          x0:x0 + star.shape[1]], star)
 full = np.zeros((H, W), np.float32)
@@ -257,10 +275,11 @@ for i in range(160):
     a, r_ = R.uniform(0, 2 * np.pi), MR * math.sqrt(R.uniform(0.02, 0.92))
     x, y = MX + r_ * math.cos(a), MY + r_ * math.sin(a)
     rr = R.uniform(1.0, 3.2)
-    clipped_wash(inside, ellipse(x, y, rr, rr, 10), GOLD, R.uniform(0.2, 0.5), layers=4, var=0.05)
+    clipped_wash(inside, ellipse(x, y, rr, rr, 10), GOLD, R.uniform(0.2, 0.5) * (0.75 + 0.5 * (0.5 + 0.5 * wave(AR.uniform(0, 6.3)))), layers=4, var=0.05)
+reseed(1)
 # the apparent: one pinprick of lit paper at the centre
 P.lift(np.clip((16 - dm) / 3, 0, 1), 1.0)
-P.lift(np.exp(-(dm / 70) ** 2) * 0.7, 1.0)
+P.lift(np.exp(-(dm / (70 + 8 * wave(0))) ** 2) * (0.62 + 0.12 * wave(0)), 1.0)   # it breathes
 P.soft(MX, MY, 40, 40, GOLD, 0.4, noise_amt=0.2)
 P.wash(ellipse(MX, MY, 13, 13, 30), '#f3e2b8', 0.5, layers=16, var=0.02, edge=3)
 del dm, disc
@@ -279,9 +298,10 @@ for wx in (LX, RX):
     P.wash(arch_poly(wx, WT, WH, WB)[0], ROSE_PALE, 0.22, layers=12, var=0.01, wet=10, edge=0.4)
     fn = arch_fn(wx, WT, WH, WB)
     for i in range(3):
-        clipped_wash(fn, ellipse(wx + R.uniform(-200, 200), R.uniform(WT + 250, GY - 80), R.uniform(150, 260),
+        clipped_wash(fn, ellipse(wx + R.uniform(-200, 200) + 40 * wave(i * 2.1 + wx), R.uniform(WT + 250, GY - 80) + 20 * wave(i * 1.3, 1), R.uniform(150, 260),
                                  R.uniform(70, 130), 40), [ROSE, VIOLET, GOLD][i], 0.16, layers=12, var=0.08, wet=22,
                      edge=0.3)
+    reseed(2 + int(wx))
     gnd = np.array([[wx - WH - 20, GY + 10], [wx - 150, GY - 8], [wx, GY + 2], [wx + 160, GY - 10],
                     [wx + WH + 20, GY + 4], [wx + WH + 20, WB + 20], [wx - WH - 20, WB + 20]], np.float32)
     clipped_wash(fn, gnd, OXBLOOD, 0.9, layers=20, var=0.02, edge=1.6, gran=0.6)
@@ -298,8 +318,8 @@ indisc = lambda X, Y: np.clip((DR - 5 - np.sqrt((X - DX) ** 2 + (Y - DY) ** 2)) 
 clipped_wash(indisc, np.array([[DX - DR, DY + 120], [DX - 120, DY + 70], [DX + 40, DY + 110], [DX + 160, DY + 60],
                                [DX + DR, DY + 100], [DX + DR, DY + DR], [DX - DR, DY + DR]], np.float32),
              SAGE, 0.45, layers=16, var=0.02, edge=1.4)
-P.wash(ellipse(DX - 120, DY - 110, 30, 30, 24), OCHRE, 0.5, layers=12, var=0.05)
-for bx, by in [(DX + 60, DY - 150), (DX + 105, DY - 125)]:
+P.wash(ellipse(DX - 185, DY - 140, 30, 30, 24), OCHRE, 0.5, layers=12, var=0.05)
+for bx, by in [(DX + 115, DY - 195), (DX + 160, DY - 170)]:
     P.pen(bezier([[bx - 16, by - 6], [bx - 8, by - 10], [bx - 4, by - 4], [bx, by], [bx + 4, by - 4], [bx + 8, by - 10],
                   [bx + 16, by - 6]], 30), 2.2, amount=0.55)
 for k in range(3):
@@ -310,12 +330,13 @@ P.lift(np.exp(-(((XX - SPX) ** 2 + (YY - SPY) ** 2) / 900)) * 0.5, 1.0)
 P.soft(SPX, SPY, 38, 38, OCHRE, 0.4, noise_amt=0.2)          # lit up by being looked at
 # a little tangle of red thread: a story looping back on itself
 tt = np.linspace(0, 2 * np.pi * 2, 1400)
-wob = 1 + 0.18 * np.sin(7 * tt + 0.4) + 0.08 * tt / (4 * np.pi)
+wob = 1 + 0.18 * np.sin(7 * tt + 0.4 + TAU) + 0.08 * tt / (4 * np.pi)
 knot = np.c_[SPX + 6.2 * wob * (np.sin(tt) + 2 * np.sin(2 * tt)) + 3 * np.sin(3.5 * tt),
              SPY + 6.2 * wob * (np.cos(tt) - 2 * np.cos(2 * tt)) + 3 * np.cos(2.5 * tt)]
 P.pen(knot, 0.95, layer='ink2', amount=0.95, jitter=0.2)
 P.pen(bezier([knot[-1], knot[-1] + [10, 4], knot[-1] + [14, 16], knot[-1] + [24, 20]], 30), 0.95, layer='ink2',
       amount=0.9)   # a loose end
+reseed(3)
 del dd, dmask
 P.drybrush(arc(DX, DY, DR + 4, 0, 361, 600), 9, OCHRE, density=0.7, bristles=8, dryness=0.25, taper=(0, 0),
            run_out=0.1)
@@ -326,18 +347,19 @@ eye = np.array([FXl + 30, GY - 124 * 0.95])
 v = np.array([SPX, SPY]) - eye
 nv = np.array([-v[1], v[0]]) / np.linalg.norm(v)
 beam = np.array([eye + nv * 6, eye - nv * 6, [SPX, SPY] - nv * 30, [SPX, SPY] + nv * 30])
-P.wash(beam, GOLD, 0.6, layers=14, var=0.01, wet=5, edge=0.6)
+P.wash(beam, GOLD, 0.6 * (0.88 + 0.12 * wave(1.0, 2)), layers=14, var=0.01, wet=5, edge=0.6)
 P.wash(beam, OCHRE, 0.25, layers=8, var=0.01, wet=2, edge=0.3)
 
+reseed(4)
 # --- right window: a few threads of everything else at work
 rin = arch_fn(RX, WT, WH, WB)
 # the web: countless connections, never acknowledged (kept to the gaps between the named threads)
-KX, KY, KA, KB = RX - 95, 1722, 92, 36
+KX, KY, KA, KB = RX - 150, 1722, 92, 36
 SXr, SYr = RX - 185, 1875
 CXr, CYr = RX + 120, 2040
 FXr = RX - 10
-keep_out = [(RX - 185, 1560, RX + 185, 1665), (KX - KA - 15, KY - 55, RX + 340, KY + 55),
-            (SXr - 115, SYr - 80, SXr + 390, SYr + 60), (CXr - 430, CYr - 75, CXr + 150, CYr + 110),
+keep_out = [(RX - 240, 1560, RX + 200, 1680), (KX - KA - 15, KY - 55, RX + 340, KY + 55),
+            (SXr - 115, SYr - 80, SXr + 420, SYr + 85), (CXr - 430, CYr - 75, CXr + 150, CYr + 110),
             (FXr - 80, GY - 230, FXr + 340, GY + 20), (RX - 330, GY - 70, RX - 120, GY + 20)]
 free = lambda x, y: all(not (x0 - 14 < x < x1 + 14 and y0 - 14 < y < y1 + 14) for x0, y0, x1, y1 in keep_out)
 pts = []
@@ -361,22 +383,26 @@ t = np.linspace(0, 2 * np.pi, 200)
 P.pen(np.c_[KX + KA * np.cos(t), KY + KB * np.sin(t)], 2.2, amount=0.8, jitter=0.4)
 P.wash(ellipse(KX - kf, KY, 7, 7, 16), OCHRE, 0.9, layers=8, var=0.04)
 P.wash(ellipse(KX + kf, KY, 3, 3, 12), SEPIA, 0.6, layers=6, var=0.04)
-pa = math.radians(-60)
-ppos = (KX + KA * math.cos(pa), KY + KB * math.sin(pa))
+Mk = math.radians(120) + TAU                  # mean anomaly: one orbit per loop
+E_ = Mk
+for _ in range(30):
+    E_ = Mk + 0.6 * math.sin(E_)              # Kepler's equation; quicker as it swings past the sun
+ppos = (KX - KA * math.cos(E_), KY - KB * math.sin(E_))
 P.wash(ellipse(ppos[0], ppos[1], 6, 6, 14), TEAL, 0.9, layers=8, var=0.04)
 P.pen(np.array([[KX - kf, KY], ppos]), 1.6, amount=0.7, dash=(8, 6))
-P.text(((KX - kf + ppos[0]) / 2 - 6, (KY + ppos[1]) / 2 - 4), 'r', serif_it(34), anchor='rs', amount=0.8)
+reseed(5)
 # planets turn, seasons change
 SXr, SYr = RX - 185, 1875
 P.soft(SXr, SYr, 110, 80, GOLD, 0.4)
 P.wash(ellipse(SXr, SYr, 30, 30, 30), OCHRE, 0.9, layers=24, var=0.05, edge=1.6)
 tilt = math.radians(-14)
-for a, ang, col, pr in [(60, 210, TEAL, 8), (95, 330, INDIGO, 11)]:
+for a, ang, col, pr in [(60, 210 + 720 * T, TEAL, 8), (95, 330 + 360 * T, INDIGO, 11)]:
     inkring(SXr, SYr, a, a * 0.4, tilt, '#4a2a22', 2.8, 0.75, 2)
     th_ = math.radians(ang)
     x, y = a * math.cos(th_), a * 0.4 * math.sin(th_)
     P.wash(ellipse(SXr + x * math.cos(tilt) - y * math.sin(tilt), SYr + x * math.sin(tilt) + y * math.cos(tilt),
                    pr, pr, 20), col, 0.85, layers=16, var=0.05, edge=1.8)
+reseed(6)
 # weather shifts
 CXr, CYr = RX + 120, 2040
 th = np.linspace(0, 2 * np.pi, 100, endpoint=False)
@@ -386,25 +412,30 @@ P.soft(CXr, CYr, 145, 75, '#a9a3b8', 0.3)
 P.wash(cloud, '#8f8aa0', 0.5, layers=22, var=0.03, wet=3, edge=1.2, gran=0.5)
 for i in range(9):
     x = CXr + R.uniform(-90, 90)
-    P.brush(np.array([[x, CYr + 20], [x - 10, CYr + R.uniform(60, 95)]]), R.uniform(2.5, 4), INDIGO,
+    fall = ((2 * T + i * 0.37) % 1) * 26        # each streak slides down, then begins again
+    y1_ = CYr + R.uniform(48, 72)
+    P.brush(np.array([[x + fall * 0.14, CYr + 20 + fall], [x - 10 + fall * 0.14, y1_ + fall]]), R.uniform(2.5, 4), INDIGO,
             R.uniform(0.25, 0.5), taper=(0.05, 0.85), wobble=0.3, gran=0.6)
+reseed(7)
 # moods follow, and so does everything we do
 FXr = RX - 10
 figure(FXr, GY + 2, 1.0, -1)
-sp = [[FXr - 22 + (2 + 3.6 * u) * math.cos(u), GY - 175 + (2 + 3.6 * u) * math.sin(u) * 0.8]
+sp = [[FXr - 22 + (2 + 3.6 * u) * math.cos(u - TAU), GY - 175 + (2 + 3.6 * u) * math.sin(u - TAU) * 0.8]
       for u in np.linspace(0, 4.2 * np.pi, 200)]
 P.brush(np.array(sp), 4, CRIMSON, 0.8, taper=(0.02, 0.35), wobble=0.2)
-for i, a in enumerate(np.linspace(55, 330, 6)):      # ripples lifted out of the ground
+for i, a in enumerate(55 + ((np.arange(6) + T) % 6) / 5 * 275):      # ripples lifted out of the ground, spreading
     t = np.radians(np.linspace(0, 180, 220))
     ring = np.c_[FXr + 10 + a * np.cos(t), GY + 30 + a * 0.13 * np.sin(t)]
-    poly = P.stroke_poly(ring, 7 - i * 0.7, (0.15, 0.15), 0.35)
+    k_ = (a - 55) / 55
+    poly = P.stroke_poly(ring, max(1.5, 7 - k_ * 0.7), (0.15, 0.15), 0.35)
     x0, y0, x1, y1 = P._bbox(poly, 4)
     m = np.zeros((H, W), np.float32)
-    m[y0:y1, x0:x1] = P._fill([poly], (y1 - y0, x1 - x0), x0, y0) * (0.85 - i * 0.1)
+    m[y0:y1, x0:x1] = P._fill([poly], (y1 - y0, x1 - x0), x0, y0) * (0.85 - k_ * 0.1) * min(1, (a - 55) / 30 + 0.15)
     m *= rin(XX, YY)
     P.lift(m, 1.0)
     P.apply(m * 0.35, GOLD)
     del m
+reseed(8)
 for x, kind in [(RX - 300, 'house'), (RX - 235, 'tree'), (RX - 150, 'house')]:
     y = GY - 4
     if kind == 'house':
@@ -413,17 +444,20 @@ for x, kind in [(RX - 300, 'house'), (RX - 235, 'tree'), (RX - 150, 'house')]:
     else:
         P.pen(np.array([[x, y], [x, y - 26]]), 2.6)
         P.wash(ellipse(x, y - 38, 16, 20, 16), SAGE, 0.9, layers=10, var=0.06)
+reseed(9)
 # the chain, softly: law -> planets -> weather -> mood
 for a_, b_ in [((KX - 40, KY + 45), (SXr + 20, SYr - 52)), ((SXr + 70, SYr + 38), (CXr - 130, CYr - 22)),
-               ((CXr - 70, CYr + 110), (FXr + 10, GY - 215))]:
+               ((CXr - 70, CYr + 100), (FXr - 2, GY - 236))]:
     path = bezier([a_, [a_[0] + 30, (a_[1] + b_[1]) / 2 + 12], [b_[0] - 25, (a_[1] + b_[1]) / 2], b_], 50)
-    P.pen(path, 2.2, amount=0.7, dash=(12, 9))
+    P.pen(path, 2.2, amount=0.7, dash=(12, 9), dash_phase=21 * 3 * T)
     arrowhead(path[-1], path[-1] - path[-6], 17, SEPIA, pen=True)
 
+reseed(10)
 for wx in (LX, RX):
     P.drybrush(arch_poly(wx, WT, WH, WB)[0][list(range(120)) + [120, 121, 0]], 12, OXBLOOD, density=0.75,
                bristles=9, dryness=0.25, taper=(0, 0), run_out=0.1)
 
+reseed(11)
 # --- the great arrow between them: the unseen moves us
 ay = 2030
 big = bezier([[RX - WH - 20, ay + 40], [CX + 140, ay - 130], [CX - 140, ay - 130], [LX + WH + 24, ay + 40]], 200)
@@ -431,15 +465,21 @@ P.wash(P.stroke_poly(big, 110, (0.1, 0.3), 0.1), ROSE, 0.25, layers=10, var=0.01
        wet=10, edge=0.6)
 P.drybrush(big, 60, CRIMSON, density=0.95, bristles=32, dryness=0.2, taper=(0.05, 0.3), run_out=0.2)
 arrowhead(big[-1] + [-2, 2], big[-1] - big[-14], 66, CRIMSON, 0.95)
+if 'MOMENT_T' in os.environ:                  # in the moving version, light runs along it: the unseen moving us
+    for k_ in range(2):
+        gp = big[int(((T * 2 + k_ * 0.5) % 1) * (len(big) - 1))]
+        P.lift(np.exp(-(((XX - gp[0]) / 34) ** 2 + ((YY - gp[1]) / 34) ** 2)) * 0.55, 1.0)
 
+reseed(12)
 # --- from the moment down to the two windows: mirrored dashed paths
 for sgn in (-1, 1):
     start = (MX, MY + 20) if sgn < 0 else (MX + 215, MY + 12)
-    end = (CX + sgn * 640, WT - 150)
+    end = (CX + sgn * 640, 1345)
     path = bezier([start, [start[0] + sgn * 40, start[1] + 150], [end[0] - sgn * 120, end[1] - 110], end], 120)
-    P.pen(path, 2.2, amount=0.7, jitter=0.6, dash=(14, 10))
+    P.pen(path, 2.2, amount=0.7, jitter=0.6, dash=(14, 10), dash_phase=24 * 4 * T)
     arrowhead(path[-1], path[-1] - path[-6], 22, SEPIA, pen=True)
 
+reseed(13)
 # ============================================================================== 4. the ground
 gx_ = np.linspace(-20, W + 20, 80)
 gpath = np.c_[gx_, 3050 - 55 * np.exp(-((gx_ - 150) / 420) ** 2) - 55 * np.exp(-((gx_ - 2250) / 420) ** 2)
@@ -477,80 +517,127 @@ for i in range(22):
     P.wash(ellipse(x, ground_y(x) + R.uniform(-28, 0), R.uniform(4, 8), R.uniform(4, 8), 14),
            ['#c33b2c', CRIMSON, ROSE_DEEP][i % 3], 0.9, layers=8, var=0.08)
 
+reseed(14)
 # ============================================================================== 5. words
-INK = dict(amount=0.95)
-P.text((CX, 95), 'This moment is everything,', serif_it(150), anchor='ma', **INK)
-P.text((CX, 275), 'and almost all of it is out of sight.', serif_it(84), anchor='ma', amount=0.9)
+# The plate's type system: roman capitals NAME, italic READS, crimson marks every QUANTITY.
+DISPLAY = roman(100)                     # the title, in capitals
+LEAD = serif_it_m(80)                    # the line under the title
+NAME = roman(42, 'SemiBold')             # names of regions and figures, tracked capitals
+READ = serif_it_m(60)                    # commentary set on open paper
+QTY, QTY_S = serif_it_md(80), serif_it_md(60)   # quantities, always crimson
+LEGEND = serif_it_md(48)                 # small engraved legends, in and beside the pictures
+APP = roman(40)                          # plate furniture: PLATE / FIG numbers
+LEAD_L = 56                              # one leading for every legend
+READ_L = 70                              # and one for the reading voice
+SEP = dict(layer='ink', amount=0.95)
+RED = dict(layer='ink2', amount=0.95)
 
-# the moment's two parts, mirrored
-LW = 560
-lx_r, rx_l = MX - MR - 85, MX + MR + 85
-head_f = fit(serif_it, "What doesn\u2019t appear", 92, LW)
-sub_f = fit(hand, 'everything else that', 56, 480)
-pct_f = fit(serif_it_m, 'less than 1% of 1%', 72, LW)
+
+def name(xy, s, anchor='ms', tracking=3):
+    P.text(xy, s.upper(), NAME, anchor=anchor, tracking=tracking, **SEP)
+
+
+def app(xy, s, anchor='ms'):
+    P.text(xy, s, APP, anchor=anchor, tracking=8, layer='ink', amount=0.7)
+
+
+def hairline(x0, x1, y, **kw):
+    P.pen(np.array([[x0, y], [x1, y]]), 2.0, jitter=0.25, **(kw or dict(amount=0.55)))
+
+
+# head
+app((CX, 118), 'PLATE I.')
+hairline(930, 1065, 106)
+hairline(1335, 1470, 106)
+P.text((CX, 262), 'THIS MOMENT IS EVERYTHING', DISPLAY, anchor='ms', tracking=12, **SEP)
+P.text((CX, 372), 'and almost all of it is out of sight.', LEAD, anchor='ms', layer='ink', amount=0.92)
+
+# fig. I: the moment's two parts, mirrored about the centre (flush to x 737 and x 1663)
 for (x, anc, h_, s1, s2, pct) in [
-        (lx_r, 'ra', 'What appears', 'what we see, hear,', 'feel and think', 'less than 1% of 1%'),
-        (rx_l, 'la', "What doesn\u2019t appear", 'everything else that', 'makes up this moment', 'more than 99.99%')]:
-    P.text((x, 755), h_, head_f, anchor=anc, **INK)
-    P.text((x, 868), s1, sub_f, anchor=anc, amount=0.9)
-    P.text((x, 928), s2, sub_f, anchor=anc, amount=0.9)
-    P.text((x, 1010), pct, pct_f, anchor=anc, layer='ink2', amount=0.95)
+        (737, 'rs', 'What appears', 'what we see, hear,', 'feel and think', 'less than 1% of 1%'),
+        (1663, 'ls', "What doesn\u2019t appear", 'everything else that', 'makes up this moment', 'more than 99.99%')]:
+    name((x, 790), h_, anc, tracking=2)
+    P.text((x, 862), s1, READ, anchor=anc, layer='ink', amount=0.92)
+    P.text((x, 862 + READ_L), s2, READ, anchor=anc, layer='ink', amount=0.92)
+    P.text((x, 1030), pct, QTY, anchor=anc, **RED)
 for sgn, end in [(-1, (MX - 22, MY)), (1, (MX + 215, MY))]:
-    x0 = (lx_r + 14) if sgn < 0 else (rx_l - 14)
-    P.pen(bezier([[x0, 905], [x0 - sgn * 120, 920], [end[0] + sgn * 140, end[1] + 25], end], 80), 2.4, amount=0.85)
+    x0 = 761 if sgn < 0 else 1639
+    P.pen(bezier([[x0, 848], [x0 - sgn * 120, 863], [end[0] + sgn * 140, end[1] + 25], end], 80), 2.4, amount=0.85)
     P.wash(ellipse(end[0], end[1], 4.5, 4.5, 12), SEPIA, 0.9, layers=4, var=0.02)
-# connector notes
-P.text((CX - 470, 1300), 'magnify the pinprick 10,000\u00d7', hand(44), anchor='ra', amount=0.85, layer='ink2')
-P.text((CX + 470, 1300), 'pull on a few of its threads', hand(44), anchor='la', amount=0.85, layer='ink2')
+# notes beside the dashed paths, mirrored outside them
+LG = dict(layer='ink', amount=0.9)
 
-# window headings and captions, mirrored
-hf = fit(serif_it, "Inside what doesn\u2019t appear", 76, 2 * WH)
-P.text((LX, WT - 118), 'Inside what appears', hf, anchor='ma', **INK)
-P.text((RX, WT - 118), "Inside what doesn\u2019t appear", hf, anchor='ma', **INK)
-cf = serif_it(62)
-pf = fit(serif_it_m, 'less than 1% of 1% of what appears', 56, 2 * WH)
-c2 = fit(hand, 'yet we treat them as the cause, and the truth', 54, 2 * WH + 60)
-P.text((LX, WB + 35), 'our thoughts and story', cf, anchor='ma', **INK)
-P.text((LX, WB + 115), 'less than 1% of 1% of what appears', pf, anchor='ma', layer='ink2', amount=0.95)
-P.text((LX, WB + 190), 'yet we treat them as the cause, and the truth', c2, anchor='ma', **INK)
-P.text((RX, WB + 35), 'countless connections', cf, anchor='ma', **INK)
-P.text((RX, WB + 115), 'more than 99.99% of this moment', pf, anchor='ma', layer='ink2', amount=0.95)
-P.text((RX, WB + 190), 'yet we barely acknowledge them', c2, anchor='ma', **INK)
-# left window annotations
-P.text((SPX - 32, SPY - 52), 'thoughts & story', hand(42), anchor='ra', **INK)
-P.pen(bezier([[SPX - 30, SPY - 62], [SPX - 14, SPY - 52], [SPX - 14, SPY - 38], [SPX - 14, SPY - 26]], 30), 1.8,
+
+def split_line(x, y, parts, anchor='m'):
+    """One line set in several voices (e.g. a crimson quantity inside an ink sentence)."""
+    widths = [f.getlength(t) for t, f, _ in parts]
+    x0 = x - sum(widths) / 2 if anchor == 'm' else (x - sum(widths) if anchor == 'r' else x)
+    for (t, f, kw), w_ in zip(parts, widths):
+        P.text((x0, y), t, f, anchor='ls', **kw)
+        x0 += w_
+
+
+P.text((560, 1194), 'magnify the pinprick', LEGEND, anchor='rs', **LG)
+split_line(560, 1194 + LEAD_L + 4, [('by ', LEGEND, LG), ('10,000\u00d7', QTY_S, RED)], anchor='r')
+P.text((1840, 1194), 'pull on a few', LEGEND, anchor='ls', **LG)
+P.text((1840, 1194 + LEAD_L), 'of its threads', LEGEND, anchor='ls', **LG)
+# the figure row: one baseline for all three
+for x, f in [(LX, 'FIG. II.'), (RX, 'FIG. III.')]:
+    app((x, 1400), f)
+app((CX, 1380), 'FIG. I.')                # a touch higher: it captions the circle above, not a window below
+name((CX, 1450), 'This moment')
+name((LX, 1470), 'Inside what appears')
+name((RX, 1470), "Inside what doesn\u2019t appear")
+
+# fig. II legends
+P.text((SPX - 40, SPY - 40 - LEAD_L), 'thoughts', LEGEND, anchor='rs', **LG)
+P.text((SPX - 40, SPY - 40), 'and story', LEGEND, anchor='rs', **LG)
+P.pen(bezier([[SPX - 32, SPY - 58], [SPX - 4, SPY - 70], [SPX + 4, SPY - 44], [SPX - 2, SPY - 24]], 40), 1.8,
       amount=0.8)
-P.text((DX, DY + DR - 52), 'what appears', hand(40), anchor='ma', amount=0.7)
-P.text_on_path(np.array([eye + v * 0.30, eye + v * 0.80]), 'attention', hand(38), offset=24, align='center',
-               layer='ink2', amount=0.95)
-# right window annotations
-lf = hand(44)
-P.text((RX, 1615), 'F = G m\u2081m\u2082 / r\u00b2', serif_it_m(44), anchor='ma', **INK)
-P.text((KX + KA + 22, KY - 26), 'the mathematics', hand(40), anchor='la', **INK)
-P.text((KX + KA + 22, KY + 16), 'beneath it all', hand(40), anchor='la', **INK)
-P.text((SXr + 112, SYr - 34), 'planets turn,', lf, anchor='la', **INK)
-P.text((SXr + 112, SYr + 14), 'seasons change', lf, anchor='la', **INK)
-P.text((CXr - 135, CYr + 2), 'weather shifts', lf, anchor='ra', **INK)
-P.text((FXr + 40, GY - 175), 'moods follow', lf, anchor='la', **INK)
-P.text((FXr + 40, GY - 122), 'and so does', lf, anchor='la', amount=0.9)
-P.text((FXr + 40, GY - 76), 'everything we do', lf, anchor='la', amount=0.9)
+arrowhead((SPX - 2, SPY - 23), (-0.15, 1), 9, SEPIA, pen=True)
+P.text((DX + 84, DY + 162), 'what appears', LEGEND, anchor='ms', layer='ink', amount=0.88)
+P.text_on_path(np.array([eye + v * 0.30, eye + v * 0.80]), 'attention', LEGEND, offset=12, align='center',
+               layer='ink', amount=0.9)
+# fig. III legends
+P.text((RX, 1662), 'F = G m\u2081m\u2082 / r\u00b2', READ, anchor='ms', layer='ink', amount=0.92)
+LE = 1802                                # one left edge for the legends of fig. III
+for y, t_ in [(1730, 'the mathematics'), (1730 + LEAD_L, 'beneath it all'), (1856, 'planets turn,'),
+              (1856 + LEAD_L, 'seasons change')]:
+    P.text((LE, y), t_, LEGEND, anchor='ls', **LG)
+P.text((1790, 2054), 'weather shifts', LEGEND, anchor='rs', **LG)
+for k, t_ in enumerate(['moods follow,', 'and so does', 'everything we do']):
+    P.text((FXr + 44, 2172 + k * LEAD_L), t_, LEGEND, anchor='ls', **LG)
 
-# the arrow's words
-P.text((CX, ay - 215), 'moves us', hand(70), anchor='ma', **INK)
-P.text((CX, ay + 72), 'moment to moment,', hand(52), anchor='ma', layer='ink2', amount=0.95)
-P.text((CX, ay + 128), 'season to season', hand(52), anchor='ma', layer='ink2', amount=0.95)
+# the great arrow
+P.text((CX, 1880), 'moves us,', READ, anchor='ms', layer='ink', amount=0.92)
+P.text((CX, 2150), 'moment to moment,', READ, anchor='ms', layer='ink', amount=0.92)
+P.text((CX, 2150 + READ_L), 'season to season', READ, anchor='ms', layer='ink', amount=0.92)
 
-# the point, then the open end
-qf = fit(serif_it, 'Yet the part we trust as the cause, and as the truth, is our thoughts:', 64, 2060)
-P.text((CX, 2765), 'More than 99.99% of this moment is unseen, and any of it could be moving us.', qf,
-       anchor='ma', **INK)
-P.text((CX, 2840), 'Yet the part we trust as the cause, and as the truth, is our thoughts:', qf, anchor='ma',
-       **INK)
-P.text((CX, 2917), 'less than a millionth of a percent of it.', serif_it_m(qf.size + 4), anchor='ma',
-       layer='ink2', amount=0.95)
-P.text((CX, 3185), 'Now what?', serif_it(180), anchor='ma', **INK)
+# captions under the windows, aligned across the page
+RD = dict(layer='ink', amount=0.92)
+for x, nm, q, rest, aside in [(LX, 'our thoughts and story', 'less than 1% of 1%', ' of what appears',
+                               'yet we trust them as cause and truth'),
+                              (RX, 'countless connections', 'more than 99.99%', ' of this moment',
+                               'yet we barely acknowledge them')]:
+    P.text((x, 2536), nm, READ, anchor='ms', **RD)
+    split_line(x, 2536 + READ_L, [(q, QTY_S, RED), (rest, READ, RD)])
+    P.text((x, 2670), aside, LEGEND, anchor='ms', **LG)
+
+# the turn: an ink asterism, then the reading
+P.text((CX, 2724), '\u2042', roman(44), anchor='mm', layer='ink', amount=0.7)     # an asterism: three stars
+hairline(1033, 1168, 2724)
+hairline(1232, 1367, 2724)
+split_line(CX, 2796, [('More than 99.99%', QTY_S, RED),
+                      (' of this moment is unseen, and any of it could be moving us.', READ, RD)])
+P.text((CX, 2796 + READ_L), 'Yet the part we trust as the cause, and as the truth, is our thoughts:', READ, anchor='ms',
+       layer='ink', amount=0.92)
+P.text((CX, 2954), 'less than a millionth of a percent of it.', QTY, anchor='ms', **RED)
+P.text((CX, 3300), 'Now what?', serif_it(150), anchor='ms', **SEP)
 
 P.finish_ink(SEPIA, CRIMSON)
-im = P.save(os.path.join(OUT, 'this-moment.png'))
-im.convert('RGB').save(os.path.join(OUT, 'this-moment.jpg'), quality=92)
+if FRAME_OUT:
+    P.save(FRAME_OUT)
+else:
+    im = P.save(os.path.join(OUT, 'this-moment.png'))
+    im.convert('RGB').save(os.path.join(OUT, 'this-moment.jpg'), quality=92)
 print('done', SEED)

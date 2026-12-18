@@ -238,7 +238,7 @@ class Painting:
         D *= (1 + 0.4 * (self.grain[y0:y1, x0:x1] - 0.5))
         self.apply(D * density, color, x0, y0)
 
-    def pen(self, path, width=3.0, layer='ink', amount=1.0, jitter=0.6, dash=None):
+    def pen(self, path, width=3.0, layer='ink', amount=1.0, jitter=0.6, dash=None, dash_phase=0.0):
         """Dip-pen ink line with a slightly uneven nib."""
         path, L = resample(path, 2)
         n = len(path)
@@ -252,7 +252,7 @@ class Painting:
         if dash:
             on_len, off_len = dash
             d = np.arange(n) * 2.0
-            keep = (d % (on_len + off_len)) < on_len
+            keep = ((d - dash_phase) % (on_len + off_len)) < on_len
             segs, start = [], None
             for i in range(n):
                 if keep[i] and start is None:
@@ -267,15 +267,29 @@ class Painting:
         tgt[y0:y1, x0:x1] = np.maximum(tgt[y0:y1, x0:x1], m * amount)
 
     # ------------------------------------------------------------------ type
-    def text(self, xy, s, font, anchor='la', layer='ink', amount=1.0, rotate=0.0):
+    def text(self, xy, s, font, anchor='la', layer='ink', amount=1.0, rotate=0.0, tracking=0.0, features=None):
+        """Set a line of type. tracking adds that many pixels between letters; features are OpenType
+        features such as ['smcp'] for small capitals."""
         tgt = self.ink if layer == 'ink' else self.ink2
-        bbox = font.getbbox(s, anchor='ls')
+        kw = {'features': features} if features else {}
+        if tracking:
+            adv = [font.getlength(c, **kw) + tracking for c in s]
+            boxes = [font.getbbox(c, anchor='ls', **kw) for c in s if c.strip()] or [(0, 0, 0, 0)]
+            bbox = (0, min(b[1] for b in boxes), int(math.ceil(sum(adv) - tracking)), max(b[3] for b in boxes))
+        else:
+            bbox = font.getbbox(s, anchor='ls', **kw)
         pad = 40
         w = bbox[2] - bbox[0] + pad * 2
         h = bbox[3] - bbox[1] + pad * 2
         im = Image.new('L', (w, h), 0)
         d = ImageDraw.Draw(im)
-        d.text((pad - bbox[0], pad - bbox[1]), s, font=font, fill=255, anchor='ls')
+        if tracking:
+            x = pad - bbox[0]
+            for c, a_ in zip(s, adv):
+                d.text((x, pad - bbox[1]), c, font=font, fill=255, anchor='ls', **kw)
+                x += a_
+        else:
+            d.text((pad - bbox[0], pad - bbox[1]), s, font=font, fill=255, anchor='ls', **kw)
         if rotate:
             im = im.rotate(rotate, resample=Image.BICUBIC, expand=True)
         a = np.asarray(im, np.float32) / 255 * amount

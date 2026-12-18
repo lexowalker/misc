@@ -19,6 +19,17 @@ The message, top to bottom:
 The page is built on a centre line: the moment as one ensō, with what appears and what doesn't
 mirrored on either side, then two matching arched windows joined by one arrow.
 
+## Type
+
+The page is set like an old astronomical plate, in one family (Cormorant Garamond) with two postures:
+
+- **Roman capitals name things**: the title, and one name per figure (FIG. I–III).
+- **Italic reads**: commentary at 60 px (one leading, 70), small legends inside and beside the
+  pictures at 48 px (one leading, 56).
+- **Crimson marks quantities**, and nothing else.
+- Quiet plate furniture (PLATE I., FIG. numbers, hairlines, an asterism) in tracked capitals.
+- Three axes: the two windows (x 560 and 1840) and the centre (x 1200).
+
 `paint_v1.py` is the first composition, which followed the handwritten sketch's layout.
 
 ## How it is made
@@ -36,7 +47,7 @@ mirrored on either side, then two matching arched windows joined by one arrow.
 - **Dip-pen ink and type** go on last, feathered slightly into the fibres. Text can follow a curve.
 
 `paint.py` composes the piece. Fonts (SIL Open Font License, from Google Fonts) are in `fonts/`:
-Cormorant Garamond and Caveat.
+Cormorant Garamond (Caveat is only used by `paint_v1.py`).
 
 ## Run
 
@@ -46,3 +57,17 @@ python3 paint.py          # writes out/this-moment.png (2400 x 3400) and out/thi
 ```
 
 An optional first argument changes the random seed (the brush's "hand").
+
+## Moving version
+
+```
+python3 animate.py        # writes out/this-moment.gif (900 px wide) and out/this-moment.mp4; needs ffmpeg
+```
+
+`animate.py` re-paints the whole plate for each frame of one loop (default 36 frames at 10 fps,
+in parallel), with `MOMENT_T` set to the point in the loop. The painting's dice are reset at fixed
+checkpoints (`reseed` in `paint.py`), so the still paint is identical in every frame and only the
+living parts move: the veils inside the moment drift and its stars twinkle, the pinprick breathes,
+the tangle of thought writhes, the planet runs its Kepler orbit (quicker past the sun), the planets
+turn, rain falls, the mood spiral turns, ripples spread, the dashed threads flow, and light runs
+along the great arrow. Arguments: `python3 animate.py [frames] [width] [fps]`.
