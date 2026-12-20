@@ -1,0 +1,746 @@
+{
+ "name": "keeping-centered",
+ "title": "Keeping centered",
+ "fps": 30,
+ "lead_in": 0.36,
+ "caption": {
+  "size": 70,
+  "center_y": 0.72,
+  "max_width": 900
+ },
+ "tail": 3.125,
+ "endcard": {
+  "dur": 4.5,
+  "credits": [
+   "Paintings: The Metropolitan Museum of Art, Open Access"
+  ]
+ },
+ "pieces": [
+  {
+   "id": "lost",
+   "src": "ch4-5",
+   "in": 703.21,
+   "out": 706.62,
+   "gap": 1.08,
+   "text": "If you’re *lost | in this world / then it seems / not to be | there at all",
+   "times": {
+    "you're": 703.43
+   }
+  },
+  {
+   "id": "return",
+   "src": "intro-ch1",
+   "in": 249.53,
+   "out": 260.22,
+   "gap": 1.375,
+   "not_spoken": [
+    "sanity"
+   ],
+   "text": "It’s good | to have something / that we can *return to | for basic sanity / And so it’s | in that *spirit / the spirit of | basic *sanity / that I present | this *book and hope / that it will be | of *help to some people"
+  },
+  {
+   "id": "empire",
+   "src": "intro-ch1",
+   "in": 1351.735,
+   "out": 1356.37,
+   "gap": 0.0,
+   "text": "There was a *time / when the ~the social | and political order",
+   "times": {
+    "time": 1352.19
+   }
+  },
+  {
+   "id": "empire2",
+   "src": "intro-ch1",
+   "in": 1357.77,
+   "out": 1369.95,
+   "gap": 1.9,
+   "text": "of a great empire / was disintegrating | *rapidly / These things | were *written / in response | to that / And the nature | of them / is such that | they apply / even *now",
+   "times": {
+    "even": 1368.91,
+    "great": 1358.15
+   }
+  },
+  {
+   "id": "way",
+   "src": "ch4-5",
+   "in": 22.6,
+   "out": 39.72,
+   "gap": 0.83,
+   "text": "The Way is | unimpeded *harmony / Its potential / may never be | fully *exploited / It is as deep / as the *source | of all things / It *blunts | the edges / resolves | the *complications / harmonizes | the *light",
+   "times": {
+    "potential": 25.69
+   }
+  },
+  {
+   "id": "world",
+   "src": "ch4-5",
+   "in": 42.15,
+   "out": 43.92,
+   "gap": 1.5,
+   "text": "assimilates | to the *world"
+  },
+  {
+   "id": "attune",
+   "src": "ch4-5",
+   "in": 293.415,
+   "out": 304.68,
+   "gap": 0.83,
+   "text": "When you *attune | with this way / with this way | of *nature / with the *trees | and the clouds / and the ~the *breezes | and the wind / and the ~the flow / of ~of *water | down a mountainside / for example",
+   "tight": "starts on the third 'When you' of a stammer (he says it three times); the cut is at the bottom of the 60 ms dip before it."
+  },
+  {
+   "id": "edges",
+   "src": "ch4-5",
+   "in": 311.53,
+   "out": 313.905,
+   "gap": 0.685,
+   "text": "It blunts | the edges / There’s ~there’s no | *hard edges",
+   "tight": "starts in the 20 ms dip between the second of two soft false starts ('It... it...') and 'It blunts'; ends on the last s of 'edges', which runs into his next words ('There's no hard lines') without a pause: the cut is on the word boundary, 10 ms before the next word's voice. Those last 0.065 s of sound are also the first 0.065 s of an earlier Short's first piece, which starts on the same s.",
+   "times": {
+    "It": 311.55
+   }
+  },
+  {
+   "id": "inner",
+   "src": "ch4-5",
+   "in": 331.78,
+   "out": 333.32,
+   "gap": 0.1,
+   "text": "But also | *internally"
+  },
+  {
+   "id": "peace",
+   "src": "ch4-5",
+   "in": 333.875,
+   "out": 358.03,
+   "gap": 2.31,
+   "text": "for the | practitioner / it blunts | *your edges / because you can see | the extraordinary *peace / of the world / Yes of course / from the *human | perspective / there can be | *lightning / or there could be | a *tornado / or something ~you ~know | dramatic like that / But the ~the situation / if you look | at it *objectively / every one of those | has a *function / And those functions / all point in | the same direction / which is | the *evolution / of our | *consciousness",
+   "times": {
+    "world": 339.38,
+    "the#5": 347.81
+   },
+   "tight": "starts on the f of the second 'for the' of a stammer; the first 'the' dies away 5 ms earlier and the quiet between them is only 50 ms.",
+   "misheard": {
+    "could": "can"
+   }
+  },
+  {
+   "id": "still",
+   "src": "ch4-5",
+   "in": 44.8,
+   "out": 47.85,
+   "gap": 2.0,
+   "text": "Profoundly *still / it seems | to be there"
+  },
+  {
+   "id": "child",
+   "src": "ch4-5",
+   "in": 50.4,
+   "out": 54.19,
+   "gap": 1.49,
+   "text": "I don’t know | whose *child it is / before the creation | of *images"
+  },
+  {
+   "id": "grab",
+   "src": "ch4-5",
+   "in": 685.865,
+   "out": 696.25,
+   "gap": 1.1,
+   "text": "You can’t *grab it | like you can / a *stick / or a ~or ~a mathematical | *theorem / or a scientific | *theory / or a phone book / You can’t grab | the *Tao that way",
+   "tight": "starts in the 60 ms dip after a quick 'you know' (the whole-talk transcript leaves it out; the recogniser hears it on a short window), which runs straight into 'You can't grab it'."
+  },
+  {
+   "id": "works",
+   "src": "ch4-5",
+   "in": 457.45,
+   "out": 469.92,
+   "gap": 0.45,
+   "text": "But even as | we exist *now / it works | *with us / or we can | work with it / And to assimilate | these together is ~is ~a / a source of | extraordinary *peace ~right / This is the peace | of the Taoist *masters",
+   "times": {
+    "is": 464.86,
+    "it#2": 461.2
+   }
+  },
+  {
+   "id": "live",
+   "src": "ch4-5",
+   "in": 471.05,
+   "out": 477.42,
+   "gap": 2.2,
+   "text": "They *live | in this peace / this *harmony / As do masters / in *every ~uh | spiritual tradition ~I ~might ~add",
+   "times": {
+    "harmony": 472.65,
+    "spiritual": 475.89
+   }
+  },
+  {
+   "id": "bellows",
+   "src": "ch4-5",
+   "in": 805.8,
+   "out": 816.12,
+   "gap": 1.48,
+   "text": "The space between | *heaven and earth / is like bellows | and pipes / *empty | yet inexhaustible / producing more | with *movement"
+  },
+  {
+   "id": "talkative",
+   "src": "ch4-5",
+   "in": 818.85,
+   "out": 825.6,
+   "gap": 2.4,
+   "text": "The *talkative reach | their wits’ end / again and again / That is not | as good / as keeping | *centered",
+   "times": {
+    "again#2": 821.97,
+    "talkative": 819.135,
+    "keeping": 824.405
+   }
+  },
+  {
+   "id": "centered",
+   "src": "ch4-5",
+   "in": 1320.0,
+   "out": 1323.875,
+   "gap": 0.3,
+   "text": "It’s much better | to be *centered / than anything | at all",
+   "gain_db": 6.0
+  }
+ ],
+ "shots": [
+  {
+   "id": "lost",
+   "object": 49173,
+   "image": 10,
+   "from": [
+    2940,
+    1960,
+    1400
+   ],
+   "to": [
+    2870,
+    1800,
+    1650
+   ],
+   "start": "start",
+   "xfade": 0,
+   "grade": {
+    "tint": [
+     1.0,
+     0.962,
+     0.875
+    ]
+   }
+  },
+  {
+   "id": "boat",
+   "object": 49173,
+   "image": 6,
+   "from": [
+    2750,
+    1540,
+    1900
+   ],
+   "to": [
+    2825,
+    1440,
+    1600
+   ],
+   "start": "return-0.48",
+   "xfade": 1.2,
+   "grade": {
+    "tint": [
+     1.0,
+     0.962,
+     0.875
+    ]
+   }
+  },
+  {
+   "id": "wave",
+   "object": 40454,
+   "image": 7,
+   "from": [
+    2780,
+    670,
+    1108
+   ],
+   "to": [
+    2280,
+    670,
+    1108
+   ],
+   "start": "empire-0.345",
+   "xfade": 1.0
+  },
+  {
+   "id": "desk",
+   "object": 36011,
+   "image": 8,
+   "from": [
+    1180,
+    2430,
+    1440
+   ],
+   "to": [
+    1070,
+    2470,
+    1120
+   ],
+   "start": "empire2@These-0.35",
+   "xfade": 1.2
+  },
+  {
+   "id": "peak",
+   "object": 45652,
+   "image": 0,
+   "from": [
+    2700,
+    950,
+    1500
+   ],
+   "to": [
+    2420,
+    790,
+    1500
+   ],
+   "start": "way-0.45",
+   "xfade": 1.4
+  },
+  {
+   "id": "ridge",
+   "object": 45652,
+   "image": 0,
+   "from": [
+    1265,
+    886,
+    1716
+   ],
+   "to": [
+    490,
+    886,
+    1716
+   ],
+   "start": "way@blunts-0.5",
+   "xfade": 1.2
+  },
+  {
+   "id": "trees",
+   "object": 39668,
+   "image": 11,
+   "from": [
+    2250,
+    1560,
+    2600
+   ],
+   "to": [
+    1350,
+    1560,
+    2600
+   ],
+   "start": "attune-0.3",
+   "xfade": 1.2
+  },
+  {
+   "id": "torrent",
+   "object": 36011,
+   "image": 5,
+   "from": [
+    3540,
+    2090,
+    1560
+   ],
+   "to": [
+    3540,
+    2150,
+    1500
+   ],
+   "start": "attune@flow-0.35",
+   "xfade": 1.0
+  },
+  {
+   "id": "mist",
+   "object": 40062,
+   "image": 2,
+   "from": [
+    1500,
+    1170,
+    2200
+   ],
+   "to": [
+    900,
+    1230,
+    2200
+   ],
+   "start": "edges-0.33",
+   "xfade": 1.0
+  },
+  {
+   "id": "fishermen",
+   "object": 39668,
+   "image": 10,
+   "from": [
+    3140,
+    2000,
+    2000
+   ],
+   "to": [
+    3120,
+    2200,
+    1560
+   ],
+   "start": "peace-0.1",
+   "xfade": 1.0
+  },
+  {
+   "id": "dragon",
+   "object": 40454,
+   "image": 7,
+   "from": [
+    1330,
+    804,
+    1376
+   ],
+   "to": [
+    1345,
+    728,
+    1104
+   ],
+   "start": "peace@Yes-0.3",
+   "xfade": 0.8
+  },
+  {
+   "id": "rain",
+   "object": 40454,
+   "image": 6,
+   "from": [
+    2090,
+    794,
+    1376
+   ],
+   "to": [
+    1830,
+    794,
+    1376
+   ],
+   "start": "peace@But-0.3",
+   "xfade": 1.2
+  },
+  {
+   "id": "temple",
+   "object": 36011,
+   "image": 6,
+   "from": [
+    2640,
+    1048,
+    2016
+   ],
+   "to": [
+    2650,
+    834,
+    1568
+   ],
+   "start": "peace@which-0.3",
+   "xfade": 1.4
+  },
+  {
+   "id": "empty",
+   "object": 45652,
+   "image": 6,
+   "from": [
+    2330,
+    782,
+    1272
+   ],
+   "to": [
+    1620,
+    782,
+    1272
+   ],
+   "start": "still-0.6",
+   "xfade": 1.6
+  },
+  {
+   "id": "clouds",
+   "object": 40007,
+   "image": 5,
+   "from": [
+    2615,
+    1035,
+    1830
+   ],
+   "to": [
+    2450,
+    960,
+    1540
+   ],
+   "start": "grab-0.4",
+   "xfade": 1.4
+  },
+  {
+   "id": "oar",
+   "object": 41468,
+   "image": 4,
+   "from": [
+    3049,
+    2197,
+    2560
+   ],
+   "to": [
+    3150,
+    2280,
+    2100
+   ],
+   "start": "works-0.4",
+   "xfade": 1.2,
+   "grade": {
+    "tint": [
+     1.0,
+     0.962,
+     0.875
+    ]
+   }
+  },
+  {
+   "id": "masters",
+   "object": 48914,
+   "image": 8,
+   "from": [
+    3330,
+    1010,
+    1520
+   ],
+   "to": [
+    3348,
+    905,
+    1292
+   ],
+   "start": "works@This-0.3",
+   "xfade": 1.2
+  },
+  {
+   "id": "monk",
+   "object": 40516,
+   "image": 2,
+   "from": [
+    1320,
+    2050,
+    2900
+   ],
+   "to": [
+    1305,
+    2010,
+    2550
+   ],
+   "start": "live@As-0.3",
+   "xfade": 1.2
+  },
+  {
+   "id": "geese",
+   "object": 45674,
+   "image": 6,
+   "from": [
+    2650,
+    1760,
+    2240
+   ],
+   "to": [
+    2050,
+    1760,
+    2240
+   ],
+   "start": "bellows-0.6",
+   "xfade": 1.6
+  },
+  {
+   "id": "tangle",
+   "object": 44590,
+   "image": 2,
+   "from": [
+    1950,
+    1650,
+    2400
+   ],
+   "to": [
+    2270,
+    2600,
+    2400
+   ],
+   "start": "talkative-0.4",
+   "xfade": 1.2,
+   "grade": {
+    "tint": [
+     1.0,
+     0.962,
+     0.875
+    ],
+    "gain": 0.84,
+    "gamma": 1.12,
+    "shade": 0.42
+   }
+  },
+  {
+   "id": "rock",
+   "object": 44590,
+   "image": 1,
+   "from": [
+    1520,
+    2010,
+    3960
+   ],
+   "to": [
+    1380,
+    1900,
+    3050
+   ],
+   "start": "talkative@That-0.3",
+   "xfade": 1.2,
+   "grade": {
+    "tint": [
+     1.0,
+     0.962,
+     0.875
+    ],
+    "gain": 0.84,
+    "gamma": 1.12
+   }
+  },
+  {
+   "id": "sail",
+   "object": 45674,
+   "image": 8,
+   "from": [
+    1750,
+    1800,
+    2240
+   ],
+   "to": [
+    1700,
+    1760,
+    1792
+   ],
+   "start": "centered-0.9",
+   "xfade": 1.8
+  }
+ ],
+ "moon": [
+  {
+   "on": "return@And-0.2",
+   "off": "return+11.12",
+   "center": [
+    610,
+    350
+   ],
+   "radius": 265,
+   "fade": 0.6,
+   "pos": [
+    540,
+    500
+   ],
+   "diam": 540
+  },
+  {
+   "on": "grab+0.05",
+   "off": "grab@or+0.7",
+   "center": [
+    600,
+    330
+   ],
+   "radius": 270,
+   "fade": 0.6,
+   "pos": [
+    540,
+    540
+   ],
+   "diam": 540
+  },
+  {
+   "on": "centered-0.2",
+   "off": "centered+4.8",
+   "center": [
+    625,
+    350
+   ],
+   "radius": 295,
+   "fade": 0.6,
+   "pos": [
+    540,
+    540
+   ],
+   "diam": 540
+  }
+ ],
+ "tags": [
+  {
+   "text": "Tao Te Ching · Chapter 4",
+   "on": "way-0.3",
+   "off": "attune-0.4"
+  },
+  {
+   "text": "Tao Te Ching · Chapter 4",
+   "on": "still-0.3",
+   "off": "grab-0.3"
+  },
+  {
+   "text": "Tao Te Ching · Chapter 5",
+   "on": "bellows-0.3",
+   "off": "centered-1.3"
+  }
+ ],
+ "underscore": {
+  "level": -23.2,
+  "drone": 0,
+  "seed": 11,
+  "dark": [],
+  "strikes": [
+   {
+    "at": "way-1.5",
+    "note": "A3",
+    "gain": 1.0
+   },
+   {
+    "at": "still-1.7",
+    "note": "D4",
+    "gain": 0.9
+   },
+   {
+    "at": "bellows-1.7",
+    "note": "F#4",
+    "gain": 0.8
+   },
+   {
+    "at": "centered-1.9",
+    "note": "A3",
+    "gain": 1.0
+   },
+   {
+    "at": "end-2.0",
+    "note": "D4",
+    "gain": 1.1
+   },
+   {
+    "at": "end-1.95",
+    "note": "A4",
+    "gain": 0.5
+   }
+  ],
+  "duck": [
+   [
+    "talkative@keeping-0.8",
+    "centered+4.2",
+    -4
+   ]
+  ]
+ },
+ "thumbnails": [
+  {
+   "name": "thumbnail_lost",
+   "at": 1.2,
+   "band": 0.72
+  },
+  {
+   "name": "thumbnail_centered",
+   "at": "centered+1.73",
+   "band": 0.72,
+   "window": true
+  }
+ ]
+}

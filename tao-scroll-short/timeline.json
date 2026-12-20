@@ -1,0 +1,3551 @@
+{
+ "fps": 30,
+ "speech_end": 168.24,
+ "program": 171.365,
+ "total": 175.866667,
+ "pieces": [
+  {
+   "id": "lost",
+   "src": "ch4-5",
+   "in": 703.21,
+   "out": 706.62,
+   "t": 0.36,
+   "dur": 3.41,
+   "gap": 1.08,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.06,
+   "tail": 0.16,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "return",
+   "src": "intro-ch1",
+   "in": 249.53,
+   "out": 260.22,
+   "t": 4.85,
+   "dur": 10.69,
+   "gap": 1.375,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.07,
+   "tail": 0.16,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "empire",
+   "src": "intro-ch1",
+   "in": 1351.735,
+   "out": 1356.37,
+   "t": 16.915,
+   "dur": 4.635,
+   "gap": 0.0,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.07,
+   "tail": 0.2,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "empire2",
+   "src": "intro-ch1",
+   "in": 1357.77,
+   "out": 1369.95,
+   "t": 21.55,
+   "dur": 12.18,
+   "gap": 1.9,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.2,
+   "tail": 0.24,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "way",
+   "src": "ch4-5",
+   "in": 22.6,
+   "out": 39.72,
+   "t": 35.63,
+   "dur": 17.12,
+   "gap": 0.83,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.25,
+   "tail": 0.1,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "world",
+   "src": "ch4-5",
+   "in": 42.15,
+   "out": 43.92,
+   "t": 53.58,
+   "dur": 1.77,
+   "gap": 1.5,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.16,
+   "tail": 0.22,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "attune",
+   "src": "ch4-5",
+   "in": 293.415,
+   "out": 304.68,
+   "t": 56.85,
+   "dur": 11.265,
+   "gap": 0.83,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.01,
+   "tail": 0.17,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "edges",
+   "src": "ch4-5",
+   "in": 311.53,
+   "out": 313.905,
+   "t": 68.945,
+   "dur": 2.375,
+   "gap": 0.685,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.02,
+   "tail": 0.0,
+   "reused": 0.06,
+   "reused_in": [
+    "tao-ch4-unimpeded-harmony (youtube-shorts repo, short.json)"
+   ]
+  },
+  {
+   "id": "inner",
+   "src": "ch4-5",
+   "in": 331.78,
+   "out": 333.32,
+   "t": 72.005,
+   "dur": 1.54,
+   "gap": 0.1,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.12,
+   "tail": 0.15,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "peace",
+   "src": "ch4-5",
+   "in": 333.875,
+   "out": 358.03,
+   "t": 73.645,
+   "dur": 24.155,
+   "gap": 2.31,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.01,
+   "tail": 0.06,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "still",
+   "src": "ch4-5",
+   "in": 44.8,
+   "out": 47.85,
+   "t": 100.11,
+   "dur": 3.05,
+   "gap": 2.0,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.14,
+   "tail": 0.18,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "child",
+   "src": "ch4-5",
+   "in": 50.4,
+   "out": 54.19,
+   "t": 105.16,
+   "dur": 3.79,
+   "gap": 1.49,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.15,
+   "tail": 0.1,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "grab",
+   "src": "ch4-5",
+   "in": 685.865,
+   "out": 696.25,
+   "t": 110.44,
+   "dur": 10.385,
+   "gap": 1.1,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.03,
+   "tail": 0.2,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "works",
+   "src": "ch4-5",
+   "in": 457.45,
+   "out": 469.92,
+   "t": 121.925,
+   "dur": 12.47,
+   "gap": 0.45,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.2,
+   "tail": 0.12,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "live",
+   "src": "ch4-5",
+   "in": 471.05,
+   "out": 477.42,
+   "t": 134.845,
+   "dur": 6.37,
+   "gap": 2.2,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.14,
+   "tail": 0.15,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "bellows",
+   "src": "ch4-5",
+   "in": 805.8,
+   "out": 816.12,
+   "t": 143.415,
+   "dur": 10.32,
+   "gap": 1.48,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.15,
+   "tail": 0.08,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "talkative",
+   "src": "ch4-5",
+   "in": 818.85,
+   "out": 825.6,
+   "t": 155.215,
+   "dur": 6.75,
+   "gap": 2.4,
+   "gain_db": 0.0,
+   "timing": "aligned",
+   "lead": 0.15,
+   "tail": 0.21,
+   "reused": 0.0,
+   "reused_in": []
+  },
+  {
+   "id": "centered",
+   "src": "ch4-5",
+   "in": 1320.0,
+   "out": 1323.875,
+   "t": 164.365,
+   "dur": 3.875,
+   "gap": 0.3,
+   "gain_db": 6.0,
+   "timing": "aligned",
+   "lead": 0.14,
+   "tail": 0.12,
+   "reused": 0.0,
+   "reused_in": []
+  }
+ ],
+ "captions": [
+  {
+   "piece": "lost",
+   "on": 0.41,
+   "words": [
+    {
+     "w": "If",
+     "key": false,
+     "line": 0,
+     "on": 0.41,
+     "end": 0.57
+    },
+    {
+     "w": "you\u2019re",
+     "key": false,
+     "line": 0,
+     "on": 0.58,
+     "end": 0.7
+    },
+    {
+     "w": "lost",
+     "key": true,
+     "line": 0,
+     "on": 0.7,
+     "end": 1.13
+    },
+    {
+     "w": "in",
+     "key": false,
+     "line": 1,
+     "on": 1.13,
+     "end": 1.22
+    },
+    {
+     "w": "this",
+     "key": false,
+     "line": 1,
+     "on": 1.22,
+     "end": 1.38
+    },
+    {
+     "w": "world",
+     "key": false,
+     "line": 1,
+     "on": 1.38,
+     "end": 1.79
+    }
+   ],
+   "off": 1.79
+  },
+  {
+   "piece": "lost",
+   "on": 1.79,
+   "words": [
+    {
+     "w": "then",
+     "key": false,
+     "line": 0,
+     "on": 1.79,
+     "end": 1.92
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 1.92,
+     "end": 2.16
+    },
+    {
+     "w": "seems",
+     "key": false,
+     "line": 0,
+     "on": 2.16,
+     "end": 2.5
+    }
+   ],
+   "off": 2.5
+  },
+  {
+   "piece": "lost",
+   "on": 2.5,
+   "words": [
+    {
+     "w": "not",
+     "key": false,
+     "line": 0,
+     "on": 2.5,
+     "end": 2.75
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 0,
+     "on": 2.75,
+     "end": 2.82
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 0,
+     "on": 2.82,
+     "end": 2.96
+    },
+    {
+     "w": "there",
+     "key": false,
+     "line": 1,
+     "on": 2.96,
+     "end": 3.13
+    },
+    {
+     "w": "at",
+     "key": false,
+     "line": 1,
+     "on": 3.13,
+     "end": 3.21
+    },
+    {
+     "w": "all",
+     "key": false,
+     "line": 1,
+     "on": 3.21,
+     "end": 3.76
+    }
+   ],
+   "off": 4.86
+  },
+  {
+   "piece": "return",
+   "on": 4.91,
+   "words": [
+    {
+     "w": "It\u2019s",
+     "key": false,
+     "line": 0,
+     "on": 4.91,
+     "end": 5.09
+    },
+    {
+     "w": "good",
+     "key": false,
+     "line": 0,
+     "on": 5.09,
+     "end": 5.28
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 5.28,
+     "end": 5.35
+    },
+    {
+     "w": "have",
+     "key": false,
+     "line": 1,
+     "on": 5.35,
+     "end": 5.51
+    },
+    {
+     "w": "something",
+     "key": false,
+     "line": 1,
+     "on": 5.51,
+     "end": 5.82
+    }
+   ],
+   "off": 5.82
+  },
+  {
+   "piece": "return",
+   "on": 5.82,
+   "words": [
+    {
+     "w": "that",
+     "key": false,
+     "line": 0,
+     "on": 5.82,
+     "end": 5.96
+    },
+    {
+     "w": "we",
+     "key": false,
+     "line": 0,
+     "on": 5.96,
+     "end": 6.09
+    },
+    {
+     "w": "can",
+     "key": false,
+     "line": 0,
+     "on": 6.09,
+     "end": 6.25
+    },
+    {
+     "w": "return",
+     "key": true,
+     "line": 0,
+     "on": 6.25,
+     "end": 6.66
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 0,
+     "on": 6.66,
+     "end": 6.81
+    },
+    {
+     "w": "for",
+     "key": false,
+     "line": 1,
+     "on": 6.81,
+     "end": 7.01
+    },
+    {
+     "w": "basic",
+     "key": false,
+     "line": 1,
+     "on": 7.01,
+     "end": 7.49
+    },
+    {
+     "w": "sanity",
+     "key": false,
+     "line": 1,
+     "on": 7.49,
+     "end": 7.99
+    }
+   ],
+   "off": 7.99
+  },
+  {
+   "piece": "return",
+   "on": 7.99,
+   "words": [
+    {
+     "w": "And",
+     "key": false,
+     "line": 0,
+     "on": 7.99,
+     "end": 8.13
+    },
+    {
+     "w": "so",
+     "key": false,
+     "line": 0,
+     "on": 8.13,
+     "end": 8.3
+    },
+    {
+     "w": "it\u2019s",
+     "key": false,
+     "line": 0,
+     "on": 8.3,
+     "end": 8.46
+    },
+    {
+     "w": "in",
+     "key": false,
+     "line": 1,
+     "on": 8.46,
+     "end": 8.55
+    },
+    {
+     "w": "that",
+     "key": false,
+     "line": 1,
+     "on": 8.55,
+     "end": 8.74
+    },
+    {
+     "w": "spirit",
+     "key": true,
+     "line": 1,
+     "on": 8.74,
+     "end": 9.34
+    }
+   ],
+   "off": 9.71
+  },
+  {
+   "piece": "return",
+   "on": 9.71,
+   "words": [
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 9.71,
+     "end": 9.78
+    },
+    {
+     "w": "spirit",
+     "key": false,
+     "line": 0,
+     "on": 9.78,
+     "end": 10.15
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 10.15,
+     "end": 10.22
+    },
+    {
+     "w": "basic",
+     "key": false,
+     "line": 1,
+     "on": 10.22,
+     "end": 10.94
+    },
+    {
+     "w": "sanity",
+     "key": true,
+     "line": 1,
+     "on": 11.06,
+     "end": 11.77
+    }
+   ],
+   "off": 12.36
+  },
+  {
+   "piece": "return",
+   "on": 12.36,
+   "words": [
+    {
+     "w": "that",
+     "key": false,
+     "line": 0,
+     "on": 12.36,
+     "end": 12.48
+    },
+    {
+     "w": "I",
+     "key": false,
+     "line": 0,
+     "on": 12.48,
+     "end": 12.54
+    },
+    {
+     "w": "present",
+     "key": false,
+     "line": 0,
+     "on": 12.54,
+     "end": 12.91
+    },
+    {
+     "w": "this",
+     "key": false,
+     "line": 1,
+     "on": 12.91,
+     "end": 13.15
+    },
+    {
+     "w": "book",
+     "key": true,
+     "line": 1,
+     "on": 13.15,
+     "end": 13.4
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 13.4,
+     "end": 13.53
+    },
+    {
+     "w": "hope",
+     "key": false,
+     "line": 1,
+     "on": 13.53,
+     "end": 13.81
+    }
+   ],
+   "off": 13.81
+  },
+  {
+   "piece": "return",
+   "on": 13.81,
+   "words": [
+    {
+     "w": "that",
+     "key": false,
+     "line": 0,
+     "on": 13.81,
+     "end": 13.92
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 13.92,
+     "end": 14.03
+    },
+    {
+     "w": "will",
+     "key": false,
+     "line": 0,
+     "on": 14.03,
+     "end": 14.12
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 0,
+     "on": 14.12,
+     "end": 14.29
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 14.29,
+     "end": 14.43
+    },
+    {
+     "w": "help",
+     "key": true,
+     "line": 1,
+     "on": 14.43,
+     "end": 14.65
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 14.65,
+     "end": 14.74
+    },
+    {
+     "w": "some",
+     "key": false,
+     "line": 1,
+     "on": 14.74,
+     "end": 14.97
+    },
+    {
+     "w": "people",
+     "key": false,
+     "line": 1,
+     "on": 14.97,
+     "end": 15.38
+    }
+   ],
+   "off": 16.48
+  },
+  {
+   "piece": "empire",
+   "on": 16.98,
+   "words": [
+    {
+     "w": "There",
+     "key": false,
+     "line": 0,
+     "on": 16.98,
+     "end": 17.045
+    },
+    {
+     "w": "was",
+     "key": false,
+     "line": 0,
+     "on": 17.045,
+     "end": 17.205
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 17.205,
+     "end": 17.255
+    },
+    {
+     "w": "time",
+     "key": true,
+     "line": 0,
+     "on": 17.37,
+     "end": 17.775
+    }
+   ],
+   "off": 18.42
+  },
+  {
+   "piece": "empire",
+   "on": 18.42,
+   "words": [
+    {
+     "w": "when",
+     "key": false,
+     "line": 0,
+     "on": 18.42,
+     "end": 18.615
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 18.615,
+     "end": 18.915
+    },
+    {
+     "w": "social",
+     "key": false,
+     "line": 0,
+     "on": 19.5,
+     "end": 20.005
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 20.005,
+     "end": 20.125
+    },
+    {
+     "w": "political",
+     "key": false,
+     "line": 1,
+     "on": 20.125,
+     "end": 20.795
+    },
+    {
+     "w": "order",
+     "key": false,
+     "line": 1,
+     "on": 20.795,
+     "end": 21.395
+    }
+   ],
+   "off": 21.74
+  },
+  {
+   "piece": "empire2",
+   "on": 21.74,
+   "words": [
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 21.74,
+     "end": 21.85
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 21.85,
+     "end": 21.9
+    },
+    {
+     "w": "great",
+     "key": false,
+     "line": 0,
+     "on": 21.93,
+     "end": 22.12
+    },
+    {
+     "w": "empire",
+     "key": false,
+     "line": 0,
+     "on": 22.12,
+     "end": 22.67
+    }
+   ],
+   "off": 23.28
+  },
+  {
+   "piece": "empire2",
+   "on": 23.28,
+   "words": [
+    {
+     "w": "was",
+     "key": false,
+     "line": 0,
+     "on": 23.28,
+     "end": 23.46
+    },
+    {
+     "w": "disintegrating",
+     "key": false,
+     "line": 0,
+     "on": 23.46,
+     "end": 24.2
+    },
+    {
+     "w": "rapidly",
+     "key": true,
+     "line": 1,
+     "on": 24.2,
+     "end": 24.79
+    }
+   ],
+   "off": 25.89
+  },
+  {
+   "piece": "empire2",
+   "on": 26.66,
+   "words": [
+    {
+     "w": "These",
+     "key": false,
+     "line": 0,
+     "on": 26.66,
+     "end": 27.11
+    },
+    {
+     "w": "things",
+     "key": false,
+     "line": 0,
+     "on": 27.11,
+     "end": 27.35
+    },
+    {
+     "w": "were",
+     "key": false,
+     "line": 1,
+     "on": 27.35,
+     "end": 27.45
+    },
+    {
+     "w": "written",
+     "key": true,
+     "line": 1,
+     "on": 27.45,
+     "end": 27.85
+    }
+   ],
+   "off": 27.85
+  },
+  {
+   "piece": "empire2",
+   "on": 27.85,
+   "words": [
+    {
+     "w": "in",
+     "key": false,
+     "line": 0,
+     "on": 27.85,
+     "end": 27.97
+    },
+    {
+     "w": "response",
+     "key": false,
+     "line": 0,
+     "on": 27.97,
+     "end": 28.53
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 28.53,
+     "end": 28.68
+    },
+    {
+     "w": "that",
+     "key": false,
+     "line": 1,
+     "on": 28.68,
+     "end": 28.93
+    }
+   ],
+   "off": 29.96
+  },
+  {
+   "piece": "empire2",
+   "on": 29.96,
+   "words": [
+    {
+     "w": "And",
+     "key": false,
+     "line": 0,
+     "on": 29.96,
+     "end": 30.12
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 30.12,
+     "end": 30.18
+    },
+    {
+     "w": "nature",
+     "key": false,
+     "line": 0,
+     "on": 30.18,
+     "end": 30.69
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 30.69,
+     "end": 30.77
+    },
+    {
+     "w": "them",
+     "key": false,
+     "line": 1,
+     "on": 30.77,
+     "end": 31.0
+    }
+   ],
+   "off": 31.0
+  },
+  {
+   "piece": "empire2",
+   "on": 31.0,
+   "words": [
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 31.0,
+     "end": 31.09
+    },
+    {
+     "w": "such",
+     "key": false,
+     "line": 0,
+     "on": 31.09,
+     "end": 31.65
+    },
+    {
+     "w": "that",
+     "key": false,
+     "line": 0,
+     "on": 31.71,
+     "end": 31.96
+    },
+    {
+     "w": "they",
+     "key": false,
+     "line": 1,
+     "on": 31.96,
+     "end": 32.1
+    },
+    {
+     "w": "apply",
+     "key": false,
+     "line": 1,
+     "on": 32.1,
+     "end": 32.61
+    }
+   ],
+   "off": 32.69
+  },
+  {
+   "piece": "empire2",
+   "on": 32.69,
+   "words": [
+    {
+     "w": "even",
+     "key": false,
+     "line": 0,
+     "on": 32.69,
+     "end": 32.98
+    },
+    {
+     "w": "now",
+     "key": true,
+     "line": 0,
+     "on": 32.98,
+     "end": 33.72
+    }
+   ],
+   "off": 34.82
+  },
+  {
+   "piece": "way",
+   "on": 35.87,
+   "words": [
+    {
+     "w": "The",
+     "key": false,
+     "line": 0,
+     "on": 35.87,
+     "end": 35.97
+    },
+    {
+     "w": "Way",
+     "key": false,
+     "line": 0,
+     "on": 35.97,
+     "end": 36.29
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 36.29,
+     "end": 36.48
+    },
+    {
+     "w": "unimpeded",
+     "key": false,
+     "line": 1,
+     "on": 36.48,
+     "end": 37.16
+    },
+    {
+     "w": "harmony",
+     "key": true,
+     "line": 1,
+     "on": 37.16,
+     "end": 37.86
+    }
+   ],
+   "off": 38.58
+  },
+  {
+   "piece": "way",
+   "on": 38.58,
+   "words": [
+    {
+     "w": "Its",
+     "key": false,
+     "line": 0,
+     "on": 38.58,
+     "end": 38.75
+    },
+    {
+     "w": "potential",
+     "key": false,
+     "line": 0,
+     "on": 38.72,
+     "end": 39.34
+    }
+   ],
+   "off": 39.34
+  },
+  {
+   "piece": "way",
+   "on": 39.34,
+   "words": [
+    {
+     "w": "may",
+     "key": false,
+     "line": 0,
+     "on": 39.34,
+     "end": 39.47
+    },
+    {
+     "w": "never",
+     "key": false,
+     "line": 0,
+     "on": 39.47,
+     "end": 39.79
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 0,
+     "on": 39.79,
+     "end": 39.95
+    },
+    {
+     "w": "fully",
+     "key": false,
+     "line": 1,
+     "on": 40.12,
+     "end": 40.39
+    },
+    {
+     "w": "exploited",
+     "key": true,
+     "line": 1,
+     "on": 40.39,
+     "end": 41.19
+    }
+   ],
+   "off": 42.29
+  },
+  {
+   "piece": "way",
+   "on": 42.4,
+   "words": [
+    {
+     "w": "It",
+     "key": false,
+     "line": 0,
+     "on": 42.4,
+     "end": 42.45
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 42.43,
+     "end": 42.73
+    },
+    {
+     "w": "as",
+     "key": false,
+     "line": 0,
+     "on": 42.73,
+     "end": 43.0
+    },
+    {
+     "w": "deep",
+     "key": false,
+     "line": 0,
+     "on": 43.0,
+     "end": 43.5
+    }
+   ],
+   "off": 43.67
+  },
+  {
+   "piece": "way",
+   "on": 43.67,
+   "words": [
+    {
+     "w": "as",
+     "key": false,
+     "line": 0,
+     "on": 43.67,
+     "end": 43.85
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 43.85,
+     "end": 43.91
+    },
+    {
+     "w": "source",
+     "key": true,
+     "line": 0,
+     "on": 43.91,
+     "end": 44.36
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 44.36,
+     "end": 44.54
+    },
+    {
+     "w": "all",
+     "key": false,
+     "line": 1,
+     "on": 44.54,
+     "end": 44.83
+    },
+    {
+     "w": "things",
+     "key": false,
+     "line": 1,
+     "on": 44.83,
+     "end": 45.66
+    }
+   ],
+   "off": 46.68
+  },
+  {
+   "piece": "way",
+   "on": 46.68,
+   "words": [
+    {
+     "w": "It",
+     "key": false,
+     "line": 0,
+     "on": 46.68,
+     "end": 46.88
+    },
+    {
+     "w": "blunts",
+     "key": true,
+     "line": 0,
+     "on": 46.88,
+     "end": 47.29
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 47.29,
+     "end": 47.5
+    },
+    {
+     "w": "edges",
+     "key": false,
+     "line": 1,
+     "on": 47.5,
+     "end": 48.11
+    }
+   ],
+   "off": 48.56
+  },
+  {
+   "piece": "way",
+   "on": 48.56,
+   "words": [
+    {
+     "w": "resolves",
+     "key": false,
+     "line": 0,
+     "on": 48.56,
+     "end": 49.18
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 49.18,
+     "end": 49.25
+    },
+    {
+     "w": "complications",
+     "key": true,
+     "line": 1,
+     "on": 49.25,
+     "end": 50.34
+    }
+   ],
+   "off": 51.27
+  },
+  {
+   "piece": "way",
+   "on": 51.27,
+   "words": [
+    {
+     "w": "harmonizes",
+     "key": false,
+     "line": 0,
+     "on": 51.27,
+     "end": 52.04
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 52.04,
+     "end": 52.12
+    },
+    {
+     "w": "light",
+     "key": true,
+     "line": 1,
+     "on": 52.12,
+     "end": 52.74
+    }
+   ],
+   "off": 53.73
+  },
+  {
+   "piece": "world",
+   "on": 53.73,
+   "words": [
+    {
+     "w": "assimilates",
+     "key": false,
+     "line": 0,
+     "on": 53.73,
+     "end": 54.41
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 54.41,
+     "end": 54.52
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 54.52,
+     "end": 54.61
+    },
+    {
+     "w": "world",
+     "key": true,
+     "line": 1,
+     "on": 54.61,
+     "end": 55.34
+    }
+   ],
+   "off": 56.44
+  },
+  {
+   "piece": "attune",
+   "on": 56.85,
+   "words": [
+    {
+     "w": "When",
+     "key": false,
+     "line": 0,
+     "on": 56.85,
+     "end": 57.06
+    },
+    {
+     "w": "you",
+     "key": false,
+     "line": 0,
+     "on": 57.06,
+     "end": 57.29
+    },
+    {
+     "w": "attune",
+     "key": true,
+     "line": 0,
+     "on": 57.29,
+     "end": 57.87
+    },
+    {
+     "w": "with",
+     "key": false,
+     "line": 1,
+     "on": 57.87,
+     "end": 58.07
+    },
+    {
+     "w": "this",
+     "key": false,
+     "line": 1,
+     "on": 58.07,
+     "end": 58.28
+    },
+    {
+     "w": "way",
+     "key": false,
+     "line": 1,
+     "on": 58.28,
+     "end": 58.68
+    }
+   ],
+   "off": 58.68
+  },
+  {
+   "piece": "attune",
+   "on": 58.68,
+   "words": [
+    {
+     "w": "with",
+     "key": false,
+     "line": 0,
+     "on": 58.68,
+     "end": 58.85
+    },
+    {
+     "w": "this",
+     "key": false,
+     "line": 0,
+     "on": 58.85,
+     "end": 59.01
+    },
+    {
+     "w": "way",
+     "key": false,
+     "line": 0,
+     "on": 59.01,
+     "end": 59.27
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 59.27,
+     "end": 59.4
+    },
+    {
+     "w": "nature",
+     "key": true,
+     "line": 1,
+     "on": 59.4,
+     "end": 59.94
+    }
+   ],
+   "off": 60.1
+  },
+  {
+   "piece": "attune",
+   "on": 60.1,
+   "words": [
+    {
+     "w": "with",
+     "key": false,
+     "line": 0,
+     "on": 60.1,
+     "end": 60.25
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 60.25,
+     "end": 60.32
+    },
+    {
+     "w": "trees",
+     "key": true,
+     "line": 0,
+     "on": 60.32,
+     "end": 60.75
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 60.75,
+     "end": 60.84
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 60.84,
+     "end": 60.91
+    },
+    {
+     "w": "clouds",
+     "key": false,
+     "line": 1,
+     "on": 60.91,
+     "end": 61.49
+    }
+   ],
+   "off": 61.49
+  },
+  {
+   "piece": "attune",
+   "on": 61.49,
+   "words": [
+    {
+     "w": "and",
+     "key": false,
+     "line": 0,
+     "on": 61.49,
+     "end": 61.59
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 61.59,
+     "end": 61.69
+    },
+    {
+     "w": "breezes",
+     "key": true,
+     "line": 0,
+     "on": 62.22,
+     "end": 62.88
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 62.88,
+     "end": 62.97
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 62.97,
+     "end": 63.03
+    },
+    {
+     "w": "wind",
+     "key": false,
+     "line": 1,
+     "on": 63.03,
+     "end": 63.58
+    }
+   ],
+   "off": 64.305
+  },
+  {
+   "piece": "attune",
+   "on": 64.305,
+   "words": [
+    {
+     "w": "and",
+     "key": false,
+     "line": 0,
+     "on": 64.305,
+     "end": 64.51
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 64.51,
+     "end": 64.75
+    },
+    {
+     "w": "flow",
+     "key": false,
+     "line": 0,
+     "on": 64.93,
+     "end": 65.47
+    }
+   ],
+   "off": 65.655
+  },
+  {
+   "piece": "attune",
+   "on": 65.655,
+   "words": [
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 65.655,
+     "end": 65.705
+    },
+    {
+     "w": "water",
+     "key": true,
+     "line": 0,
+     "on": 65.83,
+     "end": 66.22
+    },
+    {
+     "w": "down",
+     "key": false,
+     "line": 1,
+     "on": 66.22,
+     "end": 66.41
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 1,
+     "on": 66.41,
+     "end": 66.46
+    },
+    {
+     "w": "mountainside",
+     "key": false,
+     "line": 1,
+     "on": 66.45,
+     "end": 67.15
+    }
+   ],
+   "off": 67.15
+  },
+  {
+   "piece": "attune",
+   "on": 67.15,
+   "words": [
+    {
+     "w": "for",
+     "key": false,
+     "line": 0,
+     "on": 67.15,
+     "end": 67.33
+    },
+    {
+     "w": "example",
+     "key": false,
+     "line": 0,
+     "on": 67.33,
+     "end": 67.91
+    }
+   ],
+   "off": 68.965
+  },
+  {
+   "piece": "edges",
+   "on": 68.965,
+   "words": [
+    {
+     "w": "It",
+     "key": false,
+     "line": 0,
+     "on": 68.965,
+     "end": 69.125
+    },
+    {
+     "w": "blunts",
+     "key": false,
+     "line": 0,
+     "on": 69.125,
+     "end": 69.455
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 69.455,
+     "end": 69.595
+    },
+    {
+     "w": "edges",
+     "key": false,
+     "line": 1,
+     "on": 69.595,
+     "end": 69.925
+    }
+   ],
+   "off": 69.925
+  },
+  {
+   "piece": "edges",
+   "on": 69.925,
+   "words": [
+    {
+     "w": "There\u2019s",
+     "key": false,
+     "line": 0,
+     "on": 69.925,
+     "end": 70.105
+    },
+    {
+     "w": "no",
+     "key": false,
+     "line": 0,
+     "on": 70.465,
+     "end": 70.565
+    },
+    {
+     "w": "hard",
+     "key": true,
+     "line": 1,
+     "on": 70.565,
+     "end": 70.885
+    },
+    {
+     "w": "edges",
+     "key": false,
+     "line": 1,
+     "on": 70.885,
+     "end": 71.305
+    }
+   ],
+   "off": 72.115
+  },
+  {
+   "piece": "inner",
+   "on": 72.115,
+   "words": [
+    {
+     "w": "But",
+     "key": false,
+     "line": 0,
+     "on": 72.115,
+     "end": 72.315
+    },
+    {
+     "w": "also",
+     "key": false,
+     "line": 0,
+     "on": 72.315,
+     "end": 72.585
+    },
+    {
+     "w": "internally",
+     "key": true,
+     "line": 1,
+     "on": 72.585,
+     "end": 73.405
+    }
+   ],
+   "off": 73.645
+  },
+  {
+   "piece": "peace",
+   "on": 73.645,
+   "words": [
+    {
+     "w": "for",
+     "key": false,
+     "line": 0,
+     "on": 73.645,
+     "end": 73.855
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 73.855,
+     "end": 73.925
+    },
+    {
+     "w": "practitioner",
+     "key": false,
+     "line": 1,
+     "on": 73.925,
+     "end": 74.655
+    }
+   ],
+   "off": 74.655
+  },
+  {
+   "piece": "peace",
+   "on": 74.655,
+   "words": [
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 74.655,
+     "end": 74.805
+    },
+    {
+     "w": "blunts",
+     "key": false,
+     "line": 0,
+     "on": 74.805,
+     "end": 75.095
+    },
+    {
+     "w": "your",
+     "key": true,
+     "line": 1,
+     "on": 75.095,
+     "end": 75.405
+    },
+    {
+     "w": "edges",
+     "key": false,
+     "line": 1,
+     "on": 75.405,
+     "end": 75.845
+    }
+   ],
+   "off": 75.845
+  },
+  {
+   "piece": "peace",
+   "on": 75.845,
+   "words": [
+    {
+     "w": "because",
+     "key": false,
+     "line": 0,
+     "on": 75.845,
+     "end": 76.195
+    },
+    {
+     "w": "you",
+     "key": false,
+     "line": 0,
+     "on": 76.195,
+     "end": 76.295
+    },
+    {
+     "w": "can",
+     "key": false,
+     "line": 0,
+     "on": 76.295,
+     "end": 76.385
+    },
+    {
+     "w": "see",
+     "key": false,
+     "line": 0,
+     "on": 76.385,
+     "end": 76.615
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 76.615,
+     "end": 76.745
+    },
+    {
+     "w": "extraordinary",
+     "key": false,
+     "line": 1,
+     "on": 76.745,
+     "end": 77.365
+    },
+    {
+     "w": "peace",
+     "key": true,
+     "line": 1,
+     "on": 77.365,
+     "end": 78.045
+    }
+   ],
+   "off": 78.97
+  },
+  {
+   "piece": "peace",
+   "on": 78.97,
+   "words": [
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 78.97,
+     "end": 79.105
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 79.105,
+     "end": 79.195
+    },
+    {
+     "w": "world",
+     "key": false,
+     "line": 0,
+     "on": 79.15,
+     "end": 79.665
+    }
+   ],
+   "off": 80.48
+  },
+  {
+   "piece": "peace",
+   "on": 80.48,
+   "words": [
+    {
+     "w": "Yes",
+     "key": false,
+     "line": 0,
+     "on": 80.48,
+     "end": 80.925
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 80.925,
+     "end": 81.055
+    },
+    {
+     "w": "course",
+     "key": false,
+     "line": 0,
+     "on": 81.055,
+     "end": 81.365
+    }
+   ],
+   "off": 81.365
+  },
+  {
+   "piece": "peace",
+   "on": 81.365,
+   "words": [
+    {
+     "w": "from",
+     "key": false,
+     "line": 0,
+     "on": 81.365,
+     "end": 81.495
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 81.495,
+     "end": 81.555
+    },
+    {
+     "w": "human",
+     "key": true,
+     "line": 0,
+     "on": 81.555,
+     "end": 81.805
+    },
+    {
+     "w": "perspective",
+     "key": false,
+     "line": 1,
+     "on": 81.805,
+     "end": 82.325
+    }
+   ],
+   "off": 82.325
+  },
+  {
+   "piece": "peace",
+   "on": 82.325,
+   "words": [
+    {
+     "w": "there",
+     "key": false,
+     "line": 0,
+     "on": 82.325,
+     "end": 82.415
+    },
+    {
+     "w": "can",
+     "key": false,
+     "line": 0,
+     "on": 82.415,
+     "end": 82.565
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 0,
+     "on": 82.565,
+     "end": 82.735
+    },
+    {
+     "w": "lightning",
+     "key": true,
+     "line": 1,
+     "on": 82.735,
+     "end": 83.325
+    }
+   ],
+   "off": 83.325
+  },
+  {
+   "piece": "peace",
+   "on": 83.325,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 83.325,
+     "end": 83.495
+    },
+    {
+     "w": "there",
+     "key": false,
+     "line": 0,
+     "on": 83.495,
+     "end": 83.595
+    },
+    {
+     "w": "could",
+     "key": false,
+     "line": 0,
+     "on": 83.595,
+     "end": 83.695
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 0,
+     "on": 83.695,
+     "end": 83.795
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 1,
+     "on": 83.795,
+     "end": 83.875
+    },
+    {
+     "w": "tornado",
+     "key": true,
+     "line": 1,
+     "on": 83.875,
+     "end": 84.465
+    }
+   ],
+   "off": 84.465
+  },
+  {
+   "piece": "peace",
+   "on": 84.465,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 84.465,
+     "end": 84.645
+    },
+    {
+     "w": "something",
+     "key": false,
+     "line": 0,
+     "on": 84.645,
+     "end": 85.135
+    },
+    {
+     "w": "dramatic",
+     "key": false,
+     "line": 1,
+     "on": 85.715,
+     "end": 86.435
+    },
+    {
+     "w": "like",
+     "key": false,
+     "line": 1,
+     "on": 86.435,
+     "end": 86.625
+    },
+    {
+     "w": "that",
+     "key": false,
+     "line": 1,
+     "on": 86.625,
+     "end": 86.905
+    }
+   ],
+   "off": 87.44
+  },
+  {
+   "piece": "peace",
+   "on": 87.44,
+   "words": [
+    {
+     "w": "But",
+     "key": false,
+     "line": 0,
+     "on": 87.44,
+     "end": 87.565
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 87.58,
+     "end": 87.725
+    },
+    {
+     "w": "situation",
+     "key": false,
+     "line": 0,
+     "on": 87.935,
+     "end": 88.775
+    }
+   ],
+   "off": 88.775
+  },
+  {
+   "piece": "peace",
+   "on": 88.775,
+   "words": [
+    {
+     "w": "if",
+     "key": false,
+     "line": 0,
+     "on": 88.775,
+     "end": 88.925
+    },
+    {
+     "w": "you",
+     "key": false,
+     "line": 0,
+     "on": 88.925,
+     "end": 89.035
+    },
+    {
+     "w": "look",
+     "key": false,
+     "line": 0,
+     "on": 89.035,
+     "end": 89.215
+    },
+    {
+     "w": "at",
+     "key": false,
+     "line": 1,
+     "on": 89.215,
+     "end": 89.315
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 1,
+     "on": 89.315,
+     "end": 89.435
+    },
+    {
+     "w": "objectively",
+     "key": true,
+     "line": 1,
+     "on": 89.435,
+     "end": 90.265
+    }
+   ],
+   "off": 90.79
+  },
+  {
+   "piece": "peace",
+   "on": 90.79,
+   "words": [
+    {
+     "w": "every",
+     "key": false,
+     "line": 0,
+     "on": 90.79,
+     "end": 91.135
+    },
+    {
+     "w": "one",
+     "key": false,
+     "line": 0,
+     "on": 91.135,
+     "end": 91.365
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 91.365,
+     "end": 91.445
+    },
+    {
+     "w": "those",
+     "key": false,
+     "line": 0,
+     "on": 91.445,
+     "end": 91.645
+    },
+    {
+     "w": "has",
+     "key": false,
+     "line": 1,
+     "on": 91.645,
+     "end": 91.825
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 1,
+     "on": 91.825,
+     "end": 91.875
+    },
+    {
+     "w": "function",
+     "key": true,
+     "line": 1,
+     "on": 91.875,
+     "end": 92.555
+    }
+   ],
+   "off": 93.655
+  },
+  {
+   "piece": "peace",
+   "on": 93.84,
+   "words": [
+    {
+     "w": "And",
+     "key": false,
+     "line": 0,
+     "on": 93.84,
+     "end": 93.945
+    },
+    {
+     "w": "those",
+     "key": false,
+     "line": 0,
+     "on": 93.945,
+     "end": 94.115
+    },
+    {
+     "w": "functions",
+     "key": false,
+     "line": 0,
+     "on": 94.115,
+     "end": 94.515
+    }
+   ],
+   "off": 94.515
+  },
+  {
+   "piece": "peace",
+   "on": 94.515,
+   "words": [
+    {
+     "w": "all",
+     "key": false,
+     "line": 0,
+     "on": 94.515,
+     "end": 94.625
+    },
+    {
+     "w": "point",
+     "key": false,
+     "line": 0,
+     "on": 94.625,
+     "end": 94.935
+    },
+    {
+     "w": "in",
+     "key": false,
+     "line": 0,
+     "on": 94.935,
+     "end": 94.995
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 94.995,
+     "end": 95.055
+    },
+    {
+     "w": "same",
+     "key": false,
+     "line": 1,
+     "on": 95.055,
+     "end": 95.305
+    },
+    {
+     "w": "direction",
+     "key": false,
+     "line": 1,
+     "on": 95.305,
+     "end": 95.705
+    }
+   ],
+   "off": 95.705
+  },
+  {
+   "piece": "peace",
+   "on": 95.705,
+   "words": [
+    {
+     "w": "which",
+     "key": false,
+     "line": 0,
+     "on": 95.705,
+     "end": 95.895
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 95.895,
+     "end": 95.995
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 95.995,
+     "end": 96.115
+    },
+    {
+     "w": "evolution",
+     "key": true,
+     "line": 1,
+     "on": 96.115,
+     "end": 96.665
+    }
+   ],
+   "off": 96.665
+  },
+  {
+   "piece": "peace",
+   "on": 96.665,
+   "words": [
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 96.665,
+     "end": 96.775
+    },
+    {
+     "w": "our",
+     "key": false,
+     "line": 0,
+     "on": 96.775,
+     "end": 96.895
+    },
+    {
+     "w": "consciousness",
+     "key": true,
+     "line": 1,
+     "on": 96.895,
+     "end": 97.785
+    }
+   ],
+   "off": 98.885
+  },
+  {
+   "piece": "still",
+   "on": 100.24,
+   "words": [
+    {
+     "w": "Profoundly",
+     "key": false,
+     "line": 0,
+     "on": 100.24,
+     "end": 100.79
+    },
+    {
+     "w": "still",
+     "key": true,
+     "line": 0,
+     "on": 100.79,
+     "end": 101.39
+    }
+   ],
+   "off": 101.68
+  },
+  {
+   "piece": "still",
+   "on": 101.68,
+   "words": [
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 101.68,
+     "end": 101.79
+    },
+    {
+     "w": "seems",
+     "key": false,
+     "line": 0,
+     "on": 101.79,
+     "end": 102.23
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 102.23,
+     "end": 102.32
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 1,
+     "on": 102.32,
+     "end": 102.54
+    },
+    {
+     "w": "there",
+     "key": false,
+     "line": 1,
+     "on": 102.54,
+     "end": 102.9
+    }
+   ],
+   "off": 104.0
+  },
+  {
+   "piece": "child",
+   "on": 105.3,
+   "words": [
+    {
+     "w": "I",
+     "key": false,
+     "line": 0,
+     "on": 105.3,
+     "end": 105.38
+    },
+    {
+     "w": "don\u2019t",
+     "key": false,
+     "line": 0,
+     "on": 105.38,
+     "end": 105.54
+    },
+    {
+     "w": "know",
+     "key": false,
+     "line": 0,
+     "on": 105.54,
+     "end": 105.66
+    },
+    {
+     "w": "whose",
+     "key": false,
+     "line": 1,
+     "on": 105.66,
+     "end": 105.91
+    },
+    {
+     "w": "child",
+     "key": true,
+     "line": 1,
+     "on": 105.91,
+     "end": 106.27
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 1,
+     "on": 106.27,
+     "end": 106.36
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 1,
+     "on": 106.36,
+     "end": 106.73
+    }
+   ],
+   "off": 107.15
+  },
+  {
+   "piece": "child",
+   "on": 107.15,
+   "words": [
+    {
+     "w": "before",
+     "key": false,
+     "line": 0,
+     "on": 107.15,
+     "end": 107.44
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 107.44,
+     "end": 107.54
+    },
+    {
+     "w": "creation",
+     "key": false,
+     "line": 0,
+     "on": 107.54,
+     "end": 108.07
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 108.07,
+     "end": 108.21
+    },
+    {
+     "w": "images",
+     "key": true,
+     "line": 1,
+     "on": 108.21,
+     "end": 108.94
+    }
+   ],
+   "off": 110.04
+  },
+  {
+   "piece": "grab",
+   "on": 110.44,
+   "words": [
+    {
+     "w": "You",
+     "key": false,
+     "line": 0,
+     "on": 110.44,
+     "end": 110.62
+    },
+    {
+     "w": "can\u2019t",
+     "key": false,
+     "line": 0,
+     "on": 110.62,
+     "end": 110.99
+    },
+    {
+     "w": "grab",
+     "key": true,
+     "line": 0,
+     "on": 110.99,
+     "end": 111.42
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 111.42,
+     "end": 111.55
+    },
+    {
+     "w": "like",
+     "key": false,
+     "line": 1,
+     "on": 111.55,
+     "end": 111.74
+    },
+    {
+     "w": "you",
+     "key": false,
+     "line": 1,
+     "on": 111.74,
+     "end": 111.83
+    },
+    {
+     "w": "can",
+     "key": false,
+     "line": 1,
+     "on": 111.83,
+     "end": 112.2
+    }
+   ],
+   "off": 112.95
+  },
+  {
+   "piece": "grab",
+   "on": 112.95,
+   "words": [
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 112.95,
+     "end": 113.01
+    },
+    {
+     "w": "stick",
+     "key": true,
+     "line": 0,
+     "on": 113.01,
+     "end": 113.73
+    }
+   ],
+   "off": 113.845
+  },
+  {
+   "piece": "grab",
+   "on": 113.845,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 113.845,
+     "end": 114.06
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 113.875,
+     "end": 113.925
+    },
+    {
+     "w": "mathematical",
+     "key": false,
+     "line": 0,
+     "on": 114.71,
+     "end": 115.34
+    },
+    {
+     "w": "theorem",
+     "key": true,
+     "line": 1,
+     "on": 115.34,
+     "end": 115.96
+    }
+   ],
+   "off": 115.96
+  },
+  {
+   "piece": "grab",
+   "on": 115.96,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 115.96,
+     "end": 116.1
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 116.1,
+     "end": 116.15
+    },
+    {
+     "w": "scientific",
+     "key": false,
+     "line": 0,
+     "on": 116.13,
+     "end": 116.73
+    },
+    {
+     "w": "theory",
+     "key": true,
+     "line": 1,
+     "on": 116.73,
+     "end": 117.23
+    }
+   ],
+   "off": 117.825
+  },
+  {
+   "piece": "grab",
+   "on": 117.825,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 117.825,
+     "end": 118.12
+    },
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 118.12,
+     "end": 118.17
+    },
+    {
+     "w": "phone",
+     "key": false,
+     "line": 0,
+     "on": 118.15,
+     "end": 118.54
+    },
+    {
+     "w": "book",
+     "key": false,
+     "line": 0,
+     "on": 118.54,
+     "end": 118.9
+    }
+   ],
+   "off": 118.95
+  },
+  {
+   "piece": "grab",
+   "on": 118.95,
+   "words": [
+    {
+     "w": "You",
+     "key": false,
+     "line": 0,
+     "on": 118.95,
+     "end": 119.04
+    },
+    {
+     "w": "can\u2019t",
+     "key": false,
+     "line": 0,
+     "on": 119.04,
+     "end": 119.33
+    },
+    {
+     "w": "grab",
+     "key": false,
+     "line": 0,
+     "on": 119.33,
+     "end": 119.63
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 119.63,
+     "end": 119.83
+    },
+    {
+     "w": "Tao",
+     "key": true,
+     "line": 1,
+     "on": 119.83,
+     "end": 120.12
+    },
+    {
+     "w": "that",
+     "key": false,
+     "line": 1,
+     "on": 120.12,
+     "end": 120.36
+    },
+    {
+     "w": "way",
+     "key": false,
+     "line": 1,
+     "on": 120.36,
+     "end": 120.62
+    }
+   ],
+   "off": 121.72
+  },
+  {
+   "piece": "works",
+   "on": 122.115,
+   "words": [
+    {
+     "w": "But",
+     "key": false,
+     "line": 0,
+     "on": 122.115,
+     "end": 122.265
+    },
+    {
+     "w": "even",
+     "key": false,
+     "line": 0,
+     "on": 122.265,
+     "end": 122.485
+    },
+    {
+     "w": "as",
+     "key": false,
+     "line": 0,
+     "on": 122.485,
+     "end": 122.665
+    },
+    {
+     "w": "we",
+     "key": false,
+     "line": 1,
+     "on": 122.665,
+     "end": 122.825
+    },
+    {
+     "w": "exist",
+     "key": false,
+     "line": 1,
+     "on": 122.825,
+     "end": 123.225
+    },
+    {
+     "w": "now",
+     "key": true,
+     "line": 1,
+     "on": 123.225,
+     "end": 123.735
+    }
+   ],
+   "off": 123.735
+  },
+  {
+   "piece": "works",
+   "on": 123.735,
+   "words": [
+    {
+     "w": "it",
+     "key": false,
+     "line": 0,
+     "on": 123.735,
+     "end": 123.875
+    },
+    {
+     "w": "works",
+     "key": false,
+     "line": 0,
+     "on": 123.875,
+     "end": 124.255
+    },
+    {
+     "w": "with",
+     "key": true,
+     "line": 1,
+     "on": 124.255,
+     "end": 124.525
+    },
+    {
+     "w": "us",
+     "key": false,
+     "line": 1,
+     "on": 124.525,
+     "end": 124.715
+    }
+   ],
+   "off": 124.715
+  },
+  {
+   "piece": "works",
+   "on": 124.715,
+   "words": [
+    {
+     "w": "or",
+     "key": false,
+     "line": 0,
+     "on": 124.715,
+     "end": 124.765
+    },
+    {
+     "w": "we",
+     "key": false,
+     "line": 0,
+     "on": 124.765,
+     "end": 125.045
+    },
+    {
+     "w": "can",
+     "key": false,
+     "line": 0,
+     "on": 125.045,
+     "end": 125.215
+    },
+    {
+     "w": "work",
+     "key": false,
+     "line": 1,
+     "on": 125.215,
+     "end": 125.525
+    },
+    {
+     "w": "with",
+     "key": false,
+     "line": 1,
+     "on": 125.525,
+     "end": 125.685
+    },
+    {
+     "w": "it",
+     "key": false,
+     "line": 1,
+     "on": 125.675,
+     "end": 126.205
+    }
+   ],
+   "off": 126.975
+  },
+  {
+   "piece": "works",
+   "on": 126.975,
+   "words": [
+    {
+     "w": "And",
+     "key": false,
+     "line": 0,
+     "on": 126.975,
+     "end": 127.325
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 0,
+     "on": 127.325,
+     "end": 127.655
+    },
+    {
+     "w": "assimilate",
+     "key": false,
+     "line": 0,
+     "on": 127.655,
+     "end": 128.365
+    },
+    {
+     "w": "these",
+     "key": false,
+     "line": 1,
+     "on": 128.365,
+     "end": 128.725
+    },
+    {
+     "w": "together",
+     "key": false,
+     "line": 1,
+     "on": 128.725,
+     "end": 129.325
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 1,
+     "on": 129.335,
+     "end": 129.545
+    }
+   ],
+   "off": 130.415
+  },
+  {
+   "piece": "works",
+   "on": 130.415,
+   "words": [
+    {
+     "w": "a",
+     "key": false,
+     "line": 0,
+     "on": 130.415,
+     "end": 130.475
+    },
+    {
+     "w": "source",
+     "key": false,
+     "line": 0,
+     "on": 130.475,
+     "end": 130.825
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 0,
+     "on": 130.825,
+     "end": 130.895
+    },
+    {
+     "w": "extraordinary",
+     "key": false,
+     "line": 1,
+     "on": 130.895,
+     "end": 131.465
+    },
+    {
+     "w": "peace",
+     "key": true,
+     "line": 1,
+     "on": 131.465,
+     "end": 132.005
+    }
+   ],
+   "off": 132.185
+  },
+  {
+   "piece": "works",
+   "on": 132.185,
+   "words": [
+    {
+     "w": "This",
+     "key": false,
+     "line": 0,
+     "on": 132.185,
+     "end": 132.345
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 132.345,
+     "end": 132.435
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 0,
+     "on": 132.435,
+     "end": 132.495
+    },
+    {
+     "w": "peace",
+     "key": false,
+     "line": 0,
+     "on": 132.495,
+     "end": 132.835
+    },
+    {
+     "w": "of",
+     "key": false,
+     "line": 1,
+     "on": 132.835,
+     "end": 132.915
+    },
+    {
+     "w": "the",
+     "key": false,
+     "line": 1,
+     "on": 132.915,
+     "end": 132.995
+    },
+    {
+     "w": "Taoist",
+     "key": false,
+     "line": 1,
+     "on": 132.995,
+     "end": 133.385
+    },
+    {
+     "w": "masters",
+     "key": true,
+     "line": 1,
+     "on": 133.385,
+     "end": 134.145
+    }
+   ],
+   "off": 134.975
+  },
+  {
+   "piece": "live",
+   "on": 134.975,
+   "words": [
+    {
+     "w": "They",
+     "key": false,
+     "line": 0,
+     "on": 134.975,
+     "end": 135.185
+    },
+    {
+     "w": "live",
+     "key": true,
+     "line": 0,
+     "on": 135.185,
+     "end": 135.425
+    },
+    {
+     "w": "in",
+     "key": false,
+     "line": 1,
+     "on": 135.425,
+     "end": 135.555
+    },
+    {
+     "w": "this",
+     "key": false,
+     "line": 1,
+     "on": 135.555,
+     "end": 135.745
+    },
+    {
+     "w": "peace",
+     "key": false,
+     "line": 1,
+     "on": 135.745,
+     "end": 136.205
+    }
+   ],
+   "off": 136.205
+  },
+  {
+   "piece": "live",
+   "on": 136.205,
+   "words": [
+    {
+     "w": "this",
+     "key": false,
+     "line": 0,
+     "on": 136.205,
+     "end": 136.395
+    },
+    {
+     "w": "harmony",
+     "key": true,
+     "line": 0,
+     "on": 136.445,
+     "end": 136.925
+    }
+   ],
+   "off": 138.025
+  },
+  {
+   "piece": "live",
+   "on": 138.185,
+   "words": [
+    {
+     "w": "As",
+     "key": false,
+     "line": 0,
+     "on": 138.185,
+     "end": 138.415
+    },
+    {
+     "w": "do",
+     "key": false,
+     "line": 0,
+     "on": 138.255,
+     "end": 138.525
+    },
+    {
+     "w": "masters",
+     "key": false,
+     "line": 0,
+     "on": 138.525,
+     "end": 138.965
+    }
+   ],
+   "off": 138.965
+  },
+  {
+   "piece": "live",
+   "on": 138.965,
+   "words": [
+    {
+     "w": "in",
+     "key": false,
+     "line": 0,
+     "on": 138.965,
+     "end": 139.055
+    },
+    {
+     "w": "every",
+     "key": true,
+     "line": 0,
+     "on": 139.055,
+     "end": 139.345
+    },
+    {
+     "w": "spiritual",
+     "key": false,
+     "line": 1,
+     "on": 139.685,
+     "end": 140.115
+    },
+    {
+     "w": "tradition",
+     "key": false,
+     "line": 1,
+     "on": 140.115,
+     "end": 140.535
+    }
+   ],
+   "off": 141.635
+  },
+  {
+   "piece": "bellows",
+   "on": 143.555,
+   "words": [
+    {
+     "w": "The",
+     "key": false,
+     "line": 0,
+     "on": 143.555,
+     "end": 143.625
+    },
+    {
+     "w": "space",
+     "key": false,
+     "line": 0,
+     "on": 143.625,
+     "end": 144.085
+    },
+    {
+     "w": "between",
+     "key": false,
+     "line": 0,
+     "on": 144.085,
+     "end": 144.425
+    },
+    {
+     "w": "heaven",
+     "key": true,
+     "line": 1,
+     "on": 144.425,
+     "end": 144.775
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 144.775,
+     "end": 144.895
+    },
+    {
+     "w": "earth",
+     "key": false,
+     "line": 1,
+     "on": 144.895,
+     "end": 145.425
+    }
+   ],
+   "off": 145.435
+  },
+  {
+   "piece": "bellows",
+   "on": 145.435,
+   "words": [
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 145.435,
+     "end": 145.615
+    },
+    {
+     "w": "like",
+     "key": false,
+     "line": 0,
+     "on": 145.615,
+     "end": 145.865
+    },
+    {
+     "w": "bellows",
+     "key": false,
+     "line": 0,
+     "on": 145.865,
+     "end": 146.445
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 1,
+     "on": 146.445,
+     "end": 146.615
+    },
+    {
+     "w": "pipes",
+     "key": false,
+     "line": 1,
+     "on": 146.615,
+     "end": 147.355
+    }
+   ],
+   "off": 148.455
+  },
+  {
+   "piece": "bellows",
+   "on": 148.645,
+   "words": [
+    {
+     "w": "empty",
+     "key": true,
+     "line": 0,
+     "on": 148.645,
+     "end": 149.165
+    },
+    {
+     "w": "yet",
+     "key": false,
+     "line": 1,
+     "on": 149.165,
+     "end": 149.415
+    },
+    {
+     "w": "inexhaustible",
+     "key": false,
+     "line": 1,
+     "on": 149.415,
+     "end": 150.305
+    }
+   ],
+   "off": 151.405
+  },
+  {
+   "piece": "bellows",
+   "on": 151.865,
+   "words": [
+    {
+     "w": "producing",
+     "key": false,
+     "line": 0,
+     "on": 151.865,
+     "end": 152.375
+    },
+    {
+     "w": "more",
+     "key": false,
+     "line": 0,
+     "on": 152.375,
+     "end": 152.705
+    },
+    {
+     "w": "with",
+     "key": false,
+     "line": 1,
+     "on": 152.705,
+     "end": 152.895
+    },
+    {
+     "w": "movement",
+     "key": true,
+     "line": 1,
+     "on": 152.895,
+     "end": 153.725
+    }
+   ],
+   "off": 154.825
+  },
+  {
+   "piece": "talkative",
+   "on": 155.355,
+   "words": [
+    {
+     "w": "The",
+     "key": false,
+     "line": 0,
+     "on": 155.355,
+     "end": 155.435
+    },
+    {
+     "w": "talkative",
+     "key": true,
+     "line": 0,
+     "on": 155.5,
+     "end": 156.065
+    },
+    {
+     "w": "reach",
+     "key": false,
+     "line": 0,
+     "on": 156.065,
+     "end": 156.465
+    },
+    {
+     "w": "their",
+     "key": false,
+     "line": 1,
+     "on": 156.465,
+     "end": 156.615
+    },
+    {
+     "w": "wits\u2019",
+     "key": false,
+     "line": 1,
+     "on": 156.615,
+     "end": 157.055
+    },
+    {
+     "w": "end",
+     "key": false,
+     "line": 1,
+     "on": 157.075,
+     "end": 157.535
+    }
+   ],
+   "off": 157.865
+  },
+  {
+   "piece": "talkative",
+   "on": 157.865,
+   "words": [
+    {
+     "w": "again",
+     "key": false,
+     "line": 0,
+     "on": 157.865,
+     "end": 158.205
+    },
+    {
+     "w": "and",
+     "key": false,
+     "line": 0,
+     "on": 158.205,
+     "end": 158.335
+    },
+    {
+     "w": "again",
+     "key": false,
+     "line": 0,
+     "on": 158.335,
+     "end": 158.815
+    }
+   ],
+   "off": 159.595
+  },
+  {
+   "piece": "talkative",
+   "on": 159.595,
+   "words": [
+    {
+     "w": "That",
+     "key": false,
+     "line": 0,
+     "on": 159.595,
+     "end": 159.785
+    },
+    {
+     "w": "is",
+     "key": false,
+     "line": 0,
+     "on": 159.785,
+     "end": 159.935
+    },
+    {
+     "w": "not",
+     "key": false,
+     "line": 0,
+     "on": 159.935,
+     "end": 160.105
+    },
+    {
+     "w": "as",
+     "key": false,
+     "line": 1,
+     "on": 160.105,
+     "end": 160.255
+    },
+    {
+     "w": "good",
+     "key": false,
+     "line": 1,
+     "on": 160.255,
+     "end": 160.595
+    }
+   ],
+   "off": 160.595
+  },
+  {
+   "piece": "talkative",
+   "on": 160.595,
+   "words": [
+    {
+     "w": "as",
+     "key": false,
+     "line": 0,
+     "on": 160.595,
+     "end": 160.735
+    },
+    {
+     "w": "keeping",
+     "key": false,
+     "line": 0,
+     "on": 160.77,
+     "end": 161.135
+    },
+    {
+     "w": "centered",
+     "key": true,
+     "line": 1,
+     "on": 161.135,
+     "end": 161.565
+    }
+   ],
+   "off": 162.665
+  },
+  {
+   "piece": "centered",
+   "on": 164.495,
+   "words": [
+    {
+     "w": "It\u2019s",
+     "key": false,
+     "line": 0,
+     "on": 164.495,
+     "end": 164.675
+    },
+    {
+     "w": "much",
+     "key": false,
+     "line": 0,
+     "on": 164.675,
+     "end": 164.855
+    },
+    {
+     "w": "better",
+     "key": false,
+     "line": 0,
+     "on": 164.855,
+     "end": 165.025
+    },
+    {
+     "w": "to",
+     "key": false,
+     "line": 1,
+     "on": 165.025,
+     "end": 165.115
+    },
+    {
+     "w": "be",
+     "key": false,
+     "line": 1,
+     "on": 165.115,
+     "end": 165.225
+    },
+    {
+     "w": "centered",
+     "key": true,
+     "line": 1,
+     "on": 165.225,
+     "end": 165.595
+    }
+   ],
+   "off": 166.695
+  },
+  {
+   "piece": "centered",
+   "on": 167.205,
+   "words": [
+    {
+     "w": "than",
+     "key": false,
+     "line": 0,
+     "on": 167.205,
+     "end": 167.405
+    },
+    {
+     "w": "anything",
+     "key": false,
+     "line": 0,
+     "on": 167.405,
+     "end": 167.775
+    },
+    {
+     "w": "at",
+     "key": false,
+     "line": 1,
+     "on": 167.775,
+     "end": 167.885
+    },
+    {
+     "w": "all",
+     "key": false,
+     "line": 1,
+     "on": 167.885,
+     "end": 168.225
+    }
+   ],
+   "off": 169.325
+  }
+ ]
+}
