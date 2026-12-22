@@ -1,1 +1,313 @@
-export async function init(G) { return {}; } // stub
+// The story: beats, camera scenes, objectives, guide targets, checkpoints, saves.
+// Beats are generators advanced once per sim step, so everything is deterministic, skippable and works under time acceleration.
+// Inside a beat: `yield 2` waits seconds, `yield () => cond` waits for a condition, `yield handle` waits for anything with .done, bare `yield` waits a frame.
+import * as THREE from 'three';
+import { makeShots } from './shots.js';
+const SAVE = 'veilwake.save';
+export const BEATS = ['title', 'intro', 'gloam', 'nim', 'pass', 'fen', 'lift', 'isles', 'sage', 'finale', 'end'];
+const RIFT = { title: 0.12, intro: 0, gloam: 0, nim: 0.15, pass: 0.15, fen: 0.3, lift: 0.36, isles: 0.5, sage: 0.7, finale: 0.75, end: 1, free: 1 }, MUSIC = { title: 'title', intro: 'title', gloam: 'gloam', nim: 'gloam', pass: 'gloam', fen: 'fen', lift: 'fen', isles: 'isles', sage: 'sanctum', finale: 'finale', end: 'finale', free: 'fen' };
+const START_CP = { title: 0, intro: 0, gloam: 0, nim: 1, pass: 2, fen: 3, lift: 9, isles: 10, sage: 14, finale: 14, end: 14, free: 4 };
+
+// ---- coroutine runner
+class Co {
+  constructor(gen) { this.g = gen; this.w = null; this.done = false; }
+  tick(dt) {
+    if (this.done) return; let spend = dt;
+    for (let guard = 0; guard < 40; guard++) {
+      const w = this.w; if (typeof w === 'number') { this.w -= spend; spend = 0; if (this.w > 0) return; } else if (typeof w === 'function') { if (!w()) return; } else if (w && !w.done) return;
+      const r = this.g.next(w && typeof w === 'object' ? w.value : undefined); if (r.done) { this.done = true; return; }
+      let v = r.value; if (v && typeof v.then === 'function' && !('done' in v)) { const p = v; v = { done: false }; p.then(x => { v.done = true; v.value = x; }, () => { v.done = true; }); }
+      if (v == null || v === 0) { this.w = null; return; } this.w = v;
+    }
+  }
+  kill() { if (!this.done) { this.done = true; try { this.g.return(); } catch { /* already unwinding */ } } }
+}
+
+export async function init(G) {
+  const L = G.layout, P = G.player, ui = G.ui, ev = G.ev, D = G.dialog, SH = makeShots(G), V3 = THREE.Vector3;
+  if (!P || !ui || !D) { console.error('[story] needs player, ui and dialog'); return {}; }
+  const S = G.story = {
+    beat: params(), cp: 0, objective: null, inScene: false, target: new V3(), hasTarget: false, route: [], routeI: 0, flags: {}, time: 0, shots: SH, order: BEATS,
+    start, skipIntro() { if (S.beat === 'title' || S.beat === 'intro') start('gloam'); }, respawn, tremor, clearSave, get stonesAwake() { return awake.filter(Boolean).length; },
+  };
+  function params() { return G.params.dev ? 'dev' : 'title'; }
+  // other modules may be missing, half built or throw: every call goes through a guard so the story always goes on
+  const wrapped = new WeakMap(), warned = new Set(), guard = o => { if (!o) return null; let w = wrapped.get(o); if (!w) wrapped.set(o, w = new Proxy(o, { get(_, k) { const v = o[k]; if (typeof v === 'function') return (...a) => { try { return v.apply(o, a); } catch (e) { if (!warned.has(k)) { warned.add(k); console.warn('[story]', k, e); } } }; return v && typeof v === 'object' && !v.isVector3 && !Array.isArray(v) ? guard(v) : v; } })); return w; };
+  const M = { get vfx() { return guard(G.vfx); }, get audio() { return guard(G.audio); }, get post() { return guard(G.post); }, get structures() { return guard(G.structures); }, get creatures() { return guard(G.creatures); } };
+  const awake = [false, false, false], cos = []; let main = null, rift = 0, riftTo = 0, riftRate = 0.2, skipFlag = false, tapFlag = false, busyRespawn = false, pending = null, lastSave = '';
+  const spawn = g => { const c = new Co(g); cos.push(c); return c; };
+  const elapsed = () => S.time;
+
+  // ---- world state helpers
+  const setRift = (v, secs = 4) => { riftTo = v; riftRate = Math.abs(v - rift) / Math.max(0.01, secs); if (secs <= 0) { rift = v; } };
+  const gateFor = r => r < 0.78 ? r * 0.3 : 0.234 + (r - 0.78) / 0.22 * 0.766; // barely ajar until the finale, then wide
+  function tremor(k = 1) { if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.1 + k * 1.9); M.audio?.play?.('tremor', { vol: 0.5 + 0.5 * k }); ui.touch?.buzz?.(60 + 120 * k); M.post?.flash?.([0.5, 0.36, 0.95], 0.05 + 0.1 * k, 1.4); ev.emit('tremor', k); }
+  const music = c => M.audio?.music?.(c), nim = () => M.creatures?.nim, orun = () => M.creatures?.orun, col = () => M.creatures?.colossus;
+  const nimState = s => { try { nim()?.setState?.(s); } catch (e) { console.warn('[story] nim', e); } };
+  const setBeat = b => { if (S.beat === b) return; S.beat = b; ev.emit('beat', b); music(MUSIC[b]); if (rift < RIFT[b]) setRift(RIFT[b], 5); };
+  const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const stoneY = i => { const s = M.structures?.stones?.[i]; return s?.pos?.y ?? L.STONES[i].y ?? G.terrain?.height(L.STONES[i].x, L.STONES[i].z) ?? 0; };
+
+  // ---- waiting helpers (use with yield*)
+  function* until(f, timeout = 1e9) { let t = 0; while (!f()) { yield; t += G.dt; if (t > timeout) return false; } return true; }
+  function objective(text, o = {}) { S.objective = text; if (text && !S.inScene) ui.objective(text, o.secs); prog.t = 0; }
+
+  // ---- scenes: letterbox, locked input, tap = next line, hold = skip. `body` is dropped on skip and `fin` always runs.
+  const shotOn = s => { const v = { ...(typeof s === 'function' ? s() : s), hold: 1e6 }; G.cam?.shot?.(v); return v; }; // the end pose holds until the next rail or the end of the scene
+  function* scene(body, fin, { bars = true, lock = true, ease = false } = {}) {
+    yield* until(() => P.grounded || G.beatForce, 2.2); // let a jump finish so the hero is not frozen mid air
+    S.inScene = true; skipFlag = tapFlag = false; if (lock) P.lockInput = true; P.vel?.set(0, Math.min(0, P.vel.y), 0); ui.letterbox(bars); ui.cinematic(true, { onTap: () => { tapFlag = true; D.skip(); }, onSkip: () => { skipFlag = true; } }); ev.emit('scene', true);
+    const c = new Co(body()); live = c;
+    while (!c.done) { c.tick(G.dt); if (c.done) break; if (skipFlag) { c.kill(); D.stop(); ev.emit('sceneskip'); break; } yield; }
+    live = null; endScene(); fin?.(); if (S.objective) ui.objective(S.objective);
+  }
+  let live = null;
+  function endScene() { S.inScene = false; G.cam?.cut?.(); P.lockInput = false; P.lookAt?.(null); ui.cinematic(false); ui.letterbox(false); ui.controls(true); ev.emit('scene', false); }
+  // one camera rail with its lines. Lasts for the rail or the lines, whichever is longer; tapping past the last line cuts to the next rail.
+  function* rail(shot, lines = [], { lead = 0.5, tail = 0.5, during } = {}) {
+    const s = shotOn(shot); let need = lead; for (const l of lines) need += (D.dur?.(l) || 3) + 0.35; if (s.dur < 1e5) s.dur = Math.max(s.dur, need + tail); if (G.cam?.shotState) G.cam.shotState.dur = s.dur; tapFlag = false;
+    let t = 0, last = null, sent = false; while (true) {
+      if (!sent && t >= lead) { sent = true; for (const l of lines) last = D.say(l, { prio: 3 }); } during?.(t); yield; t += G.dt; const quiet = sent && (!last || last.done);
+      if (tapFlag) { tapFlag = false; if (quiet || !lines.length) break; } if (t >= s.dur && quiet) break; if (t > 60) break;
+    }
+  }
+
+  // ---- guide routes. Points: {x,z,y,r}. Nim, the nudge logic and the test bot all follow these.
+  const gy = (x, z) => Math.max(G.terrain?.height(x, z) ?? 0, L.WATER_Y - 0.7), pt = (x, z, y = null, r = 3, extra) => ({ x, z, y: y ?? gy(x, z), r, ...extra });
+  const wood = () => L.PATH.filter(p => p[1] < 5 && p[1] > -178).map(p => pt(p[0], p[1], null, 4));
+  const shelf = i => pt(L.SHELVES[i].x, L.SHELVES[i].z, L.SHELVES[i].y, L.SHELVES[i].r * 0.8, { air: true }), hop = i => pt(L.BOUNCERS[i].x, L.BOUNCERS[i].z, null, L.BOUNCERS[i].r, { bounce: true });
+  function stoneRoute(i) {
+    const s = L.STONES[i], end = pt(s.x, s.z, stoneY(i), 4.5, { stone: i });
+    if (i === 0) return [pt(0, -222, null, 5), pt(-14, -224), hop(0), hop(1), end];
+    if (i === 1) return [pt(8, -240, null, 6), pt(25, -262), hop(2), shelf(0), shelf(1), shelf(2), { ...end, r: 3.4 }];
+    return P.pos.y > 8 && P.pos.z > -300 && P.pos.x > 26 ? [shelf(3), shelf(4), shelf(5), shelf(6), end] : [pt(4, -290, null, 7), pt(9, -308, null, 4), hop(3), shelf(6), end];
+  }
+  const isleRoute = () => [pt(L.LIFT.x, L.LIFT.z, L.LIFT.top - 1.5, 5, { air: true, any: true }), ...L.ISLES.map((q, i) => pt(q.x, q.z, q.y, Math.min(3.6, q.r * 0.6), { air: true, isle: i })), pt(0, L.SANCTUM.z + 20, L.SANCTUM.y, 6, { air: true })];
+  function setRoute(r) { S.route = r; S.routeI = 0; stepRoute(true); prog.t = 0; prog.best = 1e9; }
+  function stepRoute(fresh) {
+    const R = S.route, p = P.pos; if (!R.length) { S.hasTarget = false; return; }
+    if (fresh) { let b = 0, bd = 1e9; R.forEach((q, i) => { const d = Math.hypot(q.x - p.x, (q.y - p.y) * 2.2, q.z - p.z); if (d < bd) { bd = d; b = i; } }); S.routeI = b; }
+    for (let i = R.length - 1; i >= S.routeI; i--) { const q = R[i]; if (flat(q, p) < q.r + 0.4 && p.y > q.y - 1.6 && p.y < q.y + 7 && (q.bounce ? !P.grounded && P.vel.y > 6 : P.grounded || !q.air || q.any) || (!q.air && !q.bounce && i < R.length - 1 && i <= S.routeI + 1 && flat(R[i + 1], p) < flat(R[i + 1], q) && p.y > q.y - 3)) { if (i < R.length - 1) S.routeI = i + 1; else S.routeI = i; break; } }
+    // fell off the high road: go back to where it can be climbed again
+    if (P.grounded) while (S.routeI > 0 && R[S.routeI].air && !R[S.routeI].isle && (R[S.routeI - 1].bounce ? R[S.routeI].y - p.y > 3.4 && flat(R[S.routeI - 1], p) > 1 : p.y < R[S.routeI - 1].y - 2.4)) S.routeI--;
+    const q = R[S.routeI]; S.target.set(q.x, q.y + 1.3, q.z); S.hasTarget = true;
+  }
+  const nextStone = () => { let b = -1, bd = 1e9; for (let i = 0; i < 3; i++) if (!awake[i]) { const d = flat(L.STONES[i], P.pos) + (i === 2 && P.pos.y < 6 ? 45 : 0) + Math.max(0, stoneY(i) - P.pos.y - 9) * 2; if (d < bd) { bd = d; b = i; } } return b; };
+
+  // ---- progress watch: 40 s without getting nearer and Nim calls, the objective returns
+  const prog = { best: 1e9, t: 0, i: -1, stuck: 0, sx: 0, sz: 0, sy: 0 };
+  function watch(dt) {
+    if (S.inScene || !S.hasTarget || S.beat === 'free') return; const d = P.pos.distanceTo(S.target);
+    if (S.routeI !== prog.i) { prog.i = S.routeI; prog.best = d; prog.t = 0; } if (d < prog.best - 1.5) { prog.best = d; prog.t = 0; } else prog.t += dt;
+    if (prog.t > 40) { prog.t = 0; prog.best = d; nim()?.chirp?.('call'); guideNim(true); if (S.objective) ui.objective(S.objective); if (S.beat === 'gloam' && !ui.did.has('move')) ui.hint('move'); ev.emit('nudge'); }
+    // truly wedged: pushing for eight seconds and going nowhere
+    const I = G.input, m = Math.hypot(I.move.x, I.move.y); if (m > 0.5 && !P.lockInput) { prog.stuck += dt; if (Math.hypot(P.pos.x - prog.sx, P.pos.z - prog.sz) + Math.abs(P.pos.y - prog.sy) > 1.6) { prog.stuck = 0; prog.sx = P.pos.x; prog.sz = P.pos.z; prog.sy = P.pos.y; } if (prog.stuck > 8) { prog.stuck = 0; respawn(); } } else if (m < 0.1) prog.stuck = 0;
+  }
+  let nimMode = '', nimI = -1; const nimT = new V3();
+  function guideNim(force) {
+    const n = nim(); if (!n || !S.flags.nimMet || S.inScene) return; const want = S.hasTarget && ['fen', 'lift', 'isles', 'pass'].includes(S.beat) ? 'guide' : 'follow';
+    if (!force && want === nimMode && nimI === S.routeI) return; nimMode = want; nimI = S.routeI; nimState(want); n.guide?.(want === 'guide' ? nimT.copy(S.target) : null);
+  }
+
+  // ---- checkpoints, respawn, save
+  function checkpoints() {
+    if (S.inScene || !P.grounded || S.beat === 'free') return; const p = P.pos;
+    for (let i = 0; i < L.CHECKPOINTS.length; i++) { if (i === S.cp) continue; const c = L.CHECKPOINTS[i], y = c.y ?? gy(c.x, c.z), fen = i >= 3 && i <= 9; if (i < S.cp && !(fen && S.cp >= 3 && S.cp <= 9)) continue; if (flat(c, p) < (i < 4 ? 9 : 6) && Math.abs(p.y - y) < 3) { S.cp = i; ev.emit('checkpoint', i); save(); break; } }
+    if (S.beat === 'isles') for (let i = 0; i < L.ISLES.length; i++) { const q = L.ISLES[i]; if (Math.abs(p.y - q.y) < 1.6 && flat(q, p) < q.r * 0.8) { if (S.isle !== i) { S.isle = i; ev.emit('isle', i); } break; } }
+  }
+  function respawn() {
+    if (busyRespawn || S.inScene) return; busyRespawn = true; P.lockInput = true; const f = ui.fade(1, 0.38);
+    spawn((function* () {
+      yield f; const c = L.CHECKPOINTS[S.cp]; let x = c.x, z = c.z, y = c.y, yaw = c.yaw;
+      if (S.beat === 'isles' && S.isle >= 0) { const q = L.ISLES[S.isle], n = L.ISLES[S.isle + 1] || L.SANCTUM; x = q.x; z = q.z; y = q.y; yaw = Math.atan2(n.x - q.x, n.z - q.z); }
+      else if (S.beat === 'free') { x = 0; z = -224; y = null; yaw = Math.PI; }
+      P.teleport(x, y == null ? undefined : y + 0.05, z, yaw); G.cam?.snap?.(); M.vfx?.burst?.('respawn', P.pos); ev.emit('respawn'); stepRoute(true); yield 0.1; P.lockInput = false; busyRespawn = false; yield ui.fade(0, 0.5);
+    })());
+  }
+  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, flags: { ...S.flags } });
+  function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; try { localStorage.setItem(SAVE, s); } catch { /* storage may be blocked */ } }
+  function clearSave() { lastSave = ''; try { localStorage.removeItem(SAVE); } catch { /* fine */ } }
+  function readSave() { let s = null; try { s = window.claude?.hot?.data?.veilwake || JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { /* fine */ } return s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null; }
+  try { window.claude?.hot?.snapshot?.(() => ({ veilwake: snapshot() })); } catch { /* not hosted */ }
+
+  // ---- put the world into the state a beat expects
+  function setWorld(b, o = {}) {
+    const k = b === 'free' ? 99 : BEATS.indexOf(b), at = n => k >= BEATS.indexOf(n); S.cp = o.cp ?? START_CP[b] ?? 0; S.isle = -1; S.flags = { nimMet: at('pass'), revealed: false, ...(o.flags || {}) }; if (at('pass')) S.flags.nimMet = true;
+    const st = o.stones || (at('lift') ? [1, 1, 1] : [0, 0, 0]); for (let i = 0; i < 3; i++) if (st[i] && !awake[i]) { awake[i] = true; guard(M.structures?.stones?.[i])?.wake?.(true); }
+    M.structures?.lift?.setActive?.(at('lift')); if (at('lift')) M.vfx?.beam?.(true); setRift(o.rift ?? RIFT[b], 0); D.metOrun = at('sage') && b !== 'free' ? !!o.metOrun : at('sage'); D.metOrun = at('finale');
+    nimMode = ''; nimState(at('pass') ? 'follow' : at('gloam') ? 'scared' : 'hidden'); try { orun()?.setState?.(at('end') ? 'farewell' : at('finale') ? 'stand' : 'whirl'); col()?.setStage?.(at('end') ? 'kneel' : 'hidden'); } catch (e) { console.warn('[story] cast', e); }
+    M.vfx?.orunTrails?.(!at('finale')); const c = L.CHECKPOINTS[S.cp]; P.hidden = b === 'title'; P.teleport(c.x, c.y == null ? undefined : c.y + 0.05, c.z, c.yaw);
+    if (b === 'finale' || b === 'end') P.teleport(L.FINALE_SPOT.x, L.SANCTUM.y + 0.05, L.FINALE_SPOT.z + (b === 'end' ? 0 : 14), Math.PI);
+    if (b === 'nim') P.teleport(4, undefined, -84, Math.PI * 0.9); if (b === 'fen' && !o.cont) P.teleport(0, undefined, -170, Math.PI); if (b === 'isles' && !o.cont) S.isle = 0;
+  }
+  function start(b, o = {}) { pending = { b, o }; }
+  function begin(b, o) {
+    for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0;
+    if (b === 'free') { setWorld(b, o); S.beat = ''; setBeat('free'); ui.controls(true); ui.fade(0, 1); return; }
+    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } S.time = o.time || 0; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
+  }
+
+  // ---- ambient tremors, stronger as the gate opens
+  function* tremors() { while (true) { yield 26 + Math.random() * 18; if (!S.inScene && rift > 0.2 && ['fen', 'lift', 'isles', 'sage'].includes(S.beat) && !D.speaking) tremor(rift * 0.7); } }
+
+  // ============================================================ beats
+  const B = {
+    *title() {
+      P.hidden = true; P.lockInput = true; ui.controls(false); shotOn(SH.title); music('title'); ui.fade(1, 0); yield 0.2; ui.fade(0, 2.6); yield 0.7;
+      const s = readSave(), go = ui.title({ canContinue: !!s }); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false;
+      if (s && go.value === 'continue') { G.stats.motes = Math.max(G.stats.motes || 0, s.motes || 0); start(s.beat, { cont: true, cp: s.cp, stones: s.stones, time: s.time, flags: s.flags }); yield 9; }
+      clearSave();
+    },
+    *intro(o) {
+      P.hidden = false; const lan = M.structures?.lanterns?.[1]; let lit = false;
+      const wake = () => { P.playAnim?.('wake', { hold: true, fade: 0 }); }; P.playAnim?.('kneel', { hold: true, fade: 0 });
+      yield* scene(function* () {
+        shotOn(SH.stars); ui.fade(1, 0); yield 0.15; ui.fade(0, 2.2);
+        yield* rail(SH.stars, ['n01'], { lead: 1.1, tail: 0.3 });
+        yield* rail(SH.gateSil, ['n02'], { lead: 1.2, tail: 1.2, during: t => { if (t > 1.6 && riftTo < 0.05) { setRift(0.14, 1.6); tremor(0.15); } } }); setRift(0, 6);
+        const n3 = D.say('n03', { prio: 3 }); yield* rail(SH.canopy, [], { during: () => {} });
+        yield* rail(SH.lantern, [], { during: t => { if (t > 1.1 && !lit) { lit = true; if (lan) { if (typeof lan.light === 'function') lan.light(); else lan.lit = true; } M.audio?.play?.('lantern', { vol: 0.7 }); } } }); let w = 0; while (!n3.done && (w += G.dt) < 14) yield;
+        yield* rail(SH.wake, ['n04'], { lead: 0.7, tail: 0.4, during: t => { if (t > 6.2 && !S.flags.up) { S.flags.up = true; P.stopAnim?.(0.9); wake(); } } });
+        P.stopAnim?.(0.8); yield* rail(SH.rise, ['h01'], { lead: 2.4, tail: 0.4 });
+        const e = G.camera.position, l = new V3(0, 0, -1).applyQuaternion(G.camera.quaternion).multiplyScalar(5).add(e); shotOn(() => SH.settle([e.x, e.y, e.z], [l.x, l.y, l.z], 2, 48)); yield 2;
+      }, () => { P.stopAnim?.(0.3); ui.fade(0, 0.6); setRift(0, 2); nimState('scared'); });
+    },
+    *gloam(o) {
+      ui.fade(0, 1.2); ui.controls(true); setRoute(wood()); objective('Follow the lanterns'); save();
+      if (!G.params.dev) ui.chapterCard('The Waking Gate', 'Chapter One', 5.5);
+      spawn(function* () { yield 1.6; D.say('g01', { prio: 2 }); }()); let tr = false;
+      const teach = spawn(function* () { yield 2.4; ui.hint('move'); yield* until(() => ui.did.has('move'), 40); yield 1.4; ui.hint('look'); yield* until(() => ui.did.has('look'), 30); }());
+      spawn(function* () { const lg = L.LOGS[0]; yield* until(() => lg && (flat(lg, P.pos) < 11 || P.pos.z < lg.z + 7)); teach.kill(); if (P.pos.z > lg.z - 4) ui.hint('jump'); yield* until(() => ui.did.has('jump') || P.pos.z < -66, 60); if (ui.prompt === 'jump') ui.hint(null); }());
+      yield* until(() => P.pos.z < -30); D.say('g02', { prio: 1, stale: 12 });
+      yield* until(() => P.pos.z < -60); if (!tr) { tr = true; tremor(0.45); setRift(0.15, 3); yield 1.1; D.say('h02', { prio: 2 }); D.say('g03', { prio: 2 }); }
+      nimState('scared'); yield* until(() => flat(P.pos, L.NIM_SPOT) < 17 || P.pos.z < -96);
+    },
+    *nim(o) {
+      const near = () => flat(P.pos, nim()?.pos || L.NIM_SPOT), was = { met: !!S.flags.nimMet }; const off = ev.on('nim', () => { was.met = true; }), off2 = ev.on('pulse', () => { if (!nim()?.pos && near() < 9) was.met = true; });
+      try {
+        setRoute([pt(L.NIM_SPOT.x, L.NIM_SPOT.z, null, 2.5)]); if (o.first) nimState('scared');
+        if (!was.met && !G.params.dev) yield* scene(function* () { nim()?.chirp?.('scared'); yield* rail(SH.nimSee, ['g04'], { lead: 0.9 }); });
+        else if (!was.met) D.say('g04', { prio: 2 });
+        objective('Open your hand'); let t = 0;
+        while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 75) break; } // walked on, or never found it: Nim gathers its own courage
+        ui.hint(null); if (!was.met) nimState('follow'); S.flags.nimMet = true;
+        if (was.met) { yield 0.5; yield* scene(function* () { P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('happy'); yield* rail(SH.nimCalm, ['h03', 'g05'], { lead: 0.4, tail: 0.5 }); }); } else D.say('g05', { prio: 1, stale: 6 });
+      } finally { off(); off2(); }
+      nimState('follow');
+    },
+    *pass() {
+      setRoute(wood()); objective('Follow the last lantern through the root pass'); save(); yield* until(() => P.pos.z < -170);
+    },
+    *fen(o) {
+      setRift(0.3, 6);
+      if (!S.flags.revealed) {
+        S.flags.revealed = true;
+        if (!(G.params.dev && o.first)) yield* scene(function* () {
+          music('fen'); M.audio?.play?.('reveal', { vol: 0.9 }); let c = false; P.playAnim?.('look', { hold: true, fade: 0.6 });
+          yield* rail(SH.reveal, ['h04'], { lead: 6.2, tail: 1.6, during: t => { if (t > 5 && !c) { c = true; M.vfx?.burst?.('reveal', P.pos); } } });
+          M.creatures?.flyover?.(); ui.chapterCard('The Lumen Fen', '', 5.5); yield* rail(SH.manta, ['f01'], { lead: 1.2, tail: 0.5 });
+          P.stopAnim?.(0.5);
+        }, () => { P.stopAnim?.(0.2); });
+        D.say('f02', { prio: 2 }); save();
+      }
+      const n0 = () => awake.filter(Boolean).length; let shown = -1, si = -1;
+      while (n0() < 3 || pendingStones.length) {
+        if (pendingStones.length) {
+          const i = pendingStones.shift(), n = n0() - pendingStones.length; save(); yield 0.9;
+          yield* scene(function* () {
+            if (n === 1) yield* rail(() => SH.water(i), ['f03'], { lead: 1, tail: 0.8 });
+            else if (n === 2) { M.creatures?.dive?.(); yield* rail(SH.dive, ['f04'], { lead: 0.5, tail: 1 }); }
+            else yield* rail(SH.column, ['f05'], { lead: 1.6, tail: 0.6, during: t => { if (t > 0.8 && !S.flags.lift) openLift(); } });
+          }, () => { if (n >= 3) openLift(); }); si = -1; continue;
+        }
+        const i = nextStone(); if (i !== si) { si = i; setRoute(stoneRoute(i)); } if (shown !== n0()) { shown = n0(); objective(['Wake the three Songstones', 'Two Songstones still sleep', 'One Songstone still sleeps'][shown]); }
+        // contextual reminders, only while the gesture is still unlearned
+        if (near(L.STONES[i], 10) && !M.structures?.stones?.[i]?.awake && Math.abs(P.pos.y - stoneY(i)) < 6 && !ui.prompt && stoneIdle > 2.5) { ui.did.delete('attune'); ui.hint('attune'); } stoneIdle = near(L.STONES[i], 10) ? stoneIdle + G.dt : 0; if (!near(L.STONES[i], 15) && ui.prompt === 'attune') ui.hint(null);
+        if (P.pos.y > 7 && !P.grounded && P.vel.y < 0 && !ui.did.has('glide') && !ui.prompt) ui.hint('glide'); yield;
+      }
+    },
+    *lift(o) {
+      openLift(); setRoute([pt(0, -340, null, 5), pt(L.LIFT.x, L.LIFT.z, null, 2.5, { lift: true })]); objective('Step into the light'); save();
+      yield* until(() => flat(P.pos, L.LIFT) < L.LIFT.r + 0.5 && P.pos.y > gy(L.LIFT.x, L.LIFT.z) + 1 || P.pos.z < -361 && P.pos.y > 8); setRoute(isleRoute());
+      D.say('f06', { prio: 2 }); objective(null); yield* until(() => P.pos.y > 10, 8); if (!ui.did.has('glide')) ui.hint('glide');
+      yield* until(() => P.grounded && P.pos.z < -361 && P.pos.y > 10); if (ui.prompt === 'glide') ui.hint(null);
+    },
+    *isles(o) {
+      S.isle = Math.max(0, S.isle); setRift(0.5, 6); if (S.cp < 10) { S.cp = 10; ev.emit('checkpoint', 10); } if (!S.route.length || S.route.length < 6) setRoute(isleRoute()); save();
+      if (!G.params.dev && !o.cont) yield* scene(function* () { let c = false; yield* rail(SH.isles, ['i01'], { lead: 0.8, tail: 0.5, during: t => { if (t > 0.6 && !c) { c = true; tremor(0.5); ui.chapterCard('The Shattered Isles', '', 5); } } }); });
+      objective('Climb toward the turning'); let said = false; S.flags.i02 ||= false;
+      while (!(P.pos.z < -494 && P.pos.y > L.SANCTUM.y - 2 && P.grounded)) {
+        if (!S.flags.i02 && S.isle >= 4) { S.flags.i02 = true; D.say('i02', { prio: 1, stale: 15 }); }
+        const f = M.vfx?.frays; let fr = false; if (f) for (const q of f) if (q.alive && q.pos.distanceToSquared(P.pos) < 130) fr = true;
+        if (fr && !ui.prompt) { if (!S.flags.fray) { S.flags.fray = true; ui.did.delete('attune'); } ui.hint('attune'); } else if (!fr && ui.prompt === 'attune') ui.hint(null);
+        yield;
+      }
+      ui.hint(null);
+    },
+    *sage(o) {
+      setRift(0.7, 6); S.cp = 14; ev.emit('checkpoint', 14); save(); const O = () => orun()?.pos || L.ORUN_SPOT, home = pt(L.ORUN_SPOT.x, L.ORUN_SPOT.z, L.SANCTUM.y, 6.5); setRoute([home]);
+      if (!G.params.dev || !o.first) yield* scene(function* () { ui.chapterCard('The Turning Ground', '', 5); yield* rail(SH.circle, ['s01'], { lead: 2.2, tail: 0.5 }); }); else D.say('s01', { prio: 2 });
+      D.metOrun = true; objective('Stand in the circle'); yield* until(() => flat(P.pos, O()) < 7.5 && P.grounded);
+      const asked = new Set();
+      yield* scene(function* () {
+        const o = O(), dx = P.pos.x - o.x, dz = P.pos.z - o.z, d = Math.hypot(dx, dz) || 1; P.walkTo?.(o.x + dx / d * 3.1, o.z + dz / d * 3.1, 1.8); P.lookAt?.(orun()?.headPos || null);
+        orun()?.setState?.('slowing'); yield* rail(SH.orunStop, ['s02'], { lead: 3.4, tail: 0.5, during: t => { if (t > 3 && !S.flags.still) { S.flags.still = true; M.vfx?.orunTrails?.(false); orun()?.setState?.('stand'); } } });
+        P.facing = Math.atan2(o.x - P.pos.x, o.z - P.pos.z); yield* rail(() => SH.talk(0), ['s03'], { lead: 0.3 });
+        const Q = [['q1', 'What are they?', 'a1', 2], ['q2', 'Can the gate be closed?', 'a2', 0], ['q3', 'Why me?', 'a3', 0]];
+        while (asked.size < 3) {
+          shotOn(() => ({ ...SH.talk(asked.size === 1 ? 0 : 2), dur: 40 })); const c = ui.choice([...Q.filter(q => !asked.has(q[0])).map(q => ({ id: q[0], label: q[1] })), ...(asked.size ? [{ id: 'go', label: 'I am ready', quiet: true }] : [])]);
+          let t = 0; while (!c.done) { yield; if ((t += G.dt) > 60 && asked.size) break; } if (!c.done || c.value === 'go') break; const q = Q.find(k => k[0] === c.value); asked.add(q[0]);
+          yield* rail(() => ({ ...SH.talk(1), dur: 1.6 }), [q[0]], { lead: 0.15, tail: 0.1 }); orun()?.setState?.('gesture'); yield* rail(() => SH.talk(q[3]), [q[2]], { lead: 0.1, tail: 0.3 });
+        }
+        ui.clearChoice(); orun()?.setState?.('stand'); yield* rail(() => ({ ...SH.talk(2), dur: 8 }), ['s04'], { lead: 0.2 }); yield* rail(() => SH.talk(0), ['s05'], { lead: 0.2, tail: 0.4 });
+      }, () => { ui.clearChoice(); orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); });
+    },
+    *finale(o) {
+      const F = L.FINALE_SPOT, Y = L.SANCTUM.y; setRift(0.78, 6); setRoute([pt(F.x, F.z, Y, 3)]); objective('Go to the edge'); save(); yield* until(() => flat(P.pos, F) < 4.5 || P.pos.z < F.z + 1.5);
+      objective(null); setRoute([]); const f = { rift: false, big: false }; let k = 0;
+      const stage = s => { try { col()?.setStage?.(s); } catch (e) { console.warn('[story] colossus', e); } };
+      yield* scene(function* () {
+        P.walkTo?.(F.x, F.z, 1.5); nimState('follow'); music('finale');
+        yield* rail(SH.edge, ['z01'], { lead: 1.6, tail: 2.4, during: t => { if (t > 3.6 && !f.rift) { f.rift = true; P.facing = Math.PI; tremor(1); setRift(1, 7); M.vfx?.riftSpill?.(1); M.post?.flash?.([0.8, 0.65, 1.25], 0.5, 2.6); M.audio?.play?.('gate', { vol: 1 }); stage('silhouette'); P.playAnim?.('look', { hold: true, fade: 0.8 }); } } });
+        stage('emerge'); yield* rail(SH.emerge, [], { during: t => { if (t > 4 && !f.big) { f.big = true; tremor(0.9); } } }); f.big = false;
+        stage('look'); yield* rail(SH.face, ['z02'], { lead: 2.2, tail: 1.6, during: t => { if (t > 1 && !f.big) { f.big = true; tremor(0.5); M.audio?.play?.('colossus', { vol: 1 }); } } });
+      }, () => { M.vfx?.riftSpill?.(1); setRift(1, 2); stage('look'); P.teleport(F.x, Y + 0.05, F.z, Math.PI); });
+      // --- answer it: hold ATTUNE (or anywhere) for 2.5 s. Progress barely fades, and the light answers by itself after a while.
+      P.lockInput = true; S.inScene = true; shotOn(SH.answer); ui.letterbox(true); ui.controls(false); ui.answer(true); S.answering = true; let idle = 0, tick = 0; P.lookAt?.(col()?.headPos || null);
+      while (k < 1) { const on = ui.attuneHeld; idle = on ? 0 : idle + G.dt; k = Math.max(0, Math.min(1, k + (on ? G.dt / 2.5 : idle > 22 ? G.dt / 6 : -G.dt * 0.05))); ui.answerFill(k); if (on) { P.playAnim?.('attune', { hold: true, fade: 0.2 }); if ((tick -= G.dt) <= 0) { tick = 0.62; if (M.vfx?.pulse) M.vfx.pulse(P.pos); else ev.emit('answerpulse', k); M.audio?.play?.('attune', { vol: 0.5 + k * 0.5, rate: 0.8 + k * 0.5 }); ui.touch?.buzz?.(18); } } else tick = 0; yield; }
+      S.answering = false; ui.answer(false); S.inScene = false; M.post?.flash?.([1.1, 1, 0.85], 0.9, 2.2); M.vfx?.burst?.('attune', P.pos); M.audio?.play?.('answer', { vol: 1 }); ui.touch?.buzz?.(120);
+      yield* scene(function* () {
+        nimState('reunite'); yield* rail(SH.face, ['h08'], { lead: 1.4, tail: 0.8 }); P.stopAnim?.(0.8); P.lookAt?.(nim()?.pos || null);
+        yield* rail(SH.reunite, ['z03'], { lead: 0.6, tail: 1 }); stage('kneel'); tremor(0.35); P.lookAt?.(col()?.headPos || null);
+        yield* rail(SH.kneel, ['z04'], { lead: 4, tail: 2.6 }); orun()?.setState?.('farewell'); yield* rail(SH.last, ['z05'], { lead: 2, tail: 4 });
+      }, () => { stage('kneel'); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); });
+    },
+    *end() {
+      clearSave(); P.lockInput = true; ui.controls(false); shotOn(SH.drift); yield 0.4; const e = ui.endCard({ time: elapsed(), motes: G.stats.motes || 0, total: G.stats.motesTotal || 0 }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1);
+      if (e.value === 'again') { try { location.reload(); } catch { start('gloam'); } yield 30; start('gloam'); } else start('free'); yield 9;
+    },
+  };
+  let stoneIdle = 0; const near = (a, r) => flat(a, P.pos) < r, pendingStones = [];
+  function openLift() { if (S.flags.lift) return; S.flags.lift = true; M.structures?.lift?.setActive?.(true); M.vfx?.beam?.(true); M.audio?.play?.('column', { vol: 0.9 }); }
+  ev.on('stone', e => { const i = e?.i ?? e; if (!(i >= 0) || awake[i]) return; awake[i] = true; ui.hint(null); if (S.beat === 'fen') pendingStones.push(i); });
+  ev.on('pulse', p => { if (!M.structures?.stones) L.STONES.forEach((s, i) => { if (!awake[i] && near(s, 11)) ev.emit('stone', { i, count: awake.filter(Boolean).length + 1 }); }); }); // only when the structures module is missing
+  ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; });
+
+  // ---- start up: ?start= jumps to a beat, dev without start leaves the world alone
+  ev.once('ready', () => { const b = G.params.start; if (b && (BEATS.includes(b) || b === 'free')) start(b); else if (!G.params.dev) start('title'); else ui.controls(false); });
+  if (!G.params.dev) ui.fade(1, 0);
+  spawnTremors(); function spawnTremors() { /* restarted with every begin() */ }
+  let zone = '', gateK = -1;
+  return {
+    update(dt) {
+      if (pending) { const { b, o } = pending; pending = null; pendingStones.length = 0; begin(b, o); spawn(tremors()); }
+      if (S.beat === 'dev') return;
+      main?.tick(dt); for (let i = cos.length - 1; i >= 0; i--) { cos[i].tick(dt); if (cos[i]?.done) cos.splice(i, 1); }
+      if (rift !== riftTo) { const d = riftTo - rift, s = riftRate * dt; rift = Math.abs(d) <= s ? riftTo : rift + Math.sign(d) * s; } G.U.uRift.value = rift; const g = gateFor(rift); if (Math.abs(g - gateK) > 0.002) { gateK = g; M.structures?.gate?.setOpen?.(g); }
+      if (S.beat === 'title') return; if (!['intro', 'end', 'free'].includes(S.beat)) S.time += dt;
+      const z = P.pos.y > L.SANCTUM.y - 6 && P.pos.z < -488 ? 'sanctum' : L.zoneAt(P.pos.z); if (z !== zone) { zone = z; ev.emit('zone', z); M.audio?.amb?.(z); }
+      stepRoute(); guideNim(); checkpoints(); watch(dt);
+      const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
+    },
+  };
+}

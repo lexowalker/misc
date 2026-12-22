@@ -1,0 +1,426 @@
+{
+ "note": "Source of truth for every generated sound. Generate with the listed model, prompt and parameters, one take each, save as RAW_DIR/<name>.mp3 (music as music_<cue>.mp3), then run tools/audio/build.py RAW_DIR and node tools/manifest.mjs.",
+ "service": "ElevenLabs",
+ "voice": {
+  "model": "eleven_v4",
+  "params": {},
+  "orun": {
+   "voice_id": "LvmvHEBEmMJBJw9UuhwO",
+   "name": "Eldrin"
+  },
+  "caelith": {
+   "voice_id": "RQirksf9cwYYdznttqcq",
+   "name": "Rowan"
+  },
+  "lines": {
+   "n01": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed, intimate] There is a door at the end of the world. [pause] It has been shut so long, [softly, wry] we forgot it was a door."
+   },
+   "n02": {
+    "who": "orun",
+    "prompt": "[slowly] [awed whisper] Tonight... it remembered."
+   },
+   "n03": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed, intimate] The stars have begun to lean toward it. The old trees will not sleep. [pause] And something on the other side is knocking. [softly] Gently. [tender] The way one knocks at a house where someone may be ill."
+   },
+   "n04": {
+    "who": "orun",
+    "prompt": "[softly] [warmly] Caelith. [pause] [slowly] Blood of the sun, child of a people who burned themselves to stay warm. [long pause] [gentle, close] Wake up."
+   },
+   "g01": {
+    "who": "orun",
+    "prompt": "[relieved, warm] Good. You can hear me. [exhales] Then there is still time. [softly] Follow the lanterns. [wry, kind] I lit them for you a long while ago."
+   },
+   "g02": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed] The wood is afraid tonight. [pause] [tender] Walk kindly."
+   },
+   "g03": {
+    "who": "orun",
+    "prompt": "[quiet, grave] Do you feel it? [pause] [awed whisper] That was the first hinge."
+   },
+   "g04": {
+    "who": "orun",
+    "prompt": "[softly] [surprised, tender] Ah. One of them has slipped through already. [whispers] So small. [pause] [gently] Do not draw your fire. [slowly] Open your hand."
+   },
+   "g05": {
+    "who": "orun",
+    "prompt": "[warmly, a quiet smile] You see? [pause] You did not conquer it. [slowly] [softly] You listened... and it came."
+   },
+   "f01": {
+    "who": "orun",
+    "prompt": "[slowly] [awed, hushed] The Lumen Fen. [long pause] [softly] Every light you see here is a kind of breathing."
+   },
+   "f02": {
+    "who": "orun",
+    "prompt": "[slowly] [wistful] Three stones once held the sky in tune. They have fallen silent. [pause] [warmly] Wake them, and the way up to me will open."
+   },
+   "f03": {
+    "who": "orun",
+    "prompt": "[softly, pleased] One. [pause] [hushed] Hear how the water answers."
+   },
+   "f04": {
+    "who": "orun",
+    "prompt": "[warmly] Two. [pause] The sky-grazers remember this song. [awed whisper] Look up."
+   },
+   "f05": {
+    "who": "orun",
+    "prompt": "[quietly joyful] Three. [pause] [warmly] Now the marsh will carry you. [softly] Step into the light."
+   },
+   "f06": {
+    "who": "orun",
+    "prompt": "[softly] Your people once fell from the sun. [pause] [wry, kind] Falling is only flying that has not been taught. [warmly, encouraging] Hold on to the air."
+   },
+   "i01": {
+    "who": "orun",
+    "prompt": "[strained, tired] The land is coming apart because it is being pulled toward a meeting. [exhales] Climb, Caelith. [wry, weary] I am turning as fast as I can."
+   },
+   "i02": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed] I have held the two worlds a hand's breadth apart for ninety years. [sighs] [tired, warm] I am very tired... and very glad you are here."
+   },
+   "s01": {
+    "who": "orun",
+    "prompt": "[slightly breathless, kind] Stand in the circle. Do not mind the turning. [pause] [softly, wry] If I stop, we have perhaps as long as a song."
+   },
+   "s02": {
+    "who": "orun",
+    "prompt": "[exhales] [tired, relieved] There. [long pause] [awed whisper] I have stopped."
+   },
+   "s03": {
+    "who": "orun",
+    "prompt": "[gently amused] You expected an invasion. So does every city with a wall. [pause] [quiet, intimate] But listen to me. [slowly] They are not invading. [long pause] [awed whisper] They are arriving."
+   },
+   "a1": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed] Older than the sun your blood remembers. [pause] They have never met a thing that can die. [tender, sad] They do not know yet... that we break."
+   },
+   "a2": {
+    "who": "orun",
+    "prompt": "[tired, wry] I closed it for ninety years. It cost a little more of me each time around. [sighs] [softly] No. [slowly] [warmly] A door can be held, but a dawn cannot."
+   },
+   "a3": {
+    "who": "orun",
+    "prompt": "[tender, intimate] Because you know what hunger did to your people, and you still opened your hand to a frightened thing in the dark. [pause] [hushed] Two realms are about to meet. [slowly] [warmly] Someone must be the first word between them."
+   },
+   "s04": {
+    "who": "orun",
+    "prompt": "[quiet, serious] When the first one steps through, it will speak in light. It will be too loud. [pause] [gently, steady] Do not run, and do not burn. [softly] Answer it."
+   },
+   "s05": {
+    "who": "orun",
+    "prompt": "[softly] Go to the edge. [pause] [tired, warm] It is time."
+   },
+   "z01": {
+    "who": "orun",
+    "prompt": "[slowly] [awed whisper] The last hinge."
+   },
+   "z02": {
+    "who": "orun",
+    "prompt": "[steady, calm] Stand. [pause] Breathe. [pause] [hushed] It is looking for you."
+   },
+   "z03": {
+    "who": "orun",
+    "prompt": "[softly] The little one. [pause] [surprised, moved] Oh. [slowly] [trembling voice] It was never lost. [awed whisper] It was sent ahead to see who we were."
+   },
+   "z04": {
+    "who": "orun",
+    "prompt": "[slowly] [tender, moved] And you opened your hand."
+   },
+   "z05": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed, full of wonder] This is how an age begins. [pause] Not with a war. [long pause] [warmly, softly] With a greeting."
+   },
+   "h01": {
+    "who": "caelith",
+    "prompt": "[breathless, wary, quiet] Who's there?"
+   },
+   "h02": {
+    "who": "caelith",
+    "prompt": "[breathless, startled, quiet] What was that?"
+   },
+   "h03": {
+    "who": "caelith",
+    "prompt": "[softly, soothing] Easy. [pause] Easy now. [whispers, tender] I won't hurt you."
+   },
+   "h04": {
+    "who": "caelith",
+    "prompt": "[exhales] [awed whisper] I've never seen it like this."
+   },
+   "h08": {
+    "who": "caelith",
+    "prompt": "[trembling, brave, quiet] I'm here. [pause] [warmer, softly] We're here."
+   },
+   "q1": {
+    "who": "caelith",
+    "prompt": "[hushed, curious] What are they?"
+   },
+   "q2": {
+    "who": "caelith",
+    "prompt": "[quiet, anxious, sincere] Can the gate be closed?"
+   },
+   "q3": {
+    "who": "caelith",
+    "prompt": "[small, uncertain, breathy] Why me?"
+   }
+  }
+ },
+ "music": {
+  "model": "eleven_music_v2_5",
+  "params": {
+   "lyrics_type": "instrumental",
+   "instrumental": true
+  },
+  "cues": {
+   "title": {
+    "prompt": "Sparse, solitary ambient piece: one breathy ney flute playing long, slow, ornamented phrases in a minor mode with silence between them, over a very low warm string and tanpura-like drone, with occasional glassy singing bowls ringing out. No drums, no pulse, very quiet and spacious, long natural reverb. Hushed, ancient, expectant; energy stays low from beginning to end.",
+    "duration_seconds": 64.0,
+    "lufs": -20
+   },
+   "gloam": {
+    "prompt": "Dark, hushed ambient orchestral underscore at a very slow tempo in D minor. Sparse single harp notes with long decay, bowed cymbal shimmer, low sustained cellos and basses, faint breathy woodwind air. Mysterious and tender rather than frightening, lots of space, warm deep reverb, no drums. The energy stays even and quiet from start to finish with no big build, no intro and no ending.",
+    "duration_seconds": 128.0,
+    "lufs": -22,
+    "semis": -1,
+    "loop": {
+     "end": 126,
+     "xf": 6,
+     "hi": 10
+    }
+   },
+   "fen": {
+    "prompt": "Luminous, wonder-filled orchestral ambient in D major with a lydian colour, around 60 bpm. Shimmering glass harmonica and celesta patterns, soft wordless choir pads, a slow soft heartbeat-like low drum, and strings that swell gently and recede in long waves. Expansive, wet, floating, awe-struck, with rich natural hall reverb. Energy breathes slowly between quiet and moderately full, with no abrupt start and no final cadence.",
+    "duration_seconds": 158.0,
+    "lufs": -20,
+    "loop": {
+     "end": 145,
+     "xf": 5,
+     "hi": 10
+    }
+   },
+   "isles": {
+    "prompt": "Airy, propulsive cinematic world music at 92 bpm in D minor. Rolling hand-played frame drum groove, light plucked strings in a circling ostinato, rising layered violins and violas, breathy flute accents, wide open reverb. Hopeful, windswept and climbing, urgent but never heavy, no brass and no drum kit. The groove stays steady throughout with no intro and no ending.",
+    "duration_seconds": 118.0,
+    "lufs": -19,
+    "steady": 0.45,
+    "loop": {
+     "end": 101,
+     "xf": 4,
+     "lo": 9,
+     "hi": 18
+    }
+   },
+   "sanctum": {
+    "prompt": "Tender devotional instrumental inspired by Sufi whirling ceremony music, slow turning rhythm around 66 bpm. A breathy ney flute sings long ornamented phrases over a soft daf frame drum with gentle ringing jingles, a warm low drone and quiet bowed strings. Circular, meditative, intimate, like calm breathing, with a stone hall reverb. Dynamics stay soft and even throughout, no build, no ending.",
+    "duration_seconds": 118.0,
+    "lufs": -20,
+    "loop": {
+     "end": 104,
+     "xf": 4,
+     "lo": 2,
+     "hi": 10
+    }
+   },
+   "finale": {
+    "prompt": "Immense orchestral and choral piece in D minor resolving to D major. It opens with deep sub-bass rumble, low brass swells and dissonant wordless choir clusters, awe-struck and overwhelming, slow and massive. Around the one-minute mark the full choir, brass and soaring strings open into radiant major harmony, vast and full of grace. In the last twenty-five seconds it thins to soft strings, a single breathy flute and one glass bowl, ending in quiet, peaceful resolution and silence.",
+    "duration_seconds": 110.0,
+    "lufs": -17,
+    "kbps": 112
+   }
+  }
+ },
+ "sfx": {
+  "model": "eleven_text_to_sound_v3",
+  "takes": {
+   "walk_soft": {
+    "prompt": "Slow walking footsteps on damp moss and soft leaf litter, leather boots, close-mic, separate soft muffled steps with silence between them",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.6
+   },
+   "walk_stone": {
+    "prompt": "Slow walking footsteps on smooth stone, soft leather boots, close-mic, dry, separate gentle steps with silence between them",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.6
+   },
+   "walk_water": {
+    "prompt": "Slow footsteps wading in ankle-deep still water, separate soft splashes with silence between them, close-mic",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.6
+   },
+   "jump": {
+    "prompt": "Short light cloth and leather whoosh of a person jumping, soft push-off, no voice",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5
+   },
+   "double_jump": {
+    "prompt": "Feathery wing-beat whoosh with a soft crackle of warm embers, quick airy upward sweep",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5
+   },
+   "land_soft": {
+    "prompt": "Single soft landing of feet on mossy ground, muffled thud with light cloth rustle",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5
+   },
+   "land_heavy": {
+    "prompt": "Single heavy landing on earth from a height, deep body thud, dirt scatter, cloth flap",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5
+   },
+   "glide_loop": {
+    "prompt": "Steady soft wind rushing past while gliding, airy feather flutter, smooth and even",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "bounce": {
+    "prompt": "Deep rubbery organic membrane bounce, elastic boing with a warm resonant bell tone ringing after it",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5
+   },
+   "attune": {
+    "prompt": "Warm resonant magical bloom, soft low swell opening into a glowing harmonic shimmer like a struck singing bowl, gentle tail",
+    "duration_seconds": 2.6,
+    "prompt_influence": 0.5
+   },
+   "attune_hit": {
+    "prompt": "Short glassy resonant chime impact with a soft warm thump, bright harmonic ring",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+   },
+   "lantern": {
+    "prompt": "Small oil lantern igniting softly, gentle flame whoof followed by a faint warm glass chime",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+   },
+   "fray": {
+    "prompt": "Long tear of heavy silk with a dark hollow reversed breath underneath, eerie, short",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+   },
+   "fray_loop": {
+    "prompt": "Low dark unstable hum with rustling torn silk and faint hollow whispery air, steady",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "nim_curious": {
+    "prompt": "Tiny gentle creature making one curious rising chirp, soft glassy warble, cute, wet and musical",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.5
+   },
+   "nim_happy": {
+    "prompt": "Tiny gentle creature happily trilling, quick bubbling glassy chirps with a purr, delighted",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+   },
+   "nim_scared": {
+    "prompt": "Tiny frightened creature whimpering, short trembling high soft squeaks, shy",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.5
+   },
+   "nim_call": {
+    "prompt": "Small creature calling out two clear glassy notes, inviting, with a faint echo",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5
+   },
+   "manta_call": {
+    "prompt": "Distant whale-like song from a huge gentle creature, long gliding low tone rising then falling, vast open air reverb",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.5
+   },
+   "strider_low": {
+    "prompt": "Very low hollow wooden groan of a tall slow marsh animal, deep breathy rumble, calm",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5
+   },
+   "tremor": {
+    "prompt": "Colossal ancient stone and iron hinge groaning far away, deep earth rumble, slow creak, sub bass, long decay",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.5
+   },
+   "rift_open": {
+    "prompt": "Enormous portal opening, deep swelling rumble that splits into a huge shimmering harmonic burst, rushing air, long glassy tail",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.5
+   },
+   "portal_loop": {
+    "prompt": "Deep steady energy hum with slow pulsing glassy harmonics and soft swirling air, continuous",
+    "duration_seconds": 10.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "colossus_voice_1": {
+    "prompt": "Vast choir-like harmonic overtone chord, immense low resonant tones with bright shimmering overtones blooming, overwhelming, cathedral reverb",
+    "duration_seconds": 7.0,
+    "prompt_influence": 0.5
+   },
+   "colossus_voice_2": {
+    "prompt": "Soft immense harmonic hum, low warm overtone singing tones slowly descending in a gentle questioning phrase, cathedral reverb",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.5
+   },
+   "colossus_step": {
+    "prompt": "Single gigantic distant footstep, slow massive deep boom with ground tremble and long low decay",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.5
+   },
+   "whirl_loop": {
+    "prompt": "Heavy wool robes spinning in slow circles, rhythmic soft cloth swish and turning wind, steady",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.5,
+    "loop": true
+   },
+   "column_loop": {
+    "prompt": "Warm rising column of shimmering air, soft bright harmonic hum with fine glittering particles, continuous, gentle",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "respawn": {
+    "prompt": "Soft reversed breath of air gathering into a gentle warm chime, calm and reassuring",
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.5
+   },
+   "amb_gloam": {
+    "prompt": "Night forest ambience, soft wind in huge old trees, occasional slow wood creak, sparse gentle unfamiliar insects, distant hollow owl-like call, quiet",
+    "duration_seconds": 30.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_fen": {
+    "prompt": "Night marsh ambience, still water lapping, soft bubbling, delicate melodic frogs and glassy insects, warm humid open air, distant low calls",
+    "duration_seconds": 30.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_isles": {
+    "prompt": "High altitude wind over a vast void, slow airy gusts, faint low rumble and distant drifting rock knocks",
+    "duration_seconds": 30.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_sanctum": {
+    "prompt": "Very quiet stone sanctuary at night, soft slow air, faint resonant stone hum, tiny ripples of shallow water, serene",
+    "duration_seconds": 30.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   }
+  }
+ },
+ "synth": [
+  "stone_wake_1..3",
+  "lantern",
+  "mote",
+  "ui_tap",
+  "ui_choice",
+  "layers inside attune, double_jump, bounce, tremor, jump, respawn"
+ ],
+ "derived": {
+  "step_soft_1..3": "walk_soft",
+  "step_stone_1..2": "walk_stone",
+  "step_water_1..2": "walk_water"
+ }
+}

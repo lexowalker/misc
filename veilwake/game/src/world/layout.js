@@ -16,25 +16,27 @@ export const STONES = [ // songstones
   { id: 1, x: 62, z: -276, y: 13.5 },                    // top of the shelf mushrooms
   { id: 2, x: -40, z: -334, y: 6 },                      // rock mesa reached by glide
 ];
-// bounce caps launch the player. y null = terrain or water surface
+// bounce caps launch the player. y null = terrain or water surface. power = launch speed (gravity 26: height = power^2 / 52).
+// to: [x, z, y] optional landing spot, the player module gently steers the flight there unless the stick disagrees
 export const BOUNCERS = [
-  { x: -22, z: -226, r: 2.6, y: null, power: 13 }, { x: -36, z: -232, r: 2.8, y: null, power: 13 },
-  { x: 33, z: -262, r: 3.0, y: null, power: 16 },
-  { x: 8, z: -318, r: 3.2, y: null, power: 20 },
+  { x: -22, z: -226, r: 2.6, y: null, power: 15, to: [-36, -232, -5] }, { x: -36, z: -232, r: 2.8, y: null, power: 15, to: [-49, -238, -5] },
+  { x: 33, z: -262, r: 3.0, y: null, power: 24, to: [40, -270, 4.6] },
+  { x: 8, z: -318, r: 3.2, y: null, power: 30, to: [-12, -314, 8.4] },
 ];
 // walkable mushroom shelves / platforms: flat-domed discs. x,z,top y, radius, stem radius
 export const SHELVES = [
-  { x: 40, z: -270, y: 3.2, r: 4.2 }, { x: 49, z: -262, y: 6.4, r: 3.8 }, { x: 58, z: -266, y: 9.8, r: 3.8 }, { x: 62, z: -276, y: 13.5, r: 6.0 },
+  { x: 40, z: -270, y: 4.6, r: 4.2 }, { x: 49, z: -262.5, y: 7.6, r: 3.9 }, { x: 58, z: -266, y: 10.6, r: 3.8 }, { x: 62, z: -276, y: 13.5, r: 6.0 },
   { x: 34, z: -290, y: 11.0, r: 4.6 }, { x: 12, z: -302, y: 9.4, r: 4.6 }, { x: -12, z: -314, y: 8.4, r: 4.2 },
 ];
 export const MESAS = [{ x: -40, z: -334, y: 6, r: 8.5 }]; // rock mesa carrying stone 2, sheer sides
 export const LIFT = { x: 0, z: -352, r: 5, top: 17 };      // light column after all stones
 export const ISLES = [ // floating islands: x,z, top y, radius
-  { x: 0, z: -372, y: 14, r: 9 }, { x: 11, z: -389, y: 17, r: 5 }, { x: 3, z: -402, y: 20, r: 5.5 }, { x: -13, z: -411, y: 23, r: 6 },
-  { x: -27, z: -424, y: 26.5, r: 5 }, { x: -20, z: -441, y: 33, r: 6.5 }, { x: 2, z: -450, y: 38, r: 6 }, { x: 20, z: -458, y: 44, r: 6 },
+  { x: 0, z: -372, y: 14, r: 9 }, { x: 10, z: -387, y: 16.2, r: 5.2 }, { x: 3, z: -400.5, y: 18.8, r: 5.5 }, { x: -13, z: -411, y: 23, r: 6 },
+  { x: -25.5, z: -422.5, y: 25.2, r: 5.4 }, { x: -20, z: -441, y: 33, r: 6.5 }, { x: 2, z: -450, y: 38, r: 6 }, { x: 20, z: -458, y: 44, r: 6 },
   { x: 14, z: -474, y: 52, r: 6.5 },
 ];
-export const UPDRAFTS = [ { x: -23.5, z: -432.5, r: 4, y0: 10, y1: 40 }, { x: -9, z: -446, r: 4, y0: 16, y1: 46 }, { x: 11, z: -454, r: 4, y0: 20, y1: 50 }, { x: 18, z: -466, r: 4, y0: 24, y1: 60 }, { x: 8, z: -486, r: 4.5, y0: 30, y1: 72 } ];
+export const UPDRAFTS = [ { x: -23.5, z: -432.5, r: 4, y0: 10, y1: 40 }, { x: -9, z: -446, r: 4, y0: 16, y1: 46 }, { x: 11, z: -454, r: 4, y0: 20, y1: 50 }, { x: 18, z: -466, r: 4, y0: 24, y1: 60 }, { x: 8, z: -486, r: 4.5, y0: 30, y1: 72 },
+  { x: -4.5, z: -406, r: 3.6, y0: 4, y1: 29 } ]; // last one: isle 2 to isle 3, the first updraft the player meets
 export const FRAYS = [ { x: -20, z: -417, y: 27.5 }, { x: 2, z: -455, y: 40 }, { x: 14, z: -474, y: 54 }, { x: 30, z: -300, y: 1 }, { x: -20, z: -300, y: 0 } ];
 export const SANCTUM = { x: 0, z: -520, y: 62, r: 28 };
 export const ORUN_SPOT = { x: 0, z: -522 };

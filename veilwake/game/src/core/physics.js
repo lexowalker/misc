@@ -2,66 +2,129 @@
 // {type:'cyl', x,z,r, y0,y1, top:'flat'|'dome'|'none', dome:h, bounce:power, surface:'stone'|'shroom'|'wood'|..., enabled:true}
 //   cylinder, solid on its sides between y0..y1, walkable on top (dome adds h*(1-(d/r)^2)). thin:true => only the top is solid from above (one-way platform)
 // {type:'box', x,y,z, hx,hy,hz, yaw, surface}  oriented box (yaw only), walkable top
-// {type:'log', x,z,y, len,r,yaw, surface}      horizontal cylinder (walk over it)
+// {type:'log', x,z,y, len,r,yaw, surface}      horizontal cylinder (walk over it), y = axis height
+// noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks default to 1.7 r, their roots flare).
+// Contract: a body never tunnels (sub-steps of 0.25 m), is never thrown further than it moved (overlaps relax at 5 m/s), bonks its head under
+// solids instead of being shoved out sideways, and pops on top if it ever ends up deep inside something wide.
 import * as THREE from 'three';
-const RAD = 0.38, STEP = 0.55;
+const RAD = 0.36, STEP = 0.55, TALL = 1.7, WADE = 1.1, STEEP = 0.64; // STEEP: normal.y below this cannot be walked up (about 50 degrees)
 export async function init(G) {
-  const list = [], grid = new Map(), CELL = 16;
+  const list = [], grid = new Map(), CELL = 16, WY = G.layout?.WATER_Y ?? -6;
   const key = (i, j) => i * 100003 + j;
   function add(c) {
     c.enabled ??= true; list.push(c);
-    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1;
+    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2;
+    if (c.type !== 'cyl') { c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); }
     for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     return c;
   }
   const EMPTY = [];
   const near = (x, z) => grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || EMPTY;
-  function topOf(c, x, z) { // walkable height of a collider at x,z or -Infinity
-    if (!c.enabled) return -Infinity;
-    if (c.type === 'cyl') { if (c.top === 'none') return -Infinity; const d2 = (x - c.x) ** 2 + (z - c.z) ** 2; if (d2 > (c.r + 0.12) ** 2) return -Infinity; return c.y1 + (c.dome ? c.dome * (1 - Math.min(1, d2 / (c.r * c.r))) : 0); }
-    const s = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), dx = x - c.x, dz = z - c.z, lx = dx * k - dz * s, lz = dx * s + dz * k;
-    if (c.type === 'box') return Math.abs(lx) <= c.hx + 0.1 && Math.abs(lz) <= c.hz + 0.1 ? c.y + c.hy : -Infinity;
+  // yaw may be edited after add (rare), so the cached sin/cos are refreshed when it changed
+  const trig = c => { if (c._yaw !== c.yaw) { c._yaw = c.yaw; c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); } };
+  function topOf(c, x, z, pad = 0.1) { // walkable height of a collider at x,z or -Infinity
+    if (!c.enabled || c.top === 'none') return -Infinity;
+    if (c.type === 'cyl') { const d2 = (x - c.x) ** 2 + (z - c.z) ** 2; if (d2 > (c.r + pad) ** 2) return -Infinity; return c.y1 + (c.dome ? c.dome * (1 - Math.min(1, d2 / (c.r * c.r))) : 0); }
+    trig(c); const dx = x - c.x, dz = z - c.z, lx = dx * c.cs - dz * c.sn, lz = dx * c.sn + dz * c.cs;
+    if (c.type === 'box') return Math.abs(lx) <= c.hx + pad && Math.abs(lz) <= c.hz + pad ? c.y + c.hy : -Infinity;
     if (Math.abs(lx) > c.len / 2 || Math.abs(lz) > c.r) return -Infinity; // log: axis along local x
     return c.y + Math.sqrt(Math.max(0, c.r * c.r - lz * lz));
   }
   const hit = { y: 0, c: null };
-  function groundAt(x, z, maxY = 1e9) { // highest support not above maxY
-    let y = G.terrain ? G.terrain.height(x, z) : 0, c0 = null; if (y > maxY + 1.2) y = Math.min(y, y);
-    for (const c of near(x, z)) { const t = topOf(c, x, z); if (t > y && t <= maxY) { y = t; c0 = c; } }
+  function groundAt(x, z, maxY = 1e9) { // highest support not above maxY. Shared result object, read immediately
+    let y = G.terrain ? G.terrain.height(x, z) : -1e3, c0 = null;
+    const l = near(x, z); for (let i = 0; i < l.length; i++) { const t = topOf(l[i], x, z); if (t > y && t <= maxY) { y = t; c0 = l[i]; } }
     hit.y = y; hit.c = c0; return hit;
   }
-  // body: {pos (feet), vel, grounded, ground, surface, height}
-  function move(b, dt) {
-    const steps = Math.max(1, Math.ceil(b.vel.length() * dt / 0.3)), h = dt / steps; b.hitWall = false; const wasG = b.grounded;
-    for (let s = 0; s < steps; s++) {
-      const oy = b.pos.y; b.pos.addScaledVector(b.vel, h);
-      for (const c of near(b.pos.x, b.pos.z)) { // side push-out
-        if (!c.enabled || c.thin) continue;
-        if (c.type === 'cyl') {
-          const dx = b.pos.x - c.x, dz = b.pos.z - c.z, d = Math.hypot(dx, dz), m = c.r + RAD;
-          if (d < m && b.pos.y < c.y1 - STEP + (c.dome || 0) * 0 && b.pos.y + 1.7 > c.y0) { const n = d > 1e-4 ? 1 / d : 0, nx = dx * n, nz = dz * n; b.pos.x = c.x + nx * m; b.pos.z = c.z + nz * m; const vn = b.vel.x * nx + b.vel.z * nz; if (vn < 0) { b.vel.x -= vn * nx; b.vel.z -= vn * nz; } b.hitWall = true; }
-        } else if (c.type === 'box') {
-          if (b.pos.y >= c.y + c.hy - STEP || b.pos.y + 1.7 < c.y - c.hy) continue;
-          const sn = Math.sin(c.yaw || 0), k = Math.cos(c.yaw || 0), dx = b.pos.x - c.x, dz = b.pos.z - c.z; let lx = dx * k - dz * sn, lz = dx * sn + dz * k;
-          const px = c.hx + RAD - Math.abs(lx), pz = c.hz + RAD - Math.abs(lz);
-          if (px > 0 && pz > 0) { if (px < pz) lx += Math.sign(lx || 1) * px; else lz += Math.sign(lz || 1) * pz; b.pos.x = c.x + lx * k + lz * sn; b.pos.z = c.z - lx * sn + lz * k; b.hitWall = true; }
-        }
-      }
-      // steep terrain blocks when walking uphill
-      if (G.terrain) { const n = G.terrain.normal(b.pos.x, b.pos.z, _n), ty = G.terrain.height(b.pos.x, b.pos.z); if (n.y < 0.62 && b.pos.y < ty + 0.3) { const l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, vn = b.vel.x * nx + b.vel.z * nz; if (vn < 0) { b.pos.x -= b.vel.x * h; b.pos.z -= b.vel.z * h; b.vel.x -= vn * nx; b.vel.z -= vn * nz; b.pos.x += b.vel.x * h + nx * 0.02; b.pos.z += b.vel.z * h + nz * 0.02; } } }
-      const g = groundAt(b.pos.x, b.pos.z, Math.max(oy, b.pos.y) + STEP);
-      if (b.vel.y <= 0.01 && b.pos.y <= g.y + (wasG && b.vel.y > -6 ? 0.45 : 0.02)) { b.impact = b.grounded ? 0 : -b.vel.y; b.pos.y = g.y; b.vel.y = 0; b.grounded = true; b.ground = g.c; b.surface = g.c ? g.c.surface || 'stone' : 'ground'; }
-      else { b.grounded = false; b.ground = null; }
-      if (G.terrain) { const ty = G.terrain.height(b.pos.x, b.pos.z); if (b.pos.y < ty && ty > -30) { b.pos.y = ty; if (b.vel.y < 0) b.vel.y = 0; b.grounded = true; } }
+  // Terrain as the player feels it: the fen bottom is never deeper than WADE under the water, so he can wade anywhere and never drown.
+  const floorY = (x, z) => { const t = G.terrain ? G.terrain.height(x, z) : -1e3; return t < WY - WADE && t > WY - 7 && z < -165 && z > -368 ? WY - WADE : t; };
+  function support(x, z, maxY) { const g = groundAt(x, z, maxY), f = floorY(x, z); if (f > g.y) { g.y = f; g.c = null; } return g; }
+
+  // --- side contact: writes nx,nz (outward) and pen, returns true when the capsule at x,y,z overlaps the solid flank of c ---
+  const sc = { nx: 0, nz: 0, pen: 0 };
+  function side(c, x, y, z) {
+    if (!c.enabled || c.thin) return false;
+    if (c.type === 'cyl') {
+      if (y >= c.y1 - STEP || y + TALL <= c.y0) return false;
+      const dx = x - c.x, dz = z - c.z, m = c.r + RAD, d2 = dx * dx + dz * dz; if (d2 >= m * m) return false;
+      const d = Math.sqrt(d2); if (d > 1e-4) { sc.nx = dx / d; sc.nz = dz / d; } else { sc.nx = 0; sc.nz = 1; } sc.pen = m - d; return true;
     }
+    trig(c); const dx = x - c.x, dz = z - c.z, lx = dx * c.cs - dz * c.sn, lz = dx * c.sn + dz * c.cs; let hx, hz;
+    if (c.type === 'box') { if (y >= c.y + c.hy - STEP || y + TALL <= c.y - c.hy) return false; hx = c.hx; hz = c.hz; }
+    else { // log: slice of the round trunk at the height where the body meets it
+      if (y >= c.y + c.r - STEP || y + TALL <= c.y - c.r) return false; const dy = c.y < y + 0.3 ? y + 0.3 - c.y : c.y > y + TALL ? c.y - y - TALL : 0; if (dy >= c.r) return false; hz = Math.sqrt(c.r * c.r - dy * dy); hx = c.len / 2;
+    }
+    const px = hx + RAD - Math.abs(lx), pz = hz + RAD - Math.abs(lz); if (px <= 0 || pz <= 0) return false;
+    let ax = 0, az = 0; if (px < pz) { ax = lx < 0 ? -1 : 1; sc.pen = px; } else { az = lz < 0 ? -1 : 1; sc.pen = pz; }
+    sc.nx = ax * c.cs + az * c.sn; sc.nz = -ax * c.sn + az * c.cs; return true;
   }
+  const bottomOf = c => c.type === 'cyl' ? c.y0 : c.type === 'box' ? c.y - c.hy : c.y - c.r;
+  const topY = c => c.type === 'cyl' ? c.y1 : c.type === 'box' ? c.y + c.hy : c.y + c.r;
   const _n = new THREE.Vector3();
-  // cheap camera ray: returns shortest free distance from p along dir (unit) up to max
-  function camClear(p, d, max) {
-    for (let t = 0.6; t < max; t += 0.45) { const x = p.x + d.x * t, y = p.y + d.y * t, z = p.z + d.z * t; if (G.terrain && y < G.terrain.height(x, z) + 0.35) return t - 0.4;
-      for (const c of near(x, z)) { if (!c.enabled || c.noCam) continue; if (c.type === 'cyl') { if (c.thin) continue; const r = c.r + 0.25; if (y > c.y0 && y < c.y1 + 0.2 && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r) return Math.max(0.8, t - 0.5); } else if (c.type === 'box' && Math.abs(y - c.y) < c.hy && topOf(c, x, z) > -Infinity) return Math.max(0.8, t - 0.5); } }
-    return max;
+  // body: {pos (feet), vel, grounded, ground, surface, slope:0..1, hitWall, wallX, wallZ, impact, depth (water over the feet)}
+  function move(b, dt) {
+    const steps = Math.min(24, Math.max(1, Math.ceil(b.vel.length() * dt / 0.25))), h = dt / steps; b.hitWall = false; b.impact = 0; b.bonk = false; const p = b.pos, v = b.vel;
+    let glued = b.grounded && v.y <= 0.01;
+    for (let s = 0; s < steps; s++) {
+      const ox = p.x, oy = p.y, oz = p.z; p.x += v.x * h; p.y += v.y * h; p.z += v.z * h;
+      const l = near(p.x, p.z);
+      for (let q = 0; q < l.length; q++) {
+        const c = l[q]; if (!side(c, p.x, p.y, p.z)) continue;
+        const bot = bottomOf(c);
+        if (oy + TALL <= bot + 0.12 && v.y > 0) { p.y = bot - TALL; v.y = 0; b.bonk = true; continue; } // head bump from below
+        if (sc.pen > 0.75) { const t = topY(c); if (Math.min(c.r || c.hx || 1, 99) > 1.6 && t - p.y < 3) { p.y = t; v.y = Math.max(0, v.y); continue; } p.x += sc.nx * sc.pen; p.z += sc.nz * sc.pen; continue; } // started inside: never stay there
+        const inward = -((p.x - ox) * sc.nx + (p.z - oz) * sc.nz), push = Math.min(sc.pen, Math.max(0, inward) + 5 * h); p.x += sc.nx * push; p.z += sc.nz * push;
+        const vn = v.x * sc.nx + v.z * sc.nz; if (vn < 0) { v.x -= vn * sc.nx; v.z -= vn * sc.nz; }
+        b.hitWall = true; b.wallX = sc.nx; b.wallZ = sc.nz;
+      }
+      const T = G.terrain, ty = floorY(p.x, p.z);
+      if (T && p.y < ty + 0.25) { // steep ground acts as a wall when moving into it
+        const n = T.normal(p.x, p.z, _n); if (n.y < STEEP) { const L = Math.hypot(n.x, n.z) || 1, nx = n.x / L, nz = n.z / L, vn = v.x * nx + v.z * nz;
+          if (vn < 0) { p.x -= nx * vn * h; p.z -= nz * vn * h; v.x -= vn * nx; v.z -= vn * nz; b.hitWall = true; b.wallX = nx; b.wallZ = nz; } }
+      }
+      const g = support(p.x, p.z, Math.max(oy, p.y) + STEP), snap = glued ? 0.45 : 0.02;
+      if (v.y <= 0.01 && p.y <= g.y + snap) { if (!glued) b.impact = Math.max(b.impact, -v.y); p.y = g.y; v.y = 0; b.grounded = glued = true; b.ground = g.c; b.surface = g.c ? g.c.surface || 'stone' : g.y < WY - 0.06 ? 'water' : 'ground'; }
+      else { b.grounded = glued = false; b.ground = null; }
+      const f2 = floorY(p.x, p.z); if (p.y < f2 && f2 > -60) { p.y = f2; if (v.y < 0) { b.impact = Math.max(b.impact, -v.y); v.y = 0; b.grounded = true; b.surface = f2 < WY - 0.06 ? 'water' : 'ground'; } }
+    }
+    b.slope = 1; if (b.grounded && !b.ground && G.terrain) b.slope = G.terrain.normal(p.x, p.z, _n).y;
+    b.depth = p.z < -165 && p.z > -380 && p.y < WY ? WY - p.y : 0;
   }
-  G.phys = { add, list, near, groundAt, move, camClear, topOf, RAD };
+  // Ledge search for the mantle assist. Feet at x,y,z moving along unit (dx,dz). Finds a rim whose top is within (y+lo, y+hi) and within reach, returns shared {x,y,z,c} or null.
+  const ledgeHit = { x: 0, y: 0, z: 0, c: null };
+  function ledge(x, y, z, dx, dz, lo, hi, reach = 0.75) {
+    let best = -Infinity; ledgeHit.c = null; const l = near(x, z);
+    for (let q = 0; q < l.length; q++) {
+      const c = l[q]; if (!c.enabled || c.top === 'none' || c.noLedge) continue; let tx, tz;
+      if (c.type === 'cyl') { const ex = x - c.x, ez = z - c.z, d = Math.hypot(ex, ez); if (d > c.r + RAD + reach || d < c.r - 1.1 || c.r < 0.45) continue; if ((-ex * dx - ez * dz) < d * 0.25) continue; const k = Math.max(0, c.r - 0.42) / (d || 1); tx = c.x + ex * k; tz = c.z + ez * k; }
+      else { tx = x; tz = z; let ok = false; for (let r = 0.25; r <= RAD + reach + 0.3; r += 0.2) { tx = x + dx * r; tz = z + dz * r; if (topOf(c, tx, tz, 0) > -Infinity) { tx += dx * 0.3; tz += dz * 0.3; ok = topOf(c, tx, tz, 0) > -Infinity; break; } } if (!ok) continue; }
+      const t = topOf(c, tx, tz); if (t > y + lo && t < y + hi && t > best) { best = t; ledgeHit.x = tx; ledgeHit.y = t; ledgeHit.z = tz; ledgeHit.c = c; }
+    }
+    if (!ledgeHit.c) return null; const g = groundAt(ledgeHit.x, ledgeHit.z, ledgeHit.y + TALL); return g.y > ledgeHit.y + 0.3 ? null : ledgeHit; // something is standing on that rim
+  }
+  // --- camera ray, exact per primitive so the distance changes continuously (no marching quantisation, no pops) ---
+  // Free distance from p along unit d up to max. minR: slimmer cylinders only matter when they are right at the camera end (thin trunks may cross the view).
+  function rayC(c, p, d, max) {
+    if (c.type === 'cyl') { // trunks flare into buttresses that are wider than what the body collides with
+      let r = c.camR ?? (c.surface === 'wood' && c.top === 'none' ? c.r * 1.7 + 0.15 : c.r + 0.22); const ox = p.x - c.x, oz = p.z - c.z, A = d.x * d.x + d.z * d.z, B = ox * d.x + oz * d.z, R2 = ox * ox + oz * oz; if (R2 < r * r) r = Math.min(r, c.r + 0.22); const C = R2 - r * r; let t0 = -1e9, t1 = 1e9;
+      if (A < 1e-7) { if (C > 0) return max; } else { const D = B * B - A * C; if (D <= 0) return max; const s = Math.sqrt(D); t0 = (-B - s) / A; t1 = (-B + s) / A; }
+      const lo = (c.thin ? c.y1 - 0.5 : c.y0) - 0.15, hi = c.y1 + (c.dome || 0) * 0.6 + 0.2; if (Math.abs(d.y) < 1e-6) { if (p.y < lo || p.y > hi) return max; } else { let a = (lo - p.y) / d.y, b = (hi - p.y) / d.y; if (a > b) { const q = a; a = b; b = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+      return t1 > t0 && t0 > 0.05 && t0 < max ? t0 : max;
+    }
+    if (c.type === 'log') return max;
+    trig(c); const ex = p.x - c.x, ez = p.z - c.z; let t0 = -1e9, t1 = 1e9;
+    for (let a = 0; a < 3; a++) { const o = a === 0 ? ex * c.cs - ez * c.sn : a === 1 ? p.y - c.y : ex * c.sn + ez * c.cs, k = a === 0 ? d.x * c.cs - d.z * c.sn : a === 1 ? d.y : d.x * c.sn + d.z * c.cs, H = (a === 0 ? c.hx : a === 1 ? c.hy : c.hz) + 0.2;
+      if (Math.abs(k) < 1e-6) { if (Math.abs(o) > H) return max; } else { let u = (-H - o) / k, w = (H - o) / k; if (u > w) { const q = u; u = w; w = q; } t0 = Math.max(t0, u); t1 = Math.min(t1, w); } }
+    return t1 > t0 && t0 > 0.05 && t0 < max ? t0 : max;
+  }
+  let stamp = 0;
+  function camClear(p, d, max, minR = 0) {
+    let best = max; stamp++;
+    for (let s = 0; s <= 2; s++) { const l = near(p.x + d.x * max * s / 2, p.z + d.z * max * s / 2);
+      for (let i = 0; i < l.length; i++) { const c = l[i]; if (c._st === stamp || !c.enabled || c.noCam) continue; c._st = stamp; const slim = c.type === 'cyl' && c.r < minR; const t = rayC(c, p, d, max + (slim ? 0.5 : 0)); if (slim && t < max - 1) continue; if (t < best) best = t; } }
+    if (G.terrain) { let pt = 0; for (let t = 0.5; t < best; t += 0.5) { const y = p.y + d.y * t - 0.3 - G.terrain.height(p.x + d.x * t, p.z + d.z * t); if (y < 0) { let a = pt, b = t; for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (p.y + d.y * m - 0.3 < G.terrain.height(p.x + d.x * m, p.z + d.z * m)) b = m; else a = m; } best = Math.min(best, a); break; } pt = t; } }
+    return Math.max(0.5, best - 0.12);
+  }
+  G.phys = { add, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
   return {};
 }

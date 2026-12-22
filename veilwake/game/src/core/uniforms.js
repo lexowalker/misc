@@ -22,4 +22,10 @@ export const U = {
   uVolMin: { value: new THREE.Vector3(-120, -12, -570) },
   uVolSize: { value: new THREE.Vector3(240, 90, 610) },
   uVolOn: { value: 0 },
+  // --- render owner additions (written by render/sky.js every frame) ---
+  uMist: { value: new THREE.Vector4(0, 0.6, -4, 0.8) },   // thin ground-hugging layer: density, height falloff, base height, noise amount
+  uMoonPos: { value: new THREE.Vector3(-0.47, 0.36, -0.8).normalize() }, // where the moon is SEEN (uMoonDir is where its light comes from, a little higher)
+  uShadow: { value: new THREE.Vector4(0, 0, 0, 1e6) },    // shadow map centre xyz, usable radius (shadows fade out there)
+  uGobo: { value: new THREE.Vector4(0, 0.4, 0.05, 0) },   // moonlight cookie (canopy or cloud gaps): amount, scale, drift speed, unused
+  uFillPos: { value: new THREE.Vector3() }, uFillCol: { value: new THREE.Color(0, 0, 0) }, // hero fill, near the player only
 };

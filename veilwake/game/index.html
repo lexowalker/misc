@@ -7,12 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#04060b">
+<link rel="preload" href="./fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
 <div id="stage"><canvas id="gl"></canvas><div id="ui"></div></div>
-<div id="boot"><div id="boot-name">Veilwake</div><div id="boot-bar"><i></i></div><div id="boot-msg">Gathering light</div></div>
+<div id="boot"><div id="boot-name" class="name"><span class="l"><i>V</i><i>E</i><i>I</i><i>L</i></span><div id="boot-bar"><i></i></div><span class="r"><i>W</i><i>A</i><i>K</i><i>E</i></span></div><div id="boot-msg">Gathering light</div></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

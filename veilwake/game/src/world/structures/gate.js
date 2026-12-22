@@ -1,0 +1,93 @@
+// THE GATE: 110 m, on a shattered island over the void. Portal surface, light shells. gate.setOpen(0..1)
+import * as THREE from 'three';
+import { Soup, surf, part, opening, noise3, rng, sm, mix, M, TAU } from './kit.js';
+import { stone, HAZE } from './mats.js';
+import { PALE, SLATE, stoneCol, column, slab, boulder, crystals, tint } from './parts.js';
+import { shader, ADD } from './effects.js';
+import { mesh, glbMat } from './ground.js';
+import { floatRock } from './isles.js';
+const VIO = [0.55, 0.30, 1.0], AMBER = [1.0, 0.55, 0.16], ICE = [0.5, 0.75, 1.0];
+
+export async function build(G, tex, out) {
+  const g = G.layout.GATE, scene = G.scene, S = new Soup(), uOpen = out.uGateOpen, r = rng(77);
+  const pc = new THREE.Vector3(g.x, g.y + 44, g.z), uPortal = { value: pc }, uPSize = { value: new THREE.Vector4(16, 40, 0, 0) };
+  // light from the opening falls on the frame and the island: injected before the haze
+  const PLIGHT = `{ vec3 pl=uPortal-vWPos; pl.z+=6.; pl.y=clamp(-(vWPos.y-uPortal.y),-uPSize.y*.8,uPSize.y*.8)+pl.y-(uPortal.y-vWPos.y); pl.y*=.35; float pd=length(pl); vec3 pn=normalize(cross(dFdx(vWPos),dFdy(vWPos))); float nl=max(0.,dot(vwN,pl/pd)*.75+.25); vec3 pcx=mix(vec3(.50,.35,1.15),vec3(.55,.85,1.5),uOpenG); outgoingLight+=diffuseColor.rgb*pcx*nl*(1.6*uWake*.35+9.*uOpenG)*exp(-max(0.,pd-uPSize.x)*.045);
+    vec3 vv2=normalize(cameraPosition-vWPos); float rim=pow(1.-max(dot(vv2,vwN),0.),3.5); outgoingLight+=(uFogCol2*.9+uRiftCol*uRift*.35)*rim*(.6+.6*max(vwN.y,0.)); }`;
+  const HEAD = 'uniform vec3 uPortal; uniform vec4 uPSize; uniform float uOpenG;', uni = { uPortal, uPSize, uOpenG: uOpen }, hz = { fog: 0, vol: 0, wet: 0, rim: 0.5, head: HEAD, frag: PLIGHT + HAZE };
+  const gl = part(await G.assets?.model('gate')); let op = null, frame;
+  if (gl) {
+    op = opening(gl.geo, { n: 128, seedY: 0.36 }); const k = g.height / (gl.geo.boundingBox.max.y - gl.geo.boundingBox.min.y); gl.geo.scale(k, k, k); if (op) for (const q of ['x0', 'x1', 'y0', 'y1']) op[q] *= k; if (gl.mat.emissiveMap) gl.mat.emissive.setRGB(1, 1, 1);
+    gl.geo.setAttribute('aI', new THREE.InstancedBufferAttribute(new Float32Array(4), 4)); frame = new THREE.InstancedMesh(gl.geo, glbMat(G, gl.mat, { key: 'gate', uniforms: uni, emis: 'totalEmissiveRadiance*=(.5+1.4*uWake+5.*uOpenG)*(.85+.15*sin(uTime*.6+vWPos.y*.12));', lit: hz }), 1); frame.setMatrixAt(0, M(g.x, g.y, g.z)); frame.computeBoundingSphere(); scene.add(frame); out.info.gateModel = gl.geo.index ? gl.geo.index.count / 3 : 0;
+  } else { // stand-in: nested pointed arches with flying ribs and crown spires
+    const F = new Soup(), H = g.height, arch = (w, h, th, dep, z, seed) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 20 - 1, a = Math.abs(t), y = a > 0.55 ? (1 - a) / 0.45 * h * 0.6 : h * 0.6 + h * 0.4 * (1 - (a / 0.55) ** 1.6), x = Math.sign(t) * w * (a > 0.55 ? 1 : Math.sin(a / 0.55 * Math.PI / 2) ** 0.8); pts.push([x, y, z]); } const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), P = new THREE.Vector3(), T = new THREE.Vector3();
+      F.add(surf(14, 90, (u, v) => { c.getPoint(v, P); c.getTangent(v, T); const b = u * TAU, cs = Math.cos(b), sn = Math.sin(b), e = 0.4, a = Math.sign(cs) * Math.abs(cs) ** e * th * (1 + 0.12 * noise3(v * 40, seed, cs)), d = Math.sign(sn) * Math.abs(sn) ** e * dep; return [P.x - T.y * a, P.y + T.x * a, P.z + d]; }, { flip: true }), M(g.x, g.y, g.z), { col: stoneCol(tint(SLATE, 1.1), 0.06), surf: [0.1, 0, 0, 0] }); };
+    arch(19, H * 0.80, 2.2, 5, 0, 1); arch(23.5, H * 0.87, 2.6, 7.5, -1, 2); arch(29, H * 0.94, 2.4, 6, -2, 3);
+    for (let i = 0; i < 9; i++) { const t = (i - 4) / 4, x = t * 33, y0 = H * (0.86 - 0.62 * t * t), h = H * (0.24 - 0.10 * Math.abs(t)); F.add(surf(7, 10, (u, v) => { const a = u * TAU, q = 1 - v, rr = 2.4 * (1 - q) ** 1.3 + 0.05; return [Math.cos(a) * rr + t * 6 * q * q, h * q, Math.sin(a) * rr]; }), M(g.x + x, g.y + y0 - h * 0.1, g.z - 2), { col: stoneCol(tint(SLATE, 1.1), 0.06), glow: (px, py, pz, nx, ny, nz, u, v) => tint(VIO, 0.5 * (1 - v) ** 4) }); }
+    frame = mesh(F.geometry(), stone(G, tex, { haze: 1, scale: 0.05, uniforms: uni, lit: hz }), scene, { recv: false }); op = { x0: -18, x1: 18, y0: 0, y1: H * 0.79, mask: null };
+  }
+  frame.castShadow = false; frame.receiveShadow = false; if (!op || op.leak) op = { x0: -g.height * 0.16, x1: g.height * 0.16, y0: g.height * 0.04, y1: g.height * 0.74, mask: null, leak: op?.leak };
+  op.y0 = Math.max(0, op.y0 - 1); const pw = (op.x1 - op.x0) / 2, ph = (op.y1 - op.y0) / 2; pc.set(g.x + (op.x0 + op.x1) / 2, g.y + (op.y0 + op.y1) / 2, g.z); uPSize.value.set(pw, ph, 0, 0);
+
+  // --- shattered island, great stair, votive lights, chains of rock ---
+  floatRock(S, g.x, g.y + 0.2, g.z - 2, 46, 78, 311, { nu: 72, nv: 30, taper: 0.8, moss: 0.3 });
+  for (const [dx, dz, y, rr, D] of [[-58, 10, -6, 13, 34], [57, 4, 3, 15, 40], [-44, 34, -14, 9, 26], [42, 38, -11, 11, 28], [-74, -12, -20, 8, 24], [78, 16, -16, 7, 20], [10, 52, -20, 7, 22]]) floatRock(S, g.x + dx, g.y + y, g.z + dz, rr, D, 400 + dx, { nu: 24, nv: 14, taper: 0.8, moss: 0.4 });
+  for (let i = 0; i < 9; i++) S.add(slab(pw * 2.0 + 3 + i * 1.6, 1.5, 3.4, 500 + i, 0.1), M(g.x, g.y + 1.2 - i * 1.2 + 1.5, g.z + 14 + i * 3.1), { col: stoneCol(tint(PALE, 0.6), 0.2), surf: [0.2, 0, 0, 0] });
+  for (const e of [-1, 1]) for (let i = 0; i < 6; i++) { const x = g.x + e * (pw + 5 + i * 1.6), z = g.z + 13 + i * 4.4; column(S, M(x, g.y - i * 0.4, z, i), 9 - (i * 37 % 5), 0.9, 520 + i + e, { broken: i % 2 === 0, moss: 0.2, col: tint(PALE, 0.8), nu: 9, nv: 8 }); S.add(boulder(530 + i, 0), M(x - e * 2, g.y + 1.4, z, 0, 0.42), { col: [0.2, 0.1, 0.05], glow: tint(AMBER, 9) }); }
+  for (let i = 0; i < 12; i++) { const a = r() * TAU, k = 26 + r() * 17, s = 3 + r() * 5; if (Math.abs(Math.sin(a) * k) < pw + 4 && Math.cos(a) > 0) continue; crystals(S, g.x + Math.sin(a) * k, g.y - 0.6, g.z + Math.cos(a) * k, s, 5, 540 + i, i % 3 ? VIO : ICE, { glow: 1.1 }); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, k = 30; crystals(S, g.x + Math.sin(a) * k, g.y - 16 - (i % 3) * 7, g.z + Math.cos(a) * k * 0.9, 9 + (i % 4) * 3, 5, 560 + i, VIO, { dir: -1, glow: 1.0, lean: 0.8 }); }
+  // two broken chains curling from the gate island toward the turning ground, one great ring of debris round the frame
+  for (const e of [-1, 1]) for (let i = 0; i < 20; i++) { const t = i / 19, a = t * 1.5, x = g.x + e * (40 + 24 * Math.sin(t * Math.PI) - 20 * t * t), y = mix(g.y + 6, 58, t) - 16 * Math.sin(t * Math.PI) + noise3(i * 1.7, e, 0) * 5, z = mix(g.z + 24, -566, t), s = (4.6 * (1 - t) + 1.3) * (0.7 + 0.7 * r()); S.add(boulder(570 + (i % 7), s > 2.5 ? 2 : 1), M(x, y, z, r() * 6, [s, s * (0.7 + r()), s], r() * 2, r()), { col: stoneCol(SLATE, 0.2), surf: [0.5, 0, 0, 0], glow: (px, py, pz, nx, ny) => ny < -0.5 ? tint(VIO, 0.25) : [0, 0, 0] }); }
+  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, k = 74 + 9 * r(), s = 0.8 + r() ** 2 * 5; S.add(boulder(570 + (i % 7), s > 3 ? 2 : 1), M(g.x + Math.cos(a) * k, g.y + 52 + Math.sin(a) * k * 0.9, g.z - 6 + (r() - 0.5) * 26, r() * 6, [s, s * (0.7 + r() * 0.8), s], r() * 2, r()), { col: stoneCol(SLATE, 0.2) }); }
+  const base = mesh(S.geometry(), stone(G, tex, { haze: 1, scale: 0.075, bump: 0.9, uniforms: uni, lit: hz }), scene, { recv: false }); out.tris += S.tris; out.info.gateBase = S.tris;
+
+  // --- portal surface ---
+  let sdf; { const nx = 48, ny = 96, d = new Uint8Array(nx * ny).fill(255); if (op.mask) { const lx = j => op.i0 + (j + .5) / nx * (op.i1 + 1 - op.i0), ly = j => op.j0 + (j + .5) / ny * (op.j1 + 1 - op.j0), hole = (i, j) => i >= 0 && j >= 0 && i < op.nx && (j >= op.ny ? false : op.mask[j * op.nx + i]); const cell = (op.i1 + 1 - op.i0) / 2;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = lx(i), y = ly(j); let b = cell; for (let a = 0; a < 32; a++) { const cx = Math.cos(a / 32 * TAU), sy = Math.sin(a / 32 * TAU); for (let q = 0; q < b; q += 0.5) { const yy = y + sy * q; if (yy < op.j0) break; if (!hole(Math.floor(x + cx * q), Math.floor(yy))) { b = q; break; } } } d[j * nx + i] = Math.round(255 * Math.min(1, b / cell)); } }
+    else for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = Math.abs((i + .5) / nx * 2 - 1), y = (j + .5) / ny, w = y < 0.62 ? 1 : Math.sqrt(Math.max(0, 1 - ((y - 0.62) / 0.38) ** 1.6)); d[j * nx + i] = Math.round(255 * Math.max(0, Math.min(1, w - x))); }
+    sdf = new THREE.DataTexture(d, nx, ny, THREE.RedFormat); sdf.minFilter = sdf.magFilter = THREE.LinearFilter; sdf.unpackAlignment = 1; sdf.needsUpdate = true; }
+  const uni2 = { uOpen, uSdf: { value: sdf }, uPortal, uPSize, uSurge: { value: 0 } }, pg = new THREE.PlaneGeometry(pw * 2 * 1.02, ph * 2 * 1.02); pg.translate(pc.x, pc.y, pc.z);
+  const portal = mesh(pg, shader(G, { transparent: false, depthWrite: true, side: THREE.DoubleSide, uniforms: uni2, vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: PORTAL }), scene, { recv: false }); portal.name = 'portal';
+  // --- light shells: nested hoods of light pouring toward the player, plus one radial glare plane ---
+  { const p = [], a = [], id = [], hood = (u) => { const an = u * TAU, x = Math.cos(an), y = Math.sin(an); return [x * (y > 0 ? (1 - 0.25 * y * y) : 1), y]; }; const shells = [[1.0, 1.5, 70], [0.82, 2.4, 110], [0.55, 1.6, 90]];
+    shells.forEach(([s0, s1, len], q) => { const nu = 48, nv = 9, b = p.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [x, y] = hood(i / nu), t = j / nv, s = mix(s0, s1, t); p.push(pc.x + x * pw * s, pc.y + y * ph * mix(s0, mix(1, s1, 0.45) * s0, t) - 10 * t * t, pc.z + 1 + len * t); a.push(i / nu, t, q, 0); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = b + j * (nu + 1) + i; id.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1); } });
+    const b = p.length / 3, e = 3.6; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(pc.x + x * ph * e * 0.6, pc.y + y * ph * e * 0.6, pc.z + 9); a.push(x * e * 0.6, y * e * 0.6, 9, 1); } id.push(b, b + 1, b + 2, b, b + 2, b + 3); const c = p.length / 3; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(g.x + x * 135, g.y + 58 + y * 120, g.z - 34); a.push(x, y, 9, 2); } id.push(c, c + 1, c + 2, c, c + 2, c + 3);
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); rg.setAttribute('aW', new THREE.Float32BufferAttribute(a, 4)); rg.setIndex(id); rg.computeBoundingSphere();
+    out.rays = mesh(rg, shader(G, { ...ADD, side: THREE.DoubleSide, uniforms: uni2, vertexShader: 'attribute vec4 aW; varying vec4 vW; varying vec3 vP; void main(){ vW=aW; vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: RAYS }), scene, { recv: false, order: 7 }); out.tris += id.length / 3; }
+
+  let target = 0, k = 1.1;
+  out.gate = { get open() { return uOpen.value; }, target: 0, setOpen(v, secs) { target = Math.max(0, Math.min(1, v)); this.target = target; k = secs === 0 ? 1e6 : secs ? 3 / secs : 1.1; if (secs === 0) uOpen.value = target; }, pos: new THREE.Vector3(g.x, g.y, g.z), portalCenter: pc, portalSize: { w: pw * 2, h: ph * 2 }, uniforms: uni2, frame, portal };
+  return { update(dt) { const o = uOpen.value, d = target - o; uOpen.value = Math.abs(d) < 1e-3 ? target : o + d * (1 - Math.exp(-dt * k)); uni2.uSurge.value += (Math.min(1, Math.abs(d) * 3) - uni2.uSurge.value) * (1 - Math.exp(-dt * 2)); const vis = G.camera.position.z < -150; frame.visible = base.visible = portal.visible = vis; out.rays.visible = vis; } };
+}
+
+const PORTAL = /* glsl */`
+varying vec2 vU; varying vec3 vP; uniform float uOpen,uSurge; uniform sampler2D uSdf; uniform vec3 uPortal; uniform vec4 uPSize;
+vec3 spec(float t){ return clamp(vec3(1.2,.9,1.3)*.5+.6*cos(6.2831*(t+vec3(.02,.36,.68))),0.,2.); }
+vec3 sf(vec2 p,float seed){ vec2 g=floor(p),f=fract(p)-.5; vec2 h=h22(g+seed); float r=length(f-(h-.5)*.6),b=pow(h21(g*1.7+seed),7.); return mix(vec3(.55,.8,1.),vec3(1.,.75,.95),h.x)*b*(exp(-r*r*160.)*5.+exp(-r*r*18.)*.35); }
+void main(){
+  float d=texture(uSdf,vU).r; vec2 p=(vP.xy-uPortal.xy)/uPSize.y; float asp=uPSize.x/uPSize.y; vec3 V=normalize(vP-cameraPosition); float t=uTime;
+  // refractive ripples running out from the seam
+  float rad=length(p*vec2(1.6,1.)); float rip=sin(rad*26.-t*3.2)*exp(-rad*1.1)+.6*sin(rad*61.-t*6.1+p.x*9.)*exp(-rad*2.); float nz=fb(p*3.1+vec2(0.,-t*.10)); vec2 q=p+(vec2(nz,fb(p*3.1+7.+t*.08))-.5)*.16*(.4+uOpen)+normalize(p+1e-4)*rip*.018*(uOpen+.3*uSurge);
+  // tear: a lens that opens from a hairline
+  float wob=(vn(vec2(p.y*5.,t*.35))-.5)*.05+(vn(vec2(p.y*17.,t*.9))-.5)*.016; float hw=mix(.004,asp*1.7,uOpen*uOpen*(3.-2.*uOpen))*(1.-.35*p.y*p.y)*smoothstep(1.02,.80,abs(p.y)); float sx=abs(p.x+wob*(1.-uOpen)*1.2); float inn=smoothstep(hw+.012+.05*uOpen,hw-.02*uOpen,sx);
+  // sealed face: black glass that remembers stars
+  vec3 col=vec3(.006,.007,.016)+vec3(.05,.035,.12)*pow(nz,2.)*(.6+uWake)+sf(q*9.+V.xy*2.,3.)*.10*(1.+2.*uWake); float ring=abs(fract(rad*3.-t*.05)-.5); col+=vec3(.12,.10,.30)*smoothstep(.03,.0,ring)*.10*(1.+3.*uWake)*smoothstep(1.2,.2,rad);
+  float seam=.0035/(sx+.0035); float pl=.75+.25*sin(t*.9)+.35*sin(t*2.3+p.y*6.)*uWake; float en=(.22+.95*uWake+.8*uRift+3.*uSurge)*(1.-smoothstep(.75,1.,abs(p.y))); col+=mix(vec3(.62,.42,1.5),vec3(1.,.95,1.3),seam*seam)*(seam*2.4+exp(-sx*13.)*.16)*en*pl;
+  // tunnel: layered starfields rushing outward, seen with parallax through moving liquid
+  if(uOpen>.002){ vec3 tn=vec3(0.); vec2 par=V.xy/max(-V.z,.2); float a=atan(q.y,q.x*1.5); vec2 sw=q; float sr=length(sw); float ta=.55*exp(-sr*1.2)*sin(t*.15)+t*.03; sw=mat2(cos(ta),-sin(ta),sin(ta),cos(ta))*sw;
+    for(int i=0;i<5;i++){ float z=fract(float(i)*.2+t*.045); float sc=mix(7.,.9,z); vec2 u=(sw+par*(1.-z)*1.2)*sc; tn+=sf(u*1.6+float(i)*13.,float(i)*3.1)*sin(3.1416*z)*1.7; }
+    float neb=fb(sw*2.2+vec2(t*.05,-t*.11)+nz*1.3),neb2=fb(vec2(a*1.6+sr*2.5-t*.12,log(sr+.05)*2.2-t*.35)); vec3 nc=mix(vec3(.05,.10,.42),vec3(.62,.16,.95),neb)*pow(neb,1.6)*2.0+vec3(.15,.75,1.1)*pow(neb2,3.)*1.6; tn+=nc*(.45+.8*exp(-sr*1.4));
+    float core=exp(-sr*sr*7.); tn+=vec3(1.,.93,1.25)*core*(1.1+.5*sin(t*.7)+3.*uSurge)+vec3(.5,.6,1.5)*exp(-sr*2.4)*.65; tn+=vec3(.8,.9,1.4)*max(0.,rip)*.22*smoothstep(1.4,.1,sr);
+    col=mix(col,tn,inn); float lip=exp(-abs(sx-hw)*mix(60.,16.,uOpen)); col+=spec(p.y*.35+nz*.5+t*.05)*lip*1.6*uOpen*(1.-uOpen*.5); }
+  // spectral rim where the liquid meets the stone
+  float rim=exp(-d*mix(26.,11.,uOpen)); float band=.6+.7*vn(vec2(atan(p.y,p.x)*7.,t*.6)); col+=spec(d*3.2+p.y*.5+t*.06)*rim*band*(.10+.35*uWake*.6+2.6*uOpen+2.*uSurge);
+  vec3 vWPos=vP,outgoingLight=col; float keep=clamp(.35+uOpen,0.,1.); vec3 clean=col; ${HAZE} col=mix(outgoingLight,clean*exp(-distance(vP,cameraPosition)*.0008),keep*.75); gl_FragColor=vec4(col,1.);
+}`;
+const RAYS = /* glsl */`
+varying vec4 vW; varying vec3 vP; uniform float uOpen,uSurge; uniform vec3 uPortal; uniform vec4 uPSize;
+void main(){ float k=uOpen*uOpen*(1.+.8*uSurge); vec3 c;
+  if(vW.w<.5){ float t=vW.y,u=vW.x*6.2831853; vec2 e=vec2(cos(u),sin(u)); float s=vn(e*5.+vW.z*7.+uTime*.05)*vn(e*13.-uTime*.07+vW.z)*2.6; s=smoothstep(.35,1.5,s+.2); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); float f=pow(abs(dot(n,normalize(cameraPosition-vP))),1.5); float a=s*pow(1.-t,1.7)*smoothstep(0.,.05,t)*f*k; c=mix(vec3(.75,.85,1.5),vec3(.70,.35,1.3),t)*a*.85; }
+  else if(vW.w>1.5){ vec2 q=vW.xy; float l=length(q*vec2(1.25,1.)); float an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=.7+.45*vn(e*6.+uTime*.03)+.25*vn(e*17.-uTime*.05); float cl=fb(q*3.+vec2(uTime*.01,0.)); float f=pow(max(0.,1.-l),1.7); c=(mix(uFogCol2*1.1,uRiftCol*.30,.35+.4*uRift)*(.42+.35*uWake+.5*uRift)+vec3(.45,.5,1.1)*.8*k)*f*s*(.6+.8*cl); }
+  else { vec2 q=vW.xy; vec2 r2=q*vec2(uPSize.y/uPSize.x*.62,1.); float l=length(r2)+1e-3,an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=vn(e*4.+uTime*.06)*.6+vn(e*11.-uTime*.09)*.45+vn(e*27.+uTime*.13)*.25; s=smoothstep(.32,1.05,s); float fall=exp(-max(l-.75,0.)*2.3)*smoothstep(3.6,1.6,l)*mix(.35,1.,smoothstep(.5,1.,l)); c=mix(vec3(.60,.72,1.5),vec3(.60,.28,1.2),clamp(l*.6-.4,0.,1.))*fall*(.16+.85*s)*k*.62;
+    float seam=exp(-abs(q.x)*9.)*smoothstep(1.35,.2,abs(q.y))+.35*exp(-length(q*vec2(1.7,1.))*2.4); c+=vec3(.42,.32,1.0)*seam*(.035+.16*uWake+.14*uRift+.5*uSurge)*(1.-.6*uOpen)*(.8+.2*sin(uTime*.9)); }
+  gl_FragColor=vec4(c,0.); }`;

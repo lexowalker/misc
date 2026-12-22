@@ -1,0 +1,81 @@
+// Plays the whole game headlessly, from title to end card, with real pointer events on the touch layer, and proves it completes.
+// node tools/playthrough.mjs [OUTDIR] [--start=fen] [--q=low] [--every=0] [--skip] [--order=2,0,1] [--max=1500] [--until=sage] [--w=844 --h=390] [--verbose] [--mock]
+//   --every=N   also save a shot every N sim seconds   --skip  tap through every line and hold to skip scenes   --until  stop when this beat begins
+// Exit code 0 only when the end card appears and no errors were logged. Modules that are missing are mocked in here, never in the game.
+import { open } from './lib.mjs'; import fs from 'node:fs';
+const o = {}, a = []; for (const s of process.argv.slice(2)) s.startsWith('--') ? (o[s.slice(2).split('=')[0]] = s.includes('=') ? s.slice(s.indexOf('=') + 1) : '1') : a.push(s);
+const dir = a[0] || '/tmp/veilwake-play'; fs.mkdirSync(dir, { recursive: true });
+const { p, close } = await open({ query: `manual&mute&q=${o.q || 'low'}${o.start ? '&start=' + o.start : ''}${o.query ? '&' + o.query : ''}`, w: +(o.w || 844), h: +(o.h || 390), verbose: !!o.verbose });
+await p.evaluate(({ mock, skip }) => {
+  const v = window.__vw, G = v.G, L = G.layout; const $ = s => document.querySelector(s);
+  // ---- stand-ins for modules that have not landed
+  const mocked = []; if (mock || !G.structures?.stones) {
+    mocked.push('structures'); const add = c => G.phys.add(c), gy = (x, z) => G.terrain.height(x, z), cap = (x, z, y, r, col, h = 0.6) => { const m = new G.THREE.Mesh(new G.THREE.CylinderGeometry(r, r * 0.7, h, 20), G.mat.lit(new G.THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.12 }), {})); m.position.set(x, y - h / 2, z); G.scene.add(m); };
+    for (const l of L.LOGS) add({ type: 'log', x: l.x, z: l.z, y: gy(l.x, l.z) + l.r * 0.6, len: l.len, r: l.r, yaw: l.yaw, surface: 'wood' });
+    for (const s of L.SHELVES) { add({ type: 'cyl', x: s.x, z: s.z, r: s.r, y0: s.y - 0.7, y1: s.y, top: 'flat', thin: true, surface: 'shroom' }); cap(s.x, s.z, s.y, s.r, 0x2a8f8a); }
+    for (const s of L.MESAS) { add({ type: 'cyl', x: s.x, z: s.z, r: s.r, y0: -30, y1: s.y, top: 'flat', surface: 'stone' }); cap(s.x, s.z, s.y, s.r, 0x445566, 14); }
+    for (const s of L.BOUNCERS) { const y = (s.y ?? Math.max(gy(s.x, s.z), L.WATER_Y)) + 0.7; add({ type: 'cyl', x: s.x, z: s.z, r: s.r, y0: y - 1, y1: y, top: 'flat', bounce: s.power, surface: 'shroom' }); cap(s.x, s.z, y, s.r, 0xaa3377); }
+    for (const s of L.ISLES) { add({ type: 'cyl', x: s.x, z: s.z, r: s.r, y0: s.y - 2.5, y1: s.y, top: 'flat', surface: 'stone' }); cap(s.x, s.z, s.y, s.r, 0x665577, 4); }
+    const S = L.SANCTUM; add({ type: 'cyl', x: S.x, z: S.z, r: S.r, y0: S.y - 6, y1: S.y, top: 'flat', surface: 'stone' }); cap(S.x, S.z, S.y, S.r, 0x334466, 6);
+    const lift = { x: L.LIFT.x, z: L.LIFT.z, r: L.LIFT.r, y0: -10, y1: L.LIFT.top, power: 9, auto: true, enabled: false }; G.phys.lifts.push(lift);
+    G.structures = { stones: L.STONES.map((s, i) => ({ pos: new G.THREE.Vector3(s.x, s.y ?? gy(s.x, s.z), s.z), awake: false, wake(q) { if (this.awake) return; this.awake = true; if (!q) G.ev.emit('stone', { i, count: G.structures.stones.filter(k => k.awake).length }); } })), lift: { setActive(on) { lift.enabled = on; } }, gate: { setOpen(k) { this.open = k; } }, lanterns: [] };
+    G.ev.on('pulse', q => { for (const s of G.structures.stones) if (!s.awake && s.pos.distanceTo(q) < 11) s.wake(); });
+  }
+  // ---- fingers: synthetic pointer events on the real touch layer
+  const layer = $('.touch'), T = G.ui.touch, down = new Map(); const toClient = (x, y) => G.size.rotated ? [innerWidth - y, x] : [x, y];
+  const fire = (type, id, x, y) => { const [cx, cy] = toClient(x, y); layer.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: cx, clientY: cy, bubbles: true, cancelable: true })); };
+  const F = { put(id, x, y) { if (down.has(id)) { fire('pointermove', id, x, y); } else { down.set(id, 1); fire('pointerdown', id, x, y); } }, lift(id) { if (down.delete(id)) fire('pointerup', id, 0, 0); } };
+  const btn = r => T.buttons.find(b => b.role === r), J = 3, A = 4, ST = 1, LK = 2;
+  const B = window.__bot = { mocked, log: [], beats: [], respawns: 0, nudges: 0, jumps: 0, glides: 0, scenes: 0, ended: false, t: 0, air: 0, blocked: 0, jump: 0, attuneCd: 0, lk: null, lines: [], picks: [], dist: 0, stones: [], maxWait: 0 };
+  const P = G.player, last = P.pos.clone(); let idle = 0, jumpHold = 0, second = false, tapT = 0, holdUp = false, gAim = null;
+  G.ev.on('beat', b => B.beats.push({ beat: b, t: +B.t.toFixed(1), shot: false })); G.ev.on('respawn', () => { B.respawns++; B.log.push(`respawn at ${B.t.toFixed(0)}s near ${P.pos.toArray().map(n => n.toFixed(0))} beat ${G.story.beat} route ${G.story.routeI}`); }); G.ev.on('nudge', () => { B.nudges++; B.log.push(`nudge ${B.t.toFixed(0)}s pos ${P.pos.toArray().map(n => n.toFixed(1))} -> ${G.story.target.toArray().map(n => n.toFixed(1))}`); }); G.ev.on('line', id => B.lines.push(id)); G.ev.on('glide', on => on && B.glides++); G.ev.on('jump', () => B.jumps++); G.ev.on('scene', on => on && B.scenes++); G.ev.on('stone', e => B.stones.push([e.i, Math.round(B.t)]));
+  const support = (x, z, y) => G.phys.groundAt(x, z, y).y;
+  function tick(dt) {
+    B.t += dt; const S = G.story; last.y = P.pos.y; B.dist += last.distanceTo(P.pos); last.copy(P.pos);
+    if (B.t % 1 < dt) { const c = $('.choices.on button:not(.quiet)') || $('.choices.on button'); if (c && B.t - (B.pickT || -9) > 2.5) { B.pickT = B.t; B.picks.push(c.dataset.id); c.click(); return; } const t = $('.title.on:not(.open) .go button'); if (t && B.t > 3) { t.click(); return; } }
+    if ($('.end.on')) { B.ended = true; for (const k of [...down.keys()]) F.lift(k); return; }
+    if (S.answering) { const b = btn('attune'); F.put(A, b.x, b.y); return; }
+    if (S.inScene || T.mode !== 'play') { for (const k of [ST, LK, J, A]) F.lift(k); if (skip && T.mode === 'cine' && S.inScene) { tapT += dt; if (tapT > 1) { F.put(9, 400, 200); if (tapT > 2.6) { F.lift(9); tapT = 0; } } } return; } F.lift(9); tapT = 0;
+    if (!S.hasTarget) { F.lift(ST); return; }
+    // --- where to
+    const tg = S.target, ty = tg.y - 1.3, p = P.pos; let ax = tg.x, az = tg.z; const R = S.route[S.routeI], dh = Math.hypot(tg.x - p.x, tg.z - p.z), auto = P.inLift?.auto;
+    // a rising wind between here and a higher place
+    if (ty > p.y + 1 && !auto) { let best = null, bs = 1e9; for (const l of G.phys.lifts) { if (!l.enabled || l.auto || l.y1 < ty - 1) continue; const s = Math.hypot(l.x - p.x, l.z - p.z) + Math.hypot(l.x - tg.x, l.z - tg.z); if (s < bs) { bs = s; best = l; } } if (best && bs < dh + 14 && p.y > best.y0) gAim = best; }
+    if (gAim && (p.y > ty + 3 || (p.y > gAim.y1 - 1.5) || (P.grounded && dh < 3))) gAim = null; if (P.grounded && gAim && ty < p.y + 1) gAim = null;
+    if (gAim) { ax = gAim.x; az = gAim.z; }
+    let dx = ax - p.x, dz = az - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; const still = !gAim && d < 0.7 && !R?.bounce;
+    // --- sidestep when wedged
+    if (P.speed < 1.2 && !still && !auto && !P.lockInput) B.blocked += dt; else B.blocked = Math.max(0, B.blocked - dt * 2);
+    if (B.blocked > 1.6) { const s = Math.sin(B.t * 1.3) > 0 ? 1 : -1, nx = ux * 0.35 - uz * s, nz = uz * 0.35 + ux * s; ux = nx; uz = nz; }
+    // --- stick (camera relative) and a thumb that turns the camera toward where we go
+    const y = G.cam.yaw, fx = Math.sin(y), fz = Math.cos(y), mx = -fz * ux + fx * uz, my = fx * ux + fz * uz, m = still ? 0 : gAim && d < 1.5 ? 0.3 : 1;
+    if (!down.has(ST)) F.put(ST, 170, 250); F.put(ST, 170 + mx * 58 * m, 250 - my * 58 * m);
+    const want = Math.atan2(ux, uz); let e = ((want - y + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; if (Math.abs(e) > 0.25 && B.blocked < 0.5) { if (!B.lk) { B.lk = { x: 560, y: 200 }; F.put(LK, 560, 200); } B.lk.x -= Math.max(-14, Math.min(14, e * 16)); if (B.lk.x < 440 || B.lk.x > 830) { F.lift(LK); B.lk = null; } else F.put(LK, B.lk.x, 200); } else if (B.lk) { F.lift(LK); B.lk = null; }
+    // --- jump: at gaps, at walls, toward higher ground; again near the top; then hold to glide when the landing is still far
+    const jb = btn('jump'); jumpHold -= dt;
+    if (P.grounded) { B.air = 0; second = false; const g = support(p.x + ux * 1.3, p.z + uz * 1.3, p.y + 1), gap = g < p.y - 1.6 && (ty > p.y - 3 || dh > 9), high = ty > p.y + 1.1 && dh < 7.5 && R?.air, wall = B.blocked > 0.35; B.jump -= dt;
+      if (!still && B.jump <= 0 && !R?.bounce && (gap || high || (wall && P.airTime === 0)) || (R?.bounce && wall && B.jump <= 0) || (gAim && B.jump <= 0 && (gap || d < 3))) { F.lift(J); F.put(J, jb.x, jb.y); jumpHold = 0.34; B.jump = 0.5; } else if (jumpHold <= 0) F.lift(J);
+    } else if (!auto) { B.air += dt; const below = p.y - support(p.x, p.z, p.y), over = dh < Math.max(1.6, (R?.r || 3) * 0.55) && p.y >= ty - 0.5, need = gAim ? true : !over && (dh > 3 || below > 6);
+      if (jumpHold <= 0 && !second && P.vel.y < 1.2 && need && P.jumps < 2 && !P.gliding && (gAim || ty > p.y - 1.5 || dh > 10) && !(R?.bounce)) { F.lift(J); F.put(J, jb.x, jb.y); second = true; jumpHold = 0.3; }
+      else if (jumpHold <= 0) { if (need && (P.vel.y < 0.5 || P.gliding) && (below > 2 || dh > 5)) { if (!down.has(J)) { F.put(J, jb.x, jb.y); } } else F.lift(J); }
+    } else F.lift(J);
+    // --- open the hand: Nim, stones, frays
+    B.attuneCd -= dt; F.lift(A); const st = G.structures.stones, nm = G.creatures?.nim; let call = false; if (S.beat === 'nim') call = Math.hypot((nm?.pos || L.NIM_SPOT).x - p.x, (nm?.pos || L.NIM_SPOT).z - p.z) < 7; for (const s of st) if (!s.awake && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < 9) call = true; for (const f of G.vfx?.frays || []) if (f.alive && f.pos.distanceTo(p) < 13) call = true;
+    if (call && B.attuneCd <= 0 && !(P.attuneCooldown > 0)) { const b = btn('attune'); F.put(A, b.x, b.y); B.attuneCd = 1.6; }
+  }
+  B.run = async (secs, stop) => { const dt = 1 / 30, n0 = B.beats.length; const t0 = performance.now(); for (let k = 0; k < secs / dt; k++) { tick(dt); v.step(dt, 1); await 0; if (B.ended || B.beats.length !== n0 || performance.now() - t0 > 20000) break; } return { t: B.t, beat: G.story.beat, ended: B.ended, scene: G.story.inScene, pos: P.pos.toArray().map(q => +q.toFixed(1)), tgt: G.story.hasTarget ? G.story.target.toArray().map(q => +q.toFixed(1)) : null, ri: G.story.routeI, fresh: B.beats.length !== n0 }; };
+}, { mock: !!o.mock, skip: !!o.skip });
+const shot = async (n, wait = 350) => { await p.waitForTimeout(wait); const s = await p.evaluate(() => { __vw.render(); return __vw.stats(); }); await p.screenshot({ path: `${dir}/${n}.png` }); return `${s.calls} calls ${(s.tris / 1000).toFixed(0)}k`; };
+const max = +(o.max || 1500), every = +(o.every || 0); let next = every, last = '', n = 0, owed = null, r, lastT = -1; const wall = Date.now();
+for (;;) {
+  r = await p.evaluate(s => __bot.run(s), owed ? 2.6 : every ? Math.max(0.2, Math.min(5, next - r?.t || 5)) : 5);
+  if (o.verbose) console.log(JSON.stringify(r));
+  if (r.beat !== last) { console.log(`${String(Math.floor(r.t / 60)).padStart(2)}:${String(Math.floor(r.t % 60)).padStart(2, '0')}  ${r.beat.padEnd(8)} ${r.pos}`); last = r.beat; owed = r.beat; if (o.until === r.beat) break; continue; }
+  if (owed) { console.log('       shot', owed, await shot(`${String(n++).padStart(2, '0')}_${owed}`)); owed = null; }
+  if (every && r.t >= next) { next = r.t + every; await shot(`t${r.t.toFixed(1).padStart(6, '0')}_${r.beat}`, 60); }
+  if (r.ended || r.t > max) break;
+}
+if (r.ended) { await p.evaluate(async () => { for (let i = 0; i < 90; i++) { __vw.step(1 / 30, 1); await 0; } }); await shot('99_end', 2200); }
+const b = await p.evaluate(() => { const B = __bot, G = __vw.G; return { mocked: B.mocked, beats: B.beats, respawns: B.respawns, nudges: B.nudges, jumps: B.jumps, glides: B.glides, scenes: B.scenes, stones: B.stones, picks: B.picks, lines: B.lines.length, uniqueLines: new Set(B.lines).size, motes: G.stats.motes, storyTime: +G.story.time.toFixed(0), log: B.log.slice(0, 30), errors: __vw.errors.slice(0, 12) }; });
+console.log(JSON.stringify(b, null, 1).replace(/\n\s+(?=[\d"\]}[{])/g, ' ')); console.log(r.ended ? `COMPLETED in ${Math.floor(r.t / 60)}:${String(Math.floor(r.t % 60)).padStart(2, '0')} sim time, ${Math.round((Date.now() - wall) / 1000)} s wall` : `NOT COMPLETED: beat ${r.beat} at ${r.t.toFixed(0)} s, pos ${r.pos}, target ${r.tgt}`);
+await close(); process.exit(r.ended && !b.errors.length ? 0 : 1);
