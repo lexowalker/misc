@@ -8,6 +8,7 @@ const damp = (r, dt) => 1 - Math.exp(-r * dt), sm = t => { t = clamp(t); return 
 const BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot', 'LeftToeBase', 'RightToeBase'];
 const CHILD = { LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightArm: 'RightForeArm', RightForeArm: 'RightHand', LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', Spine: 'Spine2' };
 // Poses as limb directions (hero space). bend: spine pitch in rad (+ forward), head: head pitch, up: only the arms and chest, dur: default length of a one-shot, loop
+const SWING = [['LeftUpLeg', 1], ['RightUpLeg', 1], ['LeftArm', 0.8], ['RightArm', 0.8]];
 const POSES = {
   jump: { LeftArm: [.55, .05, .8], LeftForeArm: [.15, .75, .65], RightArm: [-.6, -.62, -.5], RightForeArm: [-.45, -.7, .25], LeftUpLeg: [.1, -1, -.38], LeftLeg: [.05, -.72, -.7], RightUpLeg: [-.1, -.42, .9], RightLeg: [-.06, -1, -.25], bend: .1, head: -.12 },
   fall: { LeftArm: [.92, .22, -.12], LeftForeArm: [.72, .62, .22], RightArm: [-.9, .3, .1], RightForeArm: [-.7, .6, .35], LeftUpLeg: [.16, -.86, .45], LeftLeg: [.1, -.88, -.45], RightUpLeg: [-.13, -1, .04], RightLeg: [-.08, -.78, -.62], bend: .12, head: .16 },
@@ -30,7 +31,7 @@ export async function createBody(G, P) {
   const rigged = !!(B.Hips && B.Spine && B.LeftUpLeg && B.RightUpLeg && B.LeftFoot && B.RightFoot); Object.assign(P.bones, { head: B.Head || null, handL: B.LeftHand || null, handR: B.RightHand || null, spine: B.Spine2 || B.Spine1 || B.Spine || null, hips: B.Hips || null });
   // --- material ---
   const drag = { value: new THREE.Vector3() }, eye = { value: 1 }, meshes = []; let tris = 0;
-  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (!o.material.userData.vw) heroMat(G, o.material, drag, eye); });
+  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (o.isSkinnedMesh) try { cleanSkin(o); } catch (e) { console.warn('[hero] skin', e); } if (!o.material.userData.vw) heroMat(G, o.material, drag, eye); });
   // --- clips ---
   const files = [gltf.animations || []]; let an = null; try { an = G.assets.anim ? await G.assets.anim('hero') : null; if (!an) { const m = await G.assets.manifest?.(); if (m?.anim?.hero) an = await new GLTFLoader().loadAsync('./assets/anim/hero.glb'); } } catch (e) { console.warn('[hero] no clips', e); } if (an?.animations) files.unshift(an.animations);
   const byBone = {}; for (const b of all) byBone[b.name.replace(/^.*mixamorig\d*[:_]?/i, '')] = b.name;
@@ -93,7 +94,7 @@ export async function createBody(G, P) {
     else { const r = sm((sp - 2.7) / 2.1), w = sm(sp / 1.1); tgt.run = r; tgt.walk = w * (1 - r); tgt.idle = (1 - w) * (1 - r); }
     let sum = 0; for (const k in W) { W[k] += (tgt[k] - W[k]) * damp(k === 'jump' ? 22 : k === 'glide' ? 7 : k === 'fall' ? 8 : k === 'mantle' ? 25 : air ? 14 : 12, dt); if (k !== 'land') sum += W[k]; }
     // --- times ---
-    const wr = W.run / Math.max(1e-3, W.run + W.walk), vN = lerp(gait.walk.v, gait.run.v, wr), stride = lerp(gait.walk.v * gait.walk.d, gait.run.v * gait.run.d, wr) * clamp((sp / vN) ** 0.45, 0.8, 1.45), pp = phase; if (P.grounded && sp > 0.1) phase = (phase + dt * sp / stride) % 1; else if (sp <= 0.1) phase += (0 - phase) * 0;
+    const wr = W.run / Math.max(1e-3, W.run + W.walk), vN = lerp(gait.walk.v, gait.run.v, wr), stride = lerp(gait.walk.v * gait.walk.d, gait.run.v * gait.run.d, wr) * clamp((sp / vN) ** (0.45 + 0.27 * wr), 0.8, 1.95), pp = phase; if (P.grounded && sp > 0.1) phase = (phase + dt * sp / stride) % 1; else if (sp <= 0.1) phase += (0 - phase) * 0;
     if (P.grounded && sp > 0.9) { const h = (phase + 0.42) % 1 < 0.5 ? 1 : 0; if (h !== lastFoot) { lastFoot = h; G.ev.emit('step', { surface: P.surface, foot: h, speed: sp }); } }
     TM.idle += dt; TM.fall += dt; TM.glide += dt; TM.jump += dt; TM.land += dt * 1.15; mantleT += dt; attT += dt; idleT = sp < 0.2 && P.grounded ? idleT + dt : 0;
     // --- overrides ---
@@ -117,7 +118,9 @@ export async function createBody(G, P) {
     if (W.fall > 0.1) { const f = Math.sin(tm * 11) * 0.06 * W.fall * clamp(-P.vel.y / 12); rot('LeftArm', Z, 0.1 * W.fall + f); rot('RightArm', Z, -0.1 * W.fall + f); } if (W.glide > 0.1) { const f = Math.sin(tm * 2.1) * 0.05 * W.glide; rot('LeftArm', Z, f - P.bank * 0.25); rot('RightArm', Z, -f - P.bank * 0.25); rot('Spine1', Z, P.bank * 0.18 * W.glide); }
     // --- living layers: breath, spine follows the turn, chest leads the acceleration ---
     const calm = 1 - clamp(sp / 5), br = Math.sin(tm * (1.5 + sp * 0.22)); rot('Spine2', X, -0.014 * br * (0.6 + calm)); rot('LeftShoulder', Z, 0.012 * br); rot('RightShoulder', Z, -0.012 * br);
-    const g1 = P.grounded ? 1 : 0.35; rot('Spine', Y, clamp(P.turnRate * 0.03, -0.2, 0.2) * g1); rot('Spine1', Y, clamp(P.turnRate * 0.03, -0.18, 0.18) * g1); rot('Spine1', Z, -P.lean * 0.35 * g1); rot('Spine', X, clamp(sp / P.TUNE.run) * 0.05 * g1);
+    const g1 = P.grounded ? 1 : 0.35; rot('Spine', Y, clamp(P.turnRate * 0.03, -0.2, 0.2) * g1); rot('Spine1', Y, clamp(P.turnRate * 0.03, -0.18, 0.18) * g1); rot('Spine1', Z, -P.lean * 0.35 * g1); rot('Spine', X, clamp(sp / P.TUNE.run) ** 2 * 0.13 * g1);
+    // running faster than the clip was captured: open the stride and the arm swing instead of only spinning the legs
+    const sg = W.run * bw * clamp((sp / gait.run.v - 1) * 0.38, 0, 0.5); if (sg > 0.02) for (const [n, k] of SWING) { const b = B[n]; if (!b) continue; wq(b, q0); v0.copy(B[CHILD[n]].position).normalize().applyQuaternion(q0); rot(n, X, -clamp(Math.atan2(v0.z, -v0.y), -1.1, 1.1) * sg * k); }
     if (P.state === 'wade') { rot('LeftArm', Z, 0.35 * clamp(P.depth)); rot('RightArm', Z, -0.35 * clamp(P.depth)); }
     ground(dt, plant * (1 - 0));
     head(dt, ow);
@@ -150,6 +153,25 @@ export async function createBody(G, P) {
   let glideUpright = true; if (A.glide && B.Head) { A.glide.setEffectiveWeight(1); A.glide.time = clips.glide.duration * 0.5; mixer.update(0); hp(B.Head, v0).sub(hp(B.Hips, v1)).normalize(); glideUpright = v0.y > 0.75; A.glide.setEffectiveWeight(0); }
   if (A.idle) A.idle.setEffectiveWeight(1); for (let i = 0; i < touched.length; i++) clean[i].copy(touched[i].quaternion);
   P.body = api; return api;
+}
+// Auto-rigged generated meshes glue the flank of the coat to the upper arm: raise the arm and the side of the torso is dragged along as a sail.
+// Any arm influence on a vertex that lies further from the arm than a sleeve can reach is handed to the spine bone at its height.
+function cleanSkin(mesh) {
+  const g = mesh.geometry, sk = mesh.skeleton, P = g.attributes.position, J = g.attributes.skinIndex, Wt = g.attributes.skinWeight, name = b => b.name.replace(/^.*mixamorig\d*[:_]?/i, ''), at = {}, idx = {}; sk.bones.forEach((b, i) => { const n = name(b); idx[n] = i; at[n] = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); });
+  if (!at.LeftArm || !at.LeftHand || !at.Spine2 || !at.Head || g.userData.cleanSkin) return; g.userData.cleanSkin = true; const up = at.Head.clone().sub(at.Hips), H = up.length() / 0.6; up.normalize(); // H: 1 for a 1.85 m hero
+  const spine = ['Hips', 'Spine', 'Spine1', 'Spine2'].filter(n => at[n]).map(n => ({ i: idx[n], h: at[n].clone().sub(at.Hips).dot(up) })), v = new THREE.Vector3(), d = new THREE.Vector3(), c = new THREE.Vector3(); let n = 0;
+  const seg = (a, b, len) => { d.subVectors(b, a); const t = clamp(c.subVectors(v, a).dot(d) / d.lengthSq(), 0, len); return c.copy(a).addScaledVector(d, t).distanceTo(v); };
+  for (const s of ['Left', 'Right']) {
+    const arm = new Set(sk.bones.map((b, i) => name(b).startsWith(s + 'Arm') || name(b).startsWith(s + 'ForeArm') || name(b).startsWith(s + 'Hand') ? i : -1).filter(i => i >= 0)), side = at[s + 'Arm'].clone().sub(at[(s === 'Left' ? 'Right' : 'Left') + 'Arm']).normalize(), mid = at.Spine2;
+    for (let i = 0; i < P.count; i++) {
+      let w = 0; for (let k = 0; k < 4; k++) if (arm.has(J.getComponent(i, k))) w += Wt.getComponent(i, k); if (w < 0.01) continue;
+      v.fromBufferAttribute(P, i).applyMatrix4(mesh.bindMatrix); const hu = d.subVectors(v, at.Hips).dot(up), inner = d.subVectors(v, mid).dot(side), below = at[s + 'Arm'].clone().sub(v).dot(up), D = Math.min(seg(at[s + 'Arm'], at[s + 'ForeArm'], 1), seg(at[s + 'ForeArm'], at[s + 'Hand'], 2.2));
+      const far = sm((D / H - 0.082) / 0.04), flank = sm((0.2 * H - inner) / (0.035 * H)) * sm((below - 0.05 * H) / (0.05 * H)), f = Math.max(far * (below > -0.02 * H ? 1 : 0.35), flank); if (f < 0.01) continue; n++;
+      let lo = spine[0], hi = spine[spine.length - 1]; for (let k = 0; k < spine.length - 1; k++) if (hu >= spine[k].h) { lo = spine[k]; hi = spine[k + 1]; } const m = clamp((hu - lo.h) / Math.max(1e-4, hi.h - lo.h)), acc = new Map(); for (let k = 0; k < 4; k++) { const j = J.getComponent(i, k), q = Wt.getComponent(i, k) * (arm.has(j) ? 1 - f : 1); acc.set(j, (acc.get(j) || 0) + q); }
+      acc.set(lo.i, (acc.get(lo.i) || 0) + w * f * (1 - m)); acc.set(hi.i, (acc.get(hi.i) || 0) + w * f * m); const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4); let t = 0; for (const e of top) t += e[1]; for (let k = 0; k < 4; k++) { J.setComponent(i, k, top[k] ? top[k][0] : 0); Wt.setComponent(i, k, top[k] ? top[k][1] / t : 0); }
+    }
+  }
+  J.needsUpdate = Wt.needsUpdate = true; return n;
 }
 // Lit through the shared world model. Extra: silk and hair move with the air (vertex), eyes and gems burn (emissive), a thin warm rim keeps him readable against dark ground
 function heroMat(G, m, drag, eye) {

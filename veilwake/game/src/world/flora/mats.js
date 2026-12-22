@@ -27,7 +27,7 @@ export function makeMats(G) {
   // ---- bark and roots (merged world-space meshes): tiling bark detail
   const bt = barkTextures();
   const bark = lit(std({ vertexColors: true, map: bt.map, normalMap: bt.normal, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .72, metalness: 0 }), { wet: .8, rim: .10, wetTop: .5, moss: .75 });
-  const barkFar = lit(std({ vertexColors: true, roughness: .95, metalness: 0 }), { wet: 0, vhead: 'attribute vec4 aG;', vert: '' });
+  const barkFar = lit(std({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide }), { wet: 0, vhead: 'attribute vec4 aG;', vert: '' });
   // ---- generated models: per instance tint recolours their emissive, k = local size used by the gill mask
   const VH = VHEAD + 'varying vec4 flT; varying vec3 flL; varying float flNy; varying float flK;';
   const VT = /* glsl */`vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float nr=flNear(ip), pu=flHit(ip); flT=vec4(aT.rgb,fract(aT.w)*6.2832); flL=position; flNy=(modelMatrix*instanceMatrix*vec4(normal,0.)).y/length(instanceMatrix[0].xyz); flK=aT.w>=1.?.72+.6*flWake:1.;`;
@@ -42,7 +42,7 @@ export function makeMats(G) {
       vert: `{ ${VT} float cp=smoothstep(${(d.gillY * .8).toFixed(3)},${(d.gillY * 1.05).toFixed(3)},position.y); transformed.xz*=1.+cp*(.012*sin(uTime*.5+flT.w)+.03*min(pu,1.)); transformed.xz+=uWind.xy*cp*.07*sin(uTime*.45+flT.w*2.); }`,
       frag: /* glsl */`{ float rr=length(flL.xz-vec2(${d.cx.toFixed(3)},${d.cz.toFixed(3)}))/${d.cap.toFixed(3)}, hy=flL.y/${d.H.toFixed(3)}; vec3 v0=normalize(cameraPosition-vWPos); float nv=max(dot(v0,vwN),0.);
         float un=(1.-smoothstep(-.32,.12,flNy))*smoothstep(${(d.stem / d.cap * .95).toFixed(3)},${(d.stem / d.cap * 1.5 + .05).toFixed(3)},rr)*smoothstep(${(d.gillY / d.H * .72).toFixed(3)},${(d.gillY / d.H * .86).toFixed(3)},hy);
-        ${far ? 'float gl=.62;' : `float an=atan(flL.z-${d.cz.toFixed(3)},flL.x-${d.cx.toFixed(3)})+sin(rr*7.+flT.w)*.02, fw=clamp(length(vec2(dFdx(flL.x),dFdx(flL.z)))*${(9 / d.cap * 4).toFixed(2)}/max(rr,.15),0.,1.);
+        ${far ? 'float gl=.62;' : `float an=atan(flL.z-(${d.cz.toFixed(3)}),flL.x-(${d.cx.toFixed(3)}))+sin(rr*7.+flT.w)*.02, fw=clamp(length(vec2(dFdx(flL.x),dFdx(flL.z)))*${(9 / d.cap * 4).toFixed(2)}/max(rr,.15),0.,1.);
           float g1=pow(.5+.5*cos(an*44.),2.5), g2=pow(.5-.5*cos(an*44.),3.)*smoothstep(.38,.5,rr), vr=.72+.28*sin(an*7.+3.*sin(an*3.+flT.w)); float gl=mix((.16+1.25*g1+.8*g2)*vr,.62*vr,fw);`}
         float br=1.+.14*sin(uTime*.7+flT.w+rr*3.); vec3 T=flT.rgb; float hot=(1.-smoothstep(.15,.75,rr));
         vec3 E=mix(T,vec3(1.)*max(T.r,max(T.g,T.b)),hot*.22)*un*gl*(.34+.95*hot*hot+.75*smoothstep(.82,1.,rr))*br*1.5;
@@ -51,9 +51,9 @@ export function makeMats(G) {
         outgoingLight+=E*uGlow*flK*(1.+.9*vwR); } ${RECOL(.8)}` }),
     fan: m => { const c = src(m, true); c.side = THREE.DoubleSide; return lit(c, { wet: .6, trans: .35, touch: .45, base: .8, breathe: .2, uniforms: uni(), vhead: VH, head: HEAD,
       vert: `{ ${VT} float k=clamp(smoothstep(.12,.75,nr)+pu*.6,0.,1.); transformed.x*=1.-.62*k; transformed.z+=transformed.y*transformed.y*.16*k; transformed.y*=1.-.22*k; transformed.x+=transformed.y*.05*sin(uTime*.9+flT.w); transformed*=1.-smoothstep(78.,95.,distance(cameraPosition.xz,ip.xz)); }`,
-      frag: `{ vec3 v0=normalize(cameraPosition-vWPos); float ed=pow(1.-abs(dot(v0,vwN)),2.); float ang=atan(flL.x,max(flL.y,.01)), hh=clamp(length(flL.xy)/2.2,0.,1.), vn=pow(.5+.5*cos(ang*34.+sin(hh*9.)*.5),8.); outgoingLight*=.35+.65*hh; outgoingLight+=flT.rgb*uGlow*flK*(.02+.30*hh*hh*hh+.28*vn*hh*(1.-.5*hh)+.25*ed*hh)*(1.+1.4*vwR+.6*vwNear(vWPos)); } ${RECOL(.75)}` }); },
-    bulbs: m => lit(src(m, true), { wet: .8, trans: .6, touch: 1.2, base: 1.1, breathe: .3, uniforms: uni(), vhead: VH, head: HEAD, vert: `{ ${VT} transformed.xz*=1.+.03*sin(uTime*1.1+flT.w+position.y*3.)+.05*min(pu,1.); transformed*=1.-smoothstep(82.,100.,distance(cameraPosition.xz,ip.xz)); }`,
-      frag: `{ vec3 v0=normalize(cameraPosition-vWPos); float nv=max(dot(v0,vwN),0.); outgoingLight+=flT.rgb*uGlow*flK*smoothstep(.12,.45,flL.y)*(.10+.5*nv*nv+.25*pow(1.-nv,3.))*(1.+vwR*1.5+vwNear(vWPos)*1.2); } ${RECOL(.75)}` }),
+      frag: `{ vec3 v0=normalize(cameraPosition-vWPos); float ed=pow(1.-abs(dot(v0,vwN)),2.); float ang=atan(flL.x,max(flL.y,.01)), hh=clamp(length(flL.xy)/2.2,0.,1.), vn=pow(.5+.5*cos(ang*34.+sin(hh*9.)*.5),8.); outgoingLight*=.16+.62*hh; outgoingLight+=flT.rgb*uGlow*flK*(.02+.30*hh*hh*hh+.28*vn*hh*(1.-.5*hh)+.25*ed*hh)*(1.+1.4*vwR+.6*vwNear(vWPos)); } ${RECOL(.75)}` }); },
+    bulbs: m => lit(src(m, true), { wet: .8, trans: .3, touch: .5, base: .55, breathe: .3, uniforms: uni(), vhead: VH, head: HEAD, vert: `{ ${VT} transformed.xz*=1.+.03*sin(uTime*1.1+flT.w+position.y*3.)+.05*min(pu,1.); transformed*=1.-smoothstep(82.,100.,distance(cameraPosition.xz,ip.xz)); }`,
+      frag: `{ vec3 v0=normalize(cameraPosition-vWPos); float nv=max(dot(v0,vwN),0.); outgoingLight+=flT.rgb*uGlow*flK*smoothstep(.12,.45,flL.y)*(.04+.26*nv*nv*nv+.22*pow(1.-nv,3.))*(1.+vwR*1.5+vwNear(vWPos)*.9); } ${RECOL(.75)}` }),
     shaft: new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...G.mat.commonUniforms(), uK: { value: 1 } },
       vertexShader: /* glsl */`attribute vec4 aT; varying vec2 vU; varying vec3 vP; varying vec4 vT; void main(){ vU=uv; vT=aT; vec4 p=modelMatrix*instanceMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
       fragmentShader: /* glsl */`uniform highp float uTime; uniform vec3 uMoonCol; uniform float uK; varying vec2 vU; varying vec3 vP; varying vec4 vT;

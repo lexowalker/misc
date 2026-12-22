@@ -63,14 +63,14 @@ export function createFrays(G, bursts) {
       let near = false; const cam = G.camera.position;
       for (let i = 0; i < N; i++) {
         const f = list[i]; if (f.alive) { f.k = Math.min(1, f.k + dt * 1.2); uD.value[i] = 0; }
-        else if (f.die >= 0) { if (f.delay > 0) { f.delay -= dt; if (f.delay <= 0) { bursts.burst('fray', f.pos); G.audio?.play?.('fray', { pos: f.pos }); G.ev.emit('fray', { i, pos: f.pos }); } } else { f.die += dt / FRAYS.dissolve; uD.value[i] = Math.min(1, f.die); if (f.die >= 1) { f.die = -1; f.k = 0; } } }
+        else if (f.die >= 0) { if (f.delay > 0) { f.delay -= dt; if (f.delay <= 0) { bursts.burst('fray', f.pos); G.ev.emit('fray', { i, pos: f.pos }); } } else { f.die += dt / FRAYS.dissolve; uD.value[i] = Math.min(1, f.die); if (f.die >= 1) { f.die = -1; f.k = 0; } } }
         const v = uF.value[i]; v.set(f.pos.x, f.pos.y + Math.sin(G.time * .8 + i) * .08, f.pos.z, f.k); if (f.k > 0 && cam.distanceToSquared(f.pos) < 110 * 110) near = true;
       }
       mesh.visible = dust.visible = near;
       hitCd -= dt; if (vig >= 0 && (vig -= dt) < 0) G.post?.gradeTo?.({ vignette: vig0 }, .9);
       const P = G.player; if (!P || hitCd > 0 || P.hidden) return;
       for (const f of list) if (f.alive && f.k > .5) { const dx = P.pos.x - f.pos.x, dz = P.pos.z - f.pos.z, dy = P.pos.y + .95 - f.pos.y; if (dx * dx + dz * dz < FRAYS.touch ** 2 && Math.abs(dy) < 2.1) {
-        hitCd = .9; const l = Math.hypot(dx, dz); l > .05 ? dir.set(dx / l, .25, dz / l) : dir.set(-Math.sin(P.facing || 0), .25, -Math.cos(P.facing || 0)); P.knock?.(dir, FRAYS.knock); G.post?.flash?.(FL, .5, .55); if (vig < 0) vig0 = G.post?.grade?.vignette ?? 1; vig = .3; G.post?.gradeTo?.({ vignette: vig0 * 2.1 }, .07); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, .8); G.audio?.play?.('fray_hit'); bursts.burst('frayhit', P.pos); G.ev.emit('frayhit', { pos: f.pos }); break; } }
+        hitCd = .9; const l = Math.hypot(dx, dz); l > .05 ? dir.set(dx / l, .25, dz / l) : dir.set(-Math.sin(P.facing || 0), .25, -Math.cos(P.facing || 0)); P.knock?.(dir, FRAYS.knock); G.post?.flash?.(FL, .5, .55); if (vig < 0) vig0 = G.post?.grade?.vignette ?? 1; vig = .3; G.post?.gradeTo?.({ vignette: vig0 * 2.1 }, .07); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, .8); bursts.burst('frayhit', P.pos); G.ev.emit('frayhit', { pos: f.pos }); break; } }
     },
   };
 }

@@ -67,7 +67,7 @@ export function createMotes(G, bursts) {
         const m = M[i]; if (m.taken) continue; const dx = p.x - m.pos.x, dz = p.z - m.pos.z; if (dx * dx + dz * dz > 36) { if (m.pull > 0) { m.pull = 0; m.pos.copy(m.home); put(i); dirty = true; } continue; } const dy = cy - m.pos.y, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d < MOTES.magnet || m.pull > 0) { // accelerating pull with a little orbit, so it curls into the chest
           m.pull = Math.min(1, m.pull + dt * 2.6); const s = Math.min(1, (2.5 + 17 * m.pull * m.pull) * dt / Math.max(d, .05)), o = (1 - m.pull) * dt * 2.4; m.pos.x += dx * s - dz * o; m.pos.y += dy * s + o * .5; m.pos.z += dz * s + dx * o; m.k = 1 - .45 * m.pull; dirty = true;
-          if (d < MOTES.take || m.pull >= 1 && d < 1.2) { m.taken = true; api.count++; G.stats.motes = api.count; bursts.burst('mote', m.pos); G.audio?.play?.('mote', { pos: m.pos }); G.ev.emit('mote', { count: api.count, total: N }); } put(i);
+          if (d < MOTES.take || m.pull >= 1 && d < 1.2) { m.taken = true; api.count = Math.min(N, Math.max(api.count, G.stats.motes || 0) + 1); G.stats.motes = api.count; /* a continued save may already hold some */ bursts.burst('mote', m.pos); G.ev.emit('mote', { count: api.count, total: N }); } put(i);
         }
       }
       if (dirty) inst.needsUpdate = true;

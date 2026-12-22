@@ -1,7 +1,7 @@
 // Ribbons and streams: wing tip trails while gliding, the spill of light and stone out of the gate, the whirl around Orun.
 import * as THREE from 'three';
 import { FOG_GLSL, NOISE_GLSL, base, fxMaterial, fxMesh, damp } from './common.js';
-export const TRAILS = { life: 1.05, step: .038, streaks: 400, debris: 64, spill: 1, orun: 1 };
+export const TRAILS = { life: .8, step: .030, streaks: 400, debris: 64, spill: 1, orun: 1 };
 export function createTrails(G, bursts, wings) {
   const L = G.layout;
   // ---- wing tips: two histories in one uniform array, xyz + age
@@ -10,8 +10,8 @@ export function createTrails(G, bursts, wings) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(X);
     trail = fxMesh(g, fxMaterial({
       uniforms: base({ uH: { value: hist } }),
-      vert: /* glsl */`uniform vec4 uH[${H * 2}]; uniform float uPx; varying vec3 vC; ${FOG_GLSL} void main(){ int i=int(position.x+.5),o=int(position.z+.5)*${H}; vec4 a=uH[o+i],b=uH[o+max(i-1,0)],c=uH[o+min(i+1,${H - 1})]; vec3 T=b.xyz-c.xyz; vec3 V=cameraPosition-a.xyz; float z=length(V); vec3 S=cross(T,V); float l=length(S); S=l>1e-5?S/l:vec3(0.); float k=clamp(a.w/${TRAILS.life.toFixed(2)},0.,1.); float w=mix(.020,.075,k)*smoothstep(1.,.6,k); w=max(w,.8*z/uPx*(1.-k)); float al=(1.-k)*(1.-k)*smoothstep(0.,.10,k)*step(c.w,9.-1.)*smoothstep(.5,2.,z); vC=vec3(al*vxT(a.xyz,cameraPosition),position.y,k); gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz+S*position.y*w,1.); }`,
-      frag: /* glsl */`varying vec3 vC; void main(){ float v=1.-abs(vC.y); gl_FragColor=vec4(mix(vec3(4.2,2.1,.55),vec3(1.5,.16,.05),vC.z)*vC.x*(v*.6+v*v*v*.9),0.); }`
+      vert: /* glsl */`uniform vec4 uH[${H * 2}]; uniform float uPx; varying vec3 vC; ${FOG_GLSL} void main(){ int i=int(position.x+.5),o=int(position.z+.5)*${H}; vec4 a=uH[o+i],b=uH[o+max(i-1,0)],c=uH[o+min(i+1,${H - 1})]; vec3 T=b.xyz-c.xyz; vec3 V=cameraPosition-a.xyz; float z=length(V); vec3 S=cross(T,V); float l=length(S); S=l>1e-5?S/l:vec3(0.); float k=clamp(a.w/${TRAILS.life.toFixed(2)},0.,1.); float w=mix(.012,.040,k)*smoothstep(1.,.5,k); w=max(w,.7*z/uPx*(1.-k)); float al=(1.-k)*(1.-k)*smoothstep(0.,.10,k)*step(c.w,8.)*smoothstep(1.6,5.,z); vC=vec3(al*vxT(a.xyz,cameraPosition),position.y,k); gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz+S*position.y*w,1.); }`,
+      frag: /* glsl */`varying vec3 vC; uniform float uTime; ${NOISE_GLSL} void main(){ float v=1.-abs(vC.y); float n=vn(vec2(vC.z*22.-uTime*3.,vC.y*1.5+uTime)); gl_FragColor=vec4(mix(vec3(3.2,1.6,.42),vec3(1.2,.12,.04),smoothstep(0.,.7,vC.z))*vC.x*(v*.5+v*v*v*.8)*mix(1.,.15+1.5*n*n,smoothstep(.1,.5,vC.z)),0.); }`
     }), 23); trail.visible = false; G.scene.add(trail);
   }
   let acc = 0, run = 0; const tip = new THREE.Vector3();

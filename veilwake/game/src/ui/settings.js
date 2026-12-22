@@ -9,7 +9,7 @@ export function makePanel(G, root, set, T, press) {
   e.innerHTML = `<div class="sheet"><header><h3>Settings</h3><button class="x" aria-label="Close">${ICON.close}</button></header><div class="cols"><div>${slider('vol', 'Sound', 0, 1)}${slider('sens', 'Camera speed', 0.4, 2)}<div class="row"><span>Detail</span><div class="seg">${['low', 'med', 'high'].map((q, i) => `<button data-q="${q}">${['Light', 'Balanced', 'Full'][i]}</button>`).join('')}</div></div></div><div>${sw('invert', 'Invert look')}${sw('swap', 'Left-handed')}${sw('haptics', 'Haptics')}</div></div><footer><button class="back">Return to the last light</button></footer></div>`;
   root.append(e); const $ = s => e.querySelector(s), $$ = s => [...e.querySelectorAll(s)]; let open = false;
   function apply() {
-    root.classList.toggle('swap', !!set.swap); G.audio?.setVolume?.(set.vol); T.measure();
+    root.classList.toggle('swap', !!set.swap); if (G.cam) G.cam.invertY = !!set.invert; G.audio?.setVolume?.(set.vol); T.measure();
     for (const s of $$('.slide')) { const a = +s.dataset.a, b = +s.dataset.b; s.style.setProperty('--k', (set[s.dataset.k] - a) / (b - a)); }
     for (const s of $$('.sw')) s.setAttribute('aria-checked', !!set[s.dataset.k]); for (const s of $$('.seg button')) s.classList.toggle('on', s.dataset.q === set.quality);
   }

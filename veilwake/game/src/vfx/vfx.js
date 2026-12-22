@@ -29,6 +29,7 @@ export async function init(G) {
   ev.on('respawn', () => { B.burst('respawn', G.player.pos); });
   ev.on('stone', e => { const p = G.structures?.stones?.[e?.i ?? e]?.pos; if (p) { B.burst('stone', p); pulse?.wave(p, { radius: 62, grow: 3.4, life: 5, amp: .85 }); } });
   ev.on('step', () => { if (G.U.uWake.value > .2 && G.player.pos.z < -165 && G.player.pos.z > -372) B.burst('step', G.player.pos); });
+  ev.on('beat', b => { const n = b?.name ?? b; if (n === 'intro' || n === 'title') G.vfx.reset(); }); // a new journey starts whole
   const run = (name, dt, t) => { for (const l of layers) if (l[name]) try { l[name](dt, t); } catch (e) { if ((l.errs = (l.errs || 0) + 1) < 3) console.error('[vfx ' + name + ']', e); } };
   return { update(dt, t) { run('update', dt, t); }, lateUpdate(dt, t) { run('lateUpdate', dt, t); P.flush(); } };
 }

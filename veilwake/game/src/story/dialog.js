@@ -67,6 +67,7 @@ export async function init(G) {
     lines: LINES, metOrun: false, say, dur: id => durOf(id) || est(LINES[id]?.text || ''),
     queue(ids, o) { let h; for (const id of ids) h = say(id, o); return h; },
     stop() { for (const it of q.splice(0)) it.h.finish(false); if (cur) end(false); gap = 0; G.ui?.subtitle?.(null); G.audio?.duck?.(false); },
+    trim() { for (let i = q.length - 1; i >= 0; i--) if (q[i].prio < 3) q.splice(i, 1)[0].h.finish(false); }, // forget chatter that has not started
     skip() { if (cur && cur.t > 0.15) { end(true); gap = 0.05; } }, // next line
     choose(list) { return G.ui?.choice ? G.ui.choice(list) : Object.assign(Promise.resolve(list[0].id), { done: true, value: list[0].id }); },
     get speaking() { return cur?.id || null; }, get busy() { return !!cur || q.length > 0; },

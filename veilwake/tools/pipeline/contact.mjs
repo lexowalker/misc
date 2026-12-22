@@ -6,6 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 const { chromium } = createRequire(import.meta.url)('playwright');
 const o = {}, a = []; for (const s of process.argv.slice(2)) s.startsWith('--') ? (o[s.slice(2).split('=')[0]] = s.includes('=') ? s.slice(s.indexOf('=') + 1) : '1') : a.push(s);
 const out = path.resolve(a.shift()), files = a.map(f => path.resolve(f)); fs.mkdirSync(path.dirname(out), { recursive: true });
+if (o.clip) o.clip = o.clip.split(',').map(c => { const i = c.lastIndexOf(':'); return path.resolve(c.slice(0, i)) + c.slice(i); }).join(',');
 const srv = await serve(0, '/'); const game = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../game');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const cell = +(o.cell || 300), views = (o.views || 'front,right,back,q').split(',');

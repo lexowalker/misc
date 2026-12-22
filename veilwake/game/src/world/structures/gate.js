@@ -12,7 +12,7 @@ export async function build(G, tex, out) {
   const g = G.layout.GATE, scene = G.scene, S = new Soup(), uOpen = out.uGateOpen, r = rng(77);
   const pc = new THREE.Vector3(g.x, g.y + 44, g.z), uPortal = { value: pc }, uPSize = { value: new THREE.Vector4(16, 40, 0, 0) };
   // light from the opening falls on the frame and the island: injected before the haze
-  const PLIGHT = `{ vec3 pl=uPortal-vWPos; pl.z+=6.; pl.y=clamp(-(vWPos.y-uPortal.y),-uPSize.y*.8,uPSize.y*.8)+pl.y-(uPortal.y-vWPos.y); pl.y*=.35; float pd=length(pl); vec3 pn=normalize(cross(dFdx(vWPos),dFdy(vWPos))); float nl=max(0.,dot(vwN,pl/pd)*.75+.25); vec3 pcx=mix(vec3(.50,.35,1.15),vec3(.55,.85,1.5),uOpenG); outgoingLight+=diffuseColor.rgb*pcx*nl*(1.6*uWake*.35+9.*uOpenG)*exp(-max(0.,pd-uPSize.x)*.045);
+  const PLIGHT = `{ vec3 pl=uPortal-vWPos; pl.z+=6.; pl.y=clamp(-(vWPos.y-uPortal.y),-uPSize.y*.8,uPSize.y*.8)+pl.y-(uPortal.y-vWPos.y); pl.y*=.35; float pd=length(pl); vec3 pn=normalize(cross(dFdx(vWPos),dFdy(vWPos))); float nl=max(0.,dot(vwN,pl/pd)*.75+.25); vec3 pcx=mix(vec3(.50,.35,1.15),vec3(.55,.85,1.5),uOpenG); outgoingLight+=diffuseColor.rgb*pcx*nl*(1.6*uWake*.35+4.5*uOpenG)*exp(-max(0.,pd-uPSize.x)*.045);
     vec3 vv2=normalize(cameraPosition-vWPos); float rim=pow(1.-max(dot(vv2,vwN),0.),3.5); outgoingLight+=(uFogCol2*.9+uRiftCol*uRift*.35)*rim*(.6+.6*max(vwN.y,0.)); }`;
   const HEAD = 'uniform vec3 uPortal; uniform vec4 uPSize; uniform float uOpenG;', uni = { uPortal, uPSize, uOpenG: uOpen }, hz = { fog: 0, vol: 0, wet: 0, rim: 0.5, head: HEAD, frag: PLIGHT + HAZE };
   const gl = part(await G.assets?.model('gate')); let op = null, frame;
@@ -42,10 +42,11 @@ export async function build(G, tex, out) {
   const base = mesh(S.geometry(), stone(G, tex, { haze: 1, scale: 0.075, bump: 0.9, uniforms: uni, lit: hz }), scene, { recv: false }); out.tris += S.tris; out.info.gateBase = S.tris;
 
   // --- portal surface ---
-  let sdf; { const nx = 48, ny = 96, d = new Uint8Array(nx * ny).fill(255); if (op.mask) { const lx = j => op.i0 + (j + .5) / nx * (op.i1 + 1 - op.i0), ly = j => op.j0 + (j + .5) / ny * (op.j1 + 1 - op.j0), hole = (i, j) => i >= 0 && j >= 0 && i < op.nx && (j >= op.ny ? false : op.mask[j * op.nx + i]); const cell = (op.i1 + 1 - op.i0) / 2;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = lx(i), y = ly(j); let b = cell; for (let a = 0; a < 32; a++) { const cx = Math.cos(a / 32 * TAU), sy = Math.sin(a / 32 * TAU); for (let q = 0; q < b; q += 0.5) { const yy = y + sy * q; if (yy < op.j0) break; if (!hole(Math.floor(x + cx * q), Math.floor(yy))) { b = q; break; } } } d[j * nx + i] = Math.round(255 * Math.min(1, b / cell)); } }
+  let sdf; { const nx = 48, ny = 96, d = new Uint8Array(nx * ny).fill(255); let keep = null; if (op.mask) { const lx = j => op.i0 + (j + .5) / nx * (op.i1 + 1 - op.i0), ly = j => op.j0 + (j + .5) / ny * (op.j1 + 1 - op.j0), hole = (i, j) => i >= 0 && j >= 0 && i < op.nx && (j >= op.ny ? false : op.mask[j * op.nx + i]); const cell = (op.i1 + 1 - op.i0) / 2;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = lx(i), y = ly(j); let b = cell; for (let a = 0; a < 32; a++) { const cx = Math.cos(a / 32 * TAU), sy = Math.sin(a / 32 * TAU); for (let q = 0; q < b; q += 0.5) { const yy = y + sy * q; if (yy < op.j0) break; if (!hole(Math.floor(x + cx * q), Math.floor(yy))) { b = q; break; } } } d[j * nx + i] = Math.round(255 * Math.min(1, b / cell)); }
+      keep = new Uint8Array(nx * ny); const ex = 2, ey = 3; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let on = 0; for (let b = -ey; b <= ey && !on; b++) for (let a = -ex; a <= ex && !on; a++) if (i + a >= 0 && i + a < nx && j + b >= 0 && j + b < ny && d[(j + b) * nx + i + a] > 3) on = 1; keep[j * nx + i] = on * 255; } }
     else for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = Math.abs((i + .5) / nx * 2 - 1), y = (j + .5) / ny, w = y < 0.62 ? 1 : Math.sqrt(Math.max(0, 1 - ((y - 0.62) / 0.38) ** 1.6)); d[j * nx + i] = Math.round(255 * Math.max(0, Math.min(1, w - x))); }
-    sdf = new THREE.DataTexture(d, nx, ny, THREE.RedFormat); sdf.minFilter = sdf.magFilter = THREE.LinearFilter; sdf.unpackAlignment = 1; sdf.needsUpdate = true; }
+    const rg = new Uint8Array(nx * ny * 2); for (let i = 0; i < nx * ny; i++) { rg[i * 2] = d[i]; rg[i * 2 + 1] = keep ? keep[i] : 255; } sdf = new THREE.DataTexture(rg, nx, ny, THREE.RGFormat); sdf.minFilter = sdf.magFilter = THREE.LinearFilter; sdf.unpackAlignment = 1; sdf.needsUpdate = true; }
   const uni2 = { uOpen, uSdf: { value: sdf }, uPortal, uPSize, uSurge: { value: 0 } }, pg = new THREE.PlaneGeometry(pw * 2 * 1.02, ph * 2 * 1.02); pg.translate(pc.x, pc.y, pc.z);
   const portal = mesh(pg, shader(G, { transparent: false, depthWrite: true, side: THREE.DoubleSide, uniforms: uni2, vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: PORTAL }), scene, { recv: false }); portal.name = 'portal';
   // --- light shells: nested hoods of light pouring toward the player, plus one radial glare plane ---
@@ -62,10 +63,10 @@ export async function build(G, tex, out) {
 
 const PORTAL = /* glsl */`
 varying vec2 vU; varying vec3 vP; uniform float uOpen,uSurge; uniform sampler2D uSdf; uniform vec3 uPortal; uniform vec4 uPSize;
-vec3 spec(float t){ return clamp(vec3(1.2,.9,1.3)*.5+.6*cos(6.2831*(t+vec3(.02,.36,.68))),0.,2.); }
-vec3 sf(vec2 p,float seed){ vec2 g=floor(p),f=fract(p)-.5; vec2 h=h22(g+seed); float r=length(f-(h-.5)*.6),b=pow(h21(g*1.7+seed),7.); return mix(vec3(.55,.8,1.),vec3(1.,.75,.95),h.x)*b*(exp(-r*r*160.)*5.+exp(-r*r*18.)*.35); }
+vec3 spec(float t){ vec3 s=clamp(vec3(.6,.45,.65)+.6*cos(6.2831*(t+vec3(.02,.36,.68))),0.,2.); return mix(s,vec3(.55,.60,1.25),.45); }
+vec3 sf(vec2 p,float seed){ vec2 g=floor(p),f=fract(p)-.5; vec2 h=h22(g+seed); float r=length(f-(h-.5)*.6),b=pow(h21(g*1.7+seed),7.); return mix(vec3(.55,.8,1.),vec3(1.,.75,.95),h.x)*b*(exp(-r*r*420.)*7.+exp(-r*r*40.)*.22); }
 void main(){
-  float d=texture(uSdf,vU).r; vec2 p=(vP.xy-uPortal.xy)/uPSize.y; float asp=uPSize.x/uPSize.y; vec3 V=normalize(vP-cameraPosition); float t=uTime;
+  vec2 sd=texture(uSdf,vU).rg; if(sd.g<.5) discard; float d=sd.r; vec2 p=(vP.xy-uPortal.xy)/uPSize.y; float asp=uPSize.x/uPSize.y; vec3 V=normalize(vP-cameraPosition); float t=uTime;
   // refractive ripples running out from the seam
   float rad=length(p*vec2(1.6,1.)); float rip=sin(rad*26.-t*3.2)*exp(-rad*1.1)+.6*sin(rad*61.-t*6.1+p.x*9.)*exp(-rad*2.); float nz=fb(p*3.1+vec2(0.,-t*.10)); vec2 q=p+(vec2(nz,fb(p*3.1+7.+t*.08))-.5)*.16*(.4+uOpen)+normalize(p+1e-4)*rip*.018*(uOpen+.3*uSurge);
   // tear: a lens that opens from a hairline
@@ -75,19 +76,19 @@ void main(){
   float seam=.0035/(sx+.0035); float pl=.75+.25*sin(t*.9)+.35*sin(t*2.3+p.y*6.)*uWake; float en=(.22+.95*uWake+.8*uRift+3.*uSurge)*(1.-smoothstep(.75,1.,abs(p.y))); col+=mix(vec3(.62,.42,1.5),vec3(1.,.95,1.3),seam*seam)*(seam*2.4+exp(-sx*13.)*.16)*en*pl;
   // tunnel: layered starfields rushing outward, seen with parallax through moving liquid
   if(uOpen>.002){ vec3 tn=vec3(0.); vec2 par=V.xy/max(-V.z,.2); float a=atan(q.y,q.x*1.5); vec2 sw=q; float sr=length(sw); float ta=.55*exp(-sr*1.2)*sin(t*.15)+t*.03; sw=mat2(cos(ta),-sin(ta),sin(ta),cos(ta))*sw;
-    for(int i=0;i<5;i++){ float z=fract(float(i)*.2+t*.045); float sc=mix(7.,.9,z); vec2 u=(sw+par*(1.-z)*1.2)*sc; tn+=sf(u*1.6+float(i)*13.,float(i)*3.1)*sin(3.1416*z)*1.7; }
-    float neb=fb(sw*2.2+vec2(t*.05,-t*.11)+nz*1.3),neb2=fb(vec2(a*1.6+sr*2.5-t*.12,log(sr+.05)*2.2-t*.35)); vec3 nc=mix(vec3(.05,.10,.42),vec3(.62,.16,.95),neb)*pow(neb,1.6)*2.0+vec3(.15,.75,1.1)*pow(neb2,3.)*1.6; tn+=nc*(.45+.8*exp(-sr*1.4));
-    float core=exp(-sr*sr*7.); tn+=vec3(1.,.93,1.25)*core*(1.1+.5*sin(t*.7)+3.*uSurge)+vec3(.5,.6,1.5)*exp(-sr*2.4)*.65; tn+=vec3(.8,.9,1.4)*max(0.,rip)*.22*smoothstep(1.4,.1,sr);
+    for(int i=0;i<6;i++){ float z=fract(float(i)*.1667+t*.05); float sc=mix(11.,1.1,z); vec2 u=(sw+par*(1.-z)*1.2)*sc; tn+=sf(u*1.6+float(i)*13.,float(i)*3.1)*sin(3.1416*z)*1.7; }
+    float neb=fb(sw*2.2+vec2(t*.05,-t*.11)+nz*1.3),neb2=fb(vec2(a*1.6+sr*2.5-t*.12,log(sr+.05)*2.2-t*.35)); vec3 nc=mix(vec3(.05,.10,.42),vec3(.62,.16,.95),neb)*pow(neb,2.2)*1.9+vec3(.10,.60,1.0)*pow(neb2,3.4)*2.0; nc*=.35+1.3*smoothstep(.25,.75,fb(vec2(a*3.2-t*.05,sr*3.-t*.4))); tn+=nc*(.22+.95*smoothstep(.15,1.1,sr));
+    float core=exp(-sr*sr*7.); tn+=vec3(1.,.93,1.25)*exp(-sr*sr*70.)*(2.6+.6*sin(t*.7)+3.*uSurge)+vec3(.35,.45,1.3)*core*.16; tn+=vec3(.8,.9,1.4)*max(0.,rip)*.10*smoothstep(1.4,.1,sr);
     col=mix(col,tn,inn); float lip=exp(-abs(sx-hw)*mix(60.,16.,uOpen)); col+=spec(p.y*.35+nz*.5+t*.05)*lip*1.6*uOpen*(1.-uOpen*.5); }
   // spectral rim where the liquid meets the stone
-  float rim=exp(-d*mix(26.,11.,uOpen)); float band=.6+.7*vn(vec2(atan(p.y,p.x)*7.,t*.6)); col+=spec(d*3.2+p.y*.5+t*.06)*rim*band*(.10+.35*uWake*.6+2.6*uOpen+2.*uSurge);
+  float rim=exp(-d*mix(26.,11.,uOpen)); float band=.6+.7*vn(vec2(atan(p.y,p.x)*7.,t*.6)); col+=spec(d*3.2+p.y*.5+t*.06)*rim*band*(.07+.2*uWake+1.5*uOpen+1.5*uSurge);
   vec3 vWPos=vP,outgoingLight=col; float keep=clamp(.35+uOpen,0.,1.); vec3 clean=col; ${HAZE} col=mix(outgoingLight,clean*exp(-distance(vP,cameraPosition)*.0008),keep*.75); gl_FragColor=vec4(col,1.);
 }`;
 const RAYS = /* glsl */`
 varying vec4 vW; varying vec3 vP; uniform float uOpen,uSurge; uniform vec3 uPortal; uniform vec4 uPSize;
 void main(){ float k=uOpen*uOpen*(1.+.8*uSurge); vec3 c;
-  if(vW.w<.5){ float t=vW.y,u=vW.x*6.2831853; vec2 e=vec2(cos(u),sin(u)); float s=vn(e*5.+vW.z*7.+uTime*.05)*vn(e*13.-uTime*.07+vW.z)*2.6; s=smoothstep(.35,1.5,s+.2); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); float f=pow(abs(dot(n,normalize(cameraPosition-vP))),1.5); float a=s*pow(1.-t,1.7)*smoothstep(0.,.05,t)*f*k; c=mix(vec3(.75,.85,1.5),vec3(.70,.35,1.3),t)*a*.85; }
-  else if(vW.w>1.5){ vec2 q=vW.xy; float l=length(q*vec2(1.25,1.)); float an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=.7+.45*vn(e*6.+uTime*.03)+.25*vn(e*17.-uTime*.05); float cl=fb(q*3.+vec2(uTime*.01,0.)); float f=pow(max(0.,1.-l),1.7); c=(mix(uFogCol2*1.1,uRiftCol*.30,.35+.4*uRift)*(.42+.35*uWake+.5*uRift)+vec3(.45,.5,1.1)*.8*k)*f*s*(.6+.8*cl); }
-  else { vec2 q=vW.xy; vec2 r2=q*vec2(uPSize.y/uPSize.x*.62,1.); float l=length(r2)+1e-3,an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=vn(e*4.+uTime*.06)*.6+vn(e*11.-uTime*.09)*.45+vn(e*27.+uTime*.13)*.25; s=smoothstep(.32,1.05,s); float fall=exp(-max(l-.75,0.)*2.3)*smoothstep(3.6,1.6,l)*mix(.35,1.,smoothstep(.5,1.,l)); c=mix(vec3(.60,.72,1.5),vec3(.60,.28,1.2),clamp(l*.6-.4,0.,1.))*fall*(.16+.85*s)*k*.62;
+  if(vW.w<.5){ float t=vW.y,u=vW.x*6.2831853; vec2 e=vec2(cos(u),sin(u)); float s=vn(e*5.+vW.z*7.+uTime*.05)*vn(e*13.-uTime*.07+vW.z)*2.6; s=smoothstep(.35,1.5,s+.2); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); float f=pow(abs(dot(n,normalize(cameraPosition-vP))),1.5); float a=s*pow(1.-t,1.7)*smoothstep(0.,.05,t)*f*k; c=mix(vec3(.75,.85,1.5),vec3(.70,.35,1.3),t)*a*.30; }
+  else if(vW.w>1.5){ vec2 q=vW.xy; float l=length(q*vec2(1.25,1.)); float an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=.7+.45*vn(e*6.+uTime*.03)+.25*vn(e*17.-uTime*.05); float cl=fb(q*3.+vec2(uTime*.01,0.)); float f=pow(max(0.,1.-l),1.7); c=(mix(uFogCol2*1.1,uRiftCol*.30,.35+.4*uRift)*(1.05+.7*uWake+.35*uRift)+vec3(.35,.4,1.0)*.16*k)*f*s*(.45+1.1*cl); }
+  else { vec2 q=vW.xy; vec2 r2=q*vec2(uPSize.y/uPSize.x*.62,1.); float l=length(r2)+1e-3,an=atan(q.y,q.x); vec2 e=vec2(cos(an),sin(an)); float s=vn(e*4.+uTime*.06)*.6+vn(e*11.-uTime*.09)*.45+vn(e*27.+uTime*.13)*.25; s=smoothstep(.32,1.05,s); float fall=exp(-max(l-.75,0.)*2.3)*smoothstep(3.6,1.6,l)*mix(.35,1.,smoothstep(.5,1.,l)); c=mix(vec3(.60,.72,1.5),vec3(.60,.28,1.2),clamp(l*.6-.4,0.,1.))*fall*(.05+.95*s*s)*k*.26;
     float seam=exp(-abs(q.x)*9.)*smoothstep(1.35,.2,abs(q.y))+.35*exp(-length(q*vec2(1.7,1.))*2.4); c+=vec3(.42,.32,1.0)*seam*(.035+.16*uWake+.14*uRift+.5*uSurge)*(1.-.6*uOpen)*(.8+.2*sin(uTime*.9)); }
   gl_FragColor=vec4(c,0.); }`;

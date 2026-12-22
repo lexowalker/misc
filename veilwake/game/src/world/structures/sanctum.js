@@ -36,9 +36,9 @@ export async function build(G, tex, out) {
   const rs = new Soup(); ring(rs, 1, 38, 1.7, 2.6, 13, 0.10, 5); ring(rs, 2, 46, 1.4, 2.0, 17, 0.14, 6); ring(rs, 3, 15, 0.8, 1.1, 9, 0.12, 7);
   // ring local space is centred on the plateau, so the object sits at the centre and the tilt pivots there. Heights per ring are baked after centring.
   const gR = rs.geometry({ ring: true }), pa = gR.attributes.position, ra = gR.attributes.aRing; for (let i = 0; i < pa.count; i++) pa.setY(i, pa.getY(i) + [0, -6.5, -15, 26][Math.round(ra.getX(i))]); gR.computeBoundingSphere(); gR.boundingSphere.radius += 6;
-  const seqU = { uSeq, uSeqAll }, mBody = mesh(body.geometry(), out.rockMat || stone(G, tex, {}), scene, {}), mMono = mesh(mono.geometry(), stone(G, tex, { seq: 1, uniforms: seqU }), scene, { shadow: true });
+  const uShow = { value: 0 }, seqU = { uSeq, uSeqAll, uShow }, mBody = mesh(body.geometry(), stone(G, tex, { dis: 1, uniforms: { uShow } }), scene, {}), mMono = mesh(mono.geometry(), stone(G, tex, { seq: 1, dis: 1, uniforms: seqU }), scene, { shadow: true });
   const mMir = mesh(mir.geometry(), stone(G, tex, { seq: 1, clip: 1, uniforms: { ...seqU, uClip: { value: new THREE.Vector4(C.x, C.z, R - 0.5, Y) } } }), scene, { recv: false });
-  const mRing = new THREE.Mesh(gR, stone(G, tex, { ring: 1, seq: 1, uniforms: { ...seqU, uRing, uTilt, uRingC } })); mRing.position.set(C.x, Y, C.z); mRing.castShadow = false; scene.add(mRing);
+  const mRing = new THREE.Mesh(gR, stone(G, tex, { ring: 1, seq: 1, dis: 1, uniforms: { ...seqU, uRing, uTilt, uRingC } })); mRing.position.set(C.x, Y, C.z); mRing.castShadow = false; scene.add(mRing);
   out.tris += body.tris + mono.tris * 2 + rs.tris; Object.assign(out.info, { sanctumBody: body.tris, monoliths: mono.tris, rings: rs.tris });
   for (let i = 0; i < 5; i++) { const a0 = [0.62, 1.7, 2.55, 3.75, 5.35][i]; out.falls.push({ x: C.x, y: Y - 0.02, z: C.z, R: R + 0.3, arc: 0.10 + 0.05 * (i % 3), yaw: a0, h: 34 + i * 3, w: 1 }); }
 
@@ -53,14 +53,16 @@ export async function build(G, tex, out) {
   const find = () => { const roots = [G.player?.root || G.player?.object || G.player?.group || G.player?.mesh, G.creatures?.orun?.root || G.creatures?.orun?.object || G.creatures?.orun?.group || G.creatures?.orun?.mesh]; for (const r of roots) r?.traverse?.(o => { if (o.isMesh && !o.isInstancedMesh && !o.material?.transparent && o.geometry.attributes.position.count > 200) addRefl(o); }); if (!refl.length && G.player?.bones?.hips) scene.traverse(o => { if (o.isSkinnedMesh && o.skeleton.bones.includes(G.player.bones.hips)) addRefl(o); }); };
   const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
-  let spinK = 1, manual = null, ang = 0; const p0 = [];
+  let first = true, spinK = 1, manual = null, ang = 0; const p0 = [];
   out.sanctum = { get ringSpin() { return manual ?? spinK; }, set ringSpin(v) { manual = v; }, center: new THREE.Vector3(C.x, Y, C.z), monoliths: mono12, floor, setAll(k) { want = k; } }; let want = null;
   return {
     update(dt, t) {
       const target = manual ?? G.creatures?.orun?.spin ?? 1; spinK += (target - spinK) * (1 - Math.exp(-dt * 0.9)); ang += dt * spinK; uSpin.value = ang; uSeq.value = (ang * 0.16) % 1;
       const all = want ?? Math.max((out.uGateOpen?.value || 0) * 1.0, 1 - Math.min(1, spinK * 1.6)); uSeqAll.value += (all - uSeqAll.value) * (1 - Math.exp(-dt * 1.2));
       uRing.value.set((uRing.value.x + dt * (0.012 + 0.10 * spinK)) % TAU, (uRing.value.y - dt * (0.010 + 0.07 * spinK)) % TAU, (uRing.value.z + dt * (0.03 + 0.26 * spinK)) % TAU, 0);
-      const cy = G.camera.position.y, cz = G.camera.position.z, near = cz < -440 && cz > -640; mMir.visible = near && cy > Y; floor.visible = cy > Y - 1; mRing.visible = mMono.visible = cz < -190;
+      const cy = G.camera.position.y, cz = G.camera.position.z, near = cz < -440 && cz > -640; mMir.visible = near && cy > Y; floor.visible = cy > Y - 1 && uShow.value > 0.9;
+      // from the fen this plateau would stand exactly in front of the gate. It condenses out of the haze as the light column carries him up.
+      const wantS = cz < -352 || (cz < -335 && cy > 4) ? 1 : 0; uShow.value = first || cz < -400 ? wantS : uShow.value + Math.sign(wantS - uShow.value) * Math.min(Math.abs(wantS - uShow.value), dt / 2.5); first = false; mBody.visible = mRing.visible = mMono.visible = uShow.value > 0.01; out.uShow = uShow.value;
     },
     lateUpdate(dt, t) { const P = G.player, on = P && P.pos.z < -488 && P.pos.y > Y - 3 && G.camera.position.y > Y; if (on && (scan -= dt) <= 0) { scan = 1.5; find(); }
       for (const r of refl) { r.m.visible = on && shown(r.src); if (!r.m.visible) continue; r.src.updateWorldMatrix(true, false); r.m.matrixWorld.multiplyMatrices(mirM, r.src.matrixWorld); if (r.m.isSkinnedMesh) r.m.bindMatrixInverse.copy(r.src.matrixWorld).invert(); } },
@@ -97,16 +99,16 @@ void main(){
   vec2 w=vec2(vn(p*1.3+uTime*.22),vn(p*1.3+9.-uTime*.19))-.5; w+=.5*(vec2(vn(p*3.7-uTime*.35),vn(p*3.7+5.+uTime*.3))-.5); vec2 rp=vec2(0.); vec2 pd=vP.xz-uPlayer.xz; float pr=length(pd)+1e-3; float nearY=exp(-abs(uPlayer.y-uC.y)*3.); float rr=sin(pr*9.-uTime*7.)*exp(-pr*1.1)*nearY; rp+=pd/pr*rr*1.6;
   for(int i=0;i<3;i++){ vec2 q=vP.xz-uPulse[i].xz; float d=length(q)+1e-3,k=d-uPulse[i].w; rp+=q/d*sin(k*4.)*exp(-k*k*.5)*uPulseAmp[i]*5.; }
   vec2 sw=vec2(-p.y,p.x)/max(l,1.); rp+=sw*sin(l*1.4-uSpin*1.1)*.10*smoothstep(1.,6.,l); // the turning drags the water with it
-  float calm=1./(1.+dist*.03); vec3 N=normalize(vec3((w.x*.035+rp.x*.035)*calm,1.,(w.y*.035+rp.y*.035)*calm)); vec3 Rr=reflect(V,N); Rr.y=abs(Rr.y); float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),4.); F=clamp(F*1.0+.12,0.,.96);
+  float calm=1./(1.+dist*.03); vec3 N=normalize(vec3((w.x*.012+rp.x*.03)*calm,1.,(w.y*.012+rp.y*.03)*calm)); vec3 Rr=reflect(V,N); Rr.y=abs(Rr.y); float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),4.); F=clamp(F*1.0+.12,0.,.96);
   // monoliths occlude the reflected sky
   float occ=0.; vec2 rd=Rr.xz/max(length(Rr.xz),1e-4); float up=Rr.y/max(length(Rr.xz),1e-4); for(int i=0;i<12;i++){ vec2 q=uMono[i].xz-vP.xz; float t=dot(q,rd); vec2 e=q-rd*t; occ=max(occ,step(0.,t)*smoothstep(1.15,.85,length(e))*smoothstep(uMono[i].y+.3,uMono[i].y-.3,t*up)); }
-  vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(pow(mo,900.)*9.+pow(mo,60.)*.35+pow(mo,8.)*.05);
+  vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(pow(mo,900.)*3.+pow(mo,60.)*.06+pow(mo,8.)*.006);
   { float t=(uGateP.z-vP.z)/min(Rr.z,-1e-3); vec3 h=vP+Rr*t; vec2 q=vec2(h.x-uGateP.x,h.y-(uGateP.y+44.))/vec2(17.,42.); float d=length(q*vec2(1.,.92)); float seam=exp(-abs(q.x)*mix(22.,2.0,uGateOpen))*smoothstep(1.1,.6,abs(q.y)); vec3 pc=mix(vec3(.6,.4,1.2),vec3(.55,.8,1.5),smoothstep(-1.,1.,q.y)); sky+=pc*step(0.,t)*(seam*(.35+2.4*uGateOpen)+uGateOpen*smoothstep(1.05,.75,d)*.9+uGateOpen*.35*exp(-max(d-1.,0.)*1.6)); sky+=uRiftCol*uRift*.12*pow(max(-Rr.z,0.),3.); }
   sky*=1.-occ;
   // --- gold: metal under water. Reflects moon and stars, glows when the sage turns ---
   float glint=.55+.45*vn(p*6.+V.xz*9.); vec3 gold=vec3(1.,.66,.24); float turn=.5+.5*clamp(1.-uSeqAll,0.,1.); float sweep=exp(-4.*fract(uSeq-atan(p.x,p.y)/TAU_)); vec3 lit=gold*(.050*glint+.10*turn+.42*sweep*smoothstep(28.,8.,l)*(1.-.6*uSeqAll)+.34*uSeqAll+.9*hot)+gold*vwNear(vP)*.35+gold*vwRing(vP)*.9; lit+=gold*uMoonCol*pow(mo,14.)*.5;
-  vec3 col=mix(st,vec3(0.),g*.8); vec3 amb=vwAmbient(vP,vec3(0.,1.,0.)); col=col*(uMoonCol*max(uMoonDir.y,0.)*.9+amb*3.); col=col*(1.-F*.6)+lit*g*(1.-F*.45);
+  vec3 col=mix(st,vec3(0.),g*.8); vec3 amb=vwAmbient(vP,vec3(0.,1.,0.)); col=col*(uMoonCol*max(uMoonDir.y,0.)*.35+amb*1.4); col=col*(1.-F*.6)+lit*g*(1.-F*.45);
   col+=sky*F; float foot=exp(-pr*pr*7.)*nearY; col*=1.-.55*foot; col+=vec3(.25,.5,.8)*max(rr,0.)*.05*F*4.;
   float tr=F*(1.-.75*foot*0.); // how much of the mirrored geometry below shows through
-  vec3 fogd=vwFogApply(col,vP,cameraPosition); gl_FragColor=vec4(fogd,tr*.9);
+  gl_FragColor=vec4(col,tr*.95);
 }`;

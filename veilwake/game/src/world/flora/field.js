@@ -5,8 +5,8 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 const NONE = new THREE.MeshBasicMaterial();
 export class Field {
   // lods: [{geo, mat, to: max distance per unit of instance scale^sp, cap: keep only the nearest n}], range: hard limit in m
-  constructor(name, { lods, range = 80, r = 1, cy = .5, sp = 0, shadow = null, shadowRange = 34, receive = true, order = 0 }) {
-    Object.assign(this, { name, range, r, cy, sp, shadowRange, receive, order }); this.lodDefs = lods; this.shadowGeo = shadow; this.items = []; this.lx = 1e9; this.ly = 0; this.lz = 0; this.fx = 0; this.fy = 0; this.fz = 0; this.shown = 0;
+  constructor(name, { lods, range = 80, r = 1, cy = .5, sp = 0, shadow = null, shadowRange = 34, cut = 1e9, receive = true, order = 0 }) {
+    Object.assign(this, { name, range, r, cy, sp, shadowRange, receive, order, cut }); this.lodDefs = lods; this.shadowGeo = shadow; this.items = []; this.lx = 1e9; this.ly = 0; this.lz = 0; this.fx = 0; this.fy = 0; this.fz = 0; this.shown = 0;
   }
   // rx, rz: lean in radians. sy: extra vertical scale
   add(x, y, z, yaw, s, tint, { rx = 0, rz = 0, sy = 1, sxz = 1, quat = null } = {}) {
@@ -29,13 +29,13 @@ export class Field {
   // c: camera {x,y,z, forward f, right r, up u, tan half fov tx ty}
   rebuild(c, scale) {
     this.lx = c.x; this.ly = c.y; this.lz = c.z; this.fx = c.fx; this.fy = c.fy; this.fz = c.fz; this.tx = c.tx; const { X, Y, Z, R, K, lods, sh } = this, far = this.range * scale, zz = far + this.maxR; for (const L of lods) { L.n = 0; L.nn = 0; } if (sh) sh.n = 0;
-    let lo = 0, hi = this.n; let z0 = c.z - zz, z1 = c.z + zz; if (c.y < 26) { if (c.z > -150) z0 = Math.max(z0, -178); else if (c.z < -186) z1 = Math.min(z1, -150); } // the root pass hides wood and fen from each other while (lo < hi) { const m = (lo + hi) >> 1; if (Z[m] < z0) lo = m + 1; else hi = m; }
+    let lo = 0, hi = this.n; let z0 = c.z - zz, z1 = c.z + zz; if (c.y < 26) { if (c.z > -150) z0 = Math.max(z0, -178); else if (c.z < -186) z1 = Math.min(z1, -150); } /* the root pass hides wood and fen from each other */ const slit = c.y < 26 && c.z > -166, sk = slit ? 8 / Math.max(8, c.z + 172) + .12 : 0; while (lo < hi) { const m = (lo + hi) >> 1; if (Z[m] < z0) lo = m + 1; else hi = m; }
     const tx = c.tx * 1.12 + .22, ty = c.ty * 1.1 + .2, sr = this.shadowRange, last = lods.length - 1;
     for (let i = lo; i < this.n; i++) {
-      if (Z[i] > z1) break; const dx = X[i] - c.x, dy = Y[i] - c.y, dz = Z[i] - c.z, r = R[i], d = Math.sqrt(dx * dx + dz * dz); if (d - r > far) continue;
+      if (Z[i] > z1) break; const dx = X[i] - c.x, dy = Y[i] - c.y, dz = Z[i] - c.z, r = R[i], d = Math.sqrt(dx * dx + dz * dz); if (d - r > far) continue; if (slit && Z[i] < -176 && Math.abs(X[i]) - r > 8 + (-172 - Z[i]) * sk) continue;
       if (sh && d - r * .5 < sr) this.put(sh, i);
       const v = dx * c.fx + dy * c.fy + dz * c.fz; if (v < -r) continue; const h = dx * c.rx + dy * c.ry + dz * c.rz, w = Math.max(v, 0), q = r * 1.25; if (Math.abs(h) > w * tx + q) continue; const u = dx * c.ux + dy * c.uy + dz * c.uz; if (Math.abs(u) > w * ty + q) continue;
-      const e = d * K[i] / scale; let l = 0; while (l < last && e > lods[l].to) l++;
+      const e = d * K[i] / scale; if (e > this.cut) continue; let l = 0; while (l < last && e > lods[l].to) l++;
       const L = lods[l]; if (L.cap && l < last) this.nearest(L, i, e, l); else this.put(L, i);
     }
     for (let l = 0; l < lods.length; l++) { const L = lods[l]; for (let k = 0; k < L.nn; k++) this.put(L, L.near[k]); }

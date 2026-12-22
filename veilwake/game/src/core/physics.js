@@ -13,7 +13,7 @@ export async function init(G) {
   const key = (i, j) => i * 100003 + j;
   function add(c) {
     c.enabled ??= true; list.push(c);
-    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2;
+    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2; if (c.type === 'cyl' && c.surface === 'wood' && c.top === 'none') { c.flare ??= 1.4; c.R = R * c.flare + 1.2; } // tree trunks: the drawn buttresses are wider than the trunk radius handed in
     if (c.type !== 'cyl') { c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); }
     for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     return c;
@@ -46,7 +46,7 @@ export async function init(G) {
     if (!c.enabled || c.thin) return false;
     if (c.type === 'cyl') {
       if (y >= c.y1 - STEP || y + TALL <= c.y0) return false;
-      const dx = x - c.x, dz = z - c.z, m = c.r + RAD, d2 = dx * dx + dz * dz; if (d2 >= m * m) return false;
+      const dx = x - c.x, dz = z - c.z, m = c.r * (c.flare || 1) + RAD, d2 = dx * dx + dz * dz; if (d2 >= m * m) return false;
       const d = Math.sqrt(d2); if (d > 1e-4) { sc.nx = dx / d; sc.nz = dz / d; } else { sc.nx = 0; sc.nz = 1; } sc.pen = m - d; return true;
     }
     trig(c); const dx = x - c.x, dz = z - c.z, lx = dx * c.cs - dz * c.sn, lz = dx * c.sn + dz * c.cs; let hx, hz;

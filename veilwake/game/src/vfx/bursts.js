@@ -21,7 +21,7 @@ export function createBursts(G, P) {
       }
     },
     hand(p) {
-      shape(T.FLARE, .62, .5, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(5, 6, 5.4, .6, 1.8, 1.8); P.emit();
+      shape(T.FLARE, .50, .5, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(5, 6, 5.4, .6, 1.8, 1.8); P.emit();
       shape(T.GLOW, .9, .7, 1, 0, 0, 0, 1.7); at(p); col(.7, 1.5, 1.4, .1, .5, .55); P.emit();
       for (let i = 0, m = n(22); i < m; i++) { shape(T.SPARK, R(.008, .018), R(.25, .6), 5, -1, .3, .55); at(p); ballVel(2, 7); i & 1 ? gold(1) : teal(1.2); P.emit(); }
     },
@@ -50,7 +50,7 @@ export function createBursts(G, P) {
     },
     fray(p) { // darkness comes apart into rising petals
       shape(T.FLARE, 2.4, .8, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(5, 3.6, 7.5, 1.2, .3, 2); P.emit();
-      shape(T.RING, 1, .9, 1, 0, 0, 0, 3.4); at(p); col(1.8, .9, 3, .4, .05, .8); P.emit();
+      shape(T.RING, .7, .55, 1, 0, 0, 0, 3); at(p); col(.7, .35, 1.3, .1, .01, .25); P.emit();
       for (let i = 0, m = n(120); i < m; i++) { const u = R(-1, 1), a = R(0, TAU), w = .75 * (1 - u * u); shape(i % 5 ? T.PETAL : T.GLOW, i % 5 ? R(.05, .13) : R(.03, .06), R(1.5, 3.4), 1.1, .95, 1.2, .1, .55, R(-1.4, 1.4), .15); at(p, Math.cos(a) * w, u * 1.25, Math.sin(a) * w); S.delay = R(0, .45); vel(Math.cos(a) * R(.4, 2.6), R(.1, 2.2), Math.sin(a) * R(.4, 2.6)); const c = Math.random(); c < .4 ? col(3.4, 1.1, 5.4, 4.6, 2.4, .8) : c < .75 ? col(5.4, 1.4, 3, 3, 1.5, .5) : col(6, 4.4, 1.8, 2.6, .5, .1); P.emit(); }
     },
     frayhit(p) {

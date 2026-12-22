@@ -4,31 +4,36 @@ import * as THREE from 'three';
 export function makeShots(G) {
   const V = () => new THREE.Vector3(), P = G.player, L = G.layout, sm = t => t * t * (3 - 2 * t), hAt = (x, z) => G.terrain?.height(x, z) ?? 0;
   const live = f => { const v = V(); return t => f(v, t) || v; };                  // reusable output vector per rail
-  // the follow camera's own resting pose, so a scene can land exactly where play begins
-  function follow(out, look) { const C = G.cam, y = C.yaw, cp = Math.cos(C.pitch), h = C.height ?? 1.55, d = C.want ?? 4.6, bx = P.pos.x - Math.cos(y) * C.side, bz = P.pos.z + Math.sin(y) * C.side; out?.set(bx - Math.sin(y) * cp * d, P.pos.y + h + Math.sin(C.pitch) * d, bz - Math.cos(y) * cp * d); look?.set(bx, P.pos.y + h + 0.12, bz); return out || look; }
-  const settle = (from, lookFrom, dur, fov = 40) => { const e = V(), l = V(), a = V().fromArray(from), b = V().fromArray(lookFrom); return { path: live((v, t) => v.lerpVectors(a, follow(e, null), t).setY(v.y + Math.sin(t * Math.PI) * 0.3)), look: live((v, t) => v.lerpVectors(b, follow(null, l), t)), dur, fov: [fov, G.cam.fov || 58] }; };
   const nim = () => G.creatures?.nim?.pos, col = () => G.creatures?.colossus, orun = () => G.creatures?.orun;
   const gate = [L.GATE.x, L.GATE.y + 46, L.GATE.z], S = L.SANCTUM, F = L.FINALE_SPOT;
   const headV = V(), head = () => { const c = col(); return c?.headPos && c.headPos.y > S.y + 6 ? headV.copy(c.headPos) : headV.set(0, S.y + 52, -640); };
   const handV = V(), hand = () => { const c = col(); return c?.handPos && c.handPos.y > S.y - 30 ? handV.copy(c.handPos) : handV.set(0, S.y + 16, -585); };
   let w = 0; // slow handheld sway for long holds
   const sway = (v, k = 0.1) => { w = G.time; v.x += Math.sin(w * 0.31) * k; v.y += Math.sin(w * 0.43 + 1) * k * 0.7; return v; };
+  // pick whichever side of a subject has the clearer view, so no trunk or root fills the frame
+  const side = (c, u, dist, rise) => { let best = 1, bd = -1; for (const q of [1, -1]) { const d = V().set(u.x * 0.55 - u.z * q, rise, u.z * 0.55 + u.x * q).normalize(), f = G.phys?.camClear?.(c, d, dist, 0) ?? dist; if (f > bd + 0.3) { bd = f; best = q; } } return best; };
   return {
-    follow, settle, head, hand,
+    head, hand,
     title: () => ({ path: live((v) => { const a = G.time * 0.034; v.set(Math.sin(a) * 26 + 6, 4.5 + Math.sin(a * 1.7) * 1.8, -206 + Math.cos(a) * 12); }), look: live(v => { const a = G.time * 0.034; v.set(Math.sin(a) * -10, 13, -400); }), dur: 1e7, fov: 46 }),
     // --- intro
     stars: () => ({ path: [[0, 96, -470], [0, 88, -482]], look: [[-30, 330, -640], [0, 190, -660]], dur: 9, fov: [50, 42] }),
     gateSil: () => ({ path: [[-84, 34, -558], [-50, 46, -570]], look: [[4, 98, -660], [0, 92, -660]], dur: 6, fov: [52, 46] }),
-    canopy: () => ({ path: [[-26, 34, -96], [-16, 19, -76], [-7, 6, -58], [-5.5, 2.6, -46]], look: [[0, 6, -60], [-2, 5, -46], [-6, 3, -34], [-6, 2.2, -28]], dur: 12, fov: [52, 48] }),
+    // over the crowns toward the trembling horizon, sinking; a blink of dark; then down out of the leaves to the forest floor
+    canopy: () => ({ path: [[-4, 47, 46], [-1, 41.5, 18], [0, 38, 2]], look: [[2, 45, -60], [1, 38, -50], [1, 18, -20]], dur: 5.6, fov: [54, 50], ease: 'lin' }),
+    under: () => ({ path: [[1.4, 8.5, 3.5], [1.5, 4.6, -1], [1.7, 2.3, -9], [1.8, 2, -14]], look: [[1.5, 3, -14], [1.7, 2.2, -20], [2, 2.1, -26], [2.3, 2.1, -28]], dur: 6, fov: [56, 46], ease: 'out' }),
     lantern: () => { const [x, z] = L.LANTERNS[1] || [2, -24], y = hAt(x, z); return { path: [[x - 3.4, y + 1.5, z - 3.6], [x - 2.7, y + 2, z - 2.9]], look: [[x, y + 1.8, z], [x, y + 2.15, z]], dur: 5.5, fov: [36, 32] }; },
-    wake: () => { const { x, y, z } = P.pos; return { path: [[x + 1.5, y + 0.24, z - 2.1], [x + 1.2, y + 0.42, z - 1.9]], look: [[x + 0.1, y + 0.45, z], [x, y + 0.75, z]], dur: 6, fov: [32, 30] }; },
-    rise: () => { const { x, y, z } = P.pos; return { path: [[x + 2.4, y + 0.7, z - 2.6], [x + 3.4, y + 1.5, z + 0.4], [x + 1.9, y + 2.3, z + 3.6]], look: [[x, y + 1.1, z], [x, y + 1.4, z - 0.6], [x, y + 1.7, z - 3]], dur: 6, fov: [36, 48] }; },
+    wake: () => { const { x, y, z } = P.pos; return { path: [[x + 1.25, y + 0.28, z - 1.9], [x + 0.95, y + 0.5, z - 1.75]], look: [[x + 0.05, y + 0.62, z], [x, y + 0.82, z]], dur: 6, fov: [36, 32] }; },
+    rise: () => { const { x, y, z } = P.pos; return { path: [[x + 1.9, y + 0.7, z - 2.3], [x + 2.8, y + 1.35, z - 0.2], [x + 2.2, y + 2, z + 2.6], [x + 0.9, y + 2.5, z + 4.6]], look: [[x, y + 0.9, z], [x, y + 1.4, z - 0.4], [x + 0.2, y + 1.7, z - 1.6], [x + 0.5, y + 2, z - 5]], dur: 6.5, fov: [40, 54] }; },
     // --- Nim
-    nimSee: () => { const n = nim() || { x: L.NIM_SPOT.x, y: hAt(L.NIM_SPOT.x, L.NIM_SPOT.z) + 0.9, z: L.NIM_SPOT.z }, dx = P.pos.x - n.x, dz = P.pos.z - n.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; return { path: [[n.x + ux * 4.6 - uz * 1.6, n.y + 0.9, n.z + uz * 4.6 + ux * 1.6], [n.x + ux * 3 - uz * 0.8, n.y + 0.5, n.z + uz * 3 + ux * 0.8]], look: live(v => v.copy(nim() || n)), dur: 6, fov: [42, 34] }; },
-    nimCalm: () => { const n = nim() || P.pos, dx = n.x - P.pos.x, dz = n.z - P.pos.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; return { path: live((v, t) => sway(v.set(P.pos.x + ux * 0.9 - uz * (3.4 - t * 0.5), P.pos.y + 1.15 + t * 0.2, P.pos.z + uz * 0.9 + ux * (3.4 - t * 0.5)), 0.03)), look: live(v => { const m = nim() || P.pos; v.set((m.x + P.pos.x) / 2, P.pos.y + 1.25, (m.z + P.pos.z) / 2); }), dur: 7, fov: [40, 36] }; },
+    // from his side of the root: the small thing trembling close to us, the stranger beyond
+    nimSee: () => { const n = nim() || { x: L.NIM_SPOT.x, y: hAt(L.NIM_SPOT.x, L.NIM_SPOT.z) + 0.9, z: L.NIM_SPOT.z }, dx = P.pos.x - n.x, dz = P.pos.z - n.z, d = Math.hypot(dx, dz) || 1, u = V().set(dx / d, 0, dz / d), q = side(V().set(n.x, n.y + 0.4, n.z), V().copy(u).negate(), 3, 0.2) * -1, at = (f, s, h) => [n.x + u.x * f - u.z * s * q, n.y + h, n.z + u.z * f + u.x * s * q], l = V().copy(n);
+      return { path: [at(-2.7, 2.1, 0.75), at(-1.5, 1.75, 0.4)], look: live(v => { l.lerp(nim() || n, 0.08); v.set(l.x + u.x * 0.5, l.y + 0.12, l.z + u.z * 0.5); }), dur: 6, fov: [42, 32] }; },
+    nimCalm: () => { const n = nim() || P.pos, f = P.facing, u = V().set(Math.sin(f), 0, Math.cos(f)), c = V().set(P.pos.x, P.pos.y + 1.4, P.pos.z), q = side(c, u, 4, 0.15), l = V().set((n.x + c.x) / 2, c.y, (n.z + c.z) / 2);
+      return { path: live((v, t) => { const a = 1.5 - t * 0.5, r = 2.9 - t * 0.45; sway(v.set(c.x + (u.x * a - u.z * q) * r * 0.8, c.y + 0.05 + t * 0.15, c.z + (u.z * a + u.x * q) * r * 0.8), 0.02); }), look: live(v => { const m = nim() || c; l.lerp(v.set(c.x * 0.6 + m.x * 0.4, c.y + 0.1, c.z * 0.6 + m.z * 0.4), 0.05); v.copy(l); }), dur: 7, fov: [38, 32] }; },
     // --- fen
     reveal: () => ({ path: [[2.6, hAt(0, -169) + 2.2, -165.5], [1.8, 1.5, -174], [0, 7, -186], [-4, 15, -200]], look: [[0, 1.5, -190], [0, 3, -230], [0, 14, -340], [0, 34, -520]], dur: 12, fov: [44, 60] }),
-    manta: () => ({ path: [[-10, -2.2, -214], [-4, -1.6, -224]], look: live((v, t) => { const e = sm(t); v.set(-26 + 46 * e, 14 + 8 * Math.sin(t * 3.14), -282 - 10 * e); }), dur: 7, fov: [56, 50] }),
+    // low behind the hero while a sky-grazer passes over his head and out across the fen (creatures.flyover takes 12 s)
+    manta: () => { const { x, y, z } = P.pos; return { path: [[x - 1.7, y + 0.5, z + 3.4], [x - 1.2, y + 1.1, z + 2.4]], look: [[x + 0.6, y + 7.5, z - 9], [x + 2, y + 9, z - 26], [x + 7, y + 10, z - 48], [x + 9, y + 6, z - 70]], dur: 8, fov: [62, 54], ease: 'soft' }; },
     water: i => { const s = L.STONES[i], k = Math.hypot(s.x, s.z + 280) || 1, ux = -s.x / k, uz = -(s.z + 280) / k, x = s.x + ux * 16, z = s.z + uz * 16; return { path: [[x, -3.9, z], [x + ux * 12, -2.6, z + uz * 12], [x + ux * 24, 1.5, z + uz * 24]], look: [[x + ux * 30, -5.5, z + uz * 30], [x + ux * 50, -4.5, z + uz * 50], [0, 1, -352]], dur: 6, fov: [50, 60] }; },
     dive: () => ({ path: [[4, -3.2, -258], [0, -2.4, -266]], look: [[8, 24, -290], [-6, 8, -306]], dur: 6.2, fov: [54, 62] }),
     column: () => ({ path: [[17, -2, -326], [11, 3, -322]], look: [[0, -4, -352], [0, 24, -352]], dur: 6.4, fov: [44, 60] }),
@@ -43,8 +48,8 @@ export function makeShots(G) {
       if (side === 2) return { path: [[o.x + ux * d / 2 + rx * 6.5, y - 0.5, o.z + uz * d / 2 + rz * 6.5], [o.x + ux * d / 2 + rx * 5.4, y - 0.3, o.z + uz * d / 2 + rz * 5.4]], look: [[o.x + ux * d / 2, y - 0.1, o.z + uz * d / 2]], dur: 14, fov: [34, 32], ease: 'lin' };
       return { path: [[p.x + ux * 0.9 + rx * 0.75, y + 0.18, p.z + uz * 0.9 + rz * 0.75], [p.x + ux * 0.5 + rx * 0.7, y + 0.12, p.z + uz * 0.5 + rz * 0.7]], look: [[o.x, y + 0.02, o.z], [o.x, y + 0.06, o.z]], dur: 14, fov: [32, 27], ease: 'lin' }; },
     // --- finale
-    edge: () => ({ path: [[F.x + 3.4, S.y + 0.9, F.z + 8], [F.x + 1.4, S.y + 1.9, F.z + 6.2]], look: [[0, S.y + 6, -640], [0, S.y + 30, -660]], dur: 8, fov: [46, 58] }),
-    emerge: () => ({ path: [[-58, S.y - 6, -556], [-40, S.y + 4, -550]], look: [[0, S.y + 14, -640], [0, S.y + 26, -630]], dur: 9, fov: [48, 56] }),
+    edge: () => ({ path: [[F.x + 3.4, S.y + 0.9, F.z + 8], [F.x + 1.4, S.y + 1.9, F.z + 6.2]], look: [[0, S.y + 6, -640], [0, S.y + 30, -660]], dur: 9, fov: [46, 58] }),
+    emerge: () => ({ path: [[-58, S.y - 6, -556], [-40, S.y + 4, -550]], look: [[0, S.y + 14, -640], [0, S.y + 26, -630]], dur: 11, fov: [48, 56] }),
     face: () => ({ path: live((v, t) => sway(v.set(F.x + 1.7 - t * 0.5, S.y + 1.1, F.z + 4.8 - t * 0.6), 0.04)), look: live((v, t) => v.set(0, S.y + 8, -620).lerp(head(), Math.min(1, 0.25 + sm(t) * 0.75)).setY(v.y * 0.92 + S.y * 0.08)), dur: 9, fov: [50, 56] }),
     answer: () => ({ path: live(v => sway(v.set(F.x + 1.15, S.y + 1.35, F.z + 4.1), 0.05)), look: live(v => { const h = head(); v.set(h.x * 0.6, S.y + (h.y - S.y) * 0.55, h.z); }), dur: 1e6, fov: 58 }),
     reunite: () => { const s = V().set(F.x, S.y + 2.4, F.z - 1.5); return { path: [[F.x - 2.6, S.y + 1.5, F.z + 2.4], [F.x - 3.2, S.y + 3.2, F.z + 3]], look: live((v, t) => { const n = nim(); if (n) s.lerp(n, 0.06); v.copy(s); }), dur: 9, fov: [38, 44] }; },

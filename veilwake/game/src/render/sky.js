@@ -151,15 +151,15 @@ export async function init(G) {
   dome.frustumCulled = false; dome.renderOrder = 1000; G.scene.add(dome); G.scene.background = null;
   // ---- stars: real points, so they stay needle sharp at any internal resolution
   {
-    const n = hi ? 3400 : 2200, p = new Float32Array(n * 3), a = new Float32Array(n * 4), R = rng(77), v = new V3(), w = new V3(); let i = 0;
-    while (i < n) { const z = R() * 2 - 1, t = R() * 6.2832, q = Math.sqrt(1 - z * z); v.set(q * Math.cos(t), z, q * Math.sin(t)); if (i > n * 0.45) { v.addScaledVector(bandN, -v.dot(bandN) * (0.72 + 0.2 * R())).normalize(); } if (v.y < -0.08) continue; w.copy(v); const mag = Math.pow(R(), 9); p.set([w.x, w.y, w.z], i * 3); a.set([1.0 + mag * 2.6 + R() * 0.5, R(), R(), 0.10 + 0.35 * Math.pow(R(), 3) + mag * 2.6], i * 4); i++; }
+    const n = hi ? 5600 : 3400, p = new Float32Array(n * 3), a = new Float32Array(n * 4), R = rng(77), v = new V3(), w = new V3(); let i = 0;
+    while (i < n) { const z = R() * 2 - 1, t = R() * 6.2832, q = Math.sqrt(1 - z * z); v.set(q * Math.cos(t), z, q * Math.sin(t)); if (i > n * 0.45) { v.addScaledVector(bandN, -v.dot(bandN) * (0.72 + 0.2 * R())).normalize(); } if (v.y < -0.08) continue; w.copy(v); const mag = Math.pow(R(), 14); p.set([w.x, w.y, w.z], i * 3); a.set([1.05 + mag * 2.3 + R() * 0.35, R(), R(), 0.09 + 0.45 * Math.pow(R(), 4) + mag * 2.4], i * 4); i++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('a', new THREE.BufferAttribute(a, 4));
     const m = new THREE.ShaderMaterial({ uniforms: { ...CU, uSkyP: S.uSkyP, uPx, uCosM: u(Math.cos(MOON_R * 1.0)) }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false,
       vertexShader: `attribute vec4 a; uniform float uPx,uCosM; uniform vec4 uSkyP; varying vec3 vC; ${common}
       void main(){ vec3 d=normalize(position); vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*d,1.); gl_Position=vec4(p.xy,p.w*.99999,p.w);
        float tw=1.+.55*sin(uTime*(1.2+a.z*4.5)+a.z*40.)*smoothstep(.9,.1,d.y)*step(.25,a.y); vec3 t=mix(vec3(1.,.66,.42),mix(vec3(1.,.95,.9),vec3(.55,.74,1.25),smoothstep(.35,.9,a.y)),smoothstep(.0,.35,a.y));
        float ex=exp(-min(vwFogOD(cameraPosition+d*1300.,cameraPosition),20.)); vC=t*a.w*tw*ex*uSkyP.w*step(dot(d,uMoonPos),uCosM)*(1.-.6*pow(max(dot(d,uMoonPos),0.),30.)); gl_PointSize=a.x*uPx*(1.+.12*(tw-1.)); }`,
-      fragmentShader: 'varying vec3 vC; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); gl_FragColor=vec4(vC*max(0.,1.-r)*(1.+1.5*max(0.,1.-r*3.)),0.); }' });
+      fragmentShader: 'varying vec3 vC; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); gl_FragColor=vec4(vC*(max(0.,1.-r)*.35+2.*max(0.,1.-r*3.2)),0.); }' });
     const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = -1000; G.scene.add(pts);
   }
   // ---- aurora: two real curtains with folds, additive
@@ -184,7 +184,7 @@ export async function init(G) {
      n=normalize(n+vec3(t-.5,(st-.45)*.7,t2-.5)*.75); float cav=mix(1.,smoothstep(.1,.7,t),.6);
      vec3 c=(mix(uGndAmb,uSkyAmb,n.y*.5+.5)*.12+uMoonCol*(max(dot(n,uMoonDir),0.)*.085+pow(1.-max(dot(n,-v),0.),4.)*max(0.,.2+dot(v,uMoonPos))*.16))*cav*.8;
      float tw=.75+.25*sin(uTime*.7+vP.x*.05+vP.y*.09), sp=texture(tNoise,vec2(vP.x+vP.z,vP.y*1.2)*.0105).a; c+=vG.rgb*uGlow*(vG.a*(.45+.8*t)+(1.-vG.a)*(smoothstep(.71,.82,sp)*4.*smoothstep(.45,.7,t2)+.05*smoothstep(.3,.7,st)*max(vN.y,0.)))*tw; c+=uRiftCol*uRift*pow(max(0.,dot(n,normalize(vec3(0.,150.,-660.)-vP))),1.5)*.10*cav;
-     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(f,.75*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+vwFogColor(v)*f,smoothstep(-40.,4.,vP.y+(t2-.5)*46.)); }`, transparent: true }));
+     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0021)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+vwFogColor(v)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true }));
   far.frustumCulled = false; far.renderOrder = -1001; G.scene.add(far);
   // ---- moon light with one texel-snapped shadow map
   const sun = new THREE.DirectionalLight(0xffffff, 3); const SR = G.quality.name === 'low' ? 24 : 30; { const s = sun.shadow; sun.castShadow = true; s.mapSize.set(G.quality.shadow, G.quality.shadow); const c = s.camera; c.left = c.bottom = -SR; c.right = c.top = SR; c.near = 1; c.far = 190; s.bias = -0.0006; s.normalBias = 0.045; s.radius = 2.2; }

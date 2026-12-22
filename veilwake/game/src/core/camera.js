@@ -11,7 +11,7 @@ const EASE = { lin: t => t, inout: sm, soft: t => t * t * t * (t * (t * 6 - 15) 
 // zone framing on top of follow: big places get a longer, wider lens [extra distance, extra fov, extra pitch]
 const ZONE = { gloam: [0, 0, 0], pass: [-0.5, 1, -0.02], fen: [0.9, 3, -0.035], isles: [1.5, 4, 0.03], sanctum: [1.6, 3, -0.03] };
 export async function init(G) {
-  const cam = G.camera, V = () => new THREE.Vector3(), tgt = V(), anchor = V(), d = V(), a = V(), look = V(), pos = V(), fPos = V(), fLook = V(), gazeP = V(), bPos = V(), m4 = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+  const cam = G.camera, V = () => new THREE.Vector3(), tgt = V(), anchor = V(), d = V(), a = V(), look = V(), pos = V(), fPos = V(), fLook = V(), gazeP = V(), bPos = V(), keep = V(), m4 = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0;
   const eases = [];
   const C = G.cam = {
@@ -53,22 +53,22 @@ export async function init(G) {
     if ((tgt.x - P.pos.x) ** 2 + (tgt.z - P.pos.z) ** 2 > 36) { tgt.x = P.pos.x; tgt.z = P.pos.z; } if (tgt.y - py > 5) baseY = tgt.y = py + 5; else if (py - tgt.y > 4) baseY = tgt.y = py - 4;
     const la = 0.1 + glideK * 0.1; aheadX += (P.vel.x * la - aheadX) * damp(2.2, dt); aheadZ += (P.vel.z * la - aheadZ) * damp(2.2, dt);
     // --- framing. The pivot is above the head and right of him, so he stands low and left and the world gets the rest ---
-    const want = F.want + zd + glideK * 3.4 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.5) * 0.12, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
+    const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.5) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
     d.set(-sy * cp, Math.sin(C.pitch), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
     // the pivot itself must not sit inside a wall beside or above him
     a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al; if (c < al) anchor.copy(a).addScaledVector(fLook, Math.max(0, c)); }
     // --- collision: exact ray plus two whiskers that ease the boom in before the wall arrives. Slim trunks may cross the view ---
     if (G.phys) {
-      free = G.phys.camClear(anchor, d, want, 0.5); let wl = 0, wr = 0;
-      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 0.5); if (q < 0) wl = w; else wr = w; }
+      free = G.phys.camClear(anchor, d, want, 0.72); let wl = 0, wr = 0;
+      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 0.72); if (q < 0) wl = w; else wr = w; }
       const w = Math.min(wl, wr); if (w < free) free = Math.max(free * 0.6, lerp(free, w, 0.35));
       // can the lens see him? The pivot is beside him, so that is a second question. Slim trunks only count when they keep covering him
-      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 0.5); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.4) see = all;
+      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 0.72); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.32) see = all;
       if (see < len - 0.15) free = Math.max(0.55, free * see / len);
       // boom squeezed: slide around toward the open side
       if (!hard && C.idle > 0.35 && free < want * 0.62) { const s = clamp((wr - wl) / want, -1, 1); swing += ((Math.abs(s) > 0.12 ? -Math.sign(s) * 0.9 : 0) - swing) * damp(4, dt); } else swing -= swing * damp(5, dt); if (!hard && Math.abs(swing) > 0.002) C.yaw = wrap(C.yaw + swing * dt);
     } else free = want;
-    if (free < C.dist - 0.02) { C.dist += (free - C.dist) * (hard ? 1 : damp(16, dt)); clearT = 0.28; } else { clearT -= dt; if (clearT <= 0) C.dist += (free - C.dist) * damp(1.9, dt); }
+    if (free < C.dist - 0.02) { C.dist = hard ? free : Math.max(C.dist + (free - C.dist) * damp(16, dt), C.dist - 19 * dt); clearT = 0.28; } else { clearT -= dt; if (clearT <= 0) C.dist += (free - C.dist) * damp(1.9, dt); }
     fPos.copy(anchor).addScaledVector(d, C.dist); if (G.terrain) { const ty = Math.max(G.terrain.height(fPos.x, fPos.z) + 0.35, fPos.z < -172 && fPos.z > -375 ? G.layout.WATER_Y + 0.4 : -1e3); if (fPos.y < ty) fPos.y = ty; }
     // when squeezed close, look at him rather than past him
     const near = clamp((2.6 - C.dist) / 1.8); fLook.copy(fPos).addScaledVector(d, -10); if (near > 0) { a.set(P.pos.x, tgt.y + 1.45, P.pos.z).sub(fPos); a.multiplyScalar(10 / Math.max(0.5, a.length())).add(fPos); fLook.lerp(a, near * 0.8); }
@@ -92,7 +92,7 @@ export async function init(G) {
     follow(dt, false); const calm = clamp(1 - Math.hypot(G.player?.vel.x || 0, G.player?.vel.z || 0) / 3); apply(fPos, fLook, C.follow.fov + zf + fovK, roll + nz(0.37, 5) * 0.0012); cam.position.y += nz(0.8, 3) * 0.012 * calm; cam.rotateX(nz(0.5, 2) * 0.0012); cam.rotateY(nz(0.41, 8) * 0.0014); mix(dt); shake(dt);
   }
   // end of a rail: prepare a settled follow pose behind him, keep the current picture as the blend source
-  C.snap2 = secs => { const p = bPos.copy(cam.position), f = cam.fov; qA.copy(cam.quaternion); C.snap(); cam.position.copy(p); cam.quaternion.copy(qA); setFov(f); if (secs > 0) grab(secs); };
+  C.snap2 = secs => { const p = keep.copy(cam.position), f = cam.fov; qA.copy(cam.quaternion); C.snap(); if (secs === 1) secs = clamp(cam.position.distanceTo(p) / 18, 1, 2); cam.position.copy(p); cam.quaternion.copy(qA); setFov(f); if (secs > 0) grab(secs); };
   function mix(dt) { if (blend <= 0) return; blend = Math.max(0, blend - dt / blendT); const k = EASE.soft(1 - blend); qB.copy(cam.quaternion); cam.position.lerpVectors(bPos, cam.position, k); cam.quaternion.slerpQuaternions(qA, qB, k); setFov(lerp(bFov, cam.fov, k)); }
   function shake(dt) { if (C.shake > 0.001) { const w = t * 31, s = Math.min(1.6, C.shake) * 0.1; cam.position.x += Math.sin(w) * s * 0.6; cam.position.y += Math.sin(w * 1.3 + 2) * s; cam.rotateZ(Math.sin(w * 0.9) * s * 0.12); cam.rotateX(Math.sin(w * 1.1 + 1) * s * 0.06); C.shake *= Math.exp(-dt * 1.9); } }
   if (G.player) C.snap();

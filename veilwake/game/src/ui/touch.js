@@ -44,7 +44,7 @@ export function makeTouch(G, root, set) {
     if (p.role === 'cine' || T.mode === 'answer') return;
     if (p.role === 'btn' && !p.turn) { if (Math.hypot(p.x - p.x0, p.y - p.y0) < 12) return; p.turn = true; return; }
     // light acceleration: slow drags are precise, flicks turn far
-    const sp = Math.hypot(dx, dy) / dt, g = (0.82 + Math.min(0.85, sp * 0.55)) * set.sens; I.look.dx += dx * g; I.look.dy += dy * g * (set.invert ? -1 : 1); T.lookPx += Math.abs(dx) + Math.abs(dy);
+    const sp = Math.hypot(dx, dy) / dt, g = (0.82 + Math.min(0.85, sp * 0.55)) * set.sens; I.look.dx += dx * g; I.look.dy += dy * g; T.lookPx += Math.abs(dx) + Math.abs(dy);
   }
   function end(p, silent) {
     if (p.role === 'stick') { T.stickOn = false; I._tm.x = I._tm.y = 0; stick.classList.remove('on'); knob.style.transform = ''; }

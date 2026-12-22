@@ -66,10 +66,10 @@ def crystals(x, y, z):
 @njit(**J)
 def isle_r(x, y, z):
     a = math.atan2(z, x); r = hyp(x, z); n = fbm(x * 1.6, y * .7, z * 1.6, 3); R = .93 + .07 * noise(math.cos(a) * 2 + 4, math.sin(a) * 2, 1.) + .035 * math.sin(a * 5 + 1.) # rim
-    t = sat(-y / 1.25); w = R * (1 - .10 * ss(.02, .14, t)) * (1 - t) ** .66 + .10 * n * ss(.03, .3, t)                                     # inverted mountain
+    t = sat(-y / 1.25); w = R * (1 - .10 * ss(.02, .14, t)) * (1 - t) ** .66 + .10 * n * ss(.03, .3, t) * (1 - t) ** .5                                     # inverted mountain
     d = (r - w) * .62; d = smax(d, y - .012 * noise(x * 4, 1., z * 4) - .012 - .05 * ss(.75, .95, r) * ss(-.2, .5, noise(x * 3, 3., z * 3)), .035)
     s, _ = strata(x * 1.3, y, z * 1.3, 8., 1.5); c, _ = cracks(x * 2.6, y * 1.5, z * 2.6, .12); k = ss(-.02, -.12, y); d = d - (.030 * s + .05 * ridged(x * 3.1, y * 1.3, z * 3.1, 3) - .03 - .03 * c) * k
-    b = .05 * ridged(x * 5, y * 2.2, z * 5, 3) - .02; k = (y + 1.66) / 1.1; q = hyp(x - .18 + .1 * (1 - k), z + .12); d = smin(d, max(q - .27 * sat(k) ** 1.1 - b * sat(k * 3), y + .5) * .7, .14)               # long tails
+    d = max(d, -y - 1.24); b = .05 * ridged(x * 5, y * 2.2, z * 5, 3) - .02; k = (y + 1.66) / 1.1; q = hyp(x - .18 + .1 * (1 - k), z + .12); d = smin(d, max(q - .27 * sat(k) ** 1.1 - b * sat(k * 3), y + .5) * .7, .14)               # long tails
     k = (y + 1.3) / .8; q = hyp(x + .3 - .06 * (1 - k), z - .22); d = smin(d, max(q - .20 * sat(k) ** 1.1 - b * sat(k * 3), y + .45) * .7, .1); k = (y + 1.12) / .7; q = hyp(x - .42, z - .30); return smin(d, max(q - .16 * sat(k) ** 1.1 - b * sat(k * 3), y + .4) * .7, .1)
 def _seat(): # push the crystals out to the real surface
     for c in IC:

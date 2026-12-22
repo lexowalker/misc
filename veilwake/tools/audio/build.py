@@ -155,9 +155,16 @@ def sfx():
         o += np.sin(2 * np.pi * 73.42 * t)[:, None] * shape(n, [(0, 0), (.05, .5), (.4, .25), (1, 0)]); o += noise(5, 1500, 7000) * shape(n, [(0, 0), (.2, .02), (.4, .006), (1, 0)])
         return fade(room(o, 2.4, .4)[:int(5.6 * SR)], .004, 1.2)
     for i in range(3): put(f'stone_wake_{i + 1}', lambda i=i: stone(i), .75, 80, True)
+    def reveal():  # slow D lydian bloom: low swell, then bowls and glass opening upward
+        n = int(6 * SR); t = np.arange(n) / SR; o = np.zeros((n, 2)); sw = shape(n, [(0, 0), (.3, 1), (.55, .5), (1, 0)])
+        for f, g in ((73.42, .5), (146.83, .4), (220, .28), (369.99, .16)):
+            for c, d in ((0, .998), (1, 1.002)): o[:, c] += np.sin(2 * np.pi * f * d * t + .3 * np.sin(2 * np.pi * .21 * t)) * g * sw[:, 0]
+        for i, f in enumerate((293.66, 369.99, 440, 554.37, 659.26, 830.61, 1174.66)): q = int((1.1 + .17 * i) * SR); o[q:] += bell(f, 5.1, GLASS if i > 3 else BOWL, 1.6, .03)[:n - q] * (.3 - .03 * i)
+        return fade(room(o + noise(6, 900, 6000)[:n] * sw * .02, 2.6, .5)[:int(6.8 * SR)], .02, 1.6)
+    put('reveal', reveal, .75, 80, True)
     put('lantern', lambda: room(mix((noise(.8, 90, 1100) * shape(int(.8 * SR), [(0, 0), (.08, .5), (.2, .16), (1, 0)]),), (bell(880, 1.4, GLASS, .7, .003) * .1, .1), (bell(1174.66, 1.3, GLASS, .6, .003) * .06, .2)), .9, .2), .45)
     put('mote', lambda: mix((bell(1174.66, .9, GLASS, .55, .002) * .5,), (bell(1760, .8, GLASS, .5, .002) * .3, .055), (bell(2349.3, .6, GLASS, .3, .002) * .1, .1)), .45)
-    put('fray', lambda: fade(room(take('fray', -46), 1.3, .4, 3500), .01, .5), .7)
+    put('fray', lambda: fade(room(load('fray')[int(1.0 * SR):], 1.3, .4, 3500), .06, .5), .7)  # the tear peaks at 1.5 s, start close to it
     put('nim_curious', lambda: take('nim_curious', -34), .5); put('nim_happy', lambda: take('nim_happy', -34), .5); put('nim_scared', lambda: take('nim_scared', -36), .5); put('nim_call', lambda: room(take('nim_call', -34), 1.2, .25), .55)
     put('manta_call', lambda: room(take('manta_call', -46, .02, .3), 2.4, .35, 2500), .7, 64); put('strider_low', lambda: take('strider_low', -40, .02, .3), .7)
     put('tremor', lambda: mix((take('tremor', -44, .02, .4),), ((lambda n: np.sin(2 * np.pi * np.cumsum(np.interp(np.arange(n) / SR, [0, 1.5, 5], [44, 36, 30])) / SR)[:, None] * shape(n, [(0, 0), (.2, .07), (.5, .05), (1, 0)]))(int(5 * SR)),)), .85, 80, True)
@@ -168,7 +175,7 @@ def sfx():
     # loops: one exact period, then wrapped on both sides
     def lp_(k, xf, p, st, kbps, f=lambda x: x, stead=.8, w=1.0, target=None):
         if not want(k, 'sfx', 'loops'): return
-        y = loopify(f(steady(load(k), stead, w)), xf); y = level(y, target, .9) if target else peak(y, p); y = y if st else mono(y); save(k, periodic(k, y, .12, .25), kbps)
+        y = loopify(f(steady(load(k), stead, w)), xf); y = level(y, target, .3) if target else peak(y, p); y = y if st else mono(y); save(k, periodic(k, y, .12, .25), kbps)
     lp_('glide_loop', 1.2, 0, False, 64, target=-24); lp_('fray_loop', 1, 0, False, 64, target=-24); lp_('whirl_loop', 1, 0, False, 64, stead=.3, target=-24)
     lp_('portal_loop', 1.5, 0, True, 80, target=-22); lp_('column_loop', 1.2, 0, False, 64, f=lambda x: pitch(x, -1), target=-24)
     for z in ('gloam', 'fen', 'isles', 'sanctum'): lp_('amb_' + z, 3, 0, True, 80, f=lambda x, z=z: fft_filt(x, hp(110 if z == 'sanctum' else 35)), stead=.55, w=1.2, target=-27)

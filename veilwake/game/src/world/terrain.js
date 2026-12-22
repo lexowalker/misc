@@ -29,7 +29,7 @@ export function rawHeight(x, z) {
   if (rim > 0) { fen += rim * (34 + 16 * fbm(x * 0.03, z * 0.03, 3)); if (rim > 0.03) fen = lerp(fen, ledge(fen, x, z, 0.6, 4.6), smooth(0.03, 0.12, rim)); }
   let h = lerp(gloam, pass, smooth(-126, -142, z));
   h = lerp(h, fen, smooth(-160, -184, z));
-  if (z < -290) { const e = edgeZ(x); h = lerp(h, -90, smooth(e, e - 16, z)); }
+  if (z < -290) { const e = edgeZ(x); const k = smooth(e, e - 16, z); h = lerp(h, -90, k); if (k > 0.02 && k < 0.98) { const a = smooth(0.02, 0.2, k); h -= a * 9 * Math.abs(noise2(x * 0.085, z * 0.05 + 7)); h = lerp(h, ledge(h, x * 0.7, z * 0.7, 0.75, 6.5), a); } }
   return h;
 }
 // metres outside the area the player can reach (0 = playable), drives mesh density
@@ -52,9 +52,9 @@ vec3 vwFeet(highp vec3 p){ vec3 o=vec3(0.); highp vec2 q=p.xz-uPlayer.xz; if(dot
  return min(o,vec3(2.2)); }
 `;
 const HEAD = /* glsl */`
-uniform mediump sampler2DArray tA,tB; uniform mediump sampler2D tC; uniform highp vec4 uGrid; uniform float uPud;
+uniform mediump sampler2DArray tA,tB; uniform mediump sampler2D tC; uniform highp vec4 uGrid; uniform float uPud; uniform mediump sampler2D tR; uniform highp mat4 uRM; uniform vec2 uMir;
 ${FOOT_GLSL}
-float twNear; vec3 twAlb; float twWet,twPud,twHalo;
+float twPud=0.; vec3 twN=vec3(0.,1.,0.);
 void gset(inout vec4 a,inout vec4 b,float l,highp vec2 uv,highp vec2 dx,highp vec2 dy){ a=textureGrad(tA,vec3(uv,l),dx,dy); b=textureGrad(tB,vec3(uv,l),dx,dy); b.xy=b.xy*2.-1.; }
 `;
 const SURF = /* glsl */`{
@@ -66,13 +66,13 @@ const SURF = /* glsl */`{
  // ---- how much of each ground
  float wr=smoothstep(.19,.40,slope+mi*.12+pas*.10), ws=fen*smoothstep(1.35,.25,up+mi*.9+lo*.5), wp=clamp(path*1.25-.18+mi*.5+pas*.6,0.,1.);
  float wm=max(0.,1.-wp)*(1.-ws); wp*=(1.-ws*.85); wm*=1.-wr; wp*=1.-wr; ws*=1.-wr;
- wp=max(wp,(1.-wr)*(1.-ws)*smoothstep(.05,.6,lo+mi*.4)*.8);
+ wm=max(wm,fen*path*(1.-wr)*smoothstep(.02,.30,mi+lo*.4)*.9); wp=max(wp,(1.-wr)*(1.-ws)*smoothstep(.05,.6,lo+mi*.4)*.8);
  highp vec2 uv=P.xz*.40, ux=dFdx(uv), uy=dFdy(uv); vec4 a=vec4(0.),b=vec4(.0,.0,1.,1.),c,d; float best=0.; vec3 dn=vec3(0.); vec4 A=vec4(0.); float ro=0.,ao=0.,W=0.,hh=0.,s_=0.;
  // height blend: whichever material stands taller at this pixel wins, with a short soft band
  #define LAY(wgt) { float s=pow(max(wgt,0.),.8)*(.35+c.a*1.3); s*=s*s; A+=c*s; ro+=d.z*s; ao+=d.w*s; hh+=c.a*s; W+=s; s_=s; }
  if(wm>.01){ gset(c,d,0.,uv*.92,ux*.92,uy*.92); LAY(wm) dn+=vec3(d.x,0.,-d.y)*s_; }
  if(wp>.01){ highp mat2 q=mat2(.8,.6,-.6,.8); gset(c,d,1.,q*uv,q*ux,q*uy); LAY(wp) vec2 t=vec2(d.x,-d.y)*q; dn+=vec3(t.x,0.,t.y)*s_; }
- if(ws>.01){ gset(c,d,3.,uv*.85+.3,ux*.85,uy*.85); LAY(ws) dn+=vec3(d.x,0.,-d.y)*s_*.8; }
+ if(ws>.01){ gset(c,d,3.,uv*.85+.3,ux*.85,uy*.85); LAY(ws) dn+=vec3(d.x,0.,-d.y)*s_*.55; }
  highp vec2 ruv=vec2(0.);
  if(wr>.01){ float ax=smoothstep(-.12,.12,abs(N0.x)-abs(N0.z)); highp vec3 Q=P*.17+vec3(0.,mi*.03,0.); highp vec2 u1=vec2(Q.x,-Q.y),u2=vec2(Q.z,-Q.y); vec4 c2,d2; vec3 rn;
   highp vec3 qx=dFdx(P)*.17,qy=dFdy(P)*.17; ruv=ax>.5?u2:u1;
@@ -86,12 +86,12 @@ const SURF = /* glsl */`{
  ao*=.35+.65*cav;
  // ---- water: damp ground, puddles, the wet line round every shore
  float shore=fen*smoothstep(.75,.05,up+mi*.15); float wet=clamp(path*.55+pas*.55+shore+.18+mi*.25,0.,1.);
- float lvl=(path-.42)*.9+mi*.95+m1.a*.4-.30-slope*7.; float pud=smoothstep(.0,.05,lvl-hh*.42+.14)*smoothstep(.03,.008,slope)*(1.-fen)*uPud; pud=clamp(pud,0.,1.)*(1.-wr);
- A.rgb*=mix(1.,.52,wet); ro=mix(ro,ro*.42+.05,wet*.85); A.rgb*=mix(1.,.30,pud); ro=mix(ro,.045,pud); ao=mix(ao,1.,pud);
- vec3 N=normalize(N0+dn*mix(1.15,.75,smoothstep(6.,45.,dist))*(1.-pud));
+ float lvl=(path-.42)*.9+mi*.95+m1.a*.4-.30-slope*7.; float pud=smoothstep(.0,.05,lvl-hh*.42+.14)*smoothstep(.03,.008,slope)*mix(1.,step(.12,up)*.95,fen)*uPud; pud=clamp(pud,0.,1.)*(1.-wr);
+ A.rgb*=mix(1.,.52,wet); ro=mix(ro,ro*.55+.10,wet*.85); A.rgb*=mix(1.,.30,pud); ro=mix(ro,.045,pud); ao=mix(ao,1.,pud);
+ vec3 N=normalize(N0+dn*mix(.85,.55,smoothstep(6.,45.,dist))*(1.-pud));
  if(pud>.01){ highp vec2 w=P.xz*.33; vec2 rp=texture(tB,vec3(w+uTime*vec2(.013,.009),5.)).xy+texture(tB,vec3(w*1.7-uTime*vec2(.011,.017),5.)).xy-1.; N=normalize(mix(N,vec3(rp.x*.045,1.,rp.y*.045),pud)); }
  // ---- under water: light is swallowed, caustics crawl over the silt
- float dep=max(-up,0.)*fen; vec3 cau=vec3(0.);
+ float dep=max(-up,0.)*fen*step(-3.,up); vec3 cau=vec3(0.);
  if(dep>.01){ A.rgb*=exp(-dep*vec3(1.5,.62,.52)); ro=.6; highp vec2 cq=P.xz*.21; float k1=texture(tB,vec3(cq+uTime*vec2(.017,.011),5.)).z, k2=texture(tB,vec3(cq*1.31-uTime*vec2(.013,.019),5.)).z; cau=vec3(.35,1.,.95)*min(k1,k2)*smoothstep(0.,.3,dep)*exp(-dep*.7); }
  // ---- living light
  vec3 ft=vwFeet(P); float nr=vwNear(P), rk=step(.5,wr); highp vec2 fu=P.xz*.205; highp vec2 fx1=dFdx(fu),fy1=dFdy(fu); if(rk>.5){ fu=ruv*1.15; fx1=vec2(dFdx(P.x+P.z),-dFdx(P.y))*.19; fy1=vec2(dFdy(P.x+P.z),-dFdy(P.y))*.19; }
@@ -108,10 +108,14 @@ const SURF = /* glsl */`{
  vec3 lit=hot*vein+mix(cB,vec3(1.0,.92,.55),step(.55,fx.w)*.55)*spore*1.25+mix(vec3(.15,1.,.9),vec3(.35,.55,1.3),fx.w)*sp2;
  vec3 gA=mix(A.rgb,vec3(dot(A.rgb,vec3(.3,.5,.2))),.55); vec3 halo=(cB*(ft.z*.38+ft.x*.75+nr*.16)+vec3(.1,.8,.75)*tide*.7)*(gA*3.0+.004)*(.35+.9*hh);      // moss lit from within
  totalEmissiveRadiance+=(lit*(.35+.65*ao)+halo)*uGlow*mix(1.,.45,smoothstep(0.,.8,dep));
+ if(up<-3.){ float dn1=smoothstep(-4.,-34.,up); totalEmissiveRadiance+=A.rgb*(vec3(.30,.16,.62)*dn1*(.35+.65*max(-N0.z,0.))*(1.1+3.*uRift)+vec3(.02,.20,.22)*(1.-dn1)*(.4+uWake)); }          // the cloud sea lights the cliff from below
  totalEmissiveRadiance+=cau*A.rgb*(vwVol(P+vec3(0.,.6,0.)).rgb*2.2+uMoonCol*.35+vec3(.02,.12,.12)*uWake);
- diffuseColor.rgb=A.rgb*(.25+.75*ao)*(1.-pud*.6); roughnessFactor=clamp(ro+((1.-ao)*.25+.22*smoothstep(8.,40.,dist))*(1.-pud),.04,1.); twPud=pud; twWet=wet;
+ diffuseColor.rgb=A.rgb*(.25+.75*ao)*(1.-pud*.6); roughnessFactor=clamp(ro+((1.-ao)*.25+.22*smoothstep(8.,40.,dist))*(1.-pud),.04,1.); twPud=pud; twN=N;
  normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;
 
+// puddles: the planar mirror shared with the fen (water.js renders it for the wood path as well)
+const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.03+.97*pow(1.-max(dot(vv,twN),0.),4.);
+ vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance+outgoingLight*.25+r*F*1.15,twPud); }`;
 // ---------------------------------------------------------------- textures
 const loadImg = n => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { console.warn('[terrain] missing texture', n); res(null); }; i.src = `./assets/tex/${n}.webp`; });
 async function buildArrays(G) {
@@ -174,8 +178,8 @@ export async function init(G) {
   split(0, 0, TS, TS, TS, 0); split(TS, TS, 0, 0, 0, TS);
   // ---- material
   const step = Array.from({ length: NST }, () => new THREE.Vector4(0, 0, -99, 0)), stepB = Array.from({ length: NST }, () => new THREE.Vector4(1, 0, 0, 0));
-  const TU = TR.U = { tA: { value: tA }, tB: { value: tB }, tC: { value: tC }, uGrid: { value: new THREE.Vector4(X0 - S / 2, Z0 - S / 2, 1 / (NX * S), 1 / (NZ * S)) }, uPud: { value: 1 }, uStep: { value: step }, uStepB: { value: stepB } };
-  const mat = TR.material = G.mat.lit(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 }), { wet: 0.75, head: HEAD, surf: SURF, uniforms: TU }); mat.name = 'terrain';
+  const TU = TR.U = { tA: { value: tA }, tB: { value: tB }, tC: { value: tC }, uGrid: { value: new THREE.Vector4(X0 - S / 2, Z0 - S / 2, 1 / (NX * S), 1 / (NZ * S)) }, uPud: { value: 1 }, tR: { value: null }, uRM: { value: new THREE.Matrix4() }, uMir: { value: new THREE.Vector2(0, 0) }, uStep: { value: step }, uStepB: { value: stepB } };
+  const mat = TR.material = G.mat.lit(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 }), { wet: 0.75, head: HEAD, surf: SURF, frag: FRAG, uniforms: TU }); mat.name = 'terrain';
   let tris = 0;
   for (const [key, c] of [...cells].sort((a, b) => a[0] - b[0])) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(c.n), 4, true)); g.setIndex(c.p.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(c.i), 1) : new THREE.BufferAttribute(new Uint16Array(c.i), 1)); g.computeBoundingSphere(); g.computeBoundingBox();

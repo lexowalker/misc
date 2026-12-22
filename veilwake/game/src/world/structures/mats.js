@@ -45,7 +45,7 @@ const cache = (m, k) => { const f = m.customProgramCacheKey; m.customProgramCach
 export { cache };
 /* The uber material. Needs Soup attributes. opts:
    inst: InstancedMesh with instanceMatrix | spin: instanced attribute aAxis vec4 (axis, speed) and aBob vec2 | ring: aRing attr + uRing vec4 (angles of rings 1..4) + uTilt
-   seq: script intensity follows uSeq (angle 0..1) and uSeqAll | haze: far landmark, ignores fog and uses its own haze | clip: discard below-floor mirror outside radius, vec4(x,z,r,y)
+   seq: script intensity follows uSeq (angle 0..1) and uSeqAll | haze: far landmark, ignores fog and uses its own haze | dis: dithered dissolve by uShow 0..1 | clip: discard below-floor mirror outside radius, vec4(x,z,r,y)
    lit: extra options for G.mat.lit, uniforms, scale: texture tiles per metre */
 export function stone(G, tex, o = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: o.side ?? THREE.FrontSide }), uni = { ...tex, ...(o.uniforms || {}) };
@@ -65,9 +65,10 @@ export function stone(G, tex, o = {}) {
       ${o.spin ? 'transformed=rM*transformed; transformed.y+=sin(uTime*.35+aBob.x*6.28)*aBob.y/length(instanceMatrix[1].xyz);' : ''}${o.ring ? 'transformed=rM*(transformed-uRingC)+uRingC;' : ''}`);
     if (o.ring) s.vertexShader = s.vertexShader.replace('uniform vec4 uTilt;', 'uniform vec4 uTilt; uniform vec3 uRingC;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D sRockA,sRockN,sMossA,sMossN; uniform vec3 sRockM,sMossM; varying vec3 vCol,vGl,vTp,vTN; varying vec4 vSf; varying vec2 vSu; ${o.inst ? 'varying mat3 vO2V;' : ''} ${o.seq ? 'uniform float uSeq,uSeqAll;' : ''} ${o.clip ? 'uniform vec4 uClip;' : ''}
+      uniform sampler2D sRockA,sRockN,sMossA,sMossN; uniform vec3 sRockM,sMossM; varying vec3 vCol,vGl,vTp,vTN; varying vec4 vSf; varying vec2 vSu; ${o.inst ? 'varying mat3 vO2V;' : ''} ${o.seq ? 'uniform float uSeq,uSeqAll;' : ''} ${o.clip ? 'uniform vec4 uClip;' : ''} ${o.dis ? 'uniform float uShow;' : ''}
       vec3 sgG; float sgMoss,sgH1,sgCarve; ${SCRIPT}`)
       .replace('#include <map_fragment>', `
+      ${o.dis ? 'if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uShow) discard;' : ''}
       ${o.clip ? '{ vec3 cv=vWPos-cameraPosition; float ct=(uClip.w-cameraPosition.y)/cv.y; vec2 cp=cameraPosition.xz+cv.xz*ct-uClip.xy; if(cameraPosition.y<uClip.w||dot(cp,cp)>uClip.z*uClip.z) discard; }' : ''}
       vec3 tN=normalize(vTN),tw=pow(abs(tN),vec3(5.)); tw/=tw.x+tw.y+tw.z; vec3 tp=vTp*${(o.scale || 0.3).toFixed(3)};
       vec3 ra=texture2D(sRockA,tp.zy).rgb*tw.x+texture2D(sRockA,tp.xz).rgb*tw.y+texture2D(sRockA,tp.xy).rgb*tw.z;
@@ -76,21 +77,22 @@ export function stone(G, tex, o = {}) {
       vec3 macro=texture2D(sRockA,tp.xz*.17+tp.yy*.11).rgb/sRockM; ra/=sRockM; float lum=dot(ra,vec3(.3333)); sgH1=lum;
       vec3 rc=vCol*mix(vec3(1.),ra,.85)*mix(vec3(1.),macro,.45);
       sgCarve=0.; vec2 sm2=vec2(0.); if(vSf.z>.01){ float sb=step(0.,vSu.y)*step(vSu.y,1.)*step(.5,vSf.z); float sw=fwidth(vSu.y); sm2=scriptM(vSu)*sb; float sl=abs(vSu.y-.5)-.62; sm2.x=max(sm2.x,.7*smoothstep(.022+sw,.012,abs(sl))*step(.5,vSf.z)*clamp(1.3-sw*4.,0.,1.)); sm2*=.45+.75*sgH(vec2(floor(vSu.x),7.)); sgCarve=sm2.x; rc*=1.-.7*min(1.,sm2.x); }
-      vec3 ma=texture2D(sMossA,tp.xz*1.7).rgb/sMossM; float ml=dot(ma,vec3(.3333));
-      sgMoss=vSf.x*smoothstep(.40,.70,tN.y*.80+(lum-1.)*.12+(macro.g-1.)*.38+(ml-1.)*.12+vSf.x*.14);
-      vec2 mn=texture2D(sMossN,tp.xz*1.7).xy*2.-1.; sgG=mix(sgG,vec3(mn.x,0.,mn.y)*1.2,sgMoss);
-      vec3 mc=mix(vec3(.018,.050,.040),vec3(.085,.135,.050),clamp(ml*.75-.25,0.,1.)*clamp(macro.g*1.4-.7,0.,1.))*(.45+.55*ml);
+      vec3 ma=texture2D(sMossA,tp.xz*1.15).rgb/sMossM; float ml=dot(ma,vec3(.3333));
+      sgMoss=vSf.x*smoothstep(.12,.55,tN.y)*smoothstep(.40,.70,tN.y*.80+(lum-1.)*.12+(macro.g-1.)*.38+(ml-1.)*.12+vSf.x*.14);
+      vec2 mn=texture2D(sMossN,tp.xz*1.15).xy*2.-1.; sgG=mix(sgG,vec3(mn.x,0.,mn.y)*.55,sgMoss);
+      vec3 mc=mix(vec3(.014,.060,.050),vec3(.060,.150,.062),clamp(ml*.6-.2,0.,1.)*clamp(macro.g*1.4-.6,0.,1.))*(.62+.38*ml);
       diffuseColor.rgb*=mix(rc,mc,sgMoss);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(mix(mix(.42,.8,clamp(sgH1-.35,0.,1.)),.92,sgMoss)+vSf.y,.08,1.);`)
-      .replace('#include <normal_fragment_maps>', `normal=normalize(normal+${o.inst ? 'vO2V' : 'mat3(viewMatrix)'}*sgG*${(o.bump ?? 0.75).toFixed(2)}*(1.-.6*sgCarve));`)
+      .replace('#include <normal_fragment_maps>', `normal=normalize(normal+${o.inst ? 'vO2V' : 'mat3(viewMatrix)'}*sgG*${(o.bump ?? 0.6).toFixed(2)}*(1.-.6*sgCarve));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float sgP=vSf.w; float sgA=uGlow*(1.+.10*sin(uTime*.8+sgP*6.28)+1.1*vwNear(vWPos)+1.8*vwRing(vWPos));
         ${o.seq ? 'float sd=fract(uSeq-sgP); sgA*=mix(.14+2.6*exp(-sd*7.)*(1.-exp(-sd*60.)),1.25,uSeqAll);' : ''}
-        float sgS=mix(1.,sgCarve+.10*sm2.y,step(.01,vSf.z)); totalEmissiveRadiance+=vGl*sgS*sgA*(1.-sgMoss);
-        totalEmissiveRadiance+=vec3(.02,.13,.11)*sgMoss*smoothstep(1.45,2.3,ml)*smoothstep(.95,1.3,macro.g)*(.35+1.6*vwNear(vWPos)+2.5*vwRing(vWPos)); }`);
+        float sgS=mix(1.,sgCarve+.10*sm2.y,step(.01,vSf.z)); if(vSf.y<-.4){ float nv=abs(dot(normal,normalize(vViewPosition))); sgS*=.22+1.5*pow(1.-nv,1.7)+.35*step(.965,nv); } // crystals: bright edges, dark hearts
+        totalEmissiveRadiance+=vGl*sgS*sgA*(1.-sgMoss);
+        totalEmissiveRadiance+=vec3(.02,.13,.11)*sgMoss*smoothstep(1.45,2.3,ml)*smoothstep(.95,1.3,macro.g)*smoothstep(.5,.85,tN.y)*(.35+1.6*vwNear(vWPos)+2.5*vwRing(vWPos)); }`);
   };
   G.mat.lit(m, { wet: 0.55, rim: 0.18, uniforms: uni, ...(o.haze ? { fog: 0, vol: 0, wet: 0, rim: 0.5, frag: HAZE } : {}), ...(o.lit || {}) });
-  return cache(m, 'stone' + JSON.stringify([o.inst, o.spin, o.ring, o.seq, o.haze, o.clip, o.scale, o.bump]));
+  return cache(m, 'stone' + JSON.stringify([o.inst, o.spin, o.ring, o.seq, o.haze, o.clip, o.scale, o.bump, o.dis]));
 }
 // Landmark haze: the gate must read as a silhouette from the fen, half dissolved in luminous air, denser toward its base.
 export const HAZE = /* glsl */`{ float hd=distance(vWPos,cameraPosition); float hh=clamp((vWPos.y+30.)/190.,0.,1.); float hk=(1.-exp(-hd*mix(.0042,.0014,hh)))*.97; vec3 hv=normalize(vWPos-cameraPosition);

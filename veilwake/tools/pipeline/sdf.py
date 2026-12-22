@@ -8,7 +8,8 @@ import math, os, sys, time
 import numpy as np
 from numba import njit, prange
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-J = dict(fastmath=True, nogil=True, cache=os.environ.get('VW_NOCACHE') is None)
+J = dict(fastmath=True, nogil=True, error_model='numpy', cache=os.environ.get('VW_NOCACHE') is None)
+JF = {**J, 'cache': False} # functions that take other jitted functions cannot be cached reliably
 OUT = os.environ.get('VW_OUT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/assets/models'))
 
 # ---------- maths and noise
@@ -138,14 +139,14 @@ class Strands:
         return np.concatenate(s.P), np.concatenate(s.R), np.c_[np.array(s.st, float), np.array(b)], np.array(s.en)
 
 # ---------- meshing
-@njit(parallel=True, **J)
+@njit(parallel=True, **JF)
 def _coarse(f, o, c, B, n):
     out = np.empty((n[0], n[1], n[2]), np.float32)
     for i in prange(n[0]):
         for j in range(n[1]):
             for k in range(n[2]): out[i, j, k] = f(o[0] + (i + .5) * B * c, o[1] + (j + .5) * B * c, o[2] + (k + .5) * B * c)
     return out
-@njit(parallel=True, **J)
+@njit(parallel=True, **JF)
 def _fill(f, o, c, B, blk, vol):
     for q in prange(len(blk)):
         a, b, g = blk[q]
@@ -170,7 +171,7 @@ def _flip(v, t, vol):
     from scipy.ndimage import map_coordinates as mc
     return (mc(vol, (m + n * .4).T, order=1) - mc(vol, (m - n * .4).T, order=1)).mean() < 0
 
-@njit(parallel=True, **J)
+@njit(parallel=True, **JF)
 def snap(f, v, e, it):
     """pull vertices back on the iso surface after decimation"""
     for i in prange(len(v)):
@@ -238,7 +239,7 @@ def _raster(uv, t, S, tri, bar):
                 elif mn > -m1 and 1 + mn > bar[y, x, 2]: tri[y, x] = q; bar[y, x, 0] = b; bar[y, x, 1] = c; bar[y, x, 2] = min(.999, 1 + mn)
 
 FIB = np.array([[math.sqrt((i + .5) / 10) * math.cos(i * 2.399963), math.sqrt((i + .5) / 10) * math.sin(i * 2.399963), math.sqrt(1 - (i + .5) / 10)] for i in range(10)])
-@njit(**J)
+@njit(**JF)
 def ambient(f, x, y, z, nx, ny, nz, R, FIB):
     """cosine weighted occlusion by short sphere traced rays, 1 open .. 0 closed"""
     s = 1. if nz >= 0 else -1.; a = -1 / (s + nz); b = nx * ny * a; tx, ty, tz = 1 + s * nx * nx * a, s * b, -s * nx; bx, by, bz = b, s + ny * ny * a, -ny; o = 0.
@@ -252,7 +253,7 @@ def ambient(f, x, y, z, nx, ny, nz, R, FIB):
         o += mix(r, 1., 0. if r > .99 else (t / R) ** 2 * .6)
     return min(1., o / len(FIB) * 1.08)
 
-@njit(parallel=True, **J)
+@njit(parallel=True, **JF)
 def _bake(f, fine, shade, V, N, UV, ST, T, K, S, tri, bar, eps, R, FIB, out, aoOnly, aom):
     for y in prange(S):
         for x in range(S):
@@ -312,7 +313,7 @@ def images(out, emi=512, aoAlbedo=.35, nrm=None, orm=None):
 
 @njit(**J)
 def nofine(x, y, z, k): return 0.
-@njit(parallel=True, **J)
+@njit(parallel=True, **JF)
 def evalf(f, P):
     o = np.empty(len(P))
     for i in prange(len(P)): o[i] = f(P[i, 0], P[i, 1], P[i, 2])
@@ -323,6 +324,7 @@ def build(name, sdf, shade, lo, hi, cell, tris, fine=None, size=1024, eps=None, 
     post(v)->v deforms/normalises final vertices after baking. parts: [(sdf, lo, hi, cell, tris, weight, uvscale)] when regions need different
     resolution; `sdf` must then be their union. skin(v, part)->(joints, weights), tail(mesh)->dict of extra glb.write arguments (skeleton)."""
     import glb
+    if os.environ.get('VW_FAST'): size //= int(os.environ['VW_FAST']); sup = 1; nrm = orm = None # quick look
     T0 = time.time(); say = lambda *a: print(f'[{name}] {time.time() - T0:5.1f}s', *a, flush=True); fine = fine or nofine
     parts = parts or [(sdf, lo, hi, cell, tris, weight, uvscale)]; ext = max(np.array(hi) - np.array(lo)); eps = eps or cell * .5; R = R or ext * .12; H = []
     for p in parts: hv, ht = surface(p[0], p[1], p[2], p[3], slack); H.append(islands(hv, ht, keep)); say('surface', len(ht), 'tris')

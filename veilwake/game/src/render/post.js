@@ -82,9 +82,9 @@ export async function init(G) {
   const mComp = mat(COMP, C);
   function pass(m, target) { quad.material = m; r.setRenderTarget(target); r.render(fs, cam); }
   // --- sizes. The canvas has a fixed density; only the scene target follows dynamic resolution
-  const minScale = 0.7, outDpr = { low: 1.35, med: 1.6, high: 2 }[G.quality.name] || 2;
+  const minScale = 0.7, OUT = { low: 1.35, med: 1.6, high: 2 };
   function sizes() {
-    const w = G.size.w, h = G.size.h, dpr = Math.min(devicePixelRatio || 1, outDpr), k = Math.min(scale, dpr);
+    const w = G.size.w, h = G.size.h, dpr = Math.min(devicePixelRatio || 1, OUT[G.quality.name] || 2), k = Math.min(scale, dpr);
     r.setPixelRatio(dpr); r.setSize(w, h, false); const W = Math.max(16, Math.round(w * k / 2) * 2), H = Math.max(16, Math.round(h * k / 2) * 2);
     if (scene.width !== W || scene.height !== H) { scene.setSize(W, H); let a = W >> 1, b = H >> 1; for (const m of mips) { m.setSize(Math.max(2, a), Math.max(2, b)); a >>= 1; b >>= 1; } for (const m of ray) m.setSize(W >> 2, H >> 2); }
     P.width = W; P.height = H; C.uAsp.value = mRay.uniforms.uAsp.value = w / h;
@@ -104,7 +104,7 @@ export async function init(G) {
     gradeTo(obj, secs = 1) { for (const k in obj) { const from = Array.isArray(grade[k]) ? grade[k].slice() : grade[k]; if (from === undefined) continue; for (let i = tweens.length; i--;) if (tweens[i].k === k) tweens.splice(i, 1); if (secs <= 0) grade[k] = Array.isArray(from) ? obj[k].slice() : obj[k]; else tweens.push({ k, from, to: obj[k], t: 0, d: secs }); } },
     flash(color = [1, 1, 1], amount = 0.6, secs = 0.5) { flash.c = color; flash.a = Math.min(1, amount); flash.t = 0; flash.d = Math.max(0.05, secs); },
     scaleRes(f) { const n = Math.min(G.quality.dpr, Math.max(minScale, scale * f)); if (Math.abs(n - scale) > 0.01) { scale = n; sizes(); } return scale; }, get scale() { return scale; },
-    setQuality(q) { Object.assign(G.quality, q); const s = Math.min(G.quality.msaa ?? 4, maxS); if (s !== samples) { samples = s; makeScene(); } scale = G.quality.dpr; sizes(); },
+    setQuality(q) { if (typeof q === 'string') q = { low: { name: 'low', dpr: 1.0, msaa: 2 }, med: { name: 'med', dpr: 1.35, msaa: 4 }, high: { name: 'high', dpr: 1.7, msaa: 4 } }[q] || {}; Object.assign(G.quality, q); const s = Math.min(G.quality.msaa ?? 4, maxS); if (s !== samples) { samples = s; makeScene(); } scale = G.quality.dpr; sizes(); },
     render() {
       const info = r.info.render, L = G.sky?.look || DEF;
       G.sky?.preRender?.(); r.setRenderTarget(scene); r.render(G.scene, G.camera); const calls = info.calls, tris = info.triangles; P.sceneStats.calls = calls; P.sceneStats.tris = tris;

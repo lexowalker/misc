@@ -105,12 +105,12 @@ export function shroomlets({ seed = 3, n = 6, size = .35, h = .28, sides = 8, ra
 }
 // Bracket fungi climbing a trunk; local +Z points out of the bark
 export function brackets({ seed = 4, n = 5, range = 60 }) {
-  const b = new Geo(range), r = rng(seed), S = 7;
+  const b = new Geo(range), r = rng(seed), S = 9;
   for (let i = 0; i < n; i++) { // half shelf: dark domed top, thick luminous lip, bright gills underneath
-    const x = (r() - .5) * .6, y = i * .2 + r() * .14, R = .15 + .2 * r() * (1.2 - i / n), T = R * .42, bk = -.16, c0 = b.v(x, y + T, bk, 0, 1, .3, [.03, .032, .03], .02), base = b.count;
+    const x = (r() - .5) * .6, y = i * .2 + r() * .14, R = .10 + .17 * r() * (1.2 - i / n), T = R * .5, bk = -.16, c0 = b.v(x, y + T, bk, 0, 1, .3, [.03, .032, .03], .02), base = b.count;
     for (let j = 0; j <= S; j++) { const a = j / S * Math.PI, c = Math.cos(a) * R, s = Math.sin(a) * R * .85, dn = -T * .5 * Math.sin(a);
-      b.v(x + c * .7, y + T * .72 + dn * .6, s * .7 - .06, c * .6, .8 * R, s * .6, [.03, .032, .03], .03); b.v(x + c, y + dn, s - .06, c, .1, s, [.1, .12, .11], .55); b.v(x + c * .93, y - T * .35 + dn, s * .93 - .06, c * .4, -.8 * R, s * .4, [.2, .3, .28], 1.5); }
-    const u = b.v(x, y - T * .9, bk, 0, -1, .3, [.2, .3, .28], .35); for (let j = 0; j < S; j++) { const k = base + j * 3; b.t(c0, k + 3, k); b.q(k, k + 3, k + 4, k + 1); b.q(k + 1, k + 4, k + 5, k + 2); b.t(u, k + 2, k + 5); }
+      b.v(x + c * .7, y + T * .72 + dn * .6, s * .7 - .06, c * .6, .8 * R, s * .6, [.03, .032, .03], .03); b.v(x + c, y + dn, s - .06, c, .1, s, [.07, .085, .08], .30); b.v(x + c * .93, y - T * .35 + dn, s * .93 - .06, c * .4, -.8 * R, s * .4, [.2, .3, .28], 1.7); }
+    const u = b.v(x, y - T * .9, bk, 0, -1, .3, [.2, .3, .28], .10); for (let j = 0; j < S; j++) { const k = base + j * 3; b.t(c0, k + 3, k); b.q(k, k + 3, k + 4, k + 1); b.q(k + 1, k + 4, k + 5, k + 2); b.t(u, k + 2, k + 5); }
   }
   return b.build();
 }
@@ -141,12 +141,12 @@ export function reeds({ seed = 6, n = 9, h = [1.1, 2.5], range = 70, spread = .5
   const g = b.g; for (let i = 0; i < b.count; i++) if (g[i * 4] >= .95 && g[i * 4 + 1] === 0) g[i * 4 + 1] = .07 * b.p[i * 3 + 1];
   return b.build();
 }
-export function lilypads({ seed = 7, n = 5, range = 90, segs = 11 }) {
+export function lilypads({ seed = 7, n = 5, range = 90, segs = 15 }) {
   const b = new Geo(range), r = rng(seed); const put = [];
   for (let i = 0; i < n; i++) {
     let x, z, R, tr = 0; do { R = i ? .35 + .5 * r() : 1; const a = r() * TAU, d = i ? .8 + 1.5 * r() : 0; x = Math.cos(a) * d; z = Math.sin(a) * d; } while (put.some(q => Math.hypot(q[0] - x, q[1] - z) < (q[2] + R) * .9) && ++tr < 20); put.push([x, z, R]);
-    const a0 = r() * TAU, y = .012 + i * .004, c = b.v(x, y - .01, z, 0, 1, 0, [.02, .06, .05], .1), base = b.count, sp = TAU * .94;
-    for (let j = 0; j <= segs; j++) { const a = a0 + j / segs * sp, rr = R * (1 + .04 * Math.sin(a * 5 + i)), cx = Math.cos(a), cz = Math.sin(a); b.v(x + cx * rr * .9, y, z + cz * rr * .9, -cx * .2, 1, -cz * .2, [.03, .1, .08], .1); b.v(x + cx * rr, y + R * .1, z + cz * rr, -cx * .8, 1, -cz * .8, [.06, .16, .14], .75); }
+    const a0 = r() * TAU, y = .012 + i * .004, c = b.v(x, y - .01, z, 0, 1, 0, [.02, .05, .045], .03), base = b.count, sp = TAU * .94;
+    for (let j = 0; j <= segs; j++) { const a = a0 + j / segs * sp, rr = R * (1 + .04 * Math.sin(a * 5 + i)), cx = Math.cos(a), cz = Math.sin(a); b.v(x + cx * rr * .9, y, z + cz * rr * .9, -cx * .2, 1, -cz * .2, [.022, .07, .055], .035); b.v(x + cx * rr, y + R * .1, z + cz * rr, -cx * .8, 1, -cz * .8, [.05, .14, .12], .6); }
     for (let j = 0; j < segs; j++) { const k = base + j * 2; b.t(c, k + 2, k); b.q(k, k + 2, k + 3, k + 1); }
   }
   return b.build();
@@ -174,7 +174,7 @@ export function podVine({ seed = 9, len = 5.5, pods = 9, range = 75 }) {
 export function crystals({ seed = 10, n = 5, h = .8, range = 60 }) {
   const b = new Geo(range), r = rng(seed);
   for (let i = 0; i < n; i++) { const a = r() * TAU, tl = i ? .25 + .4 * r() : .06, H = h * (i ? .35 + .5 * r() : 1), R = H * .13, dx = Math.cos(a) * tl, dz = Math.sin(a) * tl, S = 5, ring = (y, rr) => Array.from({ length: S }, (_, j) => { const q = j / S * TAU + i; return [dx * y + Math.cos(q) * rr, y, dz * y + Math.sin(q) * rr]; }), A = ring(-.05, R * .8), B = ring(H * .72, R), T = [dx * H, H, dz * H];
-    for (let j = 0; j < S; j++) { const k = (j + 1) % S, q = (j + .5) / S * TAU + i, nx = Math.cos(q), nz = Math.sin(q), c = [.25, .3, .4], o = b.v(...A[j], nx, .1, nz, c, .12), p = b.v(...A[k], nx, .1, nz, c, .12), u = b.v(...B[k], nx, .1, nz, c, .85), v = b.v(...B[j], nx, .1, nz, c, .85); b.q(o, v, u, p); const t = b.v(...T, nx, .8, nz, c, 1.5), u2 = b.v(...B[k], nx, .8, nz, c, .85), v2 = b.v(...B[j], nx, .8, nz, c, .85); b.t(v2, t, u2); } }
+    for (let j = 0; j < S; j++) { const k = (j + 1) % S, q = (j + .5) / S * TAU + i, nx = Math.cos(q), nz = Math.sin(q), c = [.12, .15, .2], f = .35 + .65 * (j % 2), o = b.v(...A[j], nx, .1, nz, c, .03), p = b.v(...A[k], nx, .1, nz, c, .03), u = b.v(...B[k], nx, .1, nz, c, .5 * f), v = b.v(...B[j], nx, .1, nz, c, .5 * f); b.q(o, v, u, p); const t = b.v(...T, nx, .8, nz, c, 2.2), u2 = b.v(...B[k], nx, .8, nz, c, .6 * f), v2 = b.v(...B[j], nx, .8, nz, c, .6 * f); b.t(v2, t, u2); } }
   return b.build();
 }
 // Leafy canopy mass seen from below: dark, lacy, real triangles
@@ -243,12 +243,41 @@ export function autoLod(g, target) {
   const p = g.attributes.position.array, n = g.attributes.position.count, N = g.attributes.normal?.array, U = g.attributes.uv?.array, C = g.attributes.color?.array, I = g.index.array;
   const par = new Int32Array(n).map((_, i) => i), find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }; for (let i = 0; i < I.length; i += 3) { const a = find(I[i]); par[find(I[i + 1])] = a; par[find(I[i + 2])] = a; }
   g.computeBoundingBox(); const bb = g.boundingBox, dim = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z);
-  let lo = 4, hi = 160, best = null; const cell = new Int32Array(n);
-  const count = res => { const s = res / dim, m = new Map(); for (let i = 0; i < n; i++) { const k = Math.floor((p[i * 3] - bb.min.x) * s) + 1024 * (Math.floor((p[i * 3 + 1] - bb.min.y) * s) + 1024 * Math.floor((p[i * 3 + 2] - bb.min.z) * s)); let c = m.get(k); if (c === undefined) m.set(k, c = m.size); cell[i] = c; } let t = 0; const seen = new Set(), K = m.size, keep = []; for (let i = 0; i < I.length; i += 3) { const a = cell[I[i]], b = cell[I[i + 1]], c = cell[I[i + 2]]; if (a === b || b === c || a === c) continue; const x = Math.min(a, b, c), z = Math.max(a, b, c), y = a + b + c - x - z, k = (x * K + y) * 4096 + z % 4096; if (seen.has(k)) continue; seen.add(k); keep.push(i); t++; } return { t, keep, K, cell: cell.slice() }; };
-  for (let it = 0; it < 8; it++) { const mid = (lo + hi) / 2, r = count(mid); if (r.t > target) hi = mid; else { lo = mid; best = r; } } if (!best) return g;
+  let best = null, bestT = 0, res = 26; const cell = new Int32Array(n);
+  const count = res => { const s = res / dim, m = new Map(); for (let i = 0; i < n; i++) { let k = Math.floor((p[i * 3] - bb.min.x) * s) + 1024 * (Math.floor((p[i * 3 + 1] - bb.min.y) * s) + 1024 * Math.floor((p[i * 3 + 2] - bb.min.z) * s)); if (N && N[i * 3 + 1] < -.05) k += 0x100000000000; let c = m.get(k); if (c === undefined) m.set(k, c = m.size); cell[i] = c; } let t = 0; const seen = new Set(), K = m.size, keep = []; for (let i = 0; i < I.length; i += 3) { const a = cell[I[i]], b = cell[I[i + 1]], c = cell[I[i + 2]]; if (a === b || b === c || a === c) continue; const x = Math.min(a, b, c), z = Math.max(a, b, c), y = a + b + c - x - z, k = (x * K + y) * 4096 + z % 4096; if (seen.has(k)) continue; seen.add(k); keep.push(i); t++; } return { t, keep, K, cell: cell.slice() }; };
+  for (let it = 0; it < 6; it++) { const r = count(res); if (r.t <= target * 1.04 && r.t > bestT) { best = r; bestT = r.t; if (r.t > target * .93) break; } res = Math.max(3, Math.min(400, res * Math.sqrt(target * .985 / Math.max(r.t, 8)))); } if (!best) best = count(res * .8); // triangles grow with the square of the grid resolution
   const { keep, K, cell: ce } = best, sum = new Float32Array(K * 7); for (let i = 0; i < n; i++) { const o = ce[i] * 7; sum[o] += p[i * 3]; sum[o + 1] += p[i * 3 + 1]; sum[o + 2] += p[i * 3 + 2]; if (N) { sum[o + 3] += N[i * 3]; sum[o + 4] += N[i * 3 + 1]; sum[o + 5] += N[i * 3 + 2]; } sum[o + 6]++; }
   const map = new Map(), P = [], Nn = [], Uv = [], Co = [], Ix = []; const vert = i => { const c = ce[i], k = c * n + find(i); let q = map.get(k); if (q !== undefined) return q; q = P.length / 3; map.set(k, q); const o = c * 7, w = 1 / sum[o + 6]; P.push(sum[o] * w, sum[o + 1] * w, sum[o + 2] * w);
     let nx = N ? N[i * 3] : 0, ny = N ? N[i * 3 + 1] : 1, nz = N ? N[i * 3 + 2] : 0; const ax = sum[o + 3], ay = sum[o + 4], az = sum[o + 5], l = Math.hypot(ax, ay, az); if (l > sum[o + 6] * .35) { nx = ax / l; ny = ay / l; nz = az / l; } Nn.push(nx, ny, nz); if (U) Uv.push(U[i * 2], U[i * 2 + 1]); if (C) Co.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); return q; };
   for (const i of keep) Ix.push(vert(I[i]), vert(I[i + 1]), vert(I[i + 2]));
   const o = new THREE.BufferGeometry(), f = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k); o.setAttribute('position', f(P, 3)); o.setAttribute('normal', f(Nn, 3)); if (U) o.setAttribute('uv', f(Uv, 2)); if (C) o.setAttribute('color', f(Co, 3)); o.setIndex(Ix); o.computeBoundingSphere(); return o;
 }
+// LOD for trees with real leaf geometry: thin out the leaf islands and grow the survivors so the crown keeps its mass, cluster only the wood.
+const PARTS = new WeakMap(); // geometry -> {wood, leaves, lt, low}: analysed once, used by every LOD
+function parts(g) {
+  if (PARTS.has(g)) return PARTS.get(g); const p = g.attributes.position.array, n = g.attributes.position.count, I = g.index.array, w = new Map(), id = new Int32Array(n), par = []; let H = 0;
+  for (let i = 0; i < n; i++) { H = Math.max(H, p[i * 3 + 1]); const k = (Math.round(p[i * 3] * 400) + 32768) + 65536 * ((Math.round(p[i * 3 + 1] * 400) + 32768) + 65536 * (Math.round(p[i * 3 + 2] * 400) + 32768)); let q = w.get(k); if (q === undefined) { w.set(k, q = par.length); par.push(q); } id[i] = q; }
+  const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }; for (let i = 0; i < I.length; i += 3) { const a = find(id[I[i]]); par[find(id[I[i + 1]])] = a; par[find(id[I[i + 2]])] = a; }
+  const isl = new Map(); for (let i = 0; i < I.length; i += 3) { const k = find(id[I[i]]); (isl.get(k) || isl.set(k, []).get(k)).push(i); }
+  const o = { leaves: [], wood: [], low: [], lt: 0 }; for (const t of isl.values()) { if (t.length > 14) { for (const i of t) o.wood.push(i); continue; } if (p[I[t[0]] * 3 + 1] < H * .45) o.low.push(t); else { o.leaves.push(t); o.lt += t.length; } } // low islands are things growing on the trunk, not leaves
+  PARTS.set(g, o); return o;
+}
+export function treeLod(g, target) {
+  if (triCount(g) <= target * 1.1) return g; const p = g.attributes.position.array, I = g.index.array, { leaves, wood, low, lt } = parts(g); if (lt < I.length / 3 * .2 || !wood.length) return autoLod(g, target);
+  const sub = (tris, scale) => { const o = new THREE.BufferGeometry(), map = new Map(), src = [], ix = [], off = []; for (const grp of tris) { let cx = 0, cy = 0, cz = 0; for (const i of grp) for (let k = 0; k < 3; k++) { const v = I[i + k]; cx += p[v * 3]; cy += p[v * 3 + 1]; cz += p[v * 3 + 2]; } const m = 1 / (grp.length * 3); cx *= m; cy *= m; cz *= m; for (const i of grp) for (let k = 0; k < 3; k++) { const v = I[i + k]; let q = map.get(v); if (q === undefined) { map.set(v, q = src.length); src.push(v); off.push(cx, cy, cz); } ix.push(q); } }
+    for (const a in g.attributes) { const A = g.attributes[a], z = A.itemSize, d = new Float32Array(src.length * z); src.forEach((v, i) => { for (let k = 0; k < z; k++) d[i * z + k] = a === 'position' ? off[i * 3 + k] + (A.array[v * z + k] - off[i * 3 + k]) * scale : A.array[v * z + k]; }); o.setAttribute(a, new THREE.BufferAttribute(d, z)); } o.setIndex(ix); return o; };
+  const wt = Math.min(wood.length, target * .5 | 0), step = Math.max(1, lt / (target - wt)), kept = []; for (let i = 0, a = 0; i < leaves.length; i++) { a += 1 / step; if (a >= 1) { a -= 1; kept.push(leaves[i]); } }
+  const W = autoLod(sub(target > 1500 ? [wood, ...low] : [wood], 1), wt), L = sub(kept, Math.min(3.2, Math.sqrt(step) * .95)), o = new THREE.BufferGeometry(); for (const a in g.attributes) { if (!W.attributes[a] || !L.attributes[a]) continue; const A = W.attributes[a].array, B = L.attributes[a].array, d = new Float32Array(A.length + B.length); d.set(A); d.set(B, A.length); o.setAttribute(a, new THREE.BufferAttribute(d, g.attributes[a].itemSize)); }
+  const wn = W.attributes.position.count; o.setIndex([...W.index.array, ...Array.from(L.index.array, v => v + wn)]); o.computeBoundingSphere(); return o;
+}
+// Distant tree built from the measured silhouette of the real one: clean trunk with root flare, limbs reaching into its actual crown, big leaf quads where its leaves are.
+export function farTree(kit, g, seed = 61) {
+  const b = new Geo(200), r = rng(seed), H = kit.H, P = [], R = [], bark = [.050, .044, .040]; for (let j = 0; j <= 7; j++) { const t = j / 7, y = H * .62 * t, q = kit.prof(Math.max(y, H * .05)); P.push([q.x, y - .3, q.z]); R.push(j ? kit.stem * (1.12 - .62 * t) : kit.flare * .62); }
+  tube(b, P, R, 7, { ridge: .12, ridgeN: 3, twist: .15, seed, col: t => mul3(bark, .7 + .5 * t) });
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), c = Math.cos(a), s = Math.sin(a), f = kit.flare; tube(b, [[c * kit.stem * .6, H * .07, s * kit.stem * .6], [c * f * .7, H * .018, s * f * .7], [c * f * 1.15, -.35, s * f * 1.15]], [kit.stem * .42, kit.stem * .3, .05], 3, { ridge: 0, col: () => bark }); }
+  const p = g.attributes.position, crown = []; for (let i = 0; i < 4000 && crown.length < 74; i++) { const k = r() * p.count | 0; if (p.getY(k) > H * .5) crown.push([p.getX(k), p.getY(k), p.getZ(k)]); }
+  crown.forEach((c, i) => { if (i < 7) { const q = P[4 + (i % 4)]; tube(b, [q, [lerp3(q[0], c[0], .5), lerp3(q[1], c[1], .35), lerp3(q[2], c[2], .5)], c], [kit.stem * .42, kit.stem * .26, .04], 3, { ridge: 0, col: () => bark }); return; }
+    const s = H * (.07 + .07 * r()), a = r() * TAU, dx = Math.cos(a) * s, dz = Math.sin(a) * s, h = (r() - .6) * s, col = mul3([.020, .040, .024], .6 + .8 * r()); b.q(b.v(c[0] - dx, c[1] + h, c[2] - dz, 0, 1, 0, col), b.v(c[0] - dz * .5, c[1] - s * .2, c[2] + dx * .5, .2, 1, 0, col), b.v(c[0] + dx, c[1] - h * .6, c[2] + dz, 0, 1, .2, col), b.v(c[0] + dz * .5, c[1] + s * .1, c[2] - dx * .5, 0, 1, 0, col)); });
+  return b.build();
+}
+const lerp3 = (a, b, t) => a + (b - a) * t;

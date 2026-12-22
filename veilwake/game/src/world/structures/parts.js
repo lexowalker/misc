@@ -1,7 +1,7 @@
 // Reusable sculpted parts that go into a Soup: columns, walls, slabs, small fungi, grass, flowers.
 import * as THREE from 'three';
 import { surf, tube, ico, boulder, crystal, flat, noise3, fbm3, ridge3, rng, sm, mix, M, TAU } from './kit.js';
-export const PALE = [0.20, 0.205, 0.20], DARK = [0.070, 0.074, 0.088], SLATE = [0.095, 0.10, 0.125], WOOD = [0.085, 0.062, 0.046];
+export const PALE = [0.27, 0.275, 0.27], DARK = [0.070, 0.074, 0.088], SLATE = [0.095, 0.10, 0.125], WOOD = [0.085, 0.062, 0.046];
 const tint = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Weathered stone colour with cavity darkening driven by 3D noise
 export const stoneCol = (c, f = 0.35) => (x, y, z) => { const n = 0.72 + 0.5 * ridge3(x * f, y * f, z * f, 3) + 0.25 * noise3(x * 0.09, y * 0.09, z * 0.09); return tint(c, n); };
@@ -60,6 +60,6 @@ export function tuft(S, x, y, z, R, h, n, seed, base = [0.02, 0.07, 0.05], tip =
 }
 // Cluster of faceted crystals; dir +1 up, -1 hanging
 export function crystals(S, x, y, z, s, n, seed, col, { dir = 1, glow = 1, lean = 0.5 } = {}) {
-  const r = rng(seed); for (let i = 0; i < n; i++) { const a = r() * TAU, d = i ? s * 0.32 * (0.4 + r()) : 0, h = s * (i ? 0.35 + r() * 0.5 : 1), l = i ? lean * (0.4 + r() * 0.6) : lean * 0.15; S.add(crystal(h, h * (0.13 + r() * 0.05), seed + i), M(x + Math.cos(a) * d, y, z + Math.sin(a) * d, -a, [1, dir, 1], 0, -l * dir), { col: [0.05 + col[0] * 0.08, 0.05 + col[1] * 0.08, 0.05 + col[2] * 0.08], glow: (px, py, pz, nx, ny, nz) => { const t = Math.min(1, Math.abs(py - y) / h), k = glow * (0.25 + 1.0 * t * t) * (0.65 + 0.5 * Math.abs(nx)); return [col[0] * k, col[1] * k, col[2] * k]; }, surf: [0, -0.45, 0, r()] }); }
+  const r = rng(seed); for (let i = 0; i < n; i++) { const a = r() * TAU, d = i ? s * 0.32 * (0.4 + r()) : 0, h = s * (i ? 0.35 + r() * 0.5 : 1), l = i ? lean * (0.4 + r() * 0.6) : lean * 0.15; S.add(crystal(h, h * (0.13 + r() * 0.05), seed + i), M(x + Math.cos(a) * d, y, z + Math.sin(a) * d, -a, [1, dir, 1], 0, -l * dir), { col: [0.05 + col[0] * 0.08, 0.05 + col[1] * 0.08, 0.05 + col[2] * 0.08], glow: (px, py, pz, nx, ny, nz) => { const t = Math.min(1, Math.abs(py - y) / h), k = glow * (0.18 + 1.0 * t * t); return [col[0] * k, col[1] * k, col[2] * k]; }, surf: [0, -0.45, 0, r()] }); }
 }
 export { boulder, ico, tube, tint };
