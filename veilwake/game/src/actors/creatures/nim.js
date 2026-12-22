@@ -1,9 +1,10 @@
 // NIM. A small floating spirit. All personality is motion: he darts, hesitates, tilts, looks back.
 import * as THREE from 'three';
-import { TAU, clamp, lerp, sm, damp, wrap, rng, bakeGLTF, decimate, sdfGeo, cap, ell, smin, tube, merge, sparkPool } from './util.js';
+import { TAU, clamp, lerp, sm, damp, wrap, rng, bakeGLTF, sdfGeo, cap, ell, smin, tube, merge, sparkPool, noiseVolume } from './util.js';
+import { geodesic, bindSpine, tailChain, GLSL_SPINE } from './body.js';
 const V = () => new THREE.Vector3();
 // mood: linear rgb, halo strength
-const MOOD = { fear: [.38, .36, 1.1, .85], calm: [.22, .85, 1.0, 1], glad: [.55, .95, .85, 1.25], lead: [.42, .95, 1.0, 1.7], awe: [.95, .80, 1.25, 2.2] };
+const MOOD = { fear: [.30, .30, 1.15, .8], calm: [.42, .62, 1.2, 1], glad: [.80, .56, 1.2, 1.2], lead: [.62, .74, 1.25, 1.6], awe: [1.05, .78, 1.2, 1.9] };
 
 function standIn() { // teardrop body, leaf ears, long tail: only used when nim.glb is missing
   const f = (x, y, z) => { const ax = Math.abs(x); let d = ell(x, y, z, [0, .085, .012], [.118, .108, .108]); d = smin(d, ell(x, y, z, [0, -.03, -.005], [.07, .1, .066]), .09); d = smin(d, cap(x, y, z, [0, -.1, -.01], [0, -.2, -.05], .036, .015), .05); d = smin(d, cap(x, y, z, [0, -.2, -.05], [0, -.268, -.02], .015, .006), .02); d = smin(d, cap(ax, y, z, [.068, .15, -.01], [.125, .235, -.07], .034, .008), .035); return smin(d, cap(ax, y, z, [.06, -.02, .03], [.1, -.065, .07], .018, .012), .03); };
@@ -17,14 +18,50 @@ function rootProp(G) { // the gnarled root he hides behind
   const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'nim-root'; G.scene.add(mesh); return { mesh, x: X, z: Z, y: y(X, Z) };
 }
 
+// ---- the sculpt made to live: head on a neck, tail on a chain, fronds that know how far they are from the skull ----
+const HEAD_YAW = -.50, NECK = [-.034, -.005, .075], NODES = 10;
+const EYES = [[.022, .053, .182], [-.044, .053, .220]];
+const headW = (x, y, z) => sm(-.03, .075, (y + .01) * .75 + (z - .075) * .6);
+function rigNim(g) { // measured on nim.glb: nose at +Z, only front legs, the body itself is the tail
+  const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 3; let nz = -1; for (let i = 0; i < n; i++) if (P[i * 3 + 1] < .06) nz = Math.max(nz, P[i * 3 + 2]);
+  const D = geodesic(g, (x, y, z) => z > nz - .006 && y < .06), use = i => D[i] > .37 && (P[i * 3 + 2] < -.045 || D[i] > .5) && P[i * 3 + 1] < .1; let far = 0; for (let i = 0; i < n; i++) if (use(i)) far = Math.max(far, D[i]);
+  const sp = bindSpine(g, D, use, .37, far), S = g.attributes.aSp.array, F = new Float32Array(n * 2); // F: frond 0 root .. 1 tip, weight of the head
+  const turn = (o, i, w, piv) => { const a = HEAD_YAW * w, c = Math.cos(a), s = Math.sin(a), x = o[i] - piv[0], z = o[i + 2] - piv[2]; o[i] = piv[0] + x * c + z * s; o[i + 2] = piv[2] - x * s + z * c; };
+  for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (S[i * 4] >= 0) continue; const w = headW(x, y, z); F[i * 2 + 1] = w; turn(P, i * 3, w, NECK); turn(N, i * 3, w, [0, 0, 0]); const X = P[i * 3] + .03; F[i * 2] = Math.max(sm(.13, .27, y), z > .0 && y > .005 ? sm(.078, .165, Math.abs(X)) : 0) * sm(.3, .8, w); }
+  g.setAttribute('aFr', new THREE.BufferAttribute(F, 2)); const eyes = EYES.map(e => { const q = [...e]; turn(q, 0, headW(...e), NECK); return new THREE.Vector3(...q); }); return { sp, eyes };
+}
 export async function createNim(G, glow) {
-  const src = bakeGLTF(await G.assets?.model?.('nim')), real = !!src, geo = real ? decimate(src.geo, 9000) : standIn();
-  const U = { uTail: { value: new THREE.Vector4(0, .06, 0, 0) }, uMood: { value: new THREE.Vector4(.3, .9, 1, 1) }, uBlink: { value: 0 }, uShiver: { value: 0 } };
-  const mat = real ? src.mat.clone() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 }); if (real) mat.emissiveIntensity = Math.max(1, mat.emissiveIntensity) * 1.15;
-  G.mat.lit(mat, { uniforms: U, wet: .9, trans: .25, base: 1.0001, head: 'uniform vec4 uMood; uniform float uBlink; varying vec3 vNo;', vhead: 'uniform vec4 uTail; uniform float uShiver; varying vec3 vNo;',
-    vert: `vNo=position; { float t=max(smoothstep(.03,-.27,transformed.y),smoothstep(-.08,-.34,transformed.z)); float s=t*t; transformed.x+=sin(uTail.x+transformed.y*12.-transformed.z*7.)*uTail.y*s; transformed.z+=cos(uTail.x*.71+transformed.y*9.)*uTail.y*.6*s; transformed.xz+=uTail.zw*s; float e=smoothstep(.12,.27,transformed.y); transformed.x+=sin(uTail.x*.5+transformed.y*8.)*.012*e; transformed.z-=e*length(uTail.zw)*.25; transformed+=normal*uShiver*sin(uTime*71.+position.y*40.)*.004; }`,
-    frag: `{ float fr=pow(1.-abs(dot(vv2,vwN)),2.4); ${real ? 'outgoingLight+=(diffuseColor.rgb*.9+.03)*uMood.rgb*uMood.a*(.8+.5*nd0);' : ''} outgoingLight+=uMood.rgb*uMood.a*(fr*${real ? '.6+.01' : '1.5+.16'}); float tl=smoothstep(-.02,-.26,vNo.y); outgoingLight+=mix(uMood.rgb,vec3(.8,.35,1.3),.55)*uMood.a*tl*(.32+.25*sin(vNo.y*60.+uTime*5.));
-      ${real ? '' : `vec2 q=vec2(abs(vNo.x)-.05,vNo.y-.092); q.y/=max(.08,1.-uBlink); float e=length(q*vec2(1.,.82)); if(vNo.z>.05){ float in_=smoothstep(.0335,.030,e); outgoingLight=mix(outgoingLight,vec3(.004,.008,.02),in_); outgoingLight+=uMood.rgb*(smoothstep(.0345,.031,e)*smoothstep(.026,.031,e)*2.2+in_*smoothstep(.03,.0,length(q-vec2(0.,-.014)))*.9); outgoingLight+=vec3(3.5)*smoothstep(.0085,.004,length(vec2(vNo.x-sign(vNo.x)*.05-.009,vNo.y-.105)))*(1.-uBlink); }`} }`.replace('{', '{ vec3 vv2=normalize(cameraPosition-vWPos); float nd0=abs(dot(vv2,vwN));') });
+  const src = bakeGLTF(await G.assets?.model?.('nim')), real = !!src, geo = real ? src.geo : standIn(), rig = real ? rigNim(geo) : null;
+  const U = { uTail: { value: new THREE.Vector4(0, .06, 0, 0) }, uMood: { value: new THREE.Vector4(.3, .9, 1, 1) }, uBlink: { value: 0 }, uShiver: { value: 0 }, uHead: { value: new THREE.Vector3() }, uSp: { value: null }, uEyeA: { value: rig?.eyes[0] || new THREE.Vector3(9, 9, 9) }, uEyeB: { value: rig?.eyes[1] || new THREE.Vector3(9, 9, 9) }, uNoi: { value: noiseVolume() } };
+  const chain = rig && tailChain(NODES, rig.sp.len, rig.sp.start, rig.sp.dir); if (chain) U.uSp.value = chain.nodes;
+  const mat = real ? src.mat.clone() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 });
+  if (real) { mat.emissiveMap = null; mat.emissive.setRGB(0, 0, 0); mat.envMapIntensity = 1.4;
+    G.mat.lit(mat, { uniforms: U, wet: 1.1, rim: .9, trans: .5,
+      vhead: `${GLSL_SPINE(NODES)} attribute vec2 aFr; uniform vec4 uTail; uniform vec3 uHead; uniform float uShiver; varying vec3 vOb; varying vec4 vB;
+        vec3 vwTurn(vec3 v,vec3 a){ vec3 c=cos(a),s=sin(a); v=vec3(v.x*c.z-v.y*s.z,v.x*s.z+v.y*c.z,v.z); v=vec3(v.x,v.y*c.x-v.z*s.x,v.y*s.x+v.z*c.x); return vec3(v.x*c.y+v.z*s.y,v.y,v.z*c.y-v.x*s.y); }`,
+      vert: `{ vOb=position; float s=max(aSp.x,0.); vB=vec4(s,aFr.x,smoothstep(.0,.03,aSp.z-mix(.056,.012,s))*smoothstep(-.5,0.,aSp.x),aFr.y); vec3 nr=normal; vwSpine(transformed,nr);
+        const vec3 NK=vec3(${NECK.map(x => x.toFixed(4)).join(',')}); vec3 ha=uHead*aFr.y; transformed=NK+vwTurn(transformed-NK,ha); nr=vwTurn(nr,ha);
+        float f2=aFr.x*aFr.x; transformed+=vec3(sin(uTail.x*.55+position.y*17.+position.x*5.),0.,cos(uTail.x*.43+position.y*14.))*.011*f2; transformed.xz+=uTail.zw*f2*.5;
+        if(position.y<-.05&&aSp.x<0.){ float l=smoothstep(-.05,-.17,position.y); transformed.z+=(sin(uTail.x*.6+(position.x>-.035?0.:2.2))*.022-.03*uTail.y*8.)*l; transformed.y+=.012*sin(uTail.x*.6+1.+(position.x>-.035?0.:2.2))*l; }
+        transformed+=nr*uShiver*sin(uTime*71.+position.y*40.)*.0025; vNormal=normalize(normalMatrix*nr); }`,
+      head: `uniform vec4 uMood; uniform float uBlink; uniform vec3 uEyeA,uEyeB; uniform mediump sampler3D uNoi; varying vec3 vOb; varying vec4 vB; float vwEy=0.,vwLid=0.;
+        float eyeD(vec3 e){ return length((vOb-e)*vec3(1.,1.05,1.)); }
+        vec3 fleck(highp vec3 p,float f){ highp vec3 c=floor(p*f),q=fract(p*f); highp vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); float d=length(q-.25-.5*h); return vec3(step(.62,h.x)*smoothstep(.13,.02,d)*(.35+.65*pow(.5+.5*sin(uTime*(1.+h.y*3.)+h.z*40.),3.)),h.yz); }`,
+      surf: `{ float e=min(eyeD(uEyeA),eyeD(uEyeB)); float lit=dot(diffuseColor.rgb,vec3(.33)); vwEy=smoothstep(.0145,.0105,e)*smoothstep(.45,.75,lit); float ey=vOb.y-uEyeA.y; vwLid=smoothstep(-.003,.003,ey-mix(.017,-.016,uBlink)); 
+        diffuseColor.rgb*=mix(vec3(.62,.50,.92),vec3(1.,.95,1.),smoothstep(.30,.90,lit)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.19,.36),vwEy*vwLid*.9); roughnessFactor=mix(roughnessFactor*1.1,.06,vwEy*(1.-vwLid)); }`,
+      frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=abs(dot(v2,vwN)),fr=1.-nd,s=vB.x,fd=vB.y; vec3 alb=diffuseColor.rgb; float n=texture(uNoi,vOb*2.3+vec3(0.,0.,-uTime*.03)).r;
+        vec3 vio=mix(vec3(.50,.34,1.10),uMood.rgb,.45); float A=uMood.a;
+        outgoingLight*=mix(1.,.8,max(fd,smoothstep(.7,1.,s)));
+        vec3 tone=mix(vec3(1.10,.80,1.02),vec3(.70,.80,1.32),smoothstep(-.5,.7,vwN.y+(n-.5)*.9)); outgoingLight+=alb*mix(vio,tone,.72)*A*(.34+.95*fr*fr+.55*smoothstep(.40,.70,n)); // light carried inside thin flesh
+        vec3 ir=.5+.5*cos(6.2832*(fr*1.15+n*.55+vec3(.0,.36,.68))); outgoingLight+=ir*vec3(.70,.85,1.25)*A*pow(fr,1.7)*.62; // mother of pearl
+        vec3 st=fleck(vOb,27.); float body=(1.-fd)*(1.-vwEy)*smoothstep(.05,.30,s+smoothstep(.02,-.08,vOb.z)*.5+smoothstep(.02,-.06,vOb.y)*.3); outgoingLight+=mix(vec3(.75,.85,1.5),vec3(1.5,.95,1.2),step(.6,st.y))*st.x*body*A*5.5;
+        float run=pow(.5+.5*sin(fd*5.5-uTime*2.6+vOb.x*9.),4.); vec3 fc=mix(vec3(.55,.32,1.15),mix(vec3(.45,.95,1.15),vec3(1.25,.72,1.05),.5+.5*sin(vOb.y*31.+vOb.x*23.)),smoothstep(.15,.9,fd)); outgoingLight+=fc*A*fd*(.35+2.1*fd*fd+1.5*run*fd)*(.6+.8*fr); // fronds: light runs out to the tips
+        float tf=smoothstep(.74,.93,s),cr=vB.z*(1.-tf*.5); vec3 tc=mix(vec3(.42,.40,1.25),vec3(1.2,.62,1.05),smoothstep(.6,1.,s+.1*sin(uTime*.7))); outgoingLight+=tc*A*((.10+.2*fr)*smoothstep(.15,.75,s)+cr*(.8+1.2*pow(.5+.5*sin(s*22.-uTime*3.4),3.))+tf*(1.0+.9*fr+1.1*pow(.5+.5*sin(s*60.-uTime*3.),6.)));
+        outgoingLight=mix(outgoingLight,vec3(3.4,2.75,1.75)*(.75+.35*A),vwEy*(1.-vwLid)*(.55+.45*nd)); outgoingLight+=vec3(.9,.62,.3)*A*.5*(1.-uBlink)*exp(-pow(min(eyeD(uEyeA),eyeD(uEyeB))*55.,2.))*(1.-vwEy); }` });
+  } else G.mat.lit(mat, { uniforms: U, wet: .9, trans: .25, head: 'uniform vec4 uMood; uniform float uBlink; varying vec3 vNo;', vhead: 'uniform vec4 uTail; uniform float uShiver; varying vec3 vNo;',
+    vert: 'vNo=position; { float t=max(smoothstep(.03,-.27,transformed.y),smoothstep(-.08,-.34,transformed.z)),s=t*t; transformed.x+=sin(uTail.x+transformed.y*12.-transformed.z*7.)*uTail.y*s; transformed.xz+=uTail.zw*s; }',
+    frag: '{ vec3 v2=normalize(cameraPosition-vWPos); float fr=pow(1.-abs(dot(v2,vwN)),2.4); outgoingLight+=uMood.rgb*uMood.a*(fr*1.5+.16); vec2 q=vec2(abs(vNo.x)-.05,vNo.y-.092); q.y/=max(.08,1.-uBlink); if(vNo.z>.05) outgoingLight=mix(outgoingLight,vec3(4.,3.2,2.),smoothstep(.03,.022,length(q))); }' });
+  const chainEase = i => 26 - 17 * i / (NODES - 1);
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'nim'; mesh.frustumCulled = false; mesh.castShadow = false; const root = new THREE.Object3D(); root.rotation.order = 'YXZ'; root.add(mesh); root.visible = false; G.scene.add(root);
   const prop = rootProp(G), halo = glow.alloc(3), sparks = sparkPool(glow, 84), R = Math.random;
   const pos = V(), vel = V(), tgt = V(), anchor = V(), look = V(), tmp = V(), tmp2 = V(), guideTo = V(), way = V(); let guiding = false;
@@ -94,9 +131,14 @@ export async function createNim(G, glow) {
     root.position.copy(pos); if (tremble) { root.position.x += Math.sin(t * 83) * .006 * tremble; root.position.y += Math.sin(t * 67) * .005 * tremble; } root.rotation.set(S.pitch, S.yaw, S.roll); root.scale.set(s * (1 - st * .45), s * (1 - st * .45), s * (1 + st)); if (hs < 2) root.scale.set(s * (1 - st * .5), s * (1 + st), s * (1 - st * .5)); U.uShiver.value = tremble;
     S.phase += dt * (4 + Math.min(sp, 10) * 1.1); const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), lx = vel.x * cy - vel.z * sy, lz = vel.x * sy + vel.z * cy, bk = clamp(sp / 5) * .22 / (sp + .5); const T = U.uTail.value; T.x = S.phase; T.y = damp(T.y, .035 + Math.min(sp, 8) * .006, 6, dt); T.z = damp(T.z, -lx * bk, 6, dt); T.w = damp(T.w, -lz * bk, 6, dt);
     if (S.blinkIn < 0) { S.blink = 1; S.blinkIn = R() < .25 ? .22 : 1.6 + R() * 3.6; } S.blink = Math.max(0, S.blink - dt * 7); U.uBlink.value = Math.max(S.blink > .5 ? 1 : S.blink * 2, tremble > .9 ? .35 : 0);
+    root.updateMatrixWorld(true);
+    if (chain) { const k1 = clamp(sp / 5), side = Math.sin(t * .37) * .5; chain.update(dt, root, S.size * (.35 + .65 * S.vis), (i, o) => { const u = i / (NODES - 1), w = Math.sin(S.phase * .8 - i * .78) * (.10 + .34 * u) * lerp(.75, 1, k1), v = Math.cos(S.phase * .53 - i * .62 + 1) * .16 * u; const h = side * .30 * u + w + clamp(-S.yawV * .06, -.5, .5) * u, d = lerp(-.34 + .75 * u * u, -.05, k1) + v; // hangs in a soft S at rest, streams out in flight
+        o.set(-Math.sin(h) * (1 - k1 * .4), d, -1); return i < 2 ? o.lerp(rig.sp.dir, i ? .35 : .75) : o; }, chainEase); }
+    // the head leads: it finds the thing he looks at before the body does
+    { const lp2 = Math.atan2(look.y - pos.y, Math.hypot(look.x - pos.x, look.z - pos.z) + .3), hy = clamp(wrap(Math.atan2(look.x - pos.x, look.z - pos.z) + S.glance * .6 - S.yaw), -.85, .85), hv = U.uHead.value; hv.y = damp(hv.y, hy, 7, dt); hv.x = damp(hv.x, clamp(-lp2 - S.pitch, -.6, .6) * .8, 6, dt); hv.z = damp(hv.z, S.rollT * .3 + .05 * Math.sin(t * 1.1), 5, dt); }
     // glow
     S.pulse *= Math.exp(-dt * 2.2); const breathe = N.state === 'scared' ? .75 + .25 * Math.sin(t * 9) * Math.sin(t * 3.1) : .88 + .12 * Math.sin(t * 2.4), kk = 1 - Math.exp(-dt * 3.5); mood.r += (M[0] - mood.r) * kk; mood.g += (M[1] - mood.g) * kk; mood.b += (M[2] - mood.b) * kk; mood.a += (M[3] - mood.a) * kk; const A = mood.a * breathe * S.vis * (1 + S.pulse * 1.5); U.uMood.value.set(mood.r, mood.g, mood.b, A * .42);
-    const hd = sm(2, 10, pos.distanceTo(G.camera.position)), hk = A * lerp(.13, .42, hd) * (N.state === 'scared' ? 4 : 1); glow.set(halo, pos.x, pos.y, pos.z, (.8 + S.pulse * .6 + hd * .5) * S.size, mood.r * hk, mood.g * hk, mood.b * hk, 0); glow.set(halo + 1, pos.x, pos.y - .02, pos.z, .34 * S.size, mood.r * A * .12, mood.g * A * .12, mood.b * A * .12, 0);
+    const hd = sm(2, 10, pos.distanceTo(G.camera.position)), hk = A * lerp(.06, .20, hd) * (N.state === 'scared' ? 4 : 1); glow.set(halo, pos.x, pos.y, pos.z, (.72 + S.pulse * .6 + hd * .35) * S.size, mood.r * hk, mood.g * hk, mood.b * hk, 0); glow.set(halo + 1, pos.x, pos.y, pos.z, .42 * S.size, mood.r * A * .08, mood.g * A * .08, mood.b * A * .08, 0);
     const gy = ground(pos.x, pos.z, pos.y + .2), gh = pos.y - gy; if (gh < 5) { const g = A * (N.state === 'scared' ? .5 : .16) * sm(5, .3, gh); glow.set(halo + 2, pos.x, gy + .1, pos.z, 1.1 + gh * .55, mood.r * g, mood.g * g, mood.b * g, 2); } else glow.off(halo + 2);
     const goldK = N.state === 'guide' ? .6 : N.state === 'scared' ? 0 : .2; S.emit += dt * (N.state === 'scared' ? 2 : 5 + Math.min(sp, 10) * 3.2); while (S.emit > 1) { S.emit--; const j = .07; sparks.spawn(pos.x + (R() - .5) * j, pos.y - .16 + (R() - .5) * j, pos.z + (R() - .5) * j, vel.x * .12 + (R() - .5) * .35, vel.y * .1 + (R() - .3) * .3, vel.z * .12 + (R() - .5) * .35, .7 + R() * 1.1, (.02 + R() * .035) * (R() < .1 ? 2 : 1), ...(R() < goldK ? [4.4, 2.7, .9] : [mood.r * 3.4, mood.g * 3.2, mood.b * 3.2])); }
   }

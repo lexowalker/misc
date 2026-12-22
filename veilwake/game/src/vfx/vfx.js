@@ -8,17 +8,18 @@ import { createMotes } from './motes.js';
 import { createFrays } from './frays.js';
 import { createColumns } from './columns.js';
 import { createTrails } from './trails.js';
+import { createWoodAir } from './woodair.js';
 export async function init(G) {
   const P = createParticles(G), B = createBursts(G, P), layers = []; B.setDensity(G.quality?.name === 'low' ? .6 : 1);
   const make = (name, f) => { try { const r = f(); layers.push(r); return r; } catch (e) { console.error('[vfx] ' + name, e); return null; } };
   const pulse = make('pulse', () => createPulse(G, P, B)), ambient = make('ambient', () => createAmbient(G)), wings = make('wings', () => createWings(G, B)),
-    frays = make('frays', () => createFrays(G, B)), motes = make('motes', () => createMotes(G, B)), columns = make('columns', () => createColumns(G, B)), trails = make('trails', () => createTrails(G, B, wings));
+    frays = make('frays', () => createFrays(G, B)), motes = make('motes', () => createMotes(G, B)), columns = make('columns', () => createColumns(G, B)), trails = make('trails', () => createTrails(G, B, wings)), woodair = make('woodair', () => createWoodAir(G));
   const ev = G.ev, tmp = { x: 0, y: 0, z: 0 };
   G.vfx = {
     pulse(p) { pulse?.pulse(p || G.player.pos); frays?.onPulse?.(p || G.player.pos); },
     wave(p, o) { pulse?.wave(p, o); }, // bare wavefront, opts {radius, grow, life, amp}
     burst(kind, pos, o) { B.burst(kind, pos, o); if (kind === 'reveal') pulse?.wave(pos, { radius: 34 * (o?.scale ?? 1), grow: 3, life: 4.4, amp: .6 }); }, kinds: Object.keys(B.kinds),
-    motes, frays: frays?.list || [], resetFrays() { frays?.reset?.(); }, wings, tune: { pulse: PULSE }, layers: { pulse, ambient, wings, motes, frays, columns, trails },
+    motes, frays: frays?.list || [], resetFrays() { frays?.reset?.(); }, wings, tune: { pulse: PULSE }, layers: { pulse, ambient, wings, motes, frays, columns, trails, woodair },
     beam(on) { columns?.beam(on); }, riftSpill(k) { trails?.riftSpill(k); }, orunTrails(on) { trails?.orunTrails(on); }, particles: P,
     reset() { motes?.reset?.(); frays?.reset?.(); },
   };

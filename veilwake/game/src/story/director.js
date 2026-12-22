@@ -28,7 +28,7 @@ export async function init(G) {
   if (!P || !ui || !D) { console.error('[story] needs player, ui and dialog'); return {}; }
   const S = G.story = {
     beat: params(), cp: 0, objective: null, inScene: false, target: new V3(), hasTarget: false, route: [], routeI: 0, flags: {}, time: 0, shots: SH, order: BEATS,
-    start, skipIntro() { if (S.beat === 'title' || S.beat === 'intro') start('gloam'); }, respawn, tremor, clearSave, get stonesAwake() { return awake.filter(Boolean).length; },
+    start, skipIntro() { if (S.beat === 'title' || S.beat === 'intro') start('gloam'); }, respawn, tremor, clearSave, snapshot: () => snapshot(), get stonesAwake() { return awake.filter(Boolean).length; },
   };
   function params() { return G.params.dev ? 'dev' : 'title'; }
   // other modules may be missing, half built or throw: every call goes through a guard so the story always goes on
@@ -72,6 +72,19 @@ export async function init(G) {
       if (!sent && t >= lead) { sent = true; for (const l of lines) last = D.say(l, { prio: 3 }); } during?.(t); yield; t += G.dt; const quiet = sent && (!last || last.done);
       if (tapFlag) { tapFlag = false; if (quiet || !lines.length) break; } if (t >= s.dur && quiet) break; if (t > 60) break;
     }
+  }
+
+  // set him down on open ground `d` metres from a spot, facing it. Only ever used behind a cut
+  function mark(x, z, d) { const a0 = Math.atan2(P.pos.x - x, P.pos.z - z); let best = null, bs = -1e9; const c = new V3(), u = new V3(), g0 = gy(x, z); for (const o of [0, 0.3, -0.3, 0.7, -0.7, 1.2, -1.2, 1.8, -1.8]) { const a = a0 + o, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d; u.set(Math.sin(a), 0, Math.cos(a)); const f = G.phys?.camClear?.(c.set(px, gy(px, pz) + 1, pz), u, 3, 0) ?? 3, s = -Math.abs(o) - Math.abs(gy(px, pz) - g0) * 0.8 + Math.min(f, 3) * 0.5 - (G.phys && Math.abs(G.phys.groundAt(px, pz, g0 + 3).y - gy(px, pz)) > 0.25 ? 5 : 0); if (s > bs) { bs = s; best = [px, pz, a + Math.PI]; } }
+    P.teleport(best[0], undefined, best[1], best[2]); }
+  // one long line covered by several shots. cuts: [[shot, page | '2.9s'], ...]: each shot starts when that subtitle page (or second of the line) is reached
+  function* cover(id, cuts, { lead = 0.5, tail = 0.5, during } = {}) {
+    let i = 0, t = 0, h = null, end = 0; const go = () => { const s = shotOn(cuts[i][0]); if (cuts.length === 1 && s.dur < 1e5) { s.dur = Math.max(s.dur, lead + (D.dur?.(id) || 3) + tail); if (G.cam?.shotState) G.cam.shotState.dur = s.dur; } i++; }; go(); tapFlag = false;
+    while (t < 60) {
+      if (!h && t >= lead) h = D.say(id, { prio: 3 }); const on = D.speaking === id;
+      if (i < cuts.length && on) { const c = cuts[i][1]; if (typeof c === 'string' ? D.lineTime >= parseFloat(c) : D.page >= c) go(); } during?.(t, i - 1); yield; t += G.dt;
+      if (h?.done) { if (tapFlag) break; if ((end += G.dt) >= tail) break; } if (tapFlag && !h) { tapFlag = false; t = lead; }
+    } tapFlag = false;
   }
 
   // ---- guide routes. Points: {x,z,y,r}. Nim, the nudge logic and the test bot all follow these.
@@ -130,7 +143,7 @@ export async function init(G) {
   const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, flags: { ...S.flags } });
   function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; try { localStorage.setItem(SAVE, s); } catch { /* storage may be blocked */ } }
   function clearSave() { lastSave = ''; try { localStorage.removeItem(SAVE); } catch { /* fine */ } }
-  function readSave() { let s = null; try { s = window.claude?.hot?.data?.veilwake || JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { /* fine */ } return s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null; }
+  function readSave() { let s = null; try { s = G.restore || window.claude?.hot?.data?.veilwake || JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { /* fine */ } return s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null; }
   try { window.claude?.hot?.snapshot?.(() => ({ veilwake: snapshot() })); } catch { /* not hosted */ }
 
   // ---- put the world into the state a beat expects
@@ -163,15 +176,18 @@ export async function init(G) {
     },
     *intro(o) {
       P.hidden = false; const lan = M.structures?.lanterns?.[1]; let lit = false; P.playAnim?.('kneel', { hold: true, fade: 0 });
+      const knock = k => { M.audio?.play?.('colossus_step', { vol: 0.3 * k, rate: 0.82 }); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 0.3 * k); if (lan) lan.lit = 0.35; };
       yield* scene(function* () {
-        shotOn(SH.stars); ui.fade(1, 0); yield 0.15; ui.fade(0, 2.2);
-        yield* rail(SH.stars, ['n01'], { lead: 1.1, tail: 0.3 });
-        yield* rail(SH.gateSil, ['n02'], { lead: 1.2, tail: 1.2, during: t => { if (t > 1.6 && riftTo < 0.05) { setRift(0.14, 1.6); tremor(0.15); } } }); setRift(0, 6);
-        const n3 = D.say('n03', { prio: 3 }); { let dip = false; yield* rail(SH.canopy, [], { during: t => { if (t > 5.2 && !dip) { dip = true; ui.fade(1, 0.35); } } }); ui.fade(0, 0.7); } yield* rail(SH.under);
-        yield* rail(SH.lantern, [], { during: t => { if (lan && t > 1) lan.lit = Math.min(1, Math.max(lan.lit || 0, (t - 1) * 0.8)); if (t > 1 && !lit) { lit = true; M.audio?.play?.('lantern', { vol: 0.8 }); } } });
-        { let w = 0; while (!n3.done && (w += G.dt) < 14) { if (lan) lan.lit = 1; yield; } } P.playAnim?.('kneel', { hold: true, fade: 0 });
-        yield* rail(SH.wake, ['n04'], { lead: 0.8, tail: 0.1 });
-        P.playAnim?.('wake', { fade: 0.25 }); yield* rail(SH.rise, ['h01'], { lead: 2.9, tail: 0.3 });
+        shotOn(SH.guardian); setRift(0, 0); ui.fade(1, 0); yield 0.1; ui.fade(0, 1.5);
+        yield* rail(SH.guardian, ['n01'], { lead: 0.9, tail: 0.2 });
+        // the seam catches fire on the word
+        yield* rail(SH.gateSil, ['n02'], { lead: 0.6, tail: 1.5, during: t => { if (t > 1.7 && !lit) { lit = true; setRift(0.2, 0.9); tremor(0.25); M.audio?.play?.('rift_open', { vol: 0.5 }); } } }); setRift(0.04, 5); lit = false; let kn = 0;
+        yield* cover('n03', [[SH.stars], [SH.under, '2.7s'], [SH.lantern, 2]], { lead: 0.3, tail: 0.9, during: (t, i) => {
+          if (i === 1 && D.page === 1) { const u = D.lineTime; if (!kn) kn = u; else if (kn < 1e3) for (const q of [1.5, 2.1, 2.7]) if (u - kn >= q && u - G.dt - kn < q) knock(1); }
+          if (i === 2) { if (lan) lan.lit = Math.min(1, (lan.lit || 0) + G.dt * 0.7); if (!lit) { lit = true; M.audio?.play?.('lantern', { vol: 0.8 }); } } } }); P.playAnim?.('kneel', { hold: true, fade: 0 });
+        yield* rail(SH.wake, ['n04'], { lead: 0.7, tail: 0.1 });
+        P.playAnim?.('wake', { fade: 0.25 }); yield* rail(SH.waking, ['h01'], { lead: 2.6, tail: 0.25 });
+        yield* rail(SH.rise);
       }, () => { P.stopAnim?.(0.4); ui.fade(0, 0.6); setRift(0, 2); nimState('scared'); });
     },
     *gloam(o) {
@@ -188,12 +204,14 @@ export async function init(G) {
       const near = () => flat(P.pos, nim()?.pos || L.NIM_SPOT), was = { met: !!S.flags.nimMet }; const off = ev.on('nim', () => { was.met = true; }), off2 = ev.on('pulse', () => { if (!nim()?.pos && near() < 9) was.met = true; });
       try {
         setRoute([pt(L.NIM_SPOT.x, L.NIM_SPOT.z, null, 2.5)]); if (o.first) nimState('scared');
-        if (!was.met && !G.params.dev) yield* scene(function* () { const n = nim()?.pos || L.NIM_SPOT; P.facing = Math.atan2(n.x - P.pos.x, n.z - P.pos.z); P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('fear'); yield* rail(SH.nimSee, ['g04'], { lead: 0.9, during: t => { const n = nim(); if (n) n.look = t > 3.2 && t < 6.4 ? G.camera.position : null; } }); }, () => { const n = nim(); if (n) n.look = null; });
+        if (!was.met && !G.params.dev) { yield* until(() => !D.busy || was.met, 2); if (!was.met) yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 5.6); P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('fear'); yield* cover('g04', [[SH.nimPeek], [SH.nimSee, '5.0s']], { lead: 0.8, tail: 0.7, during: (t, i) => { const n = nim(); if (n) n.look = !i && t > 2.4 ? G.camera.position : null; } }); }, () => { const n = nim(); if (n) n.look = null; }, { wait: 0 }); }
         else if (!was.met) D.say('g04', { prio: 2 });
         objective('Open your hand'); let t = 0;
         while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 75) break; } // walked on, or never found it: Nim gathers its own courage
         ui.hint(null); if (!was.met) nimState('follow'); S.flags.nimMet = true;
-        if (was.met) { yield 0.5; yield* scene(function* () { P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('happy'); yield* rail(SH.nimCalm, ['h03', 'g05'], { lead: 0.4, tail: 0.5 }); }); } else D.say('g05', { prio: 1, stale: 6 });
+        if (was.met) { yield 0.5; yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 3.6); const eyes = () => P.lookAt?.(nim()?.pos || null); P.playAnim?.('offer', { hold: true, fade: 0.5 }); let ch = false, tk = 0; const w = new V3(), fx = Math.sin(P.facing), fz = Math.cos(P.facing);
+          yield* rail(SH.nimHand, ['h03'], { lead: 0.5, tail: 1, during: t => { eyes(); if ((tk -= G.dt) <= 0 && t > 0.4) { tk = 0.2; const h = P.bones?.handR; if (h) { h.getWorldPosition(w); w.x += fx * 0.32; w.z += fz * 0.32; w.y += 0.34; } else w.set(P.pos.x + fx * 0.8, P.pos.y + 1.4, P.pos.z + fz * 0.8); nim()?.goto?.(w); } if (t > 2.6 && !ch) { ch = true; nim()?.chirp?.('happy'); } } });
+          P.stopAnim?.(1); nim()?.goto?.(w.set(P.pos.x + fx * 0.95, P.pos.y + 1.62, P.pos.z + fz * 0.95)); yield* rail(SH.nimCalm, ['g05'], { lead: 0.4, tail: 0.6, during: eyes }); }, () => { P.stopAnim?.(0.4); }); } else D.say('g05', { prio: 1, stale: 6 });
       } finally { off(); off2(); }
       nimState('follow');
     },
@@ -254,15 +272,15 @@ export async function init(G) {
       yield* scene(function* () {
         const o = O(), dx = P.pos.x - o.x, dz = P.pos.z - o.z, d = Math.hypot(dx, dz) || 1; P.walkTo?.(o.x + dx / d * 3.1, o.z + dz / d * 3.1, 1.8); P.lookAt?.(orun()?.headPos || null);
         { const ux = dx / d, uz = dz / d; try { nim()?.goto?.(new V3(o.x + ux * 3.8 + uz * 1.5, L.SANCTUM.y + 1.9, o.z + uz * 3.8 - ux * 1.5)); } catch { /* optional */ } } // Nim waits at his far shoulder, out of the old man's face
-        orun()?.setState?.('slowing'); yield* rail(SH.orunStop, ['s02'], { lead: 3.4, tail: 0.5, during: t => { if (t > 3 && !S.flags.still) { S.flags.still = true; M.vfx?.orunTrails?.(false); orun()?.setState?.('stand'); } } });
-        P.facing = Math.atan2(o.x - P.pos.x, o.z - P.pos.z); yield* rail(() => SH.talk(0), ['s03'], { lead: 0.3 });
-        const Q = [['q1', 'What are they?', 'a1', 2], ['q2', 'Can the gate be closed?', 'a2', 0], ['q3', 'Why me?', 'a3', 0]];
+        orun()?.setState?.('slowing'); yield* rail(() => ({ ...SH.orunStop(), dur: 4 }), [], { during: t => { if (t > 3 && !S.flags.still) { S.flags.still = true; M.vfx?.orunTrails?.(false); orun()?.setState?.('stand'); } } });
+        P.facing = Math.atan2(o.x - P.pos.x, o.z - P.pos.z); yield* rail(() => SH.sage(0), ['s02'], { lead: 0.5, tail: 0.5 }); yield* cover('s03', [[() => SH.talk(0)], [() => SH.sage(1), 1]], { lead: 0.2, tail: 0.6 });
+        const Q = [['q1', 'What are they?', 'a1', [[() => SH.talk(2)], [() => SH.sage(1), 1]]], ['q2', 'Can the gate be closed?', 'a2', [[() => SH.talk(0)], [() => SH.sage(1), 1]]], ['q3', 'Why me?', 'a3', [[() => SH.sage(0)], [() => SH.talk(1), 1]]]];
         while (asked.size < 3) {
           shotOn(() => ({ ...SH.talk(asked.size === 1 ? 0 : 2), dur: 40 })); const c = ui.choice([...Q.filter(q => !asked.has(q[0])).map(q => ({ id: q[0], label: q[1] })), ...(asked.size ? [{ id: 'go', label: 'I am ready', quiet: true }] : [])]);
           let t = 0; while (!c.done) { yield; if ((t += G.dt) > 60 && asked.size) break; } if (!c.done || c.value === 'go') break; const q = Q.find(k => k[0] === c.value); asked.add(q[0]);
-          yield* rail(() => ({ ...SH.talk(1), dur: 1.6 }), [q[0]], { lead: 0.15, tail: 0.1 }); orun()?.setState?.('gesture'); yield* rail(() => SH.talk(q[3]), [q[2]], { lead: 0.1, tail: 0.3 });
+          yield* rail(() => ({ ...SH.talk(1), dur: 1.6 }), [q[0]], { lead: 0.15, tail: 0.1 }); orun()?.setState?.('gesture'); yield* cover(q[2], q[3], { lead: 0.1, tail: 0.4 });
         }
-        ui.clearChoice(); orun()?.setState?.('stand'); yield* rail(() => ({ ...SH.talk(2), dur: 8 }), ['s04'], { lead: 0.2 }); yield* rail(() => SH.talk(0), ['s05'], { lead: 0.2, tail: 0.4 });
+        ui.clearChoice(); orun()?.setState?.('stand'); yield* cover('s04', [[() => SH.sage(0)], [() => SH.talk(1), 1]], { lead: 0.2, tail: 0.3 }); yield* rail(() => SH.talk(0), ['s05'], { lead: 0.2, tail: 0.4 });
       }, () => { ui.clearChoice(); nimState('follow'); orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); });
     },
     *finale(o) {
@@ -272,7 +290,7 @@ export async function init(G) {
       yield* scene(function* () {
         P.walkTo?.(F.x, F.z, 1.5); nimState('follow'); music('finale');
         yield* rail(SH.edge, ['z01'], { lead: 1.6, tail: 2.4, during: t => { if (t > 3.6 && !f.rift) { f.rift = true; P.facing = Math.PI; tremor(1); setRift(1, 7); M.vfx?.riftSpill?.(1); M.post?.flash?.([0.8, 0.65, 1.25], 0.5, 2.6); M.audio?.play?.('rift_open', { vol: 1 }); stage('silhouette'); P.playAnim?.('look', { hold: true, fade: 0.8 }); } } });
-        stage('emerge'); yield* rail(SH.emerge, [], { during: t => { if (t > 4 && !f.big) { f.big = true; tremor(0.9); } } }); f.big = false;
+        stage('emerge'); yield* rail(SH.emerge, [], { during: t => { if (t > 4 && !f.big) { f.big = true; tremor(0.9); } } }); f.big = false; P.lookAt?.(col()?.headPos || null); yield* rail(SH.awe);
         stage('look'); yield* rail(SH.face, ['z02'], { lead: 2.2, tail: 1.6, during: t => { if (t > 1 && !f.big) { f.big = true; tremor(0.5); M.audio?.play?.('colossus_voice_1', { vol: 1 }); } } });
       }, () => { M.vfx?.riftSpill?.(1); setRift(1, 2); stage('look'); P.teleport(F.x, Y + 0.05, F.z, Math.PI); });
       // --- answer it: hold ATTUNE (or anywhere) for 2.5 s. Progress barely fades, and the light answers by itself after a while.
@@ -281,7 +299,7 @@ export async function init(G) {
           ui.touch?.buzz?.(18); } } else tick = 0; yield; }
       S.answering = false; ui.answer(false); S.inScene = false; M.post?.flash?.([1.1, 1, 0.85], 0.34, 2.4); if (P.attune) P.attune(); else ev.emit('pulse', P.pos.clone()); ui.touch?.buzz?.(120);
       yield* scene(function* () {
-        nimState('reunite'); yield* rail(SH.face, ['h08'], { lead: 1.4, tail: 0.8 }); P.stopAnim?.(0.8); P.lookAt?.(nim()?.pos || null);
+        nimState('reunite'); yield* rail(SH.awe, ['h08'], { lead: 0.9, tail: 0.5 }); yield* rail(SH.visage, [], { during: t => { if (t > 1.2 && !f.v) { f.v = true; M.audio?.play?.('colossus_voice_2', { vol: 1 }); } } }); P.stopAnim?.(0.8); P.lookAt?.(nim()?.pos || null);
         stage('kneel'); tremor(0.35); yield* rail(() => ({ ...SH.kneel(), dur: 6.6 }), []); P.lookAt?.(nim()?.pos || null);
         yield* rail(SH.reunite, ['z03'], { lead: 0.8, tail: 1.2 }); P.lookAt?.(col()?.headPos || null); yield* rail(SH.hero, ['z04'], { lead: 0.9, tail: 1.6 }); orun()?.setState?.('farewell'); yield* rail(SH.last, ['z05'], { lead: 2, tail: 4 });
       }, () => { stage('kneel'); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); });

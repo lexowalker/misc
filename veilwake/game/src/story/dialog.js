@@ -70,6 +70,7 @@ export async function init(G) {
     trim() { for (let i = q.length - 1; i >= 0; i--) if (q[i].prio < 3) q.splice(i, 1)[0].h.finish(false); }, // forget chatter that has not started
     skip() { if (cur && cur.t > 0.15) { end(true); gap = 0.05; } }, // next line
     choose(list) { return G.ui?.choice ? G.ui.choice(list) : Object.assign(Promise.resolve(list[0].id), { done: true, value: list[0].id }); },
+    get page() { return cur ? Math.max(0, cur.pg) : -1; }, get lineTime() { return cur ? cur.t : 0; },
     get speaking() { return cur?.id || null; }, get busy() { return !!cur || q.length > 0; },
   };
   return {

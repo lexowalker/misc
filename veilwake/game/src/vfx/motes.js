@@ -45,7 +45,7 @@ export function createMotes(G, bursts) {
     uniforms: base({ uGain: { value: 1 } }),
     vert: /* glsl */`attribute vec3 aP; attribute vec4 aI; uniform float uTime,uPx; varying vec4 vA; varying vec3 vN,vV; varying float vT; ${FOG_GLSL} ${PULSE_GLSL}
       void main(){ vec3 c=aI.xyz; float s=aI.w, id=fract(c.x*.37+c.z*.73); float t=uTime+id*50.; c.y+=sin(t*1.3)*.10; vec4 mv=viewMatrix*vec4(c,1.); float z=-mv.z; if(s<.01||z>${MOTES.drawDist}.||z<-1.){ gl_Position=vec4(0.,0.,-2.,1.); return; }
-        vT=vxT(c,cameraPosition)*(1.+1.5*vxRing(c))*smoothstep(${MOTES.drawDist}.,80.,z)*smoothstep(.2,1.,z);
+        vT=vxT(c,cameraPosition)*(1.+1.5*vxRing(c))*smoothstep(${MOTES.drawDist}.,80.,z)*smoothstep(1.8,4.8,z);
         if(aP.x>1.5){ float r=max(.62*s,4.5*z/uPx); mv.xyz+=vec3(position.xy*r,.0); vA=vec4(aP,id); vT*=mix(1.,.62*s*uPx/(4.5*z),step(.62*s*uPx,4.5*z)*.6); gl_Position=projectionMatrix*mv; return; }
         float a=t*(aP.x>.5?1.9:.6); float cs=cos(a),sn=sin(a); vec3 p=position; if(aP.x>.5) p.xz*=1.+.10*sin(t*2.6); p.xz=vec2(p.x*cs-p.z*sn,p.x*sn+p.z*cs); vec3 n=normalize(vec3(p.x,p.y*.25,p.z)); vec3 w=c+p*s*1.12; vN=n; vV=normalize(cameraPosition-w); vA=vec4(aP,id); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     frag: /* glsl */`varying vec4 vA; varying vec3 vN,vV; varying float vT; uniform float uTime,uGain; ${NOISE_GLSL}
@@ -53,7 +53,7 @@ export function createMotes(G, bursts) {
         if(vA.x<.5){ float nv=max(dot(normalize(vN),normalize(vV)),0.); float ve=vn(vec2(vA.z*9.+vA.y*4.,vA.y*7.-uTime*1.1)); c=mix(vec3(2.6,.55,.06),vec3(9.,5.4,1.8),pow(nv,1.4))*(.55+.8*ve); al=1.; }
         else if(vA.x<1.5){ float u=vA.y,v=abs(vA.z); float e=smoothstep(1.,.55,v); c=vec3(3.6,1.5,.22)*(.22*e+1.1*smoothstep(.72,1.,v)*e*2.2+.8*exp(-v*9.))*smoothstep(0.,.15,u)*smoothstep(1.,.55,u); c*=.7+.6*vn(vec2(u*6.-uTime*2.,vA.w*30.)); al=.25*e*smoothstep(1.,.6,u); }
         else { vec2 q=vA.yz; float r=length(q); if(r>1.) discard; float f=1.-r; float a=atan(q.y,q.x)+uTime*.25; float ray=pow(.5+.5*sin(a*6.+sin(uTime*.7+vA.w*9.)*1.5),6.); c=vec3(2.4,1.05,.20)*(f*f*f*.55+pow(f,9.)*1.8+ray*f*f*f*f*.55); }
-        gl_FragColor=vec4(c*vT*uGain,al*min(vT,1.)); }`
+        gl_FragColor=vec4(c*vT*uGain,al*min(vT*vT,1.)); }`
   }), 20); G.scene.add(mesh);
   const put = i => { const m = M[i]; inst.setXYZW(i, m.pos.x, m.pos.y, m.pos.z, m.taken ? 0 : m.k); };
   const api = {

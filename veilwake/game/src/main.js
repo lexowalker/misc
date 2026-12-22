@@ -1,20 +1,16 @@
-// Boot order, main loop, debug API. Keep this file small.
+// Boot order, main loop, debug API. Loading, warm-up and quality live in core/assets.js, core/warm.js and core/quality.js.
 import * as THREE from 'three';
 import { G, ev, params } from './core/ctx.js';
 import * as layout from './world/layout.js';
+import { prefetch, net } from './core/assets.js';
+import { pickTier, governor } from './core/quality.js';
+import { kick, upload, rehearse, texturesOf } from './core/warm.js';
+import { back, watch } from './core/lost.js';
+prefetch();
 G.layout = layout; window.G = params.dev || params.manual ? G : undefined;
-const $ = s => document.querySelector(s), bar = $('#boot-bar i'), msg = $('#boot-msg');
-const errors = []; const log = (m, e) => { errors.push(`${m}: ${e?.stack || e}`); console.error('[veilwake]', m, e); };
+const $ = s => document.querySelector(s), bar = $('#boot-bar i'), msg = $('#boot-msg'), T0 = performance.now(), B = { times: {}, marks: [], tier: null, start: Math.round(T0), steps: {} };
+const errors = [], log = (m, e) => { errors.push(`${m}: ${e?.stack || e}`); console.error('[veilwake]', m, e); };
 addEventListener('error', e => errors.push(String(e.message))); addEventListener('unhandledrejection', e => errors.push(String(e.reason?.stack || e.reason)));
-// quality tier
-const Q = { low: { name: 'low', dpr: 1.0, shadow: 1024, msaa: 2, density: 0.5, bloom: 4 }, med: { name: 'med', dpr: 1.35, shadow: 1024, msaa: 4, density: 0.75, bloom: 5 }, high: { name: 'high', dpr: 1.7, shadow: 1536, msaa: 4, density: 1, bloom: 5 } };
-G.quality = { ...(Q[params.quality] || Q.high) };
-G.canvas = $('#gl');
-const renderer = G.renderer = new THREE.WebGLRenderer({ canvas: G.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // post.js does the output transform
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
-G.scene = new THREE.Scene(); G.camera = new THREE.PerspectiveCamera(58, 2.16, 0.12, 1400); G.camera.position.set(0, 3, 14); G.scene.add(G.camera);
-const mods = [];
 // [label, path]. Order matters: data first, then world, actors, presentation.
 const LIST = [
   ['Gathering light', './render/materials.js'], ['', './core/assets.js'], ['', './core/input.js'], ['', './render/lightvolume.js'],
@@ -22,41 +18,55 @@ const LIST = [
   ['Waking the forest', './world/flora.js'], ['', './world/structures.js'], ['', './vfx/vfx.js'], ['Calling your name', './actors/player.js'], ['', './core/camera.js'], ['Stirring the creatures', './actors/creatures.js'],
   ['', './render/post.js'], ['Tuning the stones', './audio/audio.js'], ['', './ui/ui.js'], ['', './story/dialog.js'], ['', './story/director.js'],
 ];
-const only = new URLSearchParams(location.search).get('skip')?.split(',') || [];
-function layoutStage() {
+const only = params.skip, code = LIST.map(([, p]) => only.some(o => p.includes(o)) ? null : import(p).then(m => ({ m }), e => ({ e }))); // all files at once, not one round trip after another
+G.canvas = $('#gl'); let renderer;
+try { renderer = G.renderer = new THREE.WebGLRenderer({ canvas: G.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { msg.textContent = 'Veilwake needs WebGL 2, which this browser does not offer.'; throw e; }
+renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // post.js does the output transform
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = params.dev || params.manual; // the check forces every compile to finish on the spot
+G.quality = pickTier(renderer, params, back?.n); B.tier = `${G.quality.name} (probe ${G.quality.probe})`; G.restore = back?.save || null; watch(G);
+G.scene = new THREE.Scene(); G.camera = new THREE.PerspectiveCamera(58, 2.16, 0.12, 1400); G.camera.position.set(0, 3, 14); G.scene.add(G.camera);
+const mods = [], gov = G.governor = governor(G);
+function layoutStage(force) {
   // Always present a landscape stage. If the page is portrait on a touch device, rotate the stage 90 degrees.
-  const W = innerWidth, H = innerHeight, rot = H > W && matchMedia('(pointer:coarse)').matches, st = $('#stage');
-  const w = rot ? H : W, h = rot ? W : H; st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.transform = rot ? `translate(${W}px,0) rotate(90deg)` : 'none'; st.classList.toggle('rotated', rot);
+  const W = innerWidth, H = innerHeight; if (!W || !H) return; const rot = H > W && matchMedia('(pointer:coarse)').matches, st = $('#stage'), w = rot ? H : W, h = rot ? W : H; if (force !== true && G.size.w === w && G.size.h === h && G.size.rotated === rot) return;
+  st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.transform = rot ? `translate(${W}px,0) rotate(90deg)` : 'none'; st.classList.toggle('rotated', rot); gov.hold = Math.max(gov.hold, 1.5);
   Object.assign(G.size, { w, h, rotated: rot }); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); for (const m of mods) m.resize?.(w, h);
 }
 // client (screen) coords -> stage coords, handles the rotated stage
 G.toStage = (cx, cy) => G.size.rotated ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy };
-let last = 0, slow = 0, fast = 0;
-function sim(dt) { G.dt = dt; G.time += dt; G.U.uTime.value = G.time; for (const m of mods) if (m.update) try { m.update(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.lateUpdate) try { m.lateUpdate(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) m.endFrame?.(); }
 function fail(m, e) { m.errs = (m.errs || 0) + 1; if (m.errs < 4) log('update ' + m.name, e); }
-function render() { G.frame++; renderer.info.reset(); if (G.post) G.post.render(); else renderer.render(G.scene, G.camera); }
+function sim(dt) { G.dt = dt; G.time += dt; G.U.uTime.value = G.time; for (const m of mods) if (m.update) try { m.update(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.lateUpdate) try { m.lateUpdate(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.endFrame) try { m.endFrame(); } catch (e) { fail(m, e); } }
+function render() { if (G.lost) return; G.frame++; renderer.info.reset(); if (G.post) G.post.render(); else renderer.render(G.scene, G.camera); }
+let last = 0, lastRaf = 0, per = 16.7, beat = 16.7, hud = null;
 function loop(t) {
-  requestAnimationFrame(loop); const raw = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; if (G.paused) { return; }
-  sim(Math.min(raw, 0.05) * G.timeScale); render();
-  // dynamic resolution: react to sustained slow or fast frames
-  if (G.time > 4 && !params.dev) { if (raw > 0.0215) { slow++; fast = 0; } else if (raw < 0.0175) { fast++; slow = Math.max(0, slow - 1); } if (slow > 45) { slow = 0; G.post?.scaleRes?.(0.88); } if (fast > 900) { fast = 0; G.post?.scaleRes?.(1.08); } }
+  requestAnimationFrame(loop); const gap = t - lastRaf; lastRaf = t; if (G.paused) { last = t; return; }
+  if (gap > 3 && gap < 40) per += (gap - per) * (gap < per ? 0.15 : 0.02); // refresh interval of the display
+  const d = t - last; if (d <= 0 || (per < 10.5 && d < 16.67 - per * 0.5)) return; last = t; // 120 Hz screens: draw every second refresh, 60 is the target
+  gov.frame(d); let s = Math.min(d, 100); const n = Math.round(s / beat); if (n > 0 && n < 5 && Math.abs(s - n * beat) < beat * 0.25) { beat += (s / n - beat) * 0.04; s = n * beat; } // timestamps are coarse on iOS, step by whole refreshes for even motion
+  s /= 1000; const steps = Math.max(1, Math.ceil(s / 0.0345)); for (let i = 0; i < steps; i++) sim(s / steps * G.timeScale); // never a physics step longer than 1/29 s
+  if (G.frame & 1) G.assets?.pump?.(1); render(); if (hud) hud(d);
 }
+const breath = () => new Promise(r => setTimeout(r)), step = n => { B.steps[n] = Math.round(performance.now()); };
+const mark = name => B.marks.push({ name, tex: new THREE.Texture().id, geo: new THREE.BufferGeometry().id }); // tools/perf.mjs: who made which texture
 (async () => {
-  let i = 0; const progress = (f, m) => { bar.style.width = Math.round(f * 100) + '%'; if (m) msg.textContent = m; };
-  for (const [label, path] of LIST) {
-    if (only.some(o => path.includes(o))) { i++; continue; }
-    progress(i / LIST.length, label); const t0 = performance.now();
-    try { const m = await import(path); const r = (await m.init(G)) || {}; r.name = path; mods.push(r); } catch (e) { log('init ' + path, e); }
-    if (params.dev || params.manual) console.log('[init]', path, Math.round(performance.now() - t0) + 'ms'); i++; await new Promise(r => setTimeout(r));
+  // the line of light follows real work: downloads 40 %, building the world 35 %, shaders and textures 25 %
+  let built = 0, warm = 0, shown = 0; const progress = m => { const dl = 0.7 * Math.min(1, net.got / net.want) + 0.3 * net.tiles / 13, f = Math.max(shown, 0.4 * dl + 0.35 * built + 0.25 * warm); shown = f; bar.style.width = (f * 100).toFixed(1) + '%'; if (m) msg.textContent = m; };
+  const tick = setInterval(progress, 120); layoutStage(true);
+  for (let i = 0; i < LIST.length; i++) {
+    const [label, path] = LIST[i], name = path.slice(2); if (!code[i]) continue; progress(label); await breath(); const { m, e } = await code[i]; if (e) { log('load ' + path, e); continue; }
+    mark(name); const t0 = performance.now(); try { const r = (await m.init(G)) || {}; r.name = path; mods.push(r); } catch (e) { log('init ' + path, e); }
+    B.times[name] = Math.round(performance.now() - t0); built = (i + 1) / LIST.length; if (/sky|water|flora|structures|vfx|player|creatures/.test(path)) kick(G);
   }
-  try { G.lightvol?.bake(); } catch (e) { log('bake', e); }
-  layoutStage(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layoutStage, 60); }); addEventListener('orientationchange', () => setTimeout(layoutStage, 250));
-  document.addEventListener('visibilitychange', () => { G.paused = document.hidden; G.ev.emit('visible', !document.hidden); last = performance.now(); });
-  progress(1, 'Opening your eyes');
-  sim(0.016); try { await renderer.compileAsync?.(G.scene, G.camera); } catch (e) { log('compile', e); } render();
-  const boot = $('#boot'); boot.style.opacity = 0; setTimeout(() => boot.remove(), params.manual ? 0 : 1300);
-  G.ready = true; ev.emit('ready');
-  if (!params.manual) requestAnimationFrame(t => { last = t; loop(t); });
+  mark('runtime'); step('built'); try { G.lightvol?.bake(); } catch (e) { log('bake', e); } step('baked');
+  layoutStage(true); let rt; const relayout = () => { clearTimeout(rt); rt = setTimeout(layoutStage, 60); }; addEventListener('resize', relayout); visualViewport?.addEventListener('resize', relayout); addEventListener('orientationchange', () => { for (const ms of [120, 400, 900]) setTimeout(layoutStage, ms); }); // iOS reports the old size for a while after turning
+  const seen = () => { G.paused = document.hidden || !!G.lost; ev.emit('visible', !document.hidden); last = performance.now(); gov.hold = Math.max(gov.hold, 1); }; document.addEventListener('visibilitychange', seen); addEventListener('pageshow', e => { if (e.persisted) seen(); });
+  G.assets?.booted?.(); G.ready = true; ev.emit('ready'); sim(0.016); warm = 0.1; progress('Opening your eyes');
+  if (params.manual) { await G.assets?.all?.(); while (G.assets?.pending) { G.assets.pump(8); await breath(); } } else { const end = performance.now() + 1200; while (G.assets?.pump?.(2) && performance.now() < end) await breath(); } // whatever has arrived goes in now, the rest follows behind the title
+  step('textures'); await upload(G, k => { warm = 0.1 + 0.3 * k; }); warm = 0.4; step('uploaded'); try { await renderer.compileAsync?.(G.scene, G.camera); } catch (e) { log('compile', e); } warm = 0.8; step('compiled'); await breath();
+  try { rehearse(G, mods, [[0, 6, -206], [0, 6, 8], [0, 66, -500]]); } catch (e) { log('rehearsal', e); } step('rehearsed'); texturesOf(G, t => G.assets?.retire?.(t)); warm = 1; clearInterval(tick); progress(); render(); step('ready');
+  const boot = $('#boot'); if (params.manual) boot.remove(); else { boot.style.opacity = 0; setTimeout(() => boot.remove(), 1300); requestAnimationFrame(t => { last = lastRaf = t; loop(t); }); }
+  if (navigator.wakeLock) { let lock = null; const hold = () => { if (lock || document.hidden) return; navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => {}); }; addEventListener('pointerup', hold); } // scenes run longer than the iPhone's auto-lock
+  if (params.perf) { const e = document.createElement('pre'); e.style.cssText = 'position:fixed;left:50%;top:4px;z-index:60;font:11px/1.3 monospace;color:#9f9;background:#000a;padding:4px 8px;pointer-events:none'; document.body.append(e); let k = 0, a = 0, w = 0; hud = d => { k++; a += d; w = Math.max(w, d); if (a < 500) return; const i = renderer.info.render; e.textContent = `${(1000 * k / a).toFixed(0)} fps  worst ${w.toFixed(0)} ms  ${B.tier} step ${gov.level}  ${G.post?.width}x${G.post?.height}\n${i.calls} calls ${(i.triangles / 1000).toFixed(0)}k tris  ${renderer.info.programs.length} prog  boot ${(B.steps.ready / 1000).toFixed(1)} s  errors ${errors.length}`; k = a = w = 0; }; }
   // Debug API used by tools/*.mjs
-  window.__vw = { G, errors, ready: true, step(dt = 1 / 30, n = 1) { for (let k = 0; k < n; k++) sim(dt); }, render, stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, pos: G.player?.pos?.toArray().map(v => +v.toFixed(2)), beat: G.story?.beat, time: +G.time.toFixed(2), errors: errors.length }) };
+  window.__vw = { G, errors, boot: B, ready: true, step(dt = 1 / 30, n = 1) { for (let k = 0; k < n; k++) sim(dt); }, render, stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, pos: G.player?.pos?.toArray().map(v => +v.toFixed(2)), beat: G.story?.beat, time: +G.time.toFixed(2), errors: errors.length }) };
 })();

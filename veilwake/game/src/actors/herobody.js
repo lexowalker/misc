@@ -31,7 +31,7 @@ export async function createBody(G, P) {
   const rigged = !!(B.Hips && B.Spine && B.LeftUpLeg && B.RightUpLeg && B.LeftFoot && B.RightFoot); Object.assign(P.bones, { head: B.Head || null, handL: B.LeftHand || null, handR: B.RightHand || null, spine: B.Spine2 || B.Spine1 || B.Spine || null, hips: B.Hips || null });
   // --- material ---
   const drag = { value: new THREE.Vector3() }, eye = { value: 1 }, meshes = []; let tris = 0;
-  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (o.isSkinnedMesh) try { cleanSkin(o); } catch (e) { console.warn('[hero] skin', e); } if (!o.material.userData.vw) heroMat(G, o.material, drag, eye); });
+  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (!o.material.userData.vw) heroMat(G, o.material, drag, eye); });
   // --- clips ---
   const files = [gltf.animations || []]; let an = null; try { an = G.assets.anim ? await G.assets.anim('hero') : null; if (!an) { const m = await G.assets.manifest?.(); if (m?.anim?.hero) an = await new GLTFLoader().loadAsync('./assets/anim/hero.glb'); } } catch (e) { console.warn('[hero] no clips', e); } if (an?.animations) files.unshift(an.animations);
   const byBone = {}; for (const b of all) byBone[b.name.replace(/^.*mixamorig\d*[:_]?/i, '')] = b.name;

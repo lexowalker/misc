@@ -148,7 +148,11 @@ def run(name, raw, out, debug=None):
     k, o = place(P, c, rig); P = (P - o) * k
     if rig: rig = Rig(rig.names, rig.key, rig.parents, (rig.P - o) * k, rig.R)
     from glb import pullpush
-    used = np.zeros((512, 512), bool); q = (np.concatenate([UC.reshape(-1, 2)] + [(UC * np.array(w)[None, :, None]).sum(1) for w in ((.34, .33, .33), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (.5, .5, 0), (0, .5, .5), (.5, 0, .5))]) % 1 * 511.99).astype(int); used[q[:, 1], q[:, 0]] = True; used = grey_dilation(used, size=(5, 5))
+    used = np.zeros((512, 512), bool); q = (np.concatenate([UC.reshape(-1, 2)] + [(UC * np.array(w)[None, :, None]).sum(1) for w in ((.34, .33, .33), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6), (.5, .5, 0), (0, .5, .5), (.5, 0, .5))]) % 1 * 511.99).astype(int); used[q[:, 1], q[:, 0]] = True
+    from PIL import ImageDraw # low poly raws have triangles much larger than the sample points above: fill them, or the light gets holes
+    ui = Image.new('L', (512, 512)); dr = ImageDraw.Draw(ui)
+    for t3 in (UC - np.floor(UC.mean(1, keepdims=True))) * 512: dr.polygon([tuple(v) for v in t3], fill=1, outline=1)
+    used = grey_dilation(used | (np.asarray(ui) > 0), size=(5, 5))
     m, e = emissive(base, used, c); m = m * np.asarray(Image.fromarray(used).resize(m.shape[::-1]), np.float32); e = e * (m > 0)[..., None]
     if emi.max() > .02: e = np.maximum(e, np.asarray(Image.fromarray((emi.clip(0, 1) * 255).astype(np.uint8)).resize(e.shape[1::-1], Image.LANCZOS), np.float32) / 255)
     base = grade(base, orm, m, c)

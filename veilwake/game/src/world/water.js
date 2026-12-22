@@ -34,11 +34,11 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=cameraPosition-P; float dist=length(
  float rg=0.,rl=0.; for(int i=0;i<${NR};i++){ highp float a=t-uRip[i].z; float pw=uRip[i].w; if(pw<.01||a<0.||a>7.) continue; highp vec2 e=P.xz-uRip[i].xy; highp float d=length(e); float big=step(2.5,pw), c=mix(1.35,4.6,big), wl=mix(.30,1.15,big), x=float(d-c*a); if(x>wl*3.) continue;
   float env=exp(-abs(x)/(wl*(x>0.?.8:2.6)))*exp(-a*mix(.95,.5,big))/(1.+d*mix(.35,.05,big))*smoothstep(0.,.12,a)*min(pw,2.5); n+=vec2(e/max(d,.05))*sin(x/wl*6.283)*env*.20; rg+=env; rl+=env*pow(.5+.5*cos(x/wl*6.283),5.); }
  float pr=vwRing(P); n+=normalize(P.xz-uPulse[0].xz+.01)*pr*.05*sin(dist*5.-t*9.);
- vec3 N=normalize(vec3(n.x,1.,n.y)); float nv=max(dot(N,V),.0); float F=.022+.978*pow(1.-nv,5.); F=mix(F,.95,.0);
+ vec3 N=normalize(vec3(n.x,1.,n.y)); float nv=max(dot(N,V),.0); float F=.05+.95*pow(1.-nv,3.6);  // a little more mirror than real water: doubled lights are the picture here
  // ---- mirror
  vec3 R=reflect(-V,N); R.y=abs(R.y); float od=vwFogOD(P+R*140.,P); vec3 refl=mix(vec3(.004,.010,.020),vwFogColor(R),1.-exp(-min(od,8.)));
  if(uHasR>.5){ highp vec4 q=uRM*vec4(P,1.); highp vec2 uv=q.xy/q.w; float s=1./(1.+dist*.045); vec2 off=vec2(n.x*.55,n.y*1.0)*(.35+.65*s); float sp=.006+.05*length(n);
-  vec3 r0=texture(tR,uv+off).rgb, r1=texture(tR,uv+off*1.35+vec2(0.,sp)).rgb, r2=texture(tR,uv+off*.6-vec2(0.,sp*1.2)).rgb; refl=r0*.5+r1*.25+r2*.25; refl/=1.+.35*max(refl.r,max(refl.g,refl.b)); }
+  vec3 r0=texture(tR,uv+off).rgb, r1=texture(tR,uv+off*1.35+vec2(0.,sp)).rgb, r2=texture(tR,uv+off*.6-vec2(0.,sp*1.2)).rgb; refl=r0*.5+r1*.25+r2*.25; refl*=1.35/(1.+.22*max(refl.r,max(refl.g,refl.b))); }
  vec3 vv=vwVol(P+R*5.+vec3(0.,1.5,0.)).rgb, vd=vwVolD(P+vec3(0.,2.,0.)); float g=pow(max(dot(R,normalize(vd+vec3(0.,.001,0.))),0.),14.)*length(vd); refl+=vv*g*.9;   // small lamps that are not on the mirror layer
  refl+=uMoonCol*pow(max(dot(normalize(R+vec3(nf.x,0.,nf.y)*.10*exp(-dist*.02)),uMoonPos),0.),700.)*3.5*vwGobo(P);                                               // moon glitter
  // ---- body: clear in the shallows, black teal below
@@ -48,9 +48,9 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=cameraPosition-P; float dist=length(
  vec3 ft=vwFeet(vec3(P.x,h0,P.z)); highp vec2 dq=P.xz+n*1.2; float d1=texture(tB,vec3(dq*.24+t*vec2(.002,.003),4.)).y, d2=texture(tB,vec3(dq.yx*.73-t*vec2(.004,.002),4.)).y; vec4 vl=texture(tB,vec3(dq*.115+t*vec2(.005,-.004),5.));
  float tw=.6+.4*sin(t*2.6+P.x*3.1+P.z*2.3+m.a*30.), veil=vl.w*(.42+.50*vl.w)+.30*vl.z*vl.z, bloomP=smoothstep(.42,.72,texture(tB,vec3(P.xz*.021-t*.0012,4.)).a);
  float sh=smoothstep(.62,.02,dep), lap=pow(.5+.5*sin(dep*26.-t*1.15+m.a*22.+vl.w*3.),6.)*smoothstep(.42,.05,dep)*smoothstep(0.,.03,dep);
- float st=ft.x*.80+ft.y*1.0+rg*.55+pr*1.0+vwNear(P)*.18, rest=(.05+uWake*(.34+.55*bloomP))*bloomP+.05*sh+uWake*.10+lip*.35;
+ float st=ft.x*.80+ft.y*1.0+rg*.55+pr*1.0+vwNear(P)*.18, rest=(.03+uWake*(.20+.45*bloomP))*bloomP*bloomP+.05*sh+uWake*.035+lip*.35;
  float dust=(d1*d1*1.6+d2*d2*1.1*exp(-dist*.03))*tw; vec3 cP=mix(vec3(.03,.42,1.25),vec3(.05,1.05,.95),clamp(st*.42+sh*.6+m.a*.5-.22,0.,1.)); cP=mix(cP,vec3(.50,.22,1.3),smoothstep(.52,.75,m.a)*.6*uWake+.45*smoothstep(.25,.02,abs(st-.22)));
- st=1.6*st/(1.+.55*st); vec3 glow=cP*(dust*(rest*2.8+st*4.2)+veil*veil*(rest*.9+st*.85)+ft.z*.028+rl*(.35+1.2*vl.w*vl.w))+mix(vec3(.10,.85,.80),vec3(.3,1.,.95),uWake)*lap*(.16+.5*uWake+st*1.4)*(.3+vl.w);
+ st=1.6*st/(1.+.55*st); vec3 glow=cP*(dust*(rest*2.8+st*4.2)+veil*veil*(rest*.6+st*.85)+ft.z*.028+rl*(.35+1.2*vl.w*vl.w))+mix(vec3(.10,.85,.80),vec3(.3,1.,.95),uWake)*lap*(.16+.5*uWake+st*1.4)*(.3+vl.w);
  glow+=vec3(.35,.95,1.)*lip*(.06+.22*uWake)*(.15+1.3*vl.w*vl.w*(.4+m.a));                                                                                                // quickening foam at the lip
  glow*=uGlow*exp(-dist*.004); body+=vec3(.10,.9,.85)*vl.z*vl.z*(1.-smoothstep(0.,1.,dep))*.04*(1.+3.*uWake);
  float a=1.-(1.-F)*tr, edge=smoothstep(.0,.07,dep); vec3 col=refl*F+body*(1.-F)+glow; col+=uRiftCol*uRift*.02*F;
@@ -141,7 +141,7 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=P-cameraPosition; float dist=length(
     const x = o.isInstancedMesh ? new THREE.InstancedMesh(q, o.material, 1) : o.isSkinnedMesh ? new THREE.SkinnedMesh(q, o.material) : new THREE.Mesh(q, o.material); if (o.isSkinnedMesh) { x.bind(o.skeleton, o.bindMatrix); x.bindMode = o.bindMode; } if (o.isInstancedMesh) { x.instanceMatrix = o.instanceMatrix; if (o.instanceColor) x.instanceColor = o.instanceColor; } x.frustumCulled = o.frustumCulled; x.renderOrder = o.renderOrder; x.receiveShadow = o.receiveShadow; x.matrixAutoUpdate = x.matrixWorldAutoUpdate = false; x.name = 'mirror:' + o.name; x.layers.set(LAYER); x.onBeforeRender = o.onBeforeRender; scene.add(x); proxies.push([x, o]); return x;
   }
   const many = o => o.isInstancedMesh || o.geometry.isInstancedBufferGeometry;
-  const slimAll = () => { for (const o of new Set([...cand, ...wood])) { if (!o.isMesh || Array.isArray(o.material)) continue; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position?.count || 0) / 3; if (t > (many(o) ? 800 : 3500)) try { const x = slim(o, o.isSkinnedMesh ? 6000 : many(o) ? 560 : 2600); if (x) { for (const l of [cand, wood]) if (l.delete(o)) l.add(x); o.layers.disable(LAYER); } } catch (e) { console.warn('[water] proxy', o.name, e); } } };
+  const slimAll = () => { for (const o of new Set([...cand, ...wood])) { if (!o.isMesh || Array.isArray(o.material)) continue; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position?.count || 0) / 3; if (t > (many(o) ? 560 : 2600)) try { const x = slim(o, o.isSkinnedMesh ? 3600 : many(o) ? 400 : 1900); if (x) { for (const l of [cand, wood]) if (l.delete(o)) l.add(x); o.layers.disable(LAYER); } } catch (e) { console.warn('[water] proxy', o.name, e); } } };
   const rw = { low: 0, med: 640, high: 896 }[G.quality.name] ?? 640;
   const all = () => new Set([...cand, ...wood, ...fenOnly]); let every = null, mode = null;
   function capture(cam, py, list) {
@@ -152,8 +152,8 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=P-cameraPosition; float dist=length(
     const e = vc.projectionMatrix.elements; qv.set((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(qv)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w; vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
     for (const [x, o] of proxies) { x.visible = o.visible && list.has(x) && !!(o.layers.mask & 1); for (let a = o.parent; a && x.visible; a = a.parent) x.visible = a.visible; x.count = o.count; if (o.geometry.isInstancedBufferGeometry) x.geometry.instanceCount = o.geometry.instanceCount; x.matrixWorld.copy(o.matrixWorld); if (o.isSkinnedMesh) x.bindMatrixInverse.copy(o.bindMatrixInverse); }
     for (const o of every) { if (o.layers.mask === 1 << LAYER) { if (fenOnly.has(o)) o.visible = list === cand; } else if (list.has(o) && (o.layers.mask & 1 || o.isLight)) o.layers.enable(LAYER); else o.layers.disable(LAYER); }
-    const dy = 2 * (cam.position.y - py), fz = U.uFog.value.z, mz = U.uMist.value.z, sm = r.shadowMap.autoUpdate, tgt = r.getRenderTarget(); U.uFog.value.z -= dy; U.uMist.value.z -= dy; r.shadowMap.autoUpdate = false; // the mirrored eye sits under water: shift the fog layers with it
-    const ri = r.info.render, c0 = ri.calls, t0 = ri.triangles; r.setRenderTarget(rt); r.render(scene, vc); mst.calls = ri.calls - c0; mst.tris = ri.triangles - t0; r.setRenderTarget(tgt); r.shadowMap.autoUpdate = sm; U.uFog.value.z = fz; U.uMist.value.z = mz;
+    const dy = 2 * (cam.position.y - py), fz = U.uFog.value.z, mz = U.uMist.value.z, sm = r.shadowMap.autoUpdate, sn = r.shadowMap.needsUpdate, tgt = r.getRenderTarget(); U.uFog.value.z -= dy; U.uMist.value.z -= dy; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; // the mirrored eye sits under water: shift the fog layers with it
+    const ri = r.info.render, c0 = ri.calls, t0 = ri.triangles; r.setRenderTarget(rt); r.render(scene, vc); mst.calls = ri.calls - c0; mst.tris = ri.triangles - t0; r.setRenderTarget(tgt); r.shadowMap.autoUpdate = sm; r.shadowMap.needsUpdate = sn; U.uFog.value.z = fz; U.uMist.value.z = mz;
   }
   const mst = { calls: 0, tris: 0 }; let woodY = 0; 
   const inView = new THREE.Box3(new THREE.Vector3(-120, Y - .1, -372), new THREE.Vector3(120, Y + .1, -178));

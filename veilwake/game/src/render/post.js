@@ -2,9 +2,12 @@
 // The sky writes alpha 0 and everything solid writes alpha 1, so scene alpha is a free "open sky" mask for the shafts. No depth texture (see notes at the bottom).
 import * as THREE from 'three';
 const VS = 'varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
+// true for NaN and infinity. Tests the bits, because fast-math compilers (Metal) may drop x!=x and isnan()
+const BAD = 'bool bad(vec3 c){ uvec3 b=floatBitsToUint(c)&0x7f800000u; return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u; }';
 const DOWN = /* glsl */`
 varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uPx; uniform float uFirst;
-vec3 S(vec2 o){ vec3 c=texture2D(tSrc,vUv+o*uPx).rgb; if(!(c.r+c.g+c.b<1e4)) c=vec3(0.); return min(max(c,vec3(0.)),vec3(30.)); }
+${BAD}
+vec3 S(vec2 o){ return clamp(texture2D(tSrc,vUv+o*uPx).rgb,vec3(0.),vec3(30.)); }
 float L(vec3 c){ return dot(c,vec3(.25,.5,.25)); }
 void main(){
  vec3 a=S(vec2(-2.,2.)),b=S(vec2(0.,2.)),c=S(vec2(2.,2.)),d=S(vec2(-2.,0.)),e=S(vec2(0.)),f=S(vec2(2.,0.)),g=S(vec2(-2.,-2.)),h=S(vec2(0.,-2.)),i=S(vec2(2.,-2.)),j=S(vec2(-1.,1.)),k=S(vec2(1.,1.)),l=S(vec2(-1.,-1.)),m=S(vec2(1.,-1.));
@@ -13,13 +16,13 @@ void main(){
   vec3 g0=(j+k+l+m)*.25,g1=(a+b+d+e)*.25,g2=(b+c+e+f)*.25,g3=(d+e+g+h)*.25,g4=(e+f+h+i)*.25;
   float w0=.5/(1.+L(g0)*.6),w1=.125/(1.+L(g1)*.6),w2=.125/(1.+L(g2)*.6),w3=.125/(1.+L(g3)*.6),w4=.125/(1.+L(g4)*.6);
   o=(g0*w0+g1*w1+g2*w2+g3*w3+g4*w4)/(w0+w1+w2+w3+w4);
-  float p=max(o.r,max(o.g,o.b)); o*=p/(p+.45);        // no hard threshold, but dim light barely blooms so blacks stay clean
+  float p=max(o.r,max(o.g,o.b)); o*=p/(p+.75);        // no hard threshold, but dim light barely blooms so blacks stay clean
  } else o=e*.125+(a+c+g+i)*.03125+(b+d+f+h)*.0625+(j+k+l+m)*.125;
- gl_FragColor=vec4(o,1.); }`;
+ gl_FragColor=vec4(bad(o)?vec3(0.):o,1.); }`;
 const UP = /* glsl */`
 varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uPx; uniform vec3 uW;
 #define T(x,y) texture2D(tSrc,vUv+vec2(x,y)*uPx).rgb
-void main(){ vec3 c=T(0.,0.)*4.+(T(-1.,0.)+T(1.,0.)+T(0.,-1.)+T(0.,1.))*2.+T(-1.,-1.)+T(1.,-1.)+T(-1.,1.)+T(1.,1.); gl_FragColor=vec4(c*uW/16.,1.); }`;
+void main(){ vec3 c=T(-.75,-.5)+T(.5,-.75)+T(-.5,.75)+T(.75,.5); gl_FragColor=vec4(c*uW*.25,1.); }`;
 const RAYS = /* glsl */`
 varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uSun; uniform float uFirst,uAsp,uLen; uniform vec3 uTint;
 void main(){ vec2 d=(uSun-vUv)*uLen; vec3 s=vec3(0.); float w=0.;
@@ -27,10 +30,10 @@ void main(){ vec2 d=(uSun-vUv)*uLen; vec3 s=vec3(0.); float w=0.;
   if(uFirst>.5){ vec2 q=(p-uSun)*vec2(uAsp,1.); float g=exp(-dot(q,q)*8.); vec3 l=min(max(c.rgb,vec3(0.)),vec3(5.)); s+=(l*.8+uTint*.35)*(1.-clamp(c.a,0.,1.))*g*k; } else s+=c.rgb*k; w+=k; }
  gl_FragColor=vec4(s/w,1.); }`;
 const COMP = /* glsl */`
-varying vec2 vUv; uniform sampler2D tScene,tBloom,tRays; uniform highp float uTime; uniform vec2 uPx; uniform float uAsp,uExp,uBloom,uRays,uSat,uVig,uChroma,uSharp,uGrain,uFade,uLetter,uSplit,uCon; uniform vec4 uFlash; uniform vec3 uTint,uLift,uGamma,uGain,uShCol,uHiCol;
+varying vec2 vUv; ${BAD} uniform sampler2D tScene,tBloom,tRays; uniform highp float uTime; uniform vec2 uPx; uniform float uAsp,uExp,uBloom,uRays,uSat,uVig,uChroma,uSharp,uGrain,uFade,uLetter,uSplit,uCon; uniform vec4 uFlash; uniform vec3 uTint,uLift,uGamma,uGain,uShCol,uHiCol;
 #define ENC(c) ((c)/(1.+max((c).r,max((c).g,(c).b))))
 #define DEC(c) ((c)/max(1.-max((c).r,max((c).g,(c).b)),.02))
-vec3 S(vec2 u){ return min(max(texture2D(tScene,u).rgb,vec3(0.)),vec3(40.)); }
+vec3 S(vec2 u){ return clamp(texture2D(tScene,u).rgb,vec3(0.),vec3(40.)); }
 // log-logistic film curve: middle grey stays put, long soft shoulder, gentle toe
 vec3 curve(vec3 x){ vec3 p=pow(max(x,vec3(1e-6)),vec3(1.36)); return p/(p+.442); }
 float curve1(float x){ float p=pow(max(x,1e-6),1.36); return p/(p+.442); }
@@ -44,7 +47,7 @@ void main(){
  // the same taps give the lens fringe at the edges of the frame
  float ck=clamp(r2*uChroma*.6,0.,1.); sh.r=mix(sh.r,(e1.r+e3.r)*.5,ck); sh.b=mix(sh.b,(e2.b+e4.b)*.5,ck);
  vec3 col=DEC(clamp(sh,0.,.976));
- vec3 bl=texture2D(tBloom,vUv).rgb; col=col*(1.-uBloom*.25)+bl*uBloom;
+ vec3 bl=texture2D(tBloom,vUv).rgb; if(bad(col)) col=bl; // a broken pixel borrows its neighbourhood col=col*(1.-uBloom*.25)+bl*uBloom;
  if(uRays>.003) col+=texture2D(tRays,vUv).rgb*uRays;
  col=mix(col,uFlash.rgb*3.,uFlash.a);
  col*=uExp*uTint; col*=mix(1.,1./(1.+r2*1.9),uVig);
@@ -112,7 +115,7 @@ export async function init(G) {
       const d = mDown.uniforms; let src = scene; for (let i = 0; i < N; i++) { d.tSrc.value = src.texture; d.uPx.value.set(1 / src.width, 1 / src.height); d.uFirst.value = i ? 0 : 1; pass(mDown, mips[i]); src = mips[i]; }
       const ac = r.autoClear; r.autoClear = false; const u = mUp.uniforms; for (let i = N - 2; i >= 0; i--) { u.tSrc.value = mips[i + 1].texture; u.uPx.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); const w = wSpread[i + 1] * 1.05; u.uW.value.set(w, w, w); pass(mUp, mips[i]); } r.autoClear = ac;
       // shafts from the moon, or from the rift once it is the brighter one
-      let ks = 0; const S = G.sky, rift = G.U.uRift.value; if (S?.moonDir) { const kr = S.riftDir ? Math.min(1, Math.max(0, rift * 1.6 - 0.15)) : 0; ks = sunScreen(kr > 0.4 ? S.riftDir : S.moonDir) * L.rays * grade.rays * (kr > 0.4 ? kr * 1.3 : 1 - kr); if (ks > 0.004) { const q = mRay.uniforms; if (kr > 0.4) q.uTint.value.copy(G.U.uRiftCol.value); else q.uTint.value.copy(G.U.uFogCol2.value).multiplyScalar(2); q.tSrc.value = scene.texture; q.uFirst.value = 1; q.uLen.value = 0.62; pass(mRay, ray[0]); q.tSrc.value = ray[0].texture; q.uFirst.value = 0; q.uLen.value = 0.085; pass(mRay, ray[1]); C.tRays.value = ray[1].texture; } }
+      let ks = 0; const S = G.sky, rift = G.U.uRift.value; if (S?.moonDir) { const kr = S.riftDir ? Math.min(1, Math.max(0, rift * 1.6 - 0.15)) : 0; ks = sunScreen(kr > 0.4 ? S.riftDir : S.moonDir) * L.rays * grade.rays * (kr > 0.4 ? kr * 0.8 : 1 - kr); if (ks > 0.004) { const q = mRay.uniforms; if (kr > 0.4) q.uTint.value.copy(G.U.uRiftCol.value); else q.uTint.value.copy(G.U.uFogCol2.value).multiplyScalar(2); q.tSrc.value = scene.texture; q.uFirst.value = 1; q.uLen.value = 0.62; pass(mRay, ray[0]); q.tSrc.value = ray[0].texture; q.uFirst.value = 0; q.uLen.value = 0.085; pass(mRay, ray[1]); C.tRays.value = ray[1].texture; } }
       // composite
       C.tScene.value = scene.texture; C.tBloom.value = mips[0].texture; C.tRays.value ||= ray[1].texture; C.uPx.value.set(1 / scene.width, 1 / scene.height);
       C.uExp.value = L.exposure * grade.exposure; C.uBloom.value = L.bloom * grade.bloom; C.uRays.value = ks; C.uSat.value = L.sat * grade.sat; C.uCon.value = L.con ?? 0.3; C.uVig.value = L.vig * grade.vignette; C.uChroma.value = grade.chroma; C.uGrain.value = 0.012 * grade.grain; C.uSharp.value = 0.12 + 0.12 * Math.min(1, Math.max(0, (r.getPixelRatio() / Math.max(0.5, scale)) - 0.9)); C.uFade.value = P.fade; C.uLetter.value = grade.letter;

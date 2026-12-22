@@ -177,20 +177,15 @@ export function crystals({ seed = 10, n = 5, h = .8, range = 60 }) {
     for (let j = 0; j < S; j++) { const k = (j + 1) % S, q = (j + .5) / S * TAU + i, nx = Math.cos(q), nz = Math.sin(q), c = [.12, .15, .2], f = .35 + .65 * (j % 2), o = b.v(...A[j], nx, .1, nz, c, .03), p = b.v(...A[k], nx, .1, nz, c, .03), u = b.v(...B[k], nx, .1, nz, c, .5 * f), v = b.v(...B[j], nx, .1, nz, c, .5 * f); b.q(o, v, u, p); const t = b.v(...T, nx, .8, nz, c, 2.2), u2 = b.v(...B[k], nx, .8, nz, c, .6 * f), v2 = b.v(...B[j], nx, .8, nz, c, .6 * f); b.t(v2, t, u2); } }
   return b.build();
 }
-// Leafy canopy mass seen from below: dark, lacy, real triangles
-export function canopy({ seed = 11, leaves = 150, r: RR = 5.5, h = 1.7, range = 95, size = [.5, 1.15] }) {
+// Leafy canopy mass seen from below: bent branches carrying feathery sprays. Real triangles, slim enough to read as foliage against the light
+export function canopy({ seed = 11, leaves = 62, r: RR = 5.5, h = 1.7, range = 95, size = [.9, 1.7], lo = false }) {
   const b = new Geo(range), r = rng(seed), c0 = [.010, .022, .012], c1 = [.03, .07, .03];
-  const br = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r() * .8, L = RR * (.6 + .4 * r()), P = [], R = []; for (let j = 0; j <= 4; j++) { const t = j / 4; P.push([Math.cos(a + t * .5) * L * t, h * .5 * Math.sin(t * 2.4) - .3, Math.sin(a + t * .5) * L * t]); R.push(.16 * (1 - t * .85)); } tube(b, P, R, 3, { ridge: 0, col: () => [.02, .018, .016], sway: t => .05 * t }); br.push(P); }
-  for (let i = 0; i < leaves; i++) { const P = br[i % 5], q = P[1 + ((r() * 4) | 0)], x = q[0] + (r() - .5) * RR * .75, z = q[2] + (r() - .5) * RR * .75, y = q[1] + (r() - .45) * h, s = size[0] + (size[1] - size[0]) * r(), a = r() * TAU, tl = (r() - .5) * .9, dx = Math.cos(a), dz = Math.sin(a), k = .5 + r(), up = r() > .5 ? 1 : .4;
-    const A = b.v(x, y, z, 0, 1, 0, mul3(c0, k), 0, .08), B = b.v(x + dx * s * .5 - dz * s * .28, y + tl * s * .4, z + dz * s * .5 + dx * s * .28, dx * .3, up, dz * .3, mul3(c1, k), 0, .1), C = b.v(x + dx * s, y + tl * s - s * .15, z + dz * s, dx * .5, up, dz * .5, mul3(c1, k), 0, .12), D = b.v(x + dx * s * .5 + dz * s * .28, y + tl * s * .4, z + dz * s * .5 - dx * s * .28, dx * .3, up, dz * .3, mul3(c1, k), 0, .1); b.q(A, B, C, D); }
-  return b.build();
-}
-// Far trunk: a tall dark column with a few crooked limbs, for depth in the mist
-export function farTrunk({ seed = 12, h = 26, range = 130 }) {
-  const b = new Geo(range), r = rng(seed), col = () => [.022, .022, .024], P = [], R = []; let x = 0, z = 0;
-  for (let j = 0; j <= 6; j++) { const t = j / 6; P.push([x, h * t - 1.5, z]); R.push((j ? .95 : 2) * (1 - .55 * t)); x += (r() - .5) * 2.2; z += (r() - .5) * 2.2; }
-  tube(b, P, R, 6, { ridge: .1, col, twist: .1 });
-  for (let i = 0; i < 6; i++) { const q = P[3 + (i % 4)], a = r() * TAU, L = 4 + 5 * r(), c = Math.cos(a), s = Math.sin(a); tube(b, [q, [q[0] + c * L * .4, q[1] + L * .15, q[2] + s * L * .4], [q[0] + c * L * .8, q[1] + L * (.1 + .3 * r()), q[2] + s * L * .8 + 1], [q[0] + c * L * 1.2, q[1] + L * (.6 * r()), q[2] + s * L * 1.1]], [.4, .28, .16, .03], 3, { ridge: 0, col }); }
+  const br = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r() * .8, L = RR * (.6 + .4 * r()), P = [], R = [], w = r() * TAU; for (let j = 0; j <= 4; j++) { const t = j / 4; P.push([Math.cos(a + t * .5 + .25 * Math.sin(t * 5 + w)) * L * t, h * .5 * Math.sin(t * 2.4) - .3, Math.sin(a + t * .5 + .25 * Math.sin(t * 5 + w)) * L * t]); R.push(.13 * (1 - t * .85)); } tube(b, P, R, 3, { ridge: 0, col: () => [.02, .018, .016], sway: t => .05 * t }); br.push(P); }
+  for (let i = 0; i < leaves; i++) { // spray: a curved midrib with paired slim leaflets, like a frond torn from the crown
+    const P = br[i % 5], j0 = 1 + ((r() * 3.6) | 0), f = r(), q = mix3(P[j0], P[Math.min(4, j0 + 1)], f), s = size[0] + (size[1] - size[0]) * r(), a = r() * TAU, dx = Math.cos(a), dz = Math.sin(a), k = .5 + r(), droop = .25 + .5 * r(), N = lo ? 3 : 4, x = q[0] + (r() - .5) * RR * .4, y = q[1] + (r() - .45) * h, z = q[2] + (r() - .5) * RR * .4, at = t => [x + dx * s * t, y + s * (.25 * t - droop * t * t), z + dz * s * t];
+    for (let j = 0; j < N; j++) { const t = (j + .4) / N, p = at(t), e = at(Math.min(1, t + .10)), w = s * (lo ? .40 : .36) * Math.sin(Math.PI * (.22 + .70 * t)), ww = s * (lo ? .12 : .075); for (const sd of [-1, 1]) { const c = mul3(mix3(c0, c1, .3 + .7 * t), k), A = b.v(p[0] - dx * ww, p[1], p[2] - dz * ww, 0, 1, 0, mul3(c, .6), 0, .08), B = b.v(p[0] + dx * ww, e[1], p[2] + dz * ww, 0, 1, 0, c, 0, .08), C = b.v(p[0] - dz * sd * w + dx * w * .7, p[1] - w * .35, p[2] + dx * sd * w + dz * w * .7, -dz * sd * .4, .8, dx * sd * .4, mul3(c, 1.3), 0, .12); b.t(A, B, C); } }
+    const T = at(1.05), M0 = at(.72); const n = b.v(M0[0] - dz * s * .05, M0[1], M0[2] + dx * s * .05, 0, 1, 0, c1, 0, .1), m = b.v(M0[0] + dz * s * .05, M0[1], M0[2] - dx * s * .05, 0, 1, 0, c1, 0, .1), o = b.v(...T, dx * .4, .8, dz * .4, c1, 0, .13); b.t(n, m, o);
+  }
   return b.build();
 }
 
@@ -236,6 +231,13 @@ export function meshOf(gltf) {
   if (s.index) g.setIndex(new THREE.BufferAttribute(s.index.array.slice(), 1)); else g.setIndex(new THREE.BufferAttribute(Uint32Array.from({ length: s.attributes.position.count }, (_, i) => i), 1));
   g.applyMatrix4(m.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox(); return { geo: g, mat: m.material };
 }
+// Detail levels made offline by tools/pipeline/flora_lods.py: {name: geometry} with aMo, aMn = offset to and normal on the surface of the next level.
+export function lodSet(gltf) {
+  const out = {}; if (!gltf?.scene) return out; gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (!o.isMesh) return; const s = o.geometry, k = o.matrixWorld.elements[0], n = s.attributes.position.count, g = new THREE.BufferGeometry(), f = (a, m) => { if (!a) return null; const d = new Float32Array(n * 3); for (let i = 0; i < n; i++) { d[i * 3] = a.getX(i) * m; d[i * 3 + 1] = a.getY(i) * m; d[i * 3 + 2] = a.getZ(i) * m; } return new THREE.BufferAttribute(d, 3); }, pk = a => { const d = new Int8Array(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = a.getX(i) * 127; d[i * 4 + 1] = a.getY(i) * 127; d[i * 4 + 2] = a.getZ(i) * 127; } return new THREE.BufferAttribute(d, 4, true); };
+    g.setAttribute('position', f(s.attributes.position, k)); g.setAttribute('normal', f(s.attributes.normal, 1)); g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from({ length: n * 2 }, (_, i) => s.attributes.uv.getComponent(i >> 1, i & 1)), 2)); const m = o.userData.morph ?? s.userData.morph ?? 0; if (m && s.attributes._morph) { g.setAttribute('aMo', f(s.attributes._morph, m)); g.setAttribute('aMn', pk(s.attributes._mnrm)); }
+    g.setIndex(new THREE.BufferAttribute(s.index.array.slice(), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); out[o.name] = g; }); return out;
+}
 export const triCount = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
 // Vertex clustering. Positions weld per grid cell, UVs stay per UV island, so textures survive down to a few hundred triangles.
 export function autoLod(g, target) {
@@ -273,14 +275,3 @@ function join(list) {
   const o = new THREE.BufferGeometry(), ix = []; for (const a in list[0].attributes) { if (list.some(g => !g.attributes[a])) continue; const z = list[0].attributes[a].itemSize, d = new Float32Array(list.reduce((n, g) => n + g.attributes[a].array.length, 0)); let k = 0; for (const g of list) { d.set(g.attributes[a].array, k); k += g.attributes[a].array.length; } o.setAttribute(a, new THREE.BufferAttribute(d, z)); }
   let base = 0; for (const g of list) { for (const v of g.index.array) ix.push(v + base); base += g.attributes.position.count; } o.setIndex(ix); o.computeBoundingSphere(); return o;
 }
-// Distant tree built from the measured silhouette of the real one: clean trunk with root flare, limbs reaching into its actual crown, big leaf quads where its leaves are.
-export function farTree(kit, g, seed = 61) {
-  const b = new Geo(200), r = rng(seed), H = kit.H, P = [], R = [], bark = [.050, .044, .040]; for (let j = 0; j <= 7; j++) { const t = j / 7, y = H * .62 * t, q = kit.prof(Math.max(y, H * .05)); P.push([q.x, y - .3, q.z]); R.push(j ? kit.stem * (1.12 - .62 * t) : kit.flare * .62); }
-  tube(b, P, R, 7, { ridge: .12, ridgeN: 3, twist: .15, seed, col: t => mul3(bark, .7 + .5 * t) });
-  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), c = Math.cos(a), s = Math.sin(a), f = kit.flare; tube(b, [[c * kit.stem * .6, H * .07, s * kit.stem * .6], [c * f * .7, H * .018, s * f * .7], [c * f * 1.15, -.35, s * f * 1.15]], [kit.stem * .42, kit.stem * .3, .05], 3, { ridge: 0, col: () => bark }); }
-  const p = g.attributes.position, crown = []; for (let i = 0; i < 4000 && crown.length < 74; i++) { const k = r() * p.count | 0; if (p.getY(k) > H * .5) crown.push([p.getX(k), p.getY(k), p.getZ(k)]); }
-  crown.forEach((c, i) => { if (i < 7) { const q = P[4 + (i % 4)]; tube(b, [q, [lerp3(q[0], c[0], .5), lerp3(q[1], c[1], .35), lerp3(q[2], c[2], .5)], c], [kit.stem * .42, kit.stem * .26, .04], 3, { ridge: 0, col: () => bark }); return; }
-    const s = H * (.07 + .07 * r()), a = r() * TAU, dx = Math.cos(a) * s, dz = Math.sin(a) * s, h = (r() - .6) * s, col = mul3([.020, .040, .024], .6 + .8 * r()); b.q(b.v(c[0] - dx, c[1] + h, c[2] - dz, 0, 1, 0, col), b.v(c[0] - dz * .5, c[1] - s * .2, c[2] + dx * .5, .2, 1, 0, col), b.v(c[0] + dx, c[1] - h * .6, c[2] + dz, 0, 1, .2, col), b.v(c[0] + dz * .5, c[1] + s * .1, c[2] - dx * .5, 0, 1, 0, col)); });
-  return b.build();
-}
-const lerp3 = (a, b, t) => a + (b - a) * t;

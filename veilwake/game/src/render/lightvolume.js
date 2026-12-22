@@ -1,5 +1,5 @@
 // Bakes thousands of small coloured lights into one pair of 3D textures at load: uVol (rgb irradiance, a = share of it that belongs to 'wake' lights) and uVolDir (mean direction to the light).
-// addSource({x,y,z, r,g,b (linear intensity), rad (reach m), soft (core radius m, default 3.3: big area lights use more), down (0..1 dims what is above the lamp), wake (0|1)})
+// addSource({x,y,z, r,g,b (linear intensity), rad (reach m), soft (core radius m, default 3.3: big area lights use more), down (0..1 dims what is above the lamp), wake (0..1 share that sleeps until the songstones wake it, default: everything in the fen)})
 // Quality: sources are pre-filtered to the cell size and the result gets one separable blur, so 3 m cells never show. Lamps with a long reach are shadowed by the terrain.
 import * as THREE from 'three';
 import { U } from '../core/uniforms.js';
@@ -11,7 +11,7 @@ export async function init(G) {
   const A = mk(), B = mk(), cl = (v, n) => v < 0 ? 0 : v > n ? n : v;
   const gAt = (x, z) => ground[cl(Math.floor((z - min.z) / C), NZ - 1) * NX + cl(Math.floor((x - min.x) / C), NX - 1)];
   function splat(s) {
-    const R = s.rad, R2 = R * R, soft = s.soft || 3.3, is2 = 1 / (soft * soft), down = s.down || 0, wk = s.wake ? 1 : 0, shade = R >= 9;
+    const R = s.rad, R2 = R * R, soft = s.soft || 3.3, is2 = 1 / (soft * soft), down = s.down || 0, wk = s.wake ?? (s.z < -170 && s.z > -374 && s.y < 48 ? 0.85 : 0), shade = R >= 9;
     const i0 = cl(Math.floor((s.x - R - min.x) / C), NX), i1 = cl(Math.ceil((s.x + R - min.x) / C), NX - 1), j0 = cl(Math.floor((s.y - R - min.y) / C), NY), j1 = cl(Math.ceil((s.y + R - min.y) / C), NY - 1), k0 = cl(Math.floor((s.z - R - min.z) / C), NZ), k1 = cl(Math.ceil((s.z + R - min.z) / C), NZ - 1), lum = (s.r + s.g + s.b) / 3;
     for (let k = k0; k <= k1; k++) { const cz = min.z + (k + .5) * C, dz = s.z - cz; for (let j = j0; j <= j1; j++) { const cy = min.y + (j + .5) * C, dy = s.y - cy, yz = dy * dy + dz * dz; if (yz > R2) continue; let row = (k * NY + j), o = (row * NX + i0) * CH, any = 0;
       const up = dy < 0 ? 1 - down * Math.min(1, -dy / soft) : 1;

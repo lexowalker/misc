@@ -7,21 +7,21 @@ import { rng, noise2, smooth, clamp } from '../core/noise.js';
 // fog: density, falloff, base y, noise | mist: same, a thin ground layer | sky: nebula, moon disc, clouds, stars | gobo: amount, scale, drift
 // sea: void cloud sea brightness | post: exposure etc. read by post.js through G.sky.look
 const Z = {
-  gloam: { con: [0.25], crack: [0.12], fog: [0.0185, 0.040, 0, 0.9], mist: [0.045, 0.55, 0.0, 1], fogA: [0.0090, 0.0215, 0.0360], fogB: [0.062, 0.108, 0.165], ambS: [0.022, 0.038, 0.064], ambG: [0.0085, 0.013, 0.015], moon: [0.60, 0.82, 1.18], moonI: [4.6], env: [0.45], gobo: [0.95, 0.55, 0.06],
-    sky: [0.16, 0.7, 0.75, 0.3], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.12, 0.16], n2: [0.05, 0.05, 0.16], n3: [0.10, 0.10, 0.22], halo: [0.22, 0.36, 0.54], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0, 0, 0], aur2: [0, 0, 0], fill: [0.16, 0.20, 0.26], sil: [2.4],
-    exposure: [2.0], bloom: [0.17], sat: [1.12], vig: [0.55], rays: [0.5], lift: [0.004, 0.008, 0.015], gamma: [1.0, 1.0, 1.02], gain: [1.0, 1.0, 1.0], sh: [-0.012, 0.003, 0.022], hi: [0.05, 0.020, -0.02] },
-  pass: { con: [0.3], crack: [0.4], fog: [0.022, 0.03, 0, 0.9], mist: [0.06, 0.5, -0.4, 1], fogA: [0.0050, 0.0130, 0.0215], fogB: [0.036, 0.080, 0.118], ambS: [0.016, 0.030, 0.050], ambG: [0.007, 0.011, 0.013], moon: [0.58, 0.82, 1.18], moonI: [3.6], env: [0.35], gobo: [0.7, 0.3, 0.05],
-    sky: [0.4, 0.8, 0.7, 0.6], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.18, 0.22], n2: [0.10, 0.06, 0.24], n3: [0.22, 0.12, 0.26], halo: [0.20, 0.34, 0.50], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0.02, 0.12, 0.10], aur2: [0.05, 0.02, 0.10], fill: [0.16, 0.20, 0.26], sil: [1.8],
+  gloam: { con: [0.46], crack: [0.12], fog: [0.0155, 0.045, 0, 1], mist: [0.055, 0.62, 0.1, 1.25], fogA: [0.0042, 0.0135, 0.0255], fogB: [0.074, 0.142, 0.220], ambS: [0.013, 0.027, 0.050], ambG: [0.0060, 0.0115, 0.0125], moon: [0.60, 0.82, 1.18], moonI: [6.6], env: [0.30], gobo: [1, 0.50, 0.05],
+    sky: [0.16, 0.7, 0.75, 0.3], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.12, 0.16], n2: [0.05, 0.05, 0.16], n3: [0.10, 0.10, 0.22], halo: [0.22, 0.36, 0.54], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0, 0, 0], aur2: [0, 0, 0], fill: [0.26, 0.31, 0.40], sil: [2.4],
+    exposure: [2.15], bloom: [0.17], sat: [1.18], vig: [0.6], rays: [0.5], lift: [0.004, 0.008, 0.015], gamma: [1.0, 1.0, 1.02], gain: [1.0, 1.0, 1.0], sh: [-0.012, 0.003, 0.022], hi: [0.05, 0.020, -0.02] },
+  pass: { con: [0.46], crack: [0.4], fog: [0.022, 0.03, 0, 0.9], mist: [0.075, 0.5, -0.4, 1.2], fogA: [0.0032, 0.0105, 0.0180], fogB: [0.040, 0.100, 0.150], ambS: [0.012, 0.025, 0.044], ambG: [0.007, 0.011, 0.013], moon: [0.58, 0.82, 1.18], moonI: [5.0], env: [0.28], gobo: [0.7, 0.3, 0.05],
+    sky: [0.4, 0.8, 0.7, 0.6], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.18, 0.22], n2: [0.10, 0.06, 0.24], n3: [0.22, 0.12, 0.26], halo: [0.20, 0.34, 0.50], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0.02, 0.12, 0.10], aur2: [0.05, 0.02, 0.10], fill: [0.24, 0.29, 0.38], sil: [1.8],
     exposure: [2.0], bloom: [0.18], sat: [1.12], vig: [0.7], rays: [0.9], lift: [0.004, 0.008, 0.015], gamma: [1, 1, 1.02], gain: [1, 1, 1], sh: [-0.012, 0.004, 0.022], hi: [0.04, 0.018, -0.01] },
-  fen: { con: [0.4], crack: [1], fog: [0.0036, 0.017, -6, 0.75], mist: [0.020, 0.45, -6, 1], fogA: [0.0042, 0.0200, 0.0275], fogB: [0.040, 0.076, 0.120], ambS: [0.018, 0.038, 0.058], ambG: [0.007, 0.018, 0.021], moon: [0.66, 0.84, 1.15], moonI: [3.2], env: [0.75], gobo: [0.35, 0.035, 0.03],
-    sky: [1, 1, 0.5, 1], zen: [0.0022, 0.0060, 0.0150], n1: [0.02, 0.44, 0.46], n2: [0.24, 0.09, 0.56], n3: [1.15, 0.34, 0.60], halo: [0.17, 0.27, 0.42], cloud: [0.022, 0.036, 0.058], seaA: [0.003, 0.012, 0.018], seaB: [0.014, 0.046, 0.060], bolt: [0.1], aur1: [0.04, 0.72, 0.46], aur2: [0.36, 0.10, 0.70], fill: [0.16, 0.20, 0.26], sil: [0.7],
-    exposure: [1.55], bloom: [0.19], sat: [1.2], vig: [0.45], rays: [0.22], lift: [0.002, 0.006, 0.013], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.0], sh: [-0.010, 0.006, 0.020], hi: [0.035, 0.008, 0.012] },
-  isles: { con: [0.3], crack: [1], fog: [0.0025, 0.017, -14, 0.8], mist: [0, 0.3, -20, 1], fogA: [0.0130, 0.0085, 0.0400], fogB: [0.150, 0.076, 0.150], ambS: [0.032, 0.027, 0.066], ambG: [0.030, 0.012, 0.046], moon: [1.0, 0.82, 1.02], moonI: [4.2], env: [0.8], gobo: [0.3, 0.03, 0.05],
-    sky: [1.0, 1.05, 0.5, 1], zen: [0.0042, 0.0034, 0.0165], n1: [0.03, 0.34, 0.50], n2: [0.20, 0.07, 0.48], n3: [1.30, 0.46, 0.42], halo: [0.34, 0.22, 0.32], cloud: [0.050, 0.025, 0.062], seaA: [0.0045, 0.0030, 0.0200], seaB: [0.215, 0.105, 0.175], bolt: [1], aur1: [0.05, 0.42, 0.55], aur2: [0.60, 0.12, 0.50], fill: [0.20, 0.18, 0.26], sil: [1.3],
-    exposure: [1.6], bloom: [0.18], sat: [1.16], vig: [0.45], rays: [0.2], lift: [0.005, 0.003, 0.014], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [0.004, -0.004, 0.024], hi: [0.045, 0.018, -0.01] },
-  sanctum: { con: [0.3], crack: [1], fog: [0.0009, 0.014, 20, 0.6], mist: [0, 0.3, 40, 1], fogA: [0.0075, 0.0098, 0.0320], fogB: [0.075, 0.084, 0.160], ambS: [0.028, 0.036, 0.080], ambG: [0.014, 0.016, 0.042], moon: [0.88, 0.90, 1.08], moonI: [4.2], env: [0.9], gobo: [0, 0.03, 0.05],
-    sky: [1.15, 1.1, 0.14, 1.7], zen: [0.0016, 0.0026, 0.0110], n1: [0.02, 0.30, 0.52], n2: [0.055, 0.095, 0.46], n3: [1.05, 0.74, 0.44], halo: [0.15, 0.17, 0.28], cloud: [0.022, 0.022, 0.050], seaA: [0.0036, 0.0036, 0.0195], seaB: [0.085, 0.085, 0.230], bolt: [0.7], aur1: [0.04, 0.34, 0.56], aur2: [0.14, 0.16, 0.62], fill: [0.20, 0.18, 0.26], sil: [2.6],
-    exposure: [1.55], bloom: [0.17], sat: [1.14], vig: [0.4], rays: [0.16], lift: [0.002, 0.004, 0.012], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [-0.004, 0, 0.022], hi: [0.04, 0.028, 0.0] },
+  fen: { con: [0.52], crack: [1], fog: [0.0036, 0.017, -6, 0.85], mist: [0.026, 0.42, -6, 1.15], fogA: [0.0028, 0.0155, 0.0235], fogB: [0.034, 0.076, 0.130], ambS: [0.012, 0.028, 0.046], ambG: [0.0050, 0.0150, 0.0180], moon: [0.66, 0.84, 1.15], moonI: [3.2], env: [0.48], gobo: [0.35, 0.035, 0.03],
+    sky: [1, 1, 0.5, 1], zen: [0.0022, 0.0060, 0.0150], n1: [0.02, 0.44, 0.46], n2: [0.24, 0.09, 0.56], n3: [1.15, 0.34, 0.60], halo: [0.17, 0.27, 0.42], cloud: [0.022, 0.036, 0.058], seaA: [0.003, 0.012, 0.018], seaB: [0.014, 0.046, 0.060], bolt: [0.1], aur1: [0.04, 0.72, 0.46], aur2: [0.36, 0.10, 0.70], fill: [0.22, 0.26, 0.33], sil: [0.7],
+    exposure: [1.62], bloom: [0.19], sat: [1.2], vig: [0.45], rays: [0.22], lift: [0.002, 0.006, 0.013], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.0], sh: [-0.010, 0.006, 0.020], hi: [0.035, 0.008, 0.012] },
+  isles: { con: [0.5], crack: [1], fog: [0.0025, 0.017, -14, 0.8], mist: [0, 0.3, -20, 1], fogA: [0.0085, 0.0052, 0.0300], fogB: [0.130, 0.056, 0.120], ambS: [0.021, 0.019, 0.050], ambG: [0.026, 0.0085, 0.040], moon: [1.0, 0.82, 1.02], moonI: [5.0], env: [0.55], gobo: [0.8, 0.055, 0.05],
+    sky: [1.0, 1.05, 0.5, 1], zen: [0.0042, 0.0034, 0.0165], n1: [0.03, 0.34, 0.50], n2: [0.20, 0.07, 0.48], n3: [1.30, 0.46, 0.42], halo: [0.34, 0.22, 0.32], cloud: [0.050, 0.025, 0.062], seaA: [0.0045, 0.0030, 0.0200], seaB: [0.170, 0.070, 0.140], bolt: [1], aur1: [0.05, 0.42, 0.55], aur2: [0.60, 0.12, 0.50], fill: [0.26, 0.23, 0.32], sil: [1.3],
+    exposure: [1.62], bloom: [0.18], sat: [1.16], vig: [0.45], rays: [0.2], lift: [0.005, 0.003, 0.014], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [0.004, -0.004, 0.024], hi: [0.045, 0.018, -0.01] },
+  sanctum: { con: [0.5], crack: [1], fog: [0.0009, 0.014, 20, 0.6], mist: [0, 0.3, 40, 1], fogA: [0.0022, 0.0058, 0.0190], fogB: [0.026, 0.050, 0.108], ambS: [0.015, 0.026, 0.060], ambG: [0.014, 0.016, 0.042], moon: [0.88, 0.90, 1.08], moonI: [4.2], env: [0.7], gobo: [0, 0.03, 0.05],
+    sky: [1.15, 1.1, 0.14, 1.7], zen: [0.0016, 0.0026, 0.0110], n1: [0.02, 0.30, 0.52], n2: [0.030, 0.075, 0.36], n3: [1.10, 0.66, 0.34], halo: [0.15, 0.17, 0.28], cloud: [0.022, 0.022, 0.050], seaA: [0.0036, 0.0036, 0.0195], seaB: [0.034, 0.052, 0.150], bolt: [0.7], aur1: [0.04, 0.34, 0.56], aur2: [0.14, 0.16, 0.62], fill: [0.27, 0.24, 0.33], sil: [2.6],
+    exposure: [1.6], bloom: [0.17], sat: [1.14], vig: [0.4], rays: [0.16], lift: [0.002, 0.004, 0.012], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [-0.004, 0, 0.022], hi: [0.04, 0.028, 0.0] },
 };
 const ORDER = ['gloam', 'pass', 'fen', 'isles', 'sanctum'];
 
@@ -85,32 +85,39 @@ const SKY_U = /* glsl */`
 uniform sampler2D tNeb,tNoise,tMoon; uniform vec3 uN1,uN2,uN3,uZen,uHalo,uCloudC,uSeaA,uSeaB,uMoonR,uMoonU,uM2,uM2R,uM2U; uniform highp vec3 uRiftD,uRiftR,uRiftU; uniform vec4 uSkyP; uniform highp vec4 uBolt[2]; uniform highp vec2 uSeaP; uniform float uMoonExt;
 vec3 vwNebula(vec3 d){ vec4 n=texture(tNeb,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)); n.rgb*=n.rgb*2.; float sw=.92+.08*sin(uTime*.13+d.x*5.); return (n.r*uN1*sw+n.g*uN2+n.b*uN3)*(1.-.82*n.a)*uSkyP.x; }
 vec3 vwMoonDisc(vec3 c,vec3 d){ float m=dot(d,uMoonPos); if(m>.6){ vec2 p=vec2(dot(d,uMoonR),dot(d,uMoonU))/(m*uMoonExt); if(max(abs(p.x),abs(p.y))<1.){ vec4 t=textureLod(tMoon,p*.5+.5,0.); c=c*(1.-t.a)+t.rgb*2.*uSkyP.y*vec3(.66,.72,.80); } } return c; }
-// the crack in the sky. x,y are angular offsets from the gate axis
-vec3 vwRiftSky(vec3 d){ float f=dot(d,uRiftD), vis=max(uSeaP.y,smoothstep(0.,.3,uRift)); if(f<.15||vis<.01) return vec3(0.); highp vec2 q=vec2(dot(d,uRiftR),dot(d,uRiftU))/f; float R=clamp(uRift,0.,1.); 
- float y=q.y, len=.34+.62*R; float tp=smoothstep(-.20-.1*R,.05,y)*smoothstep(len,len*.25,y);
+// the crack in the sky. x,y are angular offsets from the gate axis. It grows in stages the player can read: .15 a thread, .3 a lit seam, .5 side branches, .7 a wound that bleeds light, 1 the sky is open.
+// vwRiftDark gives how much of the ordinary sky it swallows, so the light always sits in a darker bruise
+float vwRiftDark(vec3 d){ float f=dot(d,uRiftD); if(f<.15) return 0.; vec2 q=vec2(dot(d,uRiftR),dot(d,uRiftU))/f; float R=clamp(uRift,0.,1.); return R*(.45+.43*R)*exp(-length(vec2(q.x*(2.6-1.2*R),(q.y-.28)*.95))*2.1); }
+vec3 vwRiftSky(vec3 d){ float f=dot(d,uRiftD), vis=max(uSeaP.y,smoothstep(0.,.3,uRift)); if(f<.15||vis<.01) return vec3(0.); highp vec2 q=vec2(dot(d,uRiftR),dot(d,uRiftU))/f; float R=clamp(uRift,0.,1.);
+ float y=q.y, len=.26+.80*R; float tp=smoothstep(-.20-.1*R,.05,y)*smoothstep(len,len*.25,y);
  float j1=texture(tNoise,vec2(y*.42,.13)).r-.5,j2=texture(tNoise,vec2(y*1.9,.57)).r-.5,j3=texture(tNoise,vec2(y*.9+.3,uTime*.012)).g-.4;
  float x=q.x-(j1*.34+j2*.085)*smoothstep(-.1,.35,y+.1)-j3*.02*R; float ax=abs(x);
- float w=(.0009+.034*R*R)*tp*(.45+1.3*abs(j2+j1)*1.6)+1e-4;
+ float w=(.0008+.010*R+.034*R*R*R)*tp*(.45+1.3*abs(j2+j1)*1.6)+1e-4;
  float flick=.86+.14*sin(uTime*7.3+y*21.)*sin(uTime*3.1);
  float core=smoothstep(w*1.25,w*.35,ax)*tp;
  vec3 edge=vec3(exp(-abs(ax-w*1.05)/(w*.32+.0011)),exp(-abs(ax-w*1.30)/(w*.32+.0011)),exp(-abs(ax-w*1.62)/(w*.36+.0013)))*tp;
- float g1=exp(-ax/(.012+.055*R))*tp,g2=exp(-length(vec2(q.x,(y-.25)*.55))*(7.-3.2*R));
- vec2 fu=vec2(q.x*1.7+y*.25,y*.55-uTime*.006); float n=texture(tNoise,fu).g,n2=texture(tNoise,fu*2.3+.31+vec2(uTime*.004,0.)).g; float fil=pow(clamp(n*.62+n2*.55,0.,1.),8.)*exp(-ax*(9.-5.5*R))*smoothstep(-.3,.1,y)*smoothstep(1.35,.4,y);
- vec3 c=vec3(1.,.93,1.12)*core*(1.5*(.35+.65*smoothstep(.40,.62,j3+.5))+8.5*R)*flick+edge*vec3(1.1,.75,1.5)*(.12+3.*R)+uRiftCol*(g1*(.22+1.7*R)+g2*(.05+.30*R)*flick)+mix(uRiftCol,vec3(.35,.9,1.3),n2)*fil*(.25+6.5*R);
- if(R>.5){ float k=(R-.5)*2.; float rl=length(q-vec2(0.,.18)); for(int i=0;i<2;i++){ float ph=fract(uTime*.11+float(i)*.5); float rr=ph*1.7; float b=exp(-abs(rl-rr)*(34.-14.*ph))*smoothstep(0.,.08,ph)*(1.-ph)*(1.-ph); c+=mix(uRiftCol,vec3(.6,.9,1.2),ph)*b*k*1.5*(.6+.8*n); } }
+ // side branches tear outward from the seam once it is half open
+ float br=0.; if(R>.28){ float g=smoothstep(.28,.62,R); for(int i=0;i<4;i++){ float fi=float(i), sd=i%2==0?1.:-1., y0=.10+.135*fi, u=x*sd; float zz=(texture(tNoise,vec2(u*1.7+fi*.31,.29+fi*.17)).r-.5)*.16*smoothstep(0.,.10,u); float ln=(.16+.10*fract(fi*.618+.3))*g*(.55+.75*R); float t=u/ln; if(t>0.&&t<1.){ float dy=abs(y-y0-u*(.55+.25*sin(fi*2.4))-zz); float bw=(.0012+.0075*R*R)*(1.-t); br+=(smoothstep(bw*1.6,bw*.4,dy)*2.6+exp(-dy/(bw*2.5+.004))*.34)*(1.-t)*smoothstep(0.,.15,t+.1); } } br*=g; }
+ float g1=exp(-ax/(.007+.026*R))*tp,g2=exp(-length(vec2(q.x,(y-.25)*.55))*(7.-2.6*R));
+ vec2 fu=vec2(q.x*1.7+y*.25,y*.55-uTime*.006); float n=texture(tNoise,fu).g,n2=texture(tNoise,fu*2.3+.31+vec2(uTime*.004,0.)).g; float fil=pow(clamp(n*.62+n2*.55,0.,1.),9.)*exp(-ax*(9.-5.*R))*smoothstep(-.3,.1,y)*smoothstep(1.35,.4,y);
+ vec3 deep=uRiftCol*vec3(.62,.42,.95);
+ // inside the wound another sky shows: hot at the lips, deep and starry in the middle
+ float mid=smoothstep(w*.85,w*.10,ax)*smoothstep(.55,1.,R); vec3 inn=mix(vec3(1.05,.92,1.25),mix(vec3(.10,.34,.62),vec3(.62,.26,.75),n)*(.35+1.5*n2*n2),mid*.80);
+ vec3 c=inn*core*(1.5*(.35+.65*smoothstep(.40,.62,j3+.5))+7.*R)*flick+edge*vec3(1.1,.75,1.5)*(.10+2.6*R)+uRiftCol*br*(.9+1.6*R)*flick+deep*(g1*(.20+1.5*R)+g2*(.03+.075*R)*flick)+mix(deep,vec3(.16,.62,1.05),n2*n2)*fil*(.2+3.4*R);
+ if(R>.5){ float k=(R-.5)*2.; float rl=length(q-vec2(0.,.18)); for(int i=0;i<2;i++){ float ph=fract(uTime*.11+float(i)*.5); float rr=ph*1.7; float b=exp(-abs(rl-rr)*(40.-14.*ph))*smoothstep(0.,.08,ph)*(1.-ph)*(1.-ph); c+=mix(uRiftCol,vec3(.6,.9,1.2),ph)*b*k*.8*(.6+.8*n); } }
  return c*vis; }
 `;
 const DOME_FS = common => `varying highp vec3 vD; ${common} ${SKY_U}
 void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
  float m=max(dot(d,uMoonPos),0.);
- vec3 c=uZen*(1.6-1.1*up)+vwNebula(d);
+ vec3 c=uZen*(1.6-1.1*up)+vwNebula(d); float bruise=1.-vwRiftDark(d); c*=bruise;
  // small companion moon: a thin crescent
  float m2=dot(d,uM2); if(m2>.985){ vec2 p=vec2(dot(d,uM2R),dot(d,uM2U))/(m2*.043); float r=length(p); if(r<1.06){ float a=smoothstep(1.03,.97,r); vec3 N=vec3(p,sqrt(max(0.,1.-r*r))); float l=max(dot(N,normalize(vec3(-.80,.30,.18))),0.); float t=textureLod(tNoise,N.xy*.33+.2,0.).r; c=mix(c,(vec3(1.05,.78,.70)*l*(.55+.8*t)*1.3+vec3(.03,.04,.07)*(.5+t)+vec3(.5,.4,.55)*pow(1.-N.z,3.)*l)*uSkyP.y,a); } }
- c=vwMoonDisc(c,d);
+ c=vwMoonDisc(c,d)*bruise;
  c+=uHalo*(pow(m,260.)*.20+pow(m,60.)*.17+pow(m,11.)*.07)*uSkyP.y;
  // high cloud streaks, silver near the moon
  highp vec2 q=d.xz/(up+.24); q=mat2(.86,.5,-.5,.86)*q; float n1=texture(tNoise,q*vec2(.075,.26)+vec2(uTime*.0016,0.)).r, n2=texture(tNoise,q*vec2(.19,.70)-vec2(uTime*.0024,.1)).r;
- float cl=smoothstep(.40,.80,n1*.66+n2*.40)*uSkyP.z*smoothstep(-.02,.16,d.y); c=mix(c,uCloudC*(.55+.7*n2)+uHalo*(pow(m,14.)*1.1+pow(m,90.)*1.3)*(.4+n2),cl*.78);
+ float cl=smoothstep(.40,.80,n1*.66+n2*.40)*uSkyP.z*smoothstep(-.02,.16,d.y); c=mix(c,uCloudC*bruise*(.55+.7*n2)+uHalo*(pow(m,14.)*1.1+pow(m,90.)*1.3)*(.4+n2),cl*.78);
  highp float D=1300.;
  if(d.y<.0){ // cloud sea far below: two drifting layers with moonlit relief and slow lightning
   highp float T=min((uSeaP.x-min(cameraPosition.y,1e4))/min(d.y,-.0015),4200.); highp vec2 s=cameraPosition.xz+d.xz*T; highp float t=uTime;
@@ -190,7 +197,11 @@ export async function init(G) {
   const sun = new THREE.DirectionalLight(0xffffff, 3); const SR = G.quality.name === 'low' ? 24 : 30; { const s = sun.shadow; sun.castShadow = true; s.mapSize.set(G.quality.shadow, G.quality.shadow); const c = s.camera; c.left = c.bottom = -SR; c.right = c.top = SR; c.near = 1; c.far = 190; s.bias = -0.0006; s.normalBias = 0.045; s.radius = 2.2; }
   G.scene.add(sun, sun.target); U.uShadow.value.w = SR;
   const lx = new V3(), ly = new V3(), ctr = new V3(), fw = new V3(); lx.crossVectors(up, U.uMoonDir.value).normalize(); ly.crossVectors(U.uMoonDir.value, lx).normalize();
+  // The map is redrawn every frame only while the hero is really moving. Otherwise every other frame, on the frames the water mirror rests (water.js), which keeps frame times even.
+  r.shadowMap.autoUpdate = false; let shTick = 0; const shHero = new V3(1e6, 0, 0), shCam = new V3(1e6, 0, 0), shStat = { drawn: 0, skipped: 0 };
   function placeSun() {
+    const P0 = G.player?.pos || G.camera.position, step = P0.distanceTo(shHero) / Math.max(G.dt || 0.016, 0.004), jump = shCam.distanceToSquared(G.camera.position) > 9; shHero.copy(P0); shTick++;
+    if (!jump && step < 1.6 && shTick % 2 === 0) { shStat.skipped++; return; } shCam.copy(G.camera.position); r.shadowMap.needsUpdate = true; shStat.drawn++;
     const P = G.player?.pos, cam = G.camera; cam.getWorldDirection(fw); const near = P && P.distanceToSquared(cam.position) < 1600; ctr.copy(near ? P : cam.position); fw.y = 0; fw.normalize(); ctr.addScaledVector(fw, near ? 13 : 20);
     const tx = 2 * SR / sun.shadow.mapSize.x, a = ctr.dot(lx), b = ctr.dot(ly); ctr.addScaledVector(lx, Math.round(a / tx) * tx - a).addScaledVector(ly, Math.round(b / tx) * tx - b); // whole texels only, so edges never swim
     sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(U.uMoonDir.value, 110); U.uShadow.value.set(ctr.x, ctr.y, ctr.z, SR);
@@ -199,7 +210,7 @@ export async function init(G) {
   const keys = Object.keys(Z.fen), cur = {}, w = [1, 0, 0, 0, 0]; for (const k of keys) cur[k] = Z.fen[k].slice();
   const look = { con: 0.3, exposure: 1.5, bloom: 0.17, sat: 1.1, vig: 0.5, rays: 0.5, lift: cur.lift, gamma: cur.gamma, gain: cur.gain, sh: cur.sh, hi: cur.hi };
   function weights(p, o) {
-    const z = p.z, a = smooth(-122, -140, z), b = smooth(-164, -186, z), c = Math.max(smooth(-372, -398, z), smooth(-340, -352, z) * smooth(2, 16, p.y)), d = smooth(-478, -500, z) * smooth(48, 58, p.y) + smooth(-560, -600, z) * (1 - smooth(48, 58, p.y));
+    const z = p.z, a = smooth(-122, -140, z), b = smooth(-154, -176, z), c = Math.max(smooth(-372, -398, z), smooth(-340, -352, z) * smooth(2, 16, p.y)), d = smooth(-478, -500, z) * smooth(48, 58, p.y) + smooth(-560, -600, z) * (1 - smooth(48, 58, p.y));
     w[0] = 1 - a; w[1] = a * (1 - b); w[2] = b * (1 - c); w[3] = b * c * (1 - d); w[4] = b * c * d;
     if (o) { const i = ORDER.indexOf(o.name), k = clamp(o.k ?? 1); if (i >= 0) for (let j = 0; j < 5; j++) w[j] = w[j] * (1 - k) + (j === i ? k : 0); }
   }
@@ -209,7 +220,7 @@ export async function init(G) {
     v4(U.uFog.value, cur.fog); v4(U.uMist.value, cur.mist); v4(U.uGobo.value, cur.gobo); col(U.uFogCol.value, cur.fogA); col(U.uFogCol2.value, cur.fogB); col(U.uSkyAmb.value, cur.ambS); col(U.uGndAmb.value, cur.ambG); col(U.uMoonCol.value, cur.moon);
     col(S.uN1.value, cur.n1); col(S.uN2.value, cur.n2); col(S.uN3.value, cur.n3); col(S.uZen.value, cur.zen); col(S.uHalo.value, cur.halo); col(S.uCloudC.value, cur.cloud); col(S.uSeaA.value, cur.seaA); col(S.uSeaB.value, cur.seaB); v4(S.uSkyP.value, cur.sky); col(A1.value, cur.aur1); col(A2.value, cur.aur2); col(U.uFillCol.value, cur.fill); uSil.value = cur.sil[0]; S.uSeaP.value.y = cur.crack[0];
     col(sun.color, cur.moon); sun.intensity = cur.moonI[0]; for (const k of ['con', 'exposure', 'bloom', 'sat', 'vig', 'rays']) look[k] = cur[k][0]; aurora.visible = cur.aur1[1] + cur.aur2[0] > 0.02;
-    const R = clamp(U.uRift.value); if (R > 0) { look.exposure *= 1 - 0.12 * R; look.sat *= 1 + 0.06 * R; }
+    const R = clamp(U.uRift.value); if (R > 0) { look.exposure *= 1 - 0.10 * R; look.sat *= 1 + 0.06 * R; look.con = Math.min(0.62, look.con + 0.08 * R); }
   }
   // ---- environment map per zone, painted from this very sky, swapped at the zone boundary while its strength dips
   const envs = {}; try {
@@ -223,7 +234,7 @@ export async function init(G) {
   function lightning(dt) { for (let i = 0; i < 2; i++) { const b = bolts[i], q = S.uBolt.value[i]; b.t -= dt; if (b.t < 0) { b.t = 2.2 + R() * 5; b.k = 1; b.a = 0; const an = (R() - 0.5) * 2.6, ds = 160 + R() * 620; q.x = G.camera.position.x + Math.sin(an) * ds; q.y = G.camera.position.z - Math.cos(an) * ds; q.z = 1 / (2 * (60 + R() * 90) ** 2); } if (b.k > 0) { b.a += dt; const a = b.a; b.k = a < 1.5 ? 1 : 0; q.w = cur.bolt[0] * 2.6 * (Math.exp(-(((a - 0.08) * 16) ** 2)) * 0.7 + Math.exp(-(((a - 0.34) * 9) ** 2)) + Math.exp(-Math.max(0, a - 0.34) * 4) * 0.35 * (a > 0.34 ? 1 : 0)); } else q.w = 0; } }
   const gate = new V3(L.GATE.x, L.GATE.y + 62, L.GATE.z);
   const api = G.sky = {
-    sun, dome, far, env: null, override: null, look, weights: w, moonDir: moonPos, riftDir: riftGlowDir, get riftAmount() { return U.uRift.value; }, set riftAmount(v) { U.uRift.value = v; }, zones: Z,
+    sun, dome, far, shadowStats: shStat, env: null, override: null, look, weights: w, moonDir: moonPos, riftDir: riftGlowDir, get riftAmount() { return U.uRift.value; }, set riftAmount(v) { U.uRift.value = v; }, zones: Z,
     setZone(name, k = 1) { api.override = name ? { name, k } : null; },
     // For reflective materials: spread uniforms next to G.mat.commonUniforms() and put GLSL after G.mat.GLSL_COMMON, then call vwNebula(dir), vwMoonDisc(col, dir), vwRiftSky(dir)
     GLSL: SKY_U, uniforms: S,

@@ -48,7 +48,7 @@ uniform highp vec4 uStep[${NST}]; uniform highp vec4 uStepB[${NST}];
 vec3 vwFeet(highp vec3 p){ vec3 o=vec3(0.); highp vec2 q=p.xz-uPlayer.xz; if(dot(q,q)>1600.) return o;
  for(int i=0;i<${NST};i++){ highp float a=uTime-uStep[i].z; if(a<0.||a>6.) continue; highp vec2 e=p.xz-uStep[i].xy; float R=uStepB[i].x, d2=dot(e,e); if(d2>R*R*42.) continue; highp float dy=p.y-uStepB[i].y; float k=uStep[i].w*exp(-min(dy*dy*.7,20.));
   float r=R*(.55+1.55*(1.-exp(-a*2.2))); float d=sqrt(d2); float in0=smoothstep(0.,.10,a);
-  o.x+=k*in0*exp(-a*.95)*exp(-d2/(r*r)*1.3); float f=d-r*1.45; o.y+=k*in0*exp(-a*1.9)*exp(-f*f*(7./(R*R))); o.z+=k*in0*exp(-a*.55)*exp(-d2/(r*r*3.2)); }
+  o.x+=k*in0*exp(-a*.62)*exp(-d2/(r*r)*1.15); float f=d-r*1.45; o.y+=k*in0*exp(-a*1.6)*exp(-f*f*(7./(R*R))); o.z+=k*in0*exp(-a*.45)*exp(-d2/(r*r*3.4)); }
  return min(o,vec3(2.2)); }
 `;
 const HEAD = /* glsl */`
@@ -70,11 +70,11 @@ const SURF = /* glsl */`{
  highp vec2 uv=P.xz*.40, ux=dFdx(uv), uy=dFdy(uv); vec4 a=vec4(0.),b=vec4(.0,.0,1.,1.),c,d; float best=0.; vec3 dn=vec3(0.); vec4 A=vec4(0.); float ro=0.,ao=0.,W=0.,hh=0.,s_=0.;
  // height blend: whichever material stands taller at this pixel wins, with a short soft band
  #define LAY(wgt) { float s=pow(max(wgt,0.),.8)*(.35+c.a*1.3); s*=s*s; A+=c*s; ro+=d.z*s; ao+=d.w*s; hh+=c.a*s; W+=s; s_=s; }
- if(wm>.01){ gset(c,d,0.,uv*.92,ux*.92,uy*.92); LAY(wm) dn+=vec3(d.x,0.,-d.y)*s_; }
- if(wp>.01){ highp mat2 q=mat2(.8,.6,-.6,.8); gset(c,d,1.,q*uv,q*ux,q*uy); LAY(wp) vec2 t=vec2(d.x,-d.y)*q; dn+=vec3(t.x,0.,t.y)*s_; }
- if(ws>.01){ gset(c,d,3.,uv*.85+.3,ux*.85,uy*.85); LAY(ws) dn+=vec3(d.x,0.,-d.y)*s_*.55; }
+ if(wm>.03){ gset(c,d,0.,uv*.92,ux*.92,uy*.92); LAY(wm) dn+=vec3(d.x,0.,-d.y)*s_; }
+ if(wp>.03){ highp mat2 q=mat2(.8,.6,-.6,.8); gset(c,d,1.,q*uv,q*ux,q*uy); LAY(wp) vec2 t=vec2(d.x,-d.y)*q; dn+=vec3(t.x,0.,t.y)*s_; }
+ if(ws>.03){ gset(c,d,3.,uv*.85+.3,ux*.85,uy*.85); d.z=max(d.z,.62); LAY(ws) dn+=vec3(d.x,0.,-d.y)*s_*.30; }
  highp vec2 ruv=vec2(0.);
- if(wr>.01){ float ax=smoothstep(-.12,.12,abs(N0.x)-abs(N0.z)); highp vec3 Q=P*.17+vec3(0.,mi*.03,0.); highp vec2 u1=vec2(Q.x,-Q.y),u2=vec2(Q.z,-Q.y); vec4 c2,d2; vec3 rn;
+ if(wr>.03){ float ax=smoothstep(-.12,.12,abs(N0.x)-abs(N0.z)); highp vec3 Q=P*.17+vec3(0.,mi*.03,0.); highp vec2 u1=vec2(Q.x,-Q.y),u2=vec2(Q.z,-Q.y); vec4 c2,d2; vec3 rn;
   highp vec3 qx=dFdx(P)*.17,qy=dFdy(P)*.17; ruv=ax>.5?u2:u1;
   if(ax<.99){ gset(c,d,2.,u1,vec2(qx.x,-qx.y),vec2(qy.x,-qy.y)); rn=vec3(d.x,d.y,0.); } else { c=vec4(0.); d=c; rn=vec3(0.); }
   if(ax>.01){ gset(c2,d2,2.,u2,vec2(qx.z,-qx.y),vec2(qy.z,-qy.y)); c=mix(c,c2,ax); d=mix(d,d2,ax); rn=mix(rn,vec3(0.,d2.y,d2.x),ax); }
@@ -82,12 +82,12 @@ const SURF = /* glsl */`{
  float iw=1./max(W,1e-4); A*=iw; ro*=iw; ao*=iw; dn*=iw; hh*=iw;
  // ---- macro tone: kills tiling and paints cool and warm drifts
  A.rgb*=(.78+.34*m1.a+.35*m2.a)*mix(vec3(1.),mix(vec3(.80,1.02,1.18),vec3(1.20,1.02,.80),smoothstep(-.5,.5,lo)),.55);
- A.rgb*=mix(vec3(1.),vec3(.78,.95,1.12),fen);
+ A.rgb*=mix(vec3(1.),vec3(.78,.95,1.12),fen); A.rgb=mix(A.rgb,A.rgb*A.rgb*vec3(1.5,2.3,2.5)+vec3(.0016,.0040,.0044),fen*clamp(ws*1.4+path*.55,0.,.92));
  ao*=.35+.65*cav;
  // ---- water: damp ground, puddles, the wet line round every shore
  float shore=fen*smoothstep(.75,.05,up+mi*.15); float wet=clamp(path*.55+pas*mix(.5,.30,wr)+shore+.18+mi*.25,0.,1.);
- float lvl=(path-.42)*.9+mi*.95+m1.a*.4-.30-slope*7.; float pud=smoothstep(.0,.05,lvl-hh*.42+.14)*smoothstep(.03,.008,slope)*mix(1.,step(.12,up)*.95,fen)*uPud; pud=clamp(pud,0.,1.)*(1.-wr);
- A.rgb*=mix(1.,.52,wet); ro=mix(ro,ro*.55+.10,wet*.85); A.rgb*=mix(1.,.30,pud); ro=mix(ro,.045,pud); ao=mix(ao,1.,pud);
+ float lvl=(path-.42)*.9+mi*.95+m1.a*.4-.30-slope*7.; float pud=smoothstep(-.02,.13,lvl-hh*.42+.14)*smoothstep(.03,.008,slope)*mix(1.,step(.12,up)*.95,fen)*uPud; pud=clamp(pud,0.,1.)*(1.-wr);
+ A.rgb*=mix(1.,.52,wet); ro=mix(ro,ro*.62+.12,wet*.8*(1.-.45*fen)*(1.-.4*path)); A.rgb*=mix(1.,.24,pud); ro=mix(ro,.06,smoothstep(.25,.9,pud)); ao=mix(ao,1.,pud);
  vec3 N=normalize(N0+dn*mix(.85,.55,smoothstep(6.,45.,dist))*(1.-pud));
  if(pud>.01){ highp vec2 w=P.xz*.33; vec2 rp=texture(tB,vec3(w+uTime*vec2(.013,.009),5.)).xy+texture(tB,vec3(w*1.7-uTime*vec2(.011,.017),5.)).xy-1.; N=normalize(mix(N,vec3(rp.x*.045,1.,rp.y*.045),pud)); }
  // ---- under water: light is swallowed, caustics crawl over the silt
@@ -98,24 +98,24 @@ const SURF = /* glsl */`{
  vec4 fx=textureGrad(tB,vec3(fu,4.),fx1,fy1); float edgeK=smoothstep(0.,.16,abs(wr-.5)); float ph=fx.z*6.283, run=pow(.5+.5*sin(ph*2.-uTime*1.7+lo*9.),5.);
  float colony=smoothstep(-.05,.45,mi+lo*.7+fen*.28+pas*.10); float far=exp(-dist*.02);
  float rest=(.018+.055*run)*colony*mix(1.,1.7+3.2*uWake,fen)*(1.-pud)+uRift*.05*colony*run;       // what glows when nobody is near
- float wak=ft.x*1.15+nr*.30+vwR*.95, tide=ft.y*1.5;
+ float wak=ft.x*1.9+nr*.34+vwR*1.1, tide=ft.y*2.1;
  float vein=fx.x*fx.x*(rest*4.+wak*(.55+.9*run)*2.1+tide*2.4)*edgeK*(1.-.65*ws);
  float tw=.55+.45*sin(uTime*(1.3+3.*fx.w)+fx.w*60.+P.x*2.1+P.z*1.7);
  float spore=fx.y*fx.y*(rest*5.*mix(1.,2.2,ws)+wak*2.2+tide*3.)*tw; float sp2=0.;
- if(dist<26.){ highp vec2 g=P.zx*.71; float s2=textureGrad(tB,vec3(g,4.),dFdx(P.zx)*.71,dFdy(P.zx)*.71).y; sp2=s2*s2*(ws*(.10+.9*uWake)*tw+wak*1.3*(1.-wr)+tide*1.6)*smoothstep(26.,14.,dist); }
+ if(dist<20.){ highp vec2 g=P.zx*.71; float s2=textureGrad(tB,vec3(g,4.),dFdx(P.zx)*.71,dFdy(P.zx)*.71).y; sp2=s2*s2*(ws*(.10+.9*uWake)*tw+wak*1.3*(1.-wr)+tide*1.6)*smoothstep(20.,11.,dist); }
  vec3 cA=mix(vec3(.05,.95,.72),vec3(.10,.62,1.25),smoothstep(-.3,.4,mi)), cB=mix(cA,vec3(.62,.22,1.25),clamp(uWake*.55*fen+smoothstep(.2,.6,lo)*.5+uRift*.5,0.,1.));
  vec3 hot=mix(cB,vec3(.62,1.15,1.05),clamp(ft.x*.55*fx.x+tide*.4,0.,.8));
  vec3 lit=hot*vein+mix(cB,vec3(1.0,.92,.55),step(.55,fx.w)*.55)*spore*1.25+mix(vec3(.15,1.,.9),vec3(.35,.55,1.3),fx.w)*sp2;
- vec3 gA=mix(A.rgb,vec3(dot(A.rgb,vec3(.3,.5,.2))),.55); vec3 halo=(cB*(ft.z*.38+ft.x*.75+nr*.16)+vec3(.1,.8,.75)*tide*.7)*(gA*3.0+.004)*(.35+.9*hh);      // moss lit from within
+ vec3 gA=mix(A.rgb,vec3(dot(A.rgb,vec3(.3,.5,.2))),.55); vec3 halo=(cB*(ft.z*.62+ft.x*1.25+nr*.16)+vec3(.1,.8,.75)*tide*.7)*(gA*3.0+.004)*(.35+.9*hh);      // moss lit from within
  totalEmissiveRadiance+=(lit*(.35+.65*ao)+halo)*uGlow*mix(1.,.45,smoothstep(0.,.8,dep));
  if(up<-3.){ float dn1=smoothstep(-4.,-34.,up); totalEmissiveRadiance+=A.rgb*(vec3(.30,.16,.62)*dn1*(.35+.65*max(-N0.z,0.))*(1.1+3.*uRift)+vec3(.02,.20,.22)*(1.-dn1)*(.4+uWake)); }          // the cloud sea lights the cliff from below
  totalEmissiveRadiance+=cau*A.rgb*(vwVol(P+vec3(0.,.6,0.)).rgb*2.2+uMoonCol*.35+vec3(.02,.12,.12)*uWake);
- diffuseColor.rgb=A.rgb*(.25+.75*ao)*(1.-pud*.6); roughnessFactor=clamp(ro+((1.-ao)*.25+.22*smoothstep(8.,40.,dist))*(1.-pud),.04,1.); twPud=pud; twN=N;
+ diffuseColor.rgb=A.rgb*(.25+.75*ao)*(1.-pud*.6); roughnessFactor=clamp(ro+((1.-ao)*.25+.22*smoothstep(8.,40.,dist))*(1.-pud),.04,1.); twPud=smoothstep(.1,.9,pud); twN=N; vwMK=mix(mix(.62,1.45,path)*(1.-.55*pas),mix(.42,.30,ws),fen)*(1.-.75*pud);
  normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;
 
 // puddles: the planar mirror shared with the fen (water.js renders it for the wood path as well)
-const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.03+.97*pow(1.-max(dot(vv,twN),0.),4.);
- vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance+outgoingLight*.25+r*F*1.15,twPud); }`;
+const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.07+.93*pow(1.-max(dot(vv,twN),0.),3.2);
+ vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance*.8+outgoingLight*.22+r*F*1.45,twPud); }`;
 // ---------------------------------------------------------------- textures
 const loadImg = n => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { console.warn('[terrain] missing texture', n); res(null); }; i.src = `./assets/tex/${n}.webp`; });
 async function buildArrays(G) {
@@ -194,7 +194,7 @@ export async function init(G) {
   return {
     update() {
       const p = G.player?.pos; if (!p) return; const d = Math.hypot(p.x - lx, p.z - lz);
-      if (d > 6) { lx = p.x; lz = p.z; } else if (d > 1.05 && G.player.grounded !== false && p.y - height(p.x, p.z) < 0.35) { const k = side * 0.16 / d; TR.touch(p.x - (p.z - lz) * k, p.z + (p.x - lx) * k, 0.95, 0.95); side = -side; lx = p.x; lz = p.z; }
+      if (d > 6) { lx = p.x; lz = p.z; } else if (d > 1.05 && G.player.grounded !== false && p.y - height(p.x, p.z) < 0.35) { const k = side * 0.16 / d; TR.touch(p.x - (p.z - lz) * k, p.z + (p.x - lx) * k, 1.1, 1.05); side = -side; lx = p.x; lz = p.z; }
     },
     endFrame() { // the pass walls hide the wood from the fen and the fen from the wood
       const c = G.camera.position, high = c.y > 22; for (const q of TR.chunks) q.mesh.visible = high || !((c.z > -120 && q.z0 < -196) || (c.z < -196 && q.z1 > -128));

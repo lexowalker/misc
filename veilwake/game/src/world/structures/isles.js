@@ -4,7 +4,8 @@ import { Soup, surf, part, noise3, fbm3, ridge3, rng, sm, mix, M, TAU } from './
 import { stone } from './mats.js';
 import { PALE, SLATE, WOOD, stoneCol, column, wall, slab, fungus, tuft, crystals, boulder, tube, tint } from './parts.js';
 import { shader, ADD } from './effects.js';
-import { mesh } from './ground.js';
+import { mesh, glbMat } from './ground.js';
+import { Lods, Chunks } from './lod.js';
 const ROSE = [1.0, 0.30, 0.50], GOLD = [1.0, 0.70, 0.26], VIO = [0.55, 0.28, 1.0], TEAL = [0.06, 0.80, 0.82];
 
 // Floating rock: flat top (y 0) radius r, sheer cracked flanks, tapering to broken fingers depth D below
@@ -18,13 +19,25 @@ export function floatRock(S, x, y, z, r, D, seed, { nu = 50, nv = 27, col = [0.1
     col: (px, py, pz, nx, ny, nz) => { const d = (y - py) / D, n = ridge3(px * 0.5, py * 0.9, pz * 0.5, 4), warm = sm(0.15, 0, d); return [col[0] * (0.5 + 0.8 * n) * mix(0.75, 1.25, warm), col[1] * (0.5 + 0.8 * n) * mix(0.72, 1.12, warm), col[2] * (0.5 + 0.8 * n)]; },
     surf: (px, py, pz, nx, ny) => [py > y - 0.6 ? moss : ny > 0.35 ? 0.7 : 0, 0, 0, 0] });
 }
+// Walkable crown of an isle: exact flat top for the collider, a rounded lip and a ragged curtain of turf that hides where the rock model begins
+export function crown(S, x, y, z, r, seed, { col = [0.17, 0.165, 0.215], moss = 0.95, nu = 60 } = {}) {
+  S.add(surf(nu, 11, (u, v) => { const a = u * TAU, c = Math.cos(a), s = Math.sin(a), R = r * (1.02 + 0.045 * Math.abs(noise3(c * 1.8 + seed, seed, s * 1.8))), j = Math.round(v * 11), n = noise3(c * 5 + seed, 3, s * 5), n2 = noise3(c * 13 + seed, 7, s * 13), drop = 0.45 + 0.55 * Math.max(0, n) + 0.35 * Math.max(0, n2);
+    if (j <= 5) { const k = j / 5; return [c * R * k, 0.035 * noise3(c * R * k * 0.6, seed, s * R * k * 0.6) * sm(1, 0.75, k), s * R * k]; }
+    const q = [[0.10, -0.05], [0.17, -0.18], [0.12 + 0.10 * n2, -0.35 - 0.4 * drop], [0.02 + 0.08 * n2, -0.30 - drop], [-0.22, -0.25 - 0.9 * drop], [-r * 0.16, -0.30 - 0.6 * drop]][j - 6]; return [c * (R + q[0]), q[1], s * (R + q[0])]; }), M(x, y, z), {
+    col: (px, py, pz) => { const n = ridge3(px * 0.5, py * 0.9, pz * 0.5, 4), d = sm(0, -1.3, py - y); return [col[0] * (0.5 + 0.8 * n) * mix(1.25, 0.55, d), col[1] * (0.5 + 0.8 * n) * mix(1.12, 0.55, d), col[2] * (0.5 + 0.8 * n) * mix(1, 0.6, d)]; }, surf: (px, py) => [py > y - 0.3 ? moss : moss * 0.8, 0, 0, 0] });
+}
+// The sculpted floating rock. vI.rgb = colour of its crystals, vI.w = random. dis: dithered show/hide by uShow, cut: nothing above the rim (a mirror floor lives there)
+export const isleMat = (G, src, { dis = null } = {}) => { const mat = src.clone(); if (mat.emissiveMap) mat.emissive.setRGB(1, 1, 1); return glbMat(G, mat, { key: 'isle' + (dis ? 'D' : ''), uniforms: dis ? { uShow: dis } : {}, head: dis ? 'uniform float uShow;' : '',
+  emis: `${dis ? 'if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uShow||(vLP.y>-.10&&dot(vLP.xz,vLP.xz)<.84)) discard;' : ''} { float ms=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b)); float nv=abs(dot(normal,normalize(vViewPosition)));
+  totalEmissiveRadiance=(vI.rgb*ms*ms*(1.1+1.6*pow(1.-nv,2.))+vec3(.8)*ms*ms*ms*.25*vI.rgb)*2.1*(.85+.15*sin(uTime*.8+vI.w*6.+vLP.y*4.)); float dp=clamp(-vLP.y/2.2,0.,1.); diffuseColor.rgb=diffuseColor.rgb*mix(vec3(2.3,2.05,2.2),vec3(1.7,1.5,2.3),dp)+vec3(.010,.008,.016); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.62,.34,1.05)*(.55-.45*vwN.y)+vec3(.75,.36,.42)*max(0.,vwN.z)*.7); }`, lit: { rim: 0.55, wet: 0.7 } }); };
 export async function build(G, tex, out) {
-  const L = G.layout, rockS = new Soup(), S = new Soup(), scene = G.scene, src = (x, y, z, c, k, rad) => G.lightvol?.addSource({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad }), falls = [], r0 = rng(42), shards = [];
-  const gIsle = part(await G.assets?.model('isle')); out.isles = [];
+  const L = G.layout, rockS = new Soup(), S = new Chunks(3, (x, z) => z > -406 ? 0 : z > -445.5 ? 1 : 2), scene = G.scene, src = (x, y, z, c, k, rad) => G.lightvol?.addSource({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad }), falls = [], r0 = rng(42), shards = [];
+  const [gIsle, lIsle] = (await Promise.all([G.assets?.model('isle'), G.assets?.model('isle_l')])).map(part), rocks = [], rockI = []; out.isles = []; out.isleParts = gIsle && { geo: gIsle.geo, lod: lIsle?.geo, mat: gIsle.mat };
   L.ISLES.forEach((o, i) => {
-    const seed = i * 3.7 + 1, D = o.r * (1.5 + 0.5 * r0()), next = L.ISLES[i + 1] || { x: 0, z: -492, y: 62 }, dir = Math.atan2(next.x - o.x, next.z - o.z), P = (a, k) => [o.x + Math.sin(a) * o.r * k, o.z + Math.cos(a) * o.r * k], accent = i % 3 === 0 ? TEAL : i % 3 === 1 ? ROSE : VIO; out.isles.push(o);
-    floatRock(rockS, o.x, o.y, o.z, o.r, D, seed);
-    for (let q = 0; q < 3; q++) { const a = r0() * TAU, k = 0.25 + 0.3 * r0(); floatRock(rockS, o.x + Math.cos(a) * o.r * k, o.y - o.r * 0.35, o.z + Math.sin(a) * o.r * k, o.r * (0.26 + 0.14 * r0()), D * (0.85 + 0.5 * r0()), seed + q * 9 + 20, { nu: 14, nv: 10, top: false, taper: 0.9 }); }
+    const seed = i * 3.7 + 1, SY = o.r * (0.80 + 0.28 * r0()), D = gIsle ? SY * 2.2 : SY * 1.9, next = L.ISLES[i + 1] || { x: 0, z: -492, y: 62 }, dir = Math.atan2(next.x - o.x, next.z - o.z), P = (a, k) => [o.x + Math.sin(a) * o.r * k, o.z + Math.cos(a) * o.r * k], accent = i % 3 === 0 ? TEAL : i % 3 === 1 ? ROSE : VIO; out.isles.push(o);
+    if (gIsle) { crown(rockS, o.x, o.y, o.z, o.r, seed); rocks.push(M(o.x, o.y - 0.10 - 0.055 * SY, o.z, i * 2.39 + 0.6, [o.r * 0.985, SY, o.r * 0.985])); rockI.push(...tint(accent, 1), (i * 0.37) % 1); }
+    else floatRock(rockS, o.x, o.y, o.z, o.r, D, seed);
+    if (!gIsle) for (let q = 0; q < 3; q++) { const a = r0() * TAU, k = 0.25 + 0.3 * r0(); floatRock(rockS, o.x + Math.cos(a) * o.r * k, o.y - o.r * 0.35, o.z + Math.sin(a) * o.r * k, o.r * (0.26 + 0.14 * r0()), D * (0.85 + 0.5 * r0()), seed + q * 9 + 20, { nu: 14, nv: 10, top: false, taper: 0.9 }); }
     G.phys?.add({ type: 'cyl', x: o.x, z: o.z, r: o.r, y0: o.y - Math.min(2.4, D * 0.2), y1: o.y, top: 'flat', surface: 'stone' });
     G.phys?.add({ type: 'cyl', x: o.x, z: o.z, r: o.r * 0.7, y0: o.y - D * 0.5, y1: o.y - 2, top: 'none' });
     // crown: grass, flowers, crystals; keep the middle and the way onward clear
@@ -32,7 +45,7 @@ export async function build(G, tex, out) {
     for (let q = 0; q < 26; q++) { const a = r0() * TAU, k = 0.35 + 0.6 * r0(), [x, z] = P(a, k), h = 0.14 + 0.14 * r0(); S.add(surf(5, 2, (u, v) => { const b = u * TAU, rr = [0.0, 0.055, 0.02][Math.round(v * 2)]; return [Math.cos(b) * rr, h - [0, 0.0, 0.07][Math.round(v * 2)] + (v > 0.3 && v < 0.7 ? 0.03 : 0), Math.sin(b) * rr]; }), M(x, o.y, z), { col: [0.2, 0.2, 0.2], glow: tint(q % 4 ? accent : GOLD, 1.7), surf: [0, 0, 0, r0()] }); }
     { const a = dir + (i % 2 ? 1.15 : -1.15), [x, z] = P(a, 0.8); crystals(S, x, o.y - 0.15, z, 1.5 + 0.35 * r0() * o.r * 0.4, 6, i * 11 + 3, accent, { glow: 1.1 }); src(x, o.y + 1.2, z, accent, 1.5, 9); G.phys?.add({ type: 'cyl', x, z, r: 0.45, y0: o.y - 1, y1: o.y + 1.3, top: 'none', noCam: true }); }
     // under-glow: hanging crystals and a source so the belly never goes black
-    for (let q = 0; q < 4; q++) { const a = r0() * TAU, k = 0.35 + 0.35 * r0(), [x, z] = P(a, k); crystals(S, x, o.y - D * (0.30 + 0.12 * r0()), z, 1.0 + 1.5 * r0(), 5, i * 17 + q, q % 2 ? VIO : accent, { dir: -1, glow: 1.0, lean: 0.8 }); }
+    if (!gIsle) for (let q = 0; q < 4; q++) { const a = r0() * TAU, k = 0.35 + 0.35 * r0(), [x, z] = P(a, k); crystals(S, x, o.y - D * (0.30 + 0.12 * r0()), z, 1.0 + 1.5 * r0(), 5, i * 17 + q, q % 2 ? VIO : accent, { dir: -1, glow: 1.0, lean: 0.8 }); }
     src(o.x, o.y - D * 0.65, o.z, q01(i) ? VIO : accent, 1.7, o.r * 2.4); src(o.x + 1, o.y + 2.2, o.z, GOLD, 0.30, o.r * 1.6);
     // hanging roots with glowing tips
     for (let q = 0; q < 11; q++) { const a = r0() * TAU, c = Math.cos(a), s = Math.sin(a), R = o.r * (1.03 + 0.02 * r0()), len = 2 + r0() * o.r * 1.1, sw = (r0() - 0.5) * 1.2, x = o.x + c * R, z = o.z + s * R; const pts = [[o.x + c * R * 0.8, o.y - 0.05, o.z + s * R * 0.8], [x, o.y - 0.02, z], [x + c * 0.35, o.y - 0.7, z + s * 0.35], [x + c * 0.1 - s * sw * 0.5, o.y - len * 0.6, z + s * 0.1 + c * sw * 0.5], [x - c * 0.3 - s * sw, o.y - len, z - s * 0.3 + c * sw]];
@@ -45,9 +58,9 @@ export async function build(G, tex, out) {
     // shards orbiting this isle
     for (let q = 0; q < 11; q++) { const a = r0() * TAU, k = o.r * (1.35 + r0() * 1.5), s = 0.14 + r0() ** 3 * 1.15; shards.push([o.x + Math.cos(a) * k, o.y - 1 - r0() * o.r * 1.6, o.z + Math.sin(a) * k, s, r0]); }
   });
-  if (gIsle) out.info.isleModel = 'unused: procedural isles match colliders exactly';
-  const mat = out.rockMat || stone(G, tex, {}), m = mesh(rockS.geometry(), mat, scene, {}), decor = mesh(S.geometry(), mat, scene, {}); out.tris += S.tris + rockS.tris; out.info.isles = rockS.tris; out.info.isleDecor = S.tris; out.isleMesh = m;
-  out.near.push([decor, 0, -425, 135], [m, 0, -425, 330, -100]);
+  if (gIsle) out.lods.push(new Lods(G, { geo: gIsle.geo, lod: lIsle?.geo, mat: isleMat(G, gIsle.mat), items: rocks, aI: new Float32Array(rockI), near: 34, cap: 2, far: 420, zMax: -100, name: 'isle' }));
+  const mat = out.rockMat || stone(G, tex, {}), m = mesh(rockS.geometry(), mat, scene, {}), decor = S.s.map(q => mesh(q.geometry(), mat, scene, {})); out.tris += S.tris + rockS.tris; out.info.isles = rockS.tris; out.info.isleDecor = S.tris; out.isleMesh = m;
+  for (const d of decor) { const c = d.geometry.boundingSphere.center; out.near.push([d, c.x, c.z, 78, -100]); } out.near.push([m, 0, -425, 330, -100]);
   // broken causeway leading the eye from the last isles to the turning ground, then toward the gate
   for (let q = 0; q < 46; q++) { const a = r0() * TAU, k = 33 + r0() * 34, s = 0.25 + r0() ** 2 * 2.2; shards.push([Math.cos(a) * k, 62 - 26 * r0() + (r0() > 0.75 ? 12 : 0), -520 + Math.sin(a) * k, s, r0]); }
   out.shards = shards; out.falls = falls; out.fallMesh = null;

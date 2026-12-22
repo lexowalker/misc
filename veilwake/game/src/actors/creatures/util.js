@@ -95,7 +95,7 @@ export function glowBatch(G, max = 384) {
       void main(){ vQ=position.xy; vK=iB.w; vec3 p=iA.xyz; float s=iA.w; if(s<=0.){ gl_Position=vec4(0.,0.,-2.,1.); return; }
         vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vec2 q=position.xy*s;
         if(vK>1.5&&vK<2.5){ R=vec3(1.,0.,0.); U=vec3(0.,0.,1.); } if(vK>2.5&&vK<3.5){ q.x*=.34; }
-        vec3 w=p+R*q.x+U*q.y; float d=distance(p,cameraPosition); vC=iB.rgb*vwTrans(p,cameraPosition)*smoothstep(.35,1.3,d);
+        float d=distance(p,cameraPosition); if(vK<.5){ float k=min(s*.45,d*2.); p+=(p-cameraPosition)/max(d,.01)*k; q*=1.+k/max(d,.01); } /* halos stand behind the body, never cut through it */ vec3 w=p+R*q.x+U*q.y; vC=iB.rgb*vwTrans(p,cameraPosition)*smoothstep(.35,1.3,d);
         gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     fragmentShader: `precision highp float; varying vec2 vQ; varying vec3 vC; varying float vK; void main(){ float r=length(vQ),k=0.; if(r>1.&&vK<4.5) discard;
         if(vK<.5){ k=1.-r; k=k*k*k; } else if(vK<1.5){ k=exp(-r*r*26.)*1.6+pow(1.-r,4.)*.25; } else if(vK<2.5){ k=1.-r*r; k=k*k*k; } else if(vK<3.5){ k=pow(1.-r,2.6)+exp(-vQ.x*vQ.x*60.)*pow(1.-abs(vQ.y),3.)*.6; }

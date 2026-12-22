@@ -13,6 +13,9 @@ export const params = {
   start: q.get('start') || '',  // gloam | nim | fen | isles | sage | finale : jump to beat
   quality: q.get('q') || '',    // low | med | high
   mute: q.has('mute'),
+  perf: q.has('perf'),          // small frame rate and draw call readout, for testing on a real phone
+  squeeze: q.has('squeeze'),    // compress textures in manual (test) runs too, always on in play
+  skip: q.get('skip')?.split(',') || [], // leave out modules whose path contains one of these
 };
 export const G = {
   THREE, ev, params, scene: null, camera: null, renderer: null, canvas: null,
@@ -20,6 +23,7 @@ export const G = {
   player: null, cam: null, creatures: null, vfx: null, story: null, dialog: null, ui: null, input: null, audio: null, assets: null,
   time: 0, dt: 0, frame: 0, paused: false, timeScale: 1,
   size: { w: 844, h: 390, dpr: 1, rotated: false }, // stage size in CSS px, always landscape
-  quality: { name: 'high', dpr: 1.6, shadow: 1536, msaa: 4, density: 1, bloom: 5 },
+  quality: { name: 'high', dpr: 1.7, shadow: 1536, msaa: 4, density: 1, bloom: 5, tex: 2048 }, // set by core/quality.js before any module runs
+  governor: null, restore: null, lost: false, // runtime quality control, save carried over a reload, WebGL context gone
   stats: { motes: 0, motesTotal: 0, startTime: 0 },
 };

@@ -44,8 +44,9 @@ export function createBursts(G, P) {
       for (let i = 0, m = n(80); i < m; i++) { const a = R(0, TAU), r = R(.3, 1.9); shape(i % 6 ? T.GLOW : T.PETAL, i % 6 ? R(.025, .07) : R(.07, .13), R(.9, 2.1), 1.5, -.7, 1.1, .1, .4, R(-1, 1), .3); at(p, Math.cos(a) * r, .1, Math.sin(a) * r); vel(Math.cos(a) * R(.5, 2.6), R(2.5, 10) * (1.2 - r * .35), Math.sin(a) * R(.5, 2.6)); i % 3 === 0 ? col(5, 1.3, 4.4, .8, .06, 1.2) : i % 3 === 1 ? teal(.9) : col(5, 3.6, 1, 1.2, .5, .1); P.emit(); }
     },
     mote(p) {
-      shape(T.FLARE, .75, .42, 1, 0, 0, 0, 1.4); at(p); vel(0, 0, 0); col(6, 3.6, 1.2, 2, .4, .06); P.emit();
-      shape(T.RING, .24, .5, 1, 0, 0, 0, 3.2); at(p); col(2.4, 1.2, .35, .6, .1, .02); P.emit();
+      // the seed goes INTO him: a small spark at the chest and light running outward along the ground, never a disc in front of the hero
+      shape(T.FLARE, .30, .34, 1, 0, 0, 0, 1.3); at(p); vel(0, 0, 0); col(3.4, 2.0, .7, 1, .22, .04); P.emit();
+      shape(T.GROUND, .30, .85, 1, 0, 0, 0, 4.6); at(p, 0, -.86, 0); col(1.9, .95, .26, .5, .09, .02); P.emit();
       for (let i = 0, m = n(24); i < m; i++) { shape(i % 4 ? T.SPARK : T.GLOW, i % 4 ? R(.008, .016) : R(.025, .05), R(.45, 1.05), 3.2, 1.6, .7, .4, .5, R(-3, 3)); at(p); ballVel(1.2, 5, .8); gold(1.1); P.emit(); }
     },
     fray(p) { // darkness comes apart into rising petals

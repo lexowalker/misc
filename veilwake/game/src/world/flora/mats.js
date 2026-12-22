@@ -21,21 +21,27 @@ export function makeMats(G) {
       float sw=sin(uTime*1.15+ip.x*.35+ip.z*.27+ph*.4)+.5*sin(uTime*2.6+ip.x*.9+ph*2.)+.6; vec2 w=uWind.xy*uWind.z*sw*aG.y;
       vec3 wp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; vec3 aw=wp-uPlayer-vec3(0.,.5,0.); float dd=dot(aw.xz,aw.xz)+aw.y*aw.y*.35; w+=normalize(aw.xz+1e-4)*exp(-min(dd*1.2,40.))*min(aG.y*7.,.5);
       vec3 l=vec3(w.x,-dot(w,w)*.5,w.y)*mat3(instanceMatrix); float s2=dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz); transformed+=l/s2;
-      transformed*=1.-smoothstep(aG.w*.8,aG.w,distance(cameraPosition.xz,ip.xz));
+      float cd=distance(cameraPosition.xz,ip.xz); transformed*=1.-smoothstep(aG.w*.8,aG.w,cd); if(abs(ip.y-cameraPosition.y)<7.) transformed.y*=.04+.96*smoothstep(.7,2.1,cd); // nothing hangs or stands in front of the lens
       flE=(aG.x>0.?aT.rgb*aG.x:color.rgb*-aG.x)*(.85+.25*sin(uTime*.8+ph+ip.x*.13))*(1.+nr*1.1+pu*2.4)*(aG.z>0.||aG.x<0.?.3+.9*op:1.)*(aT.w>=1.?.72+.6*flWake:1.); }`,
     head: 'varying vec3 flE;', frag: 'outgoingLight+=flE*uGlow;' });
   // ---- bark and roots (merged world-space meshes): tiling bark detail
   const bt = barkTextures();
   const bark = lit(std({ vertexColors: true, map: bt.map, normalMap: bt.normal, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .72, metalness: 0 }), { wet: .8, rim: .10, wetTop: .5, moss: .75 });
-  const barkFar = lit(std({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide }), { wet: 0, vhead: 'attribute vec4 aG;', vert: '' });
   // ---- generated models: per instance tint recolours their emissive, k = local size used by the gill mask
-  const VH = VHEAD + 'varying vec4 flT; varying vec3 flL; varying float flNy; varying float flK;';
-  const VT = /* glsl */`vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float nr=flNear(ip), pu=flHit(ip); flT=vec4(aT.rgb,fract(aT.w)*6.2832); flL=position; flNy=(modelMatrix*instanceMatrix*vec4(normal,0.)).y/length(instanceMatrix[0].xyz); flK=aT.w>=1.?.72+.6*flWake:1.;`;
+  const VH = VHEAD + 'attribute vec3 aMo; attribute vec4 aMn; attribute float aL; varying vec4 flT; varying vec3 flL; varying float flNy; varying float flK;';
+  const VT = /* glsl */`vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float nr=flNear(ip), pu=flHit(ip); flT=vec4(aT.rgb,fract(aT.w)*6.2832); flL=position; flNy=(modelMatrix*instanceMatrix*vec4(normal,0.)).y/length(instanceMatrix[0].xyz); flK=aT.w>=1.?.72+.6*flWake:1.;
+      float mk=aL>0.?smoothstep(aL*.6,aL-1.4,distance(cameraPosition.xz,ip.xz)):0.; if(mk>0.){ transformed+=aMo*mk; vec3 nn=mix(objectNormal,aMn.xyz,mk); mat3 im=mat3(instanceMatrix); nn/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])); vNormal=normalize(normalMatrix*(im*nn)); }`; // slide onto the next detail level before the swap
   const HEAD = 'varying vec4 flT; varying vec3 flL; varying float flNy; varying float flK;';
   const RECOL = k => `{ vec3 e0=totalEmissiveRadiance; float lm=max(e0.r,max(e0.g,e0.b)); outgoingLight+=mix(e0,flT.rgb*lm*1.15,${k.toFixed(2)})*flK-e0; }`;
   const src = (m, vc) => { const c = m ? m.clone() : std({ vertexColors: vc, roughness: .6 }); c.fog = false; if (m) { c.metalness = Math.min(c.metalness, .15); if (c.emissiveMap && c.emissive.getHex() === 0) c.emissive.set(0xffffff); } return c; };
-  return { plant, bark, barkFar, barkTex: bt,
-    tree: (m, far) => lit(src(m, true), { wet: .5, rim: .14, moss: far ? 0 : .7, wetTop: far ? 0 : .4, touch: far ? 0 : .4, base: 1, uniforms: uni(), vhead: VH, vert: `{ ${VT} float h2=max(transformed.y-4.,0.); transformed.xz+=uWind.xy*uWind.z*h2*h2*.0011*sin(uTime*.7+flT.w+ip.x*.2); }`, head: HEAD, frag: RECOL(.6) }),
+  // bark grain on the generated trees: cylindrical on the trunk, running outwards along the roots. No seam: gradients are taken before the angle wraps.
+  const GRAIN = c => `{ highp vec2 q=flL.xz-vec2(${c.x.toFixed(3)},${c.z.toFixed(3)}); highp float r2=max(dot(q,q),.02), r=sqrt(r2), an=atan(q.y,q.x)*.15915, vv=(flL.y-r)*.42; highp vec2 qx=dFdx(q),qy=dFdy(q); float ax=(q.x*qx.y-q.y*qx.x)/r2*.15915, ay=(q.x*qy.y-q.y*qy.x)/r2*.15915, vx=dFdx(vv), vy=dFdy(vv), kk=smoothstep(1.5,2.7,r);
+      vec2 g1x=vec2(ax*8.,vx),g1y=vec2(ay*8.,vy),g2x=vec2(ax*21.,vx*1.3),g2y=vec2(ay*21.,vy*1.3); vec2 u1=vec2(an*8.,vv), u2=vec2(an*21.,vv*1.3);
+      float h=mix(textureGrad(tBk,u1,g1x,g1y).r,textureGrad(tBk,u2,g2x,g2y).r,kk); vec2 nn=mix(textureGrad(tBn,u1,g1x,g1y).xy,textureGrad(tBn,u2,g2x,g2y).xy,kk)*2.-1.;
+      vec3 e0=dFdx(-vViewPosition), e1=dFdy(-vViewPosition), p1=cross(e1,normal), p0=cross(normal,e0); vec3 tt=p1*ax+p0*ay, bb=p1*vx+p0*vy; 
+      normal=normalize(normal+(normalize(tt+1e-9)*nn.x+normalize(bb+1e-9)*nn.y)*.85); diffuseColor.rgb*=.42+1.05*h; roughnessFactor=clamp(roughnessFactor*(1.18-.55*h),.2,1.); }`;
+  return { plant, bark, barkTex: bt,
+    tree: (m, far, c) => lit(src(m, true), { wet: .8, rim: .14, moss: far ? 0 : .7, wetTop: far ? 0 : .4, touch: far ? 0 : .4, base: 1, uniforms: far ? uni() : { ...uni(), tBk: { value: bt.map }, tBn: { value: bt.normal } }, surf: far ? '' : GRAIN(c), vhead: VH, vert: `{ ${VT} float h2=max(transformed.y-4.,0.); transformed.xz+=uWind.xy*uWind.z*h2*h2*.0011*sin(uTime*.7+flT.w+ip.x*.2); }`, head: HEAD + (far ? '' : 'uniform mediump sampler2D tBk,tBn;'), frag: RECOL(.6) }),
     boulder: m => lit(src(m, true), { wet: .9, rim: .12, wetTop: .7, moss: .6, uniforms: uni(), vhead: VH, vert: `{ ${VT} }`, head: HEAD, frag: '' }),
     // d: {H, stem, cap, gillY} measured from the geometry. Gills light up regardless of what the model's own emissive map contains.
     mushroom: (m, d, far) => lit(m ? src(m) : std({ vertexColors: true, map: bt.map, normalMap: bt.normal, normalScale: new THREE.Vector2(.8, .8), roughness: .42 }), { wet: .8, rim: .18, touch: .5, base: 1, breathe: .15, uniforms: uni(), vhead: VH, head: HEAD,

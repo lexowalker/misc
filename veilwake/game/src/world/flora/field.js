@@ -1,4 +1,5 @@
 // A Field is one species: every instance in the world in flat arrays, compacted each time the view changes into one InstancedMesh per LOD.
+// aL tells the shader at what distance this level hands over to the next one: generated models carry their shape on the next level and slide there first.
 // Culling is per instance (view cone with margin + distance), so the draw call count is species x LODs, never species x chunks, and no triangle is spent off screen.
 import * as THREE from 'three';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
@@ -15,16 +16,16 @@ export class Field {
   finish(scene) {
     const it = this.items.sort((a, b) => a.z - b.z), n = this.n = it.length; this.X = new Float32Array(n); this.Y = new Float32Array(n); this.Z = new Float32Array(n); this.R = new Float32Array(n); this.K = new Float32Array(n); this.M = new Float32Array(n * 16); this.T = new Float32Array(n * 4);
     it.forEach((o, i) => { this.X[i] = o.x; this.Y[i] = o.y; this.Z[i] = o.z; this.R[i] = o.r; this.K[i] = 1 / Math.pow(o.s, this.sp); this.M.set(o.m, i * 16); this.T.set(o.t, i * 4); }); this.items = null; this.maxR = it.reduce((a, o) => Math.max(a, o.r), 0);
-    const mk = (geo, mat, max) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const t = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-      const m = new THREE.InstancedMesh(g, mat, max); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.visible = false; m.matrixAutoUpdate = false; m.name = 'flora:' + this.name; m.renderOrder = this.order; m.userData.t = t; scene.add(m); return m; };
-    this.lods = this.lodDefs.map(d => { const max = Math.max(1, Math.min(n, d.cap || d.max || 1400)), m = mk(d.geo, d.mat, max); m.receiveShadow = this.receive; return { m, to: d.to ?? 1e9, cap: d.cap || 0, max, n: 0, M: m.instanceMatrix.array, T: m.userData.t.array, near: new Int32Array(d.cap || 0), nd: new Float32Array(d.cap || 0), nn: 0 }; });
+    const mk = (geo, mat, max) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const t = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); const h = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); h.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aL', h); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+      const m = new THREE.InstancedMesh(g, mat, max); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.visible = false; m.matrixAutoUpdate = false; m.name = 'flora:' + this.name; m.renderOrder = this.order; m.userData.t = t; m.userData.h = h; scene.add(m); return m; };
+    this.lods = this.lodDefs.map(d => { const max = Math.max(1, Math.min(n, d.cap || d.max || 1400)), m = mk(d.geo, d.mat, max); m.receiveShadow = this.receive; return { m, to: d.to ?? 1e9, cap: d.cap || 0, max, n: 0, M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, near: new Int32Array(d.cap || 0), nd: new Float32Array(d.cap || 0), nn: 0 }; });
     if (this.shadowGeo) { // shadow proxy: draws nothing in the colour pass, the cheap LOD in the shadow pass
-      const m = mk(this.shadowGeo, NONE, Math.min(n, 90)); m.castShadow = true; m.onBeforeRender = () => { m.count = 0; }; m.onBeforeShadow = () => { m.count = this.sh.n; }; m.onAfterShadow = () => { m.count = 0; }; this.sh = { m, n: 0, max: Math.min(n, 90), M: m.instanceMatrix.array, T: m.userData.t.array };
+      const m = mk(this.shadowGeo, NONE, Math.min(n, 90)); m.castShadow = true; m.onBeforeRender = () => { m.count = 0; }; m.onBeforeShadow = () => { m.count = this.sh.n; }; m.onAfterShadow = () => { m.count = 0; }; this.sh = { m, n: 0, max: Math.min(n, 90), M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, to: 1e9 };
     }
     return this;
   }
-  put(L, i) { if (L.n >= L.max) return; const M = this.M, D = L.M; let a = i * 16, b = L.n * 16; for (let k = 0; k < 16; k++) D[b++] = M[a++]; a = i * 4; b = L.n * 4; const T = this.T, E = L.T; E[b] = T[a]; E[b + 1] = T[a + 1]; E[b + 2] = T[a + 2]; E[b + 3] = T[a + 3]; L.n++; }
-  flush(L) { const m = L.m; m.visible = L.n > 0; m.count = L.n; if (!L.n) return; const a = m.instanceMatrix, t = m.userData.t; a.clearUpdateRanges(); t.clearUpdateRanges(); a.addUpdateRange(0, L.n * 16); t.addUpdateRange(0, L.n * 4); a.needsUpdate = t.needsUpdate = true; }
+  put(L, i) { if (L.n >= L.max) return; const M = this.M, D = L.M; let a = i * 16, b = L.n * 16; for (let k = 0; k < 16; k++) D[b++] = M[a++]; a = i * 4; b = L.n * 4; const T = this.T, E = L.T; E[b] = T[a]; E[b + 1] = T[a + 1]; E[b + 2] = T[a + 2]; E[b + 3] = T[a + 3]; L.H[L.n] = L.to < 1e8 ? L.to / this.K[i] : 0; L.n++; }
+  flush(L) { const m = L.m; m.visible = L.n > 0; m.count = L.n; if (!L.n) return; const a = m.instanceMatrix, t = m.userData.t, h = m.userData.h; a.clearUpdateRanges(); t.clearUpdateRanges(); h.clearUpdateRanges(); h.addUpdateRange(0, L.n); a.addUpdateRange(0, L.n * 16); t.addUpdateRange(0, L.n * 4); a.needsUpdate = t.needsUpdate = h.needsUpdate = true; }
   stale(c) { const dx = c.x - this.lx, dy = c.y - this.ly, dz = c.z - this.lz, d2 = dx * dx + dy * dy + dz * dz; return d2 > 1.7 || c.fx * this.fx + c.fy * this.fy + c.fz * this.fz < .9965 || c.tx > this.tx * 1.06; } // 4.8 degrees
   // c: camera {x,y,z, forward f, right r, up u, tan half fov tx ty}
   rebuild(c, scale) {
@@ -36,7 +37,7 @@ export class Field {
       if (sh && d - r * .5 < sr) this.put(sh, i);
       const v = dx * c.fx + dy * c.fy + dz * c.fz; if (v < -r) continue; const h = dx * c.rx + dy * c.ry + dz * c.rz, w = Math.max(v, 0), q = r * 1.25; if (Math.abs(h) > w * tx + q) continue; const u = dx * c.ux + dy * c.uy + dz * c.uz; if (Math.abs(u) > w * ty + q) continue;
       const e = d * K[i] / scale; if (e > this.cut) continue; let l = 0; while (l < last && e > lods[l].to) l++;
-      const L = lods[l]; if (L.cap && l < last) this.nearest(L, i, e, l); else this.put(L, i);
+      const L = lods[l]; if (L.cap && l < last) this.nearest(L, i, v < 0 ? e * 2 : e, l); else this.put(L, i);
     }
     for (let l = 0; l < lods.length; l++) { const L = lods[l]; for (let k = 0; k < L.nn; k++) this.put(L, L.near[k]); }
     let shown = 0; for (const L of lods) { this.flush(L); shown += L.n; } if (sh) { const n = sh.n; this.flush(sh); sh.n = n; } this.shown = shown;

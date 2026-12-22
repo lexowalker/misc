@@ -6,18 +6,20 @@ import * as isles from './structures/isles.js';
 import * as sanctum from './structures/sanctum.js';
 import * as gate from './structures/gate.js';
 export async function init(G) {
-  // out: shared scratch between parts. near: [object, x, z, radius, zMax] hidden when the camera is farther away than radius, or still south of zMax (the pass hides everything beyond it)
-  const out = { near: [], tris: 0, info: {}, falls: [], uGateOpen: { value: 0 } }, S = G.structures = { info: out.info }, live = [];
-  const tex = await textures(G);
+  // out: shared scratch between parts. lods: Lods sets. swap: [near mesh, far mesh, x, z, radius, zMax]. near: [object, x, z, radius, zMax] hidden when the camera is farther away than radius, or still south of zMax (the pass hides everything beyond it)
+  const out = { near: [], lods: [], swap: [], tris: 0, info: {}, falls: [], uGateOpen: { value: 0 } }, S = G.structures = { info: out.info }, live = [];
+  const before = new Set(G.scene.children), tex = await textures(G);
   for (const [n, m] of [['ground', ground], ['isles', isles], ['sanctum', sanctum], ['gate', gate]]) { try { live.push(await m.build(G, tex, out)); } catch (e) { console.error('[structures] ' + n, e); } }
   try { if (out.shards) isles.buildShards(G, tex, out, out.shards); if (out.falls.length) isles.buildFalls(G, out, out.falls); } catch (e) { console.error('[structures] shards', e); }
   // light column: phys lift is only registered and enabled once the stones sing
   const L = G.layout.LIFT, column = { x: L.x, z: L.z, r: L.r, y0: (out.liftBase ?? -5) - 1, y1: L.top, power: 9, auto: true, enabled: false }; let added = false;
   Object.assign(S, { stones: out.stones || [], lanterns: out.lanterns || [], bouncers: out.bouncers || [], sanctum: out.sanctum || { ringSpin: 1 }, gate: out.gate || { open: 0, setOpen() {}, pos: new THREE.Vector3(0, 40, -660), portalCenter: new THREE.Vector3(0, 84, -660) }, arch: out.arch,
     lift: { active: false, base: out.liftBase, column, setActive(on) { this.active = column.enabled = !!on; if (on && !added && G.phys) { added = true; G.phys.lifts.push(column); } } } });
-  out.info.tris = Math.round(out.tris);
+  out.info.tris = Math.round(out.tris); const mine = new Set(G.scene.children.filter(o => !before.has(o))); S._own = o => mine.has(o); S._lods = out.lods; // for the test tools
   return {
-    update(dt, t) { for (const l of live) l.update?.(dt, t); const c = G.camera.position; for (let i = 0; i < out.near.length; i++) { const n = out.near[i]; n[0].visible = (c.x - n[1]) ** 2 + (c.z - n[2]) ** 2 < n[3] * n[3] && !(c.z > n[4]); } },
+    update(dt, t) { for (const l of live) l.update?.(dt, t); const c = G.camera.position; for (let i = 0; i < out.near.length; i++) { const n = out.near[i]; n[0].visible = (c.x - n[1]) ** 2 + (c.z - n[2]) ** 2 < n[3] * n[3] && !(c.z > n[4]); }
+      for (let i = 0; i < out.swap.length; i++) { const s = out.swap[i], on = !(c.z > s[5]), hi = on && (c.x - s[2]) ** 2 + (c.z - s[3]) ** 2 < s[4] * s[4]; s[0].visible = hi; s[1].visible = on && !hi; } },
     lateUpdate(dt, t) { for (const l of live) l.lateUpdate?.(dt, t); },
+    endFrame() { for (let i = 0; i < out.lods.length; i++) out.lods[i].frame(G.camera); }, // culling and detail follow the final camera of this frame
   };
 }

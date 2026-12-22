@@ -41,16 +41,19 @@ export function plantWorld(G, F, kit) {
   {
     const r = rng(4101), T = kit.tree, trees = [];
     const plantTree = (x, z, s, lean = .08, yaw = r() * TAU) => {
+      // turn it so that no tall root lies across the path, step back if every side has one
+      if (pathDist(x, z) < 6 * s + 3 && T.roots.length) { const cost = (X, Z, w) => { let c = 0; for (const q of T.roots) { const [ox, oz] = rot(q[0], q[1], w), pd = pathDist(X + ox * s, Z + oz * s); if (pd < 2.9) c += q[2] * s * (2.9 - pd); } return c; };
+        let best = 1e9, bx = x, bz = z, by = yaw; const px = pathX(Math.min(14, z)), dx = Math.sign(x - px) || 1; for (let st = 0; st < 5; st++) { const X = x + dx * st * .6; for (let k = 0; k < 10; k++) { const w = yaw + k / 10 * TAU, c = cost(X, z, w) + st * .35; if (c < best) { best = c; bx = X; by = w; } } if (best < .5 + st * .35) break; } x = bx; z = bz; yaw = by; }
       const y = H(x, z) - .25 * s, pd = pathDist(x, z), sy = .92 + .3 * r(); trees.push({ x, z, s, y, yaw, pd, sy });
       F.tree.add(x, y, z, yaw, s, [.12, .75, .62, r()], { rx: (r() - .5) * lean, rz: (r() - .5) * lean, sy });
-      if (pd < 16) { phys({ type: 'cyl', x, z, r: T.stem * s * .9, y0: y - 2, y1: y + 12 * s, top: 'none', surface: 'wood' }); phys({ type: 'cyl', x, z, r: Math.min(T.low * s, Math.max(T.stem * s, pd - 1.5)), y0: y - 2, y1: y + 2.3 * s, top: 'none', surface: 'wood' }); } // trunk, and the flare of the roots at camera height
+      if (pd < 16) { const c1 = T.prof(T.H * .2), c0 = T.prof(T.H * .07), [ax, az] = rot(c1.x, c1.z, yaw), [bx, bz] = rot(c0.x, c0.z, yaw); // trunk, the flare of the roots at camera height, and the big roots as humps to climb over
+        phys({ type: 'cyl', x: x + ax * s, z: z + az * s, r: T.stem * s * .9, flare: 1.05, y0: y - 2, y1: y + 12 * s, top: 'none', surface: 'wood' }); phys({ type: 'cyl', x: x + bx * s, z: z + bz * s, r: Math.min(T.low * s, Math.max(T.stem * s, pd - 1.5)), flare: 1, y0: y - 2, y1: y + 2.3 * s, top: 'none', surface: 'wood' });
+        if (pd < 6 * s) for (const q of T.roots) { const [ox, oz] = rot(q[0], q[1], yaw), X = x + ox * s, Z = z + oz * s, top = y + q[2] * s * sy, g = H(X, Z); if (top - g < .32 || pathDist(X, Z) > 7) continue; phys({ type: 'cyl', x: X, z: Z, r: .30 * s, y0: g - 1, y1: top - .16 * s, top: 'dome', dome: .16 * s, surface: 'wood', noCam: true, noLedge: true }); } }
     };
     // colonnade: pairs that tighten and open along the walk, the giant ones on the outside of bends
     let side = 1; for (let z = 19; z > -127; z -= 4.1 + 1.6 * r()) { side = -side; const px = pathX(Math.min(14, z)), s = 1.35 + .85 * r() * r() + (r() > .86 ? .5 : 0), off = 1.5 + T.flare * s * .9 + 1.0 * r() + (noise2(z * .07, 3) > .22 ? 2.5 : 0), x = px + side * off; if (pathDist(x, z) < 1.4 + T.flare * s * .85 || kept(x, z, T.stem * s + .4)) continue; if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 3.4 * Math.max(s, t.s) * .8)) continue; plantTree(x, z, s, .12); }
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3, x = NIM_SPOT.x + Math.cos(a) * 11.5, z = NIM_SPOT.z + Math.sin(a) * 11.5; if (pathDist(x, z) > 2 + T.flare * 1.6 && !trees.some(t => Math.hypot(t.x - x, t.z - z) < 5)) plantTree(x, z, 1.7 + .5 * r(), .1, a); } // ring around Nim
     for (let gz = 30; gz > -130; gz -= 8.2) for (let gx = -52; gx <= 52; gx += 8.2) { const x = gx + (r() - .5) * 6.4, z = gz + (r() - .5) * 6.4, s = 1.25 + 1.0 * r(), pd = pathDist(x, z); if (pd < 8 || kept(x, z, 4) || r() > .9 - .2 * smooth(18, 50, pd)) continue; if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 4.6)) continue; plantTree(x, z, s, .16); }
-    for (let i = 0; i < 170; i++) { const x = (r() > .5 ? 1 : -1) * (30 + 62 * r()), z = 52 - 196 * r(), s = .8 + .7 * r(); F.trunk.add(x, H(x, z), z, r() * TAU, s, [0, 0, 0, 0], { sy: 1 + .5 * r() }); }
-    for (let i = 0; i < 26; i++) { const x = -34 + 68 * r(), z = 34 + 20 * r(); F.trunk.add(x, H(x, z), z, r() * TAU, 1.1, [0, 0, 0, 0]); } // closes the view behind the start
     // roots, fungi, brackets and moss that belong to individual trees
     for (const t of trees) {
       if (t.pd < 15) groundRoots(t.x, t.z, t.s, r, t.pd < 8 ? 5 : 3);

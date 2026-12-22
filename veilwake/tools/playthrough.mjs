@@ -1,12 +1,15 @@
 // Plays the whole game headlessly, from title to end card, with real pointer events on the touch layer, and proves it completes.
 // node tools/playthrough.mjs [OUTDIR] [--start=fen] [--q=low] [--every=0] [--skip] [--order=2,0,1] [--max=1500] [--until=sage] [--w=844 --h=390] [--verbose] [--mock] [--trace=T (verbose, 0.2 s steps after T)]
+//   --cine=N    save a shot every N sim seconds while a scene plays (file name carries beat, scene time and the running line)   --dsf=2  sharper shots   --touch  phone context
+//   --eager     opens the hand at Nim before being asked
+//   --at=a,b,c  save a shot at these sim seconds   --end=T  stop at sim second T
 //   --every=N   also save a shot every N sim seconds   --skip  tap through every line and hold to skip scenes   --until  stop when this beat begins
 // Exit code 0 only when the end card appears and no errors were logged. Modules that are missing are mocked in here, never in the game.
 import { open } from './lib.mjs'; import fs from 'node:fs';
 const o = {}, a = []; for (const s of process.argv.slice(2)) s.startsWith('--') ? (o[s.slice(2).split('=')[0]] = s.includes('=') ? s.slice(s.indexOf('=') + 1) : '1') : a.push(s);
 const dir = a[0] || '/tmp/veilwake-play'; fs.mkdirSync(dir, { recursive: true });
-const { p, close } = await open({ query: `manual&mute&q=${o.q || 'low'}${o.start ? '&start=' + o.start : ''}${o.query ? '&' + o.query : ''}`, w: +(o.w || 844), h: +(o.h || 390), verbose: !!o.verbose });
-await p.evaluate(({ mock, skip }) => {
+const { p, close } = await open({ query: `manual&mute&q=${o.q || 'low'}${o.start ? '&start=' + o.start : ''}${o.query ? '&' + o.query : ''}`, w: +(o.w || 844), h: +(o.h || 390), dsf: +(o.dsf || 1), touch: !!o.touch, verbose: !!o.verbose });
+await p.evaluate(({ mock, skip, eager }) => {
   const v = window.__vw, G = v.G, L = G.layout; const $ = s => document.querySelector(s);
   // ---- stand-ins for modules that have not landed
   const mocked = []; if (mock || !G.structures?.stones) {
@@ -60,20 +63,22 @@ await p.evaluate(({ mock, skip }) => {
       else if (jumpHold <= 0) { if (need && (P.vel.y < 0.5 || P.gliding) && (below > 2 || dh > 5)) { if (!down.has(J)) { F.put(J, jb.x, jb.y); } } else F.lift(J); }
     } else F.lift(J);
     // --- open the hand: Nim, stones, frays
-    B.attuneCd -= dt; F.lift(A); const st = G.structures.stones, nm = G.creatures?.nim; let call = false; if (S.beat === 'nim') call = Math.hypot((nm?.pos || L.NIM_SPOT).x - p.x, (nm?.pos || L.NIM_SPOT).z - p.z) < 7; for (const s of st) if (!s.awake && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < 9) call = true; for (const f of G.vfx?.frays || []) if (f.alive && f.pos.distanceTo(p) < 13) call = true;
+    B.attuneCd -= dt; F.lift(A); const st = G.structures.stones, nm = G.creatures?.nim; let call = false; if (S.beat === 'nim' && (eager || S.objective === 'Open your hand')) call = Math.hypot((nm?.pos || L.NIM_SPOT).x - p.x, (nm?.pos || L.NIM_SPOT).z - p.z) < 7; for (const s of st) if (!s.awake && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < 9) call = true; for (const f of G.vfx?.frays || []) if (f.alive && f.pos.distanceTo(p) < 13) call = true;
     if (call && B.attuneCd <= 0 && !(P.attuneCooldown > 0)) { const b = btn('attune'); F.put(A, b.x, b.y); B.attuneCd = 1.6; }
   }
-  B.run = async (secs, stop) => { const dt = 1 / 30, n0 = B.beats.length; const t0 = performance.now(); for (let k = 0; k < secs / dt; k++) { tick(dt); v.step(dt, 1); await 0; if (B.ended || B.beats.length !== n0 || performance.now() - t0 > 20000) break; } return { t: B.t, beat: G.story.beat, ended: B.ended, scene: G.story.inScene, pos: P.pos.toArray().map(q => +q.toFixed(1)), tgt: G.story.hasTarget ? G.story.target.toArray().map(q => +q.toFixed(1)) : null, ri: G.story.routeI, gr: P.grounded, on: P.ground?.type || null, bl: +B.blocked.toFixed(2), v: +P.speed.toFixed(1), vy: +P.vel.y.toFixed(1), jumps: P.jumps, gl: P.gliding, fresh: B.beats.length !== n0 }; };
-}, { mock: !!o.mock, skip: !!o.skip });
+  B.run = async (secs, stop) => { const dt = 1 / 30, n0 = B.beats.length, sc = G.story.inScene; const t0 = performance.now(); for (let k = 0; k < secs / dt; k++) { tick(dt); v.step(dt, 1); await 0; if (B.ended || B.beats.length !== n0 || G.story.inScene !== sc || performance.now() - t0 > 20000) break; } return { t: B.t, beat: G.story.beat, ended: B.ended, scene: G.story.inScene, line: G.dialog.speaking, pos: P.pos.toArray().map(q => +q.toFixed(1)), tgt: G.story.hasTarget ? G.story.target.toArray().map(q => +q.toFixed(1)) : null, ri: G.story.routeI, gr: P.grounded, on: P.ground?.type || null, bl: +B.blocked.toFixed(2), v: +P.speed.toFixed(1), vy: +P.vel.y.toFixed(1), jumps: P.jumps, gl: P.gliding, fresh: B.beats.length !== n0 }; };
+}, { mock: !!o.mock, skip: !!o.skip, eager: !!o.eager });
 const shot = async (n, wait = 350) => { await p.waitForTimeout(wait); const s = await p.evaluate(() => { __vw.render(); return __vw.stats(); }); await p.screenshot({ path: `${dir}/${n}.png` }); return `${s.calls} calls ${(s.tris / 1000).toFixed(0)}k`; };
-const max = +(o.max || 1500), every = +(o.every || 0); let next = every, last = '', n = 0, owed = null, r, lastT = -1; const wall = Date.now();
+const max = +(o.max || 1500), every = +(o.every || 0); let next = every, last = '', n = 0, owed = null, r, lastT = -1, cineT = 0, sceneT = -1; const wall = Date.now(), cine = +(o.cine || 0), at = (o.at || '').split(',').filter(Boolean).map(Number);
 for (;;) {
-  r = await p.evaluate(s => __bot.run(s), o.trace && r && r.t > +o.trace ? 0.2 : owed ? 2.6 : every ? Math.max(0.2, Math.min(5, next - r?.t || 5)) : 5);
+  r = await p.evaluate(s => __bot.run(s), o.trace && r && r.t > +o.trace ? 0.2 : owed ? 2.6 : cine && r?.scene ? cine : at.length && at[0] - r?.t < 5 ? Math.max(0.05, at[0] - r.t) : every ? Math.max(0.2, Math.min(5, next - r?.t || 5)) : 5);
   if (o.verbose) console.log(JSON.stringify(r));
   if (r.beat !== last) { console.log(`${String(Math.floor(r.t / 60)).padStart(2)}:${String(Math.floor(r.t % 60)).padStart(2, '0')}  ${r.beat.padEnd(8)} ${r.pos}`); last = r.beat; owed = r.beat; if (o.until === r.beat) break; continue; }
+  if (cine) { if (r.scene && sceneT < 0) { sceneT = r.t; cineT = 0; } else if (!r.scene) sceneT = -1; if (r.scene && !owed && r.t >= cineT) { cineT = r.t + cine - 0.02; await shot(`c${r.t.toFixed(1).padStart(6, '0')}_${r.beat}_${(r.t - sceneT).toFixed(1)}_${r.line || ''}`, 380); } }
+  if (at.length && r.t >= at[0] - 0.02) { at.shift(); await shot(`a${r.t.toFixed(1).padStart(6, '0')}_${r.beat}`, 380); }
   if (owed) { console.log('       shot', owed, await shot(`${String(n++).padStart(2, '0')}_${owed}`)); owed = null; }
   if (every && r.t >= next) { next = r.t + every; await shot(`t${r.t.toFixed(1).padStart(6, '0')}_${r.beat}`, 60); }
-  if (r.ended || r.t > max) break;
+  if (r.ended || r.t > max || o.end && r.t >= +o.end) break;
 }
 if (r.ended) { await p.evaluate(async () => { for (let i = 0; i < 90; i++) { __vw.step(1 / 30, 1); await 0; } }); await shot('99_end', 2200); }
 const b = await p.evaluate(() => { const B = __bot, G = __vw.G; return { mocked: B.mocked, beats: B.beats, respawns: B.respawns, nudges: B.nudges, jumps: B.jumps, glides: B.glides, bounces: B.bounces || 0, scenes: B.scenes, stones: B.stones, picks: B.picks, lines: B.lines.length, uniqueLines: new Set(B.lines).size, motes: G.stats.motes, storyTime: +G.story.time.toFixed(0), log: B.log.slice(0, 30), errors: __vw.errors.slice(0, 12) }; });
