@@ -1,0 +1,25 @@
+// Global game context. Modules attach their public API here. See docs/DESIGN.md.
+import * as THREE from 'three';
+const listeners = {};
+export const ev = {
+  on(n, f) { (listeners[n] ||= []).push(f); return () => { listeners[n] = listeners[n].filter(g => g !== f); }; },
+  once(n, f) { const off = ev.on(n, a => { off(); f(a); }); return off; },
+  emit(n, a) { const l = listeners[n]; if (l) for (const f of l.slice()) { try { f(a); } catch (e) { console.error('[ev ' + n + ']', e); } } },
+};
+const q = new URLSearchParams(location.search);
+export const params = {
+  dev: q.has('dev'),            // dev tools, no title, keyboard
+  manual: q.has('manual'),      // sim only advances through __vw.step()
+  start: q.get('start') || '',  // gloam | nim | fen | isles | sage | finale : jump to beat
+  quality: q.get('q') || '',    // low | med | high
+  mute: q.has('mute'),
+};
+export const G = {
+  THREE, ev, params, scene: null, camera: null, renderer: null, canvas: null,
+  U: null, mat: null, post: null, sky: null, terrain: null, phys: null, layout: null, flora: null, lightvol: null,
+  player: null, cam: null, creatures: null, vfx: null, story: null, dialog: null, ui: null, input: null, audio: null, assets: null,
+  time: 0, dt: 0, frame: 0, paused: false, timeScale: 1,
+  size: { w: 844, h: 390, dpr: 1, rotated: false }, // stage size in CSS px, always landscape
+  quality: { name: 'high', dpr: 1.6, shadow: 1536, msaa: 4, density: 1, bloom: 5 },
+  stats: { motes: 0, motesTotal: 0, startTime: 0 },
+};

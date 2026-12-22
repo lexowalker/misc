@@ -1,0 +1,2 @@
+import * as THREE from 'three';
+export async function init(G) { const r = G.renderer; let k = G.quality.dpr; const set = () => { r.setPixelRatio(Math.min(k, devicePixelRatio * 1)); r.setSize(G.size.w, G.size.h, false); }; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; G.post = { render() { r.render(G.scene, G.camera); }, scaleRes(f) { k = Math.min(G.quality.dpr, Math.max(0.6, k * f)); set(); }, flash() {}, grade: {} }; return { resize: set }; }

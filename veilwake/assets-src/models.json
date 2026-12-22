@@ -1,0 +1,92 @@
+{
+ "hero": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7fpgg7kqp55wkh9ann2b51sd8mkpzz.glb?generation=1797916092588056",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/a885c965-7525-46e2-82fe-3661bd86df41.png",
+  "tris": 45000
+ },
+ "colossus": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd780mhte0502we4bwt4z4kbh18mk7j6.glb?generation=1797916005110922",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/47e8b92e-f8b7-4789-aa9f-82be861d9e77.png",
+  "tris": 40000
+ },
+ "sage_whirl": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7byt3by1fsmh6yvpgqxwwkqh8mjnmb.glb?generation=1797916036139561",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/9af32e25-033b-429a-ab88-e0bb176d9c38.png",
+  "tris": 29935
+ },
+ "sage_stand": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd78r305yt17xe3neta9njzeqs8mjnnq.glb?generation=1797916007481250",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/c611a8f7-c053-4ccd-bc8a-b223c6574d4e.png",
+  "tris": 29494
+ },
+ "manta": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7be99kk5vtpyyxwwca5rp4h58mjvet.glb?generation=1797915975512329",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/78cdde27-7511-4d8e-b360-3068144d853e.png",
+  "tris": 13738
+ },
+ "strider": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd76mzcd6vbvajbrq873tgdeax8mkfb5.glb?generation=1797916008060410",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/a62103d7-b61c-49ee-a08c-6fb7d9e4e55e.png",
+  "tris": 13964
+ },
+ "nim": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd71e14mhxdrejm7t6pfvzfk6h8mj2nd.glb?generation=1797915977036568",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/b34af58b-abd5-4eb7-be80-e9f20fbf0299.png",
+  "tris": 13756
+ },
+ "gate": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd76t8kxexhynw888pq5j528398mj1jm.glb?generation=1797916008757060",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/934adbf8-6327-4c55-81ab-a0aa3cc975b3.png",
+  "tris": 29268
+ },
+ "tree": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7avw74svjbtrmmh0jbqe11ss8mjvsr.glb?generation=1797916012342141",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/ca4e5266-4d09-4192-9518-20632bde0fa9.png",
+  "tris": 19112
+ },
+ "boulder": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7dgg8xe9e9nzqrvdcwdp8zax8mjp2s.glb?generation=1797916006978198",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/7898c7e6-0ee5-4c36-935b-e07f64a60468.png",
+  "tris": 7736
+ },
+ "isle": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd76fyh3g2medttn88rqkm8zqd8mks6v.glb?generation=1797916011593290",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/d00e4d65-2fdc-49ef-bf30-b4714f9290b7.png",
+  "tris": 11786
+ },
+ "songstone": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd74snv29xzqqsvzjwwg8qefw18mk3zd.glb?generation=1797915977619013",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/67273db1-cdfc-49f2-8dab-1ddc5ec34598.png",
+  "tris": 7942
+ },
+ "arch": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7fg4j8e9db4vt7gaaw609sy58mj1pv.glb?generation=1797915978975428",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/679a0eb7-9db5-46fc-a0e4-6530ccb0b1df.png",
+  "tris": 11790
+ },
+ "bulbs": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd77ywab3ps4faqcvyr2xq86xs8mkw7n.glb?generation=1797916012665374",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/5420c1ca-68c0-4673-8475-f3c565d59a61.png",
+  "tris": 6972
+ },
+ "bouncer": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd736e9bgs82xh424tvte9x8r98mjwep.glb?generation=1797916011631068",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/499fd18f-262f-425d-a55c-a9e951180537.png",
+  "tris": 7904
+ },
+ "fan": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd79fdef8b5141fx4fb5r8nz098mkvj1.glb?generation=1797915980221852",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/fc286458-7db4-4750-9f8d-707f2d58020c.png",
+  "tris": 7954
+ },
+ "lantern": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd76wqjvxnepzx6e3paa2d5sjd8mkvrp.glb?generation=1797915980767839",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/e1afc6df-e6fa-4568-9337-f10760a43b02.png",
+  "tris": 5876
+ },
+ "mushroom": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd71q5d8c4rnjq5fznje7qs6v98mkv2c.glb?generation=1797916008608566",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/2f0dad14-7cac-45a7-a07a-e3cce0402297.png",
+  "tris": 13822
+ }
+}

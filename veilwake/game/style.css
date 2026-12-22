@@ -1,0 +1,9 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;width:100%;overflow:hidden;background:#04060b;color:#e9e2d0;font-family:"Cormorant Garamond","Iowan Old Style",Palatino,Georgia,serif;overscroll-behavior:none;touch-action:none;position:fixed;inset:0}
+#stage{position:absolute;transform-origin:0 0;overflow:hidden;background:#04060b}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;inset:0;pointer-events:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 60%,#0c1c26,#04060b 70%);transition:opacity 1.2s;z-index:50}
+#boot-name{font-size:44px;letter-spacing:.04em}
+#boot-bar{width:220px;height:2px;background:#ffffff1a}#boot-bar i{display:block;height:100%;width:0;background:#8ff3e6;transition:width .3s}
+#boot-msg{font-size:15px;opacity:.65}

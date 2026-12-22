@@ -1,0 +1,25 @@
+import * as THREE from 'three';
+// Shared by every patched material. NEVER replace the {value} objects, only mutate .value
+export const U = {
+  uTime: { value: 0 },
+  uPlayer: { value: new THREE.Vector3() },               // feet position
+  uPlayerGlow: { value: 1 },                              // strength of ground glow around the player
+  uPulse: { value: [0, 1, 2].map(() => new THREE.Vector4(0, -999, 0, 0)) }, // xyz origin, w = current radius
+  uPulseAmp: { value: new THREE.Vector3(0, 0, 0) },       // per pulse fade 0..1
+  uMoonDir: { value: new THREE.Vector3(0.35, 0.72, 0.6).normalize() }, // toward the moon
+  uMoonCol: { value: new THREE.Color(0.55, 0.75, 1.15) },
+  uSkyAmb: { value: new THREE.Color(0.030, 0.050, 0.085) },
+  uGndAmb: { value: new THREE.Color(0.012, 0.020, 0.024) },
+  uFogCol: { value: new THREE.Color(0.030, 0.060, 0.085) },
+  uFogCol2: { value: new THREE.Color(0.10, 0.18, 0.24) }, // toward moon / horizon inscatter
+  uFog: { value: new THREE.Vector4(0.012, 0.09, -4, 0.7) }, // density, height falloff, base height, noise amount
+  uGlow: { value: 1 },                                    // global bioluminescence multiplier
+  uWake: { value: 0 },                                    // 0..1 how awake the fen is (stones)
+  uRift: { value: 0 },                                    // 0..1 cataclysm intensity
+  uRiftCol: { value: new THREE.Color(0.75, 0.45, 1.3) },
+  uWind: { value: new THREE.Vector3(0.7, 0.3, 1) },       // dir xz, strength
+  uVol: { value: null }, uVolDir: { value: null },        // light volume sampler3D (rgb irradiance / dir)
+  uVolMin: { value: new THREE.Vector3(-120, -12, -570) },
+  uVolSize: { value: new THREE.Vector3(240, 90, 610) },
+  uVolOn: { value: 0 },
+};
