@@ -12,7 +12,7 @@ CY, GO, VI, MA, GR = (195, 42, .075, .55, 1.), (72, 24, .12, .62, 1.), (300, 32,
 D = dict(size=('height', 1.), yaw=0, pitch=0, roll=0, origin='base', tris=8000, tex=(1024, 512), lod=None, glow=[CY, VI, MA], glowLocal=.5, glowGain=1.0, grade=(1.12, 1.0, 1.08), under=.45, rough=None, metal=None, keep=None, rigged=False, quality=85, emi=512)
 C = {
     'hero': dict(size=('height', 1.85), tris=32000, tex=(2048, 1024), rigged=True, glow=[(70, 24, .15, .72, 1.)], glowLocal=.8, grade=(1.05, 1.0, 1.05), keep=(.84, .99, .9)),
-    'colossus': dict(size=('height', 1.9), tris=28000, tex=(1024, 512), rigged=True, glow=[CY, VI, MA, (85, 30, .08, .75, 1.)], glowLocal=.6, grade=(1.25, .9, 1.1)),
+    'colossus': dict(size=('height', 1.9), tris=28000, tex=(1024, 512), rigged=True, glow=[(200, 45, .065, .44, 1.), (300, 32, .075, .40, 1.), MA, (85, 30, .08, .75, 1.)], glowLocal=.4, grade=(1.25, .9, 1.1)),
     'sage_whirl': dict(size=('height', 1.85), tris=14000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
     'sage_stand': dict(size=('height', 1.85), tris=14000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
     'manta': dict(size=('span', 1.), origin='centre', tris=9000, glowLocal=.45, grade=(1.15, .95, 1.1)),

@@ -94,28 +94,28 @@ NP_, NR, NS, NE = _n.arrays()
 def nim_ear(x, y, z, i):
     """leaf ear i (mirrored). returns distance, along, across"""
     ax = abs(x); a0, el, L, W, bk = ((.62, 1.0, .175, .040, .50), (1.25, .35, .145, .030, .62), (1.75, -.30, .10, .022, .55))[i]; bx, by, bz = ((.062, .150, -.02), (.098, .105, -.025), (.100, .055, -.03))[i]
-    dx = math.sin(a0) * math.cos(bk); dy = math.cos(a0) * math.cos(bk) + .0 * el; dz = -math.sin(bk); X = ax - bx; Y = y - by; Z = z - bz; l = X * dx + Y * dy + Z * dz; t = l / L; w = W * math.sin(math.pi * sat((t + .10) / 1.10) ** .72); nx, ny, nz = dy, -dx, 0.; q = hyp(nx, ny); nx /= q; ny /= q; u = X * nx + Y * ny; bx2 = dy * nz - dz * ny; by2 = dz * nx - dx * nz; bz2 = dx * ny - dy * nx; v = X * bx2 + Y * by2 + Z * bz2
-    v += .9 * l * l * (1 if i == 0 else 1.2) - 3.2 * u * u + .0; return max(abs(v) - .0055 * (1.15 - sat(t)), abs(u) - w, abs(l - L * .45) - L * .55) * .72, t, u / (w + 1e-5)
+    dx = math.sin(a0) * math.cos(bk); dy = math.cos(a0) * math.cos(bk) + .0 * el; dz = -math.sin(bk); X = ax - bx; Y = y - by; Z = z - bz; l = X * dx + Y * dy + Z * dz; t = l / L; w = W * math.sin(math.pi * sat((t + .10) / 1.10) ** .72) + .0016 * sat(t * 4); nx, ny, nz = dy, -dx, 0.; q = hyp(nx, ny); nx /= q; ny /= q; u = X * nx + Y * ny; bx2 = dy * nz - dz * ny; by2 = dz * nx - dx * nz; bz2 = dx * ny - dy * nx; v = X * bx2 + Y * by2 + Z * bz2
+    v += .9 * l * l * (1 if i == 0 else 1.2) - 3.2 * u * u + .0; return max(abs(v) - .0055 * (1.32 - sat(t)), abs(u) - w, abs(l - L * .45) - L * .55) * .72, t, u / (w + 1e-5)
 @njit(**J)
 def nim_s(x, y, z):
     ax = abs(x); d = ell(x, y, z, 0., .085, 0., .124, .112, .112); d = smin(d, ell(ax, y, z, .055, .045, .055, .055, .045, .050), .04); d = smin(d, ell(x, y, z, 0., .062, .108, .020, .012, .014), .02); b = polys(x, y, z, NP_, NR, NS, NE, .014, .05)[0]; d = smin(d, b, .035)
     for i in range(3): d = smin(d, nim_ear(x, y, z, i)[0], .014)
-    e = ell(ax, y, z, .054, .088, .092, .034, .040, .024); d = smax(d, -(e - .003), .008); d = min(d, ell(ax, y, z, .054, .088, .090, .033, .039, .0235)); d = smax(d, -(cap(ax, y, z, 0., .040, .118, .014, .043, .116, .0022, .0014)[0]), .004)
+    e = ell(ax, y, z, .053, .086, .0935, .0300, .0355, .0230); d = smax(d, -(e - .003), .008); d = min(d, ell(ax, y, z, .053, .086, .0915, .0290, .0345, .0225)); d = smax(d, -(cap(ax, y, z, 0., .040, .118, .014, .043, .116, .0022, .0014)[0]), .004)
     for i in range(3): a = (-.35, 0., .35)[i]; d = smin(d, cap(x, y, z, .05 * a, .185, .03, .17 * a, .235 - .03 * abs(a), .035 - .02 * abs(a), .005, .0035)[0], .008); d = min(d, len3(x - .17 * a, y - .238 + .03 * abs(a), z - .035 + .02 * abs(a)) - .0095)
     return d
 @njit(**J)
-def nim_f(x, y, z, k): return .0008 * fbm(x * 60, y * 60, z * 60, 3)
+def nim_f(x, y, z, k): return .0009 * fbm(x * 60, y * 60, z * 60, 3) + .0010 * worley(x * 95, y * 95, z * 95)[0]
 @njit(**J)
 def nim_c(x, y, z, nx, ny, nz, ao, h, kd, s, t):
     ax = abs(x); n = fbm(x * 14, y * 14, z * 14, 3) * .5 + .5
-    if ell(ax, y, z, .054, .088, .090, .033, .039, .0235) < .0012 and nz > -.2:
-        X = (ax - .052) / .033; Y = (y - .088) / .039; r = hyp(X, Y); g = ss(.35, .55, r) * ss(.88, .70, r) * (.35 + .65 * ss(.6, -.6, Y)); hl = ss(.17, .11, hyp((x - (.054 if x > 0 else -.054)) / .033 + .30, Y - .36)); h2 = ss(.09, .05, hyp((x - (.054 if x > 0 else -.054)) / .033 - .30, Y + .34)); e = add3(mul3((.20, .75, .95), g), mul3((1., 1., 1.), max(hl, h2 * .6))); return .015, .02, .04, .05, 0., min(e[0], 1.), min(e[1], 1.), min(e[2], 1.)
-    c = mix3((.36, .52, .62), (.72, .80, .82), n); e = mul3((.16, .52, .62), .34 + .25 * ss(-.1, .15, y) * n); q = 9.
+    if ell(ax, y, z, .053, .086, .0915, .0290, .0345, .0225) < .0012 and nz > -.2:
+        X = (ax - .051) / .029; Y = (y - .086) / .0345; r = hyp(X, Y); g = ss(.35, .55, r) * ss(.88, .70, r) * (.35 + .65 * ss(.6, -.6, Y)); hl = ss(.17, .11, hyp((x - (.053 if x > 0 else -.053)) / .029 + .30, Y - .36)); h2 = ss(.09, .05, hyp((x - (.053 if x > 0 else -.053)) / .029 - .30, Y + .34)); e = add3(mul3((.20, .75, .95), g), mul3((1., 1., 1.), max(hl, h2 * .6))); return .015, .02, .04, .05, 0., min(e[0], 1.), min(e[1], 1.), min(e[2], 1.)
+    be = ss(.02, .10, z + .35 * (.05 - y)) * ss(.20, .02, y); m2 = fbm(x * 34 + 5, y * 34, z * 34, 3) * .5 + .5; c = mix3((.075, .185, .290), (.24, .46, .56), n * .7 + m2 * .4); c = mix3(c, (.62, .80, .80), be * .8); c = mix3(c, (.30, .22, .52), ss(.5, .75, fbm(x * 9 + 2, y * 9, z * 9, 2) * .5 + .5) * .45); c = mul3(c, .55 + .55 * ao); vn = ss(.90, .99, 1 - abs(noise(x * 24 + n * 2, y * 24, z * 24 - n * 2))) * (1 - be); e = add3(mul3((.10, .42, .55), .16 + .34 * be), mul3((.18, .75, .90), vn * .30)); q = 9.
     for i in range(3):
         d, a, u = nim_ear(x, y, z, i)
         if d < .004 and a > .08: v = max(ss(.18, .03, abs(u)), ss(.22, .06, abs(((a * 7 - abs(u) * 1.5) % 1.) - .5)) * .6); m = mix3((.20, .85, .95), (1., .52, .80), ss(.25, 1., a)); c = mix3((.30, .42, .55), m, .4); e = mul3(m, .30 + .5 * v + .35 * ss(.75, 1., a))
     if y > .195 and ax < .09 and z > .005 and len3(ax - .0595 * (1. if ax > .03 else 0.), 0., 0.) < .02: k = ss(.205, .228, y); e = mix3(e, (1., .80, .50), k); c = mix3(c, (1., .85, .6), k)
-    w, _, hh = worley(x * 26, y * 26, z * 26); f = (1 - ss(.10, .22, w)) * (1. if hh > .70 else 0.) * ss(.10, -.02, z * nz * 9 - .5 * abs(nx)); e = add3(e, mul3((.7, 1., .95), f * .55)); ch = ss(.028, .010, len3(ax - .088, (y - .046) * 1.3, z - .085)); e = add3(e, mul3((1., .42, .58), ch * .35)); k = ss(-.08, -.25, y); e = add3(e, mul3(mix3((.25, .9, 1.), (.75, .5, 1.), k), k * .55)); mo = cap(ax, y, z, 0., .040, .118, .014, .043, .116, .0022, .0014)[0]; k = ss(.004, .001, mo); e = mul3(e, 1 - .9 * k); c = mul3(c, 1 - .8 * k); so = ss(.010, .001, ell(ax, y, z, .054, .088, .092, .034, .040, .024)); e = mul3(e, 1 - .55 * so); c = mul3(c, 1 - .35 * so)
+    w, _, hh = worley(x * 26, y * 26, z * 26); f = (1 - ss(.12, .24, w)) * (1. if hh > .52 else 0.) * ss(.10, -.02, z * nz * 9 - .5 * abs(nx)); e = add3(e, mul3((.7, 1., .95), f * .55)); ch = ss(.028, .010, len3(ax - .088, (y - .046) * 1.3, z - .085)); e = add3(e, mul3((1., .42, .58), ch * .35)); k = ss(-.08, -.25, y); e = add3(e, mul3(mix3((.25, .9, 1.), (.75, .5, 1.), k), k * .55)); mo = cap(ax, y, z, 0., .040, .118, .014, .043, .116, .0022, .0014)[0]; k = ss(.004, .001, mo); e = mul3(e, 1 - .9 * k); c = mul3(c, 1 - .8 * k); so = ss(.010, .001, ell(ax, y, z, .053, .086, .0935, .0300, .0355, .0230)); e = mul3(e, 1 - .55 * so); c = mul3(c, 1 - .35 * so)
     return c[0], c[1], c[2], .32, 0., min(e[0], 1.), min(e[1], 1.), min(e[2], 1.)
 def nim(): build('nim', nim_s, nim_c, (-.27, -.285, -.24), (.27, .30, .18), .0030, 8000, nim_f, 1024, R=.09, eps=.0007, slack=2.2, keep=.0005, weight=lambda v: np.where(v[:, 1] > -.02, .85, .5), nrm=512)
 

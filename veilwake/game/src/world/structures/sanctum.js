@@ -14,8 +14,8 @@ export async function build(G, tex, out) {
   // --- body of rock, kerb, arrival steps, prow ---
   floatRock(body, C.x, Y - 0.04, C.z, R + 0.25, 46, 77, { nu: 84, nv: 30, top: false, taper: 0.8, drum: 0.10, moss: 0.6 });
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, k = 0.45 + 0.35 * ((i * 0.618) % 1); floatRock(body, C.x + Math.cos(a) * R * k, Y - 9 - (i % 3) * 3, C.z + Math.sin(a) * R * k, 5 + (i % 4), 24 + (i % 5) * 5, 100 + i, { nu: 16, nv: 11, top: false, taper: 0.9 }); crystals(body, C.x + Math.cos(a) * R * 0.8, Y - 11 - (i % 3) * 2, C.z + Math.sin(a) * R * 0.8, 4 + (i % 3) * 1.6, 5, 200 + i, i % 2 ? VIO : ICE, { dir: -1, glow: 0.9, lean: 0.8 }); if (i % 2) src(C.x + Math.cos(a) * R * 0.7, Y - 16, C.z + Math.sin(a) * R * 0.7, VIO, 2.2, 26); }
-  body.add(surf(96, 6, (u, v) => { const a = u * TAU, k = Math.round(v * 6), r = [R - 0.55, R - 0.5, R + 0.1, R + 0.34, R + 0.36, R + 0.1, R - 0.4][k], y = [-0.02, 0.015, 0.02, -0.06, -0.5, -0.62, -0.9][k], n = 0.05 * noise3(Math.cos(a) * 14, k, Math.sin(a) * 14) * (k > 2 ? 2 : 0); return [Math.cos(a) * (r + n), y, Math.sin(a) * (r + n)]; }), M(C.x, Y, C.z), { col: stoneCol(tint(PALE, 0.7), 0.6), surf: [0.15, -0.25, 0, 0] });
-  const box = (x, y, z, w, h, d, seed, o = {}) => { body.add(slab(w, h, d, seed, 0.04), M(x, y - h / 2, z, o.yaw || 0), { col: stoneCol(tint(PALE, 0.75), 0.6), surf: [0.25, -0.2, 0, 0], ...o }); phys({ type: 'box', x, y: y - h / 2, z, hx: w / 2, hy: h / 2, hz: d / 2, yaw: o.yaw || 0, surface: 'stone' }); };
+  body.add(surf(96, 6, (u, v) => { const a = u * TAU, k = Math.round(v * 6), r = [R - 0.55, R - 0.5, R + 0.1, R + 0.34, R + 0.36, R + 0.1, R - 0.4][k], y = [-0.02, 0.015, 0.02, -0.06, -0.5, -0.62, -0.9][k], n = 0.05 * noise3(Math.cos(a) * 14, k, Math.sin(a) * 14) * (k > 2 ? 2 : 0); return [Math.cos(a) * (r + n), y, Math.sin(a) * (r + n)]; }), M(C.x, Y, C.z), { col: stoneCol(tint(SLATE, 0.9), 0.6), surf: [0.15, -0.25, 0, 0] });
+  const box = (x, y, z, w, h, d, seed, o = {}) => { body.add(slab(w, h, d, seed, 0.04), M(x, y - h / 2, z, o.yaw || 0), { col: stoneCol(tint(SLATE, 1.0), 0.6), surf: [0.25, -0.2, 0, 0], ...o }); phys({ type: 'box', x, y: y - h / 2, z, hx: w / 2, hy: h / 2, hz: d / 2, yaw: o.yaw || 0, surface: 'stone' }); };
   const zs = C.z + R; // south rim
   [0, 1, 2, 3].forEach(i => box(C.x, Y - 0.32 * (i + 1), zs + 0.2 + i * 0.75, 6.4 - i * 0.1, 1.2, 1.4, 300 + i)); box(C.x, Y - 1.6, zs + 4.6, 6.6, 1.4, 4.4, 310); floatRock(body, C.x, Y - 2.2, zs + 3.4, 3.7, 9, 55, { nu: 26, nv: 16, top: false }); 
   for (const e of [-1, 1]) { column(body, M(C.x + e * 2.6, Y - 1.7, zs + 5.8, e), e > 0 ? 3.6 : 5.4, 0.42, 70 + e, { broken: e > 0, moss: 0.3 }); phys({ type: 'cyl', x: C.x + e * 2.6, z: zs + 5.8, r: 0.5, y0: Y - 3, y1: Y + 3, top: 'none', noCam: true }); src(C.x + e * 2, Y + 0.5, zs + 5, GOLD, 0.7, 8); }
@@ -50,7 +50,7 @@ export async function build(G, tex, out) {
   // --- live reflections of the hero and the sage: the same skinned mesh drawn once more through a mirror matrix ---
   const mirM = new THREE.Matrix4().makeTranslation(0, 2 * Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)), refl = []; let scan = 0;
   const addRefl = o => { if (!o || refl.some(r => r.src === o)) return; let m; if (o.isSkinnedMesh) { m = new THREE.SkinnedMesh(o.geometry, o.material); m.bind(o.skeleton, o.bindMatrix); m.bindMode = 'detached'; } else m = new THREE.Mesh(o.geometry, o.material); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; m.name = 'reflection'; scene.add(m); refl.push({ src: o, m }); };
-  const find = () => { const roots = [G.player?.root || G.player?.object || G.player?.group || G.player?.mesh, G.creatures?.orun?.root || G.creatures?.orun?.object || G.creatures?.orun?.group || G.creatures?.orun?.mesh]; for (const r of roots) r?.traverse?.(o => { if (o.isMesh && !o.isInstancedMesh && !o.material?.transparent && o.geometry.attributes.position.count > 200) addRefl(o); }); if (!refl.length && G.player?.bones?.hips) scene.traverse(o => { if (o.isSkinnedMesh && o.skeleton.bones.includes(G.player.bones.hips)) addRefl(o); }); };
+  const find = () => { const roots = [G.player?.root || G.player?.object || G.player?.group || G.player?.mesh, G.creatures?.orun?.root || G.creatures?.orun?.object || G.creatures?.orun?.group || G.creatures?.orun?.mesh]; for (const r of roots) r?.traverse?.(o => { if (o.isMesh && !o.isInstancedMesh && !o.material?.transparent && o.geometry.attributes.position.count > 200) addRefl(o); }); if (G.player?.bones?.hips) scene.traverse(o => { if (o.isSkinnedMesh && o.skeleton.bones.includes(G.player.bones.hips)) addRefl(o); }); };
   const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
   let first = true, spinK = 1, manual = null, ang = 0; const p0 = [];
@@ -73,14 +73,14 @@ const FLOOR = /* glsl */`
 varying vec3 vP; uniform vec3 uMono[12]; uniform float uSpin,uSeq,uSeqAll,uGateOpen; uniform vec3 uC,uGateP;
 const float TAU_=6.2831853;
 float aw; // pixel footprint in metres
-float ln(float d,float w){ return smoothstep(w+aw,w-aw*.5,abs(d))*clamp(w/aw*1.6,.0,1.); }
+float ln(float d,float w){ w*=.62; return smoothstep(w+aw,w-aw*.5,abs(d))*clamp(w/aw*1.6,.0,1.); }
 // lines of star polygon {n/k} with outer radius R, turned by r0
 float star(vec2 p,float n,float k,float R,float r0,float w){ float l=length(p); if(l>R+.2) return 0.; float a=atan(p.y,p.x)+r0,st=TAU_/n,h=R*cos(3.14159265*k/n),hw=R*sin(3.14159265*k/n),m=0.; a=mod(a,st)-st*.5; vec2 q=vec2(cos(a),sin(a))*l;
   for(float i=-3.;i<=2.;i++){ float t=(i+.5)*st; vec2 nn=vec2(cos(t),sin(t)); float d=dot(q,nn)-h,s=abs(dot(q,vec2(-nn.y,nn.x))); m=max(m,ln(d,w)*step(s,hw+.02)); } return m; }
 float ring(float l,float r,float w){ return ln(l-r,w); }
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
 vec3 stars(vec3 d){ // reflected sky, own starfield so it never depends on the sky module
-  vec3 c=vec3(0.); float m=max(d.y,.03); vec2 u=d.xz/(m+.55)*1.0; for(int i=0;i<3;i++){ float s=i==0?26.:i==1?47.:88.; vec2 q=u*s+float(i)*17.3,g=floor(q),f=fract(q)-.5; vec2 h=h22(g); float r=length(f-(h-.5)*.7),b=pow(h21(g+3.3),i==0?16.:9.); float tw=.7+.3*sin(uTime*(1.+3.*h.x)+h.y*40.); c+=mix(vec3(.6,.8,1.),vec3(1.,.82,.6),h.x)*b*tw*exp(-r*r*(i==0?90.:60.))*(i==0?3.:1.3); }
+  vec3 c=vec3(0.); float m=max(d.y,.03); vec2 u=d.xz/(m+.55)*1.0; for(int i=0;i<3;i++){ float s=i==0?26.:i==1?47.:88.; vec2 q=u*s+float(i)*17.3,g=floor(q),f=fract(q)-.5; vec2 h=h22(g); float r=length(f-(h-.5)*.7),b=pow(h21(g+3.3),i==0?18.:14.); float tw=.7+.3*sin(uTime*(1.+3.*h.x)+h.y*40.); float px=max(fwidth(q.x),fwidth(q.y)); c+=clamp(1.5-px*2.2,0.,1.)*mix(vec3(.6,.8,1.),vec3(1.,.82,.6),h.x)*b*tw*exp(-r*r*(i==0?110.:70.))*(i==0?3.4:1.7); }
   float n=fb(u*2.3+4.),n2=fb(u*4.1+n*1.5); float band=exp(-pow((u.x*.8+u.y*.35+.25*n-.2)*1.6,2.)); c+=vec3(.06,.04,.18)*pow(n2,3.)*1.2+vec3(.16,.12,.32)*band*n2*n*1.5+vec3(.008,.03,.05)*n*n; return c; }
 void main(){
   vec2 p=vP.xz-uC.xz; float l=length(p); vec3 V=normalize(vP-cameraPosition); float dist=distance(vP,cameraPosition); aw=max(fwidth(p.x),fwidth(p.y))*.75+.002;
@@ -103,7 +103,7 @@ void main(){
   // monoliths occlude the reflected sky
   float occ=0.; vec2 rd=Rr.xz/max(length(Rr.xz),1e-4); float up=Rr.y/max(length(Rr.xz),1e-4); for(int i=0;i<12;i++){ vec2 q=uMono[i].xz-vP.xz; float t=dot(q,rd); vec2 e=q-rd*t; occ=max(occ,step(0.,t)*smoothstep(1.15,.85,length(e))*smoothstep(uMono[i].y+.3,uMono[i].y-.3,t*up)); }
   vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(pow(mo,900.)*3.+pow(mo,60.)*.06+pow(mo,8.)*.006);
-  { float t=(uGateP.z-vP.z)/min(Rr.z,-1e-3); vec3 h=vP+Rr*t; vec2 q=vec2(h.x-uGateP.x,h.y-(uGateP.y+44.))/vec2(17.,42.); float d=length(q*vec2(1.,.92)); float seam=exp(-abs(q.x)*mix(22.,2.0,uGateOpen))*smoothstep(1.1,.6,abs(q.y)); vec3 pc=mix(vec3(.6,.4,1.2),vec3(.55,.8,1.5),smoothstep(-1.,1.,q.y)); sky+=pc*step(0.,t)*(seam*(.35+2.4*uGateOpen)+uGateOpen*smoothstep(1.05,.75,d)*.9+uGateOpen*.35*exp(-max(d-1.,0.)*1.6)); sky+=uRiftCol*uRift*.12*pow(max(-Rr.z,0.),3.); }
+  { float t=(uGateP.z-vP.z)/min(Rr.z,-1e-3); vec3 h=vP+Rr*t; vec2 q=vec2(h.x-uGateP.x,h.y-(uGateP.y+44.))/vec2(17.,42.); float d=length(q*vec2(1.,.92)); float seam=exp(-abs(q.x)*mix(22.,3.4,uGateOpen))*smoothstep(1.15,.2,abs(q.y)); vec3 pc=mix(vec3(.6,.4,1.2),vec3(.55,.8,1.5),smoothstep(-1.,1.,q.y)); sky+=pc*step(0.,t)*(seam*(.35+.9*uGateOpen)+uGateOpen*smoothstep(1.05,.65,d)*.45+uGateOpen*.35*exp(-max(d-1.,0.)*1.6)); sky+=uRiftCol*uRift*.12*pow(max(-Rr.z,0.),3.); }
   sky*=1.-occ;
   // --- gold: metal under water. Reflects moon and stars, glows when the sage turns ---
   float glint=.55+.45*vn(p*6.+V.xz*9.); vec3 gold=vec3(1.,.66,.24); float turn=.5+.5*clamp(1.-uSeqAll,0.,1.); float sweep=exp(-4.*fract(uSeq-atan(p.x,p.y)/TAU_)); vec3 lit=gold*(.050*glint+.10*turn+.42*sweep*smoothstep(28.,8.,l)*(1.-.6*uSeqAll)+.34*uSeqAll+.9*hot)+gold*vwNear(vP)*.35+gold*vwRing(vP)*.9; lit+=gold*uMoonCol*pow(mo,14.)*.5;

@@ -103,7 +103,7 @@ def sd_mantle(x, y, z):
     a = math.atan2(z, x); r = hyp(x * .90, z * 1.02); t = sat((1.54 - y) / .52); lo = 1.05 - .10 * abs(math.sin(a)) + .02 * math.sin(a * 9) + .10 * ss(.3, 1., math.sin(a)); R = .07 + .225 * t ** .52 + .012 * math.sin(a * 9 + 1) * t; g = hyp(max(.0, z), x) ; d = max(r - R, lo - y, y - 1.56); inn = r - R + .030; d = smax(d, -max(inn, y - 1.40), .006); op = abs(x) - .035 - .26 * sat((1.44 - y) / .4); return (smax(d, -op, .02) if z > .03 else d) * .72
 @njit(**J)
 def staff(x, y, z):
-    X = x - SX - .010 * math.sin(y * 5); Z = z - SZ - .008 * math.sin(y * 4 + 1); d = max(hyp(X, Z) - .0145 - .003 * noise(x * 12, y * 6, z * 12), y - 1.88, -y); Y = y - 2.03; a = math.atan2(X, Y + .0); r = hyp(X, Y); cr = max(hyp(r - .125, Z) - .013 * (1 - .75 * ss(2.0, 2.85, abs(a - .35))), abs(a - .35) - 2.85); k = smin(d, cr, .03); return k
+    X = x - SX - .010 * math.sin(y * 5); Z = z - SZ - .008 * math.sin(y * 4 + 1); d = max(hyp(X, Z) - .0145 - .003 * noise(x * 12, y * 6, z * 12), y - 1.905, -y); Y = y - 2.03; a = math.atan2(X, -Y); r = hyp(X, Y); cr = max(hyp(r - .125, Z) - .013 * (1 - .75 * ss(1.0, 2.6, abs(a - .3))), (abs(a - .3) - 2.6) * .12); k = smin(d, cr, .03); return k
 @njit(**J)
 def star(x, y, z): X = abs(x - SX - .003); Y = abs(y - 2.035); Z = abs(z - SZ - .005); return min(len3(X, Y, Z) - .030, (X + Y * .30 + Z - .040) * .5 if Y < .075 else 1., (Y + X * .30 + Z - .040) * .5 if X < .075 else 1.)
 @njit(**J)

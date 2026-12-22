@@ -34,7 +34,7 @@ export async function init(G) {
   // other modules may be missing, half built or throw: every call goes through a guard so the story always goes on
   const wrapped = new WeakMap(), warned = new Set(), guard = o => { if (!o) return null; let w = wrapped.get(o); if (!w) wrapped.set(o, w = new Proxy(o, { get(_, k) { const v = o[k]; if (typeof v === 'function') return (...a) => { try { return v.apply(o, a); } catch (e) { if (!warned.has(k)) { warned.add(k); console.warn('[story]', k, e); } } }; return v && typeof v === 'object' && !v.isVector3 && !Array.isArray(v) ? guard(v) : v; } })); return w; };
   const M = { get vfx() { return guard(G.vfx); }, get audio() { return guard(G.audio); }, get post() { return guard(G.post); }, get structures() { return guard(G.structures); }, get creatures() { return guard(G.creatures); } };
-  const awake = [false, false, false], cos = []; let main = null, rift = 0, riftTo = 0, riftRate = 0.2, skipFlag = false, tapFlag = false, busyRespawn = false, pending = null, lastSave = '';
+  const awake = [false, false, false], cos = []; let main = null, bounced = -9, rift = 0, riftTo = 0, riftRate = 0.2, skipFlag = false, tapFlag = false, busyRespawn = false, pending = null, lastSave = '';
   const spawn = g => { const c = new Co(g); cos.push(c); return c; };
   const elapsed = () => S.time;
 
@@ -89,7 +89,7 @@ export async function init(G) {
   function stepRoute(fresh) {
     const R = S.route, p = P.pos; if (!R.length) { S.hasTarget = false; return; }
     if (fresh) { let b = 0, bd = 1e9; R.forEach((q, i) => { const d = Math.hypot(q.x - p.x, (q.y - p.y) * 2.2, q.z - p.z); if (d < bd) { bd = d; b = i; } }); S.routeI = b; }
-    for (let i = R.length - 1; i >= S.routeI; i--) { const q = R[i]; if (flat(q, p) < q.r + 0.4 && p.y > q.y - 1.6 && p.y < q.y + 7 && (q.bounce ? !P.grounded && P.vel.y > 6 : P.grounded || !q.air || q.any) || (!q.air && !q.bounce && i < R.length - 1 && i <= S.routeI + 1 && flat(R[i + 1], p) < flat(R[i + 1], q) && p.y > q.y - 3)) { if (i < R.length - 1) S.routeI = i + 1; else S.routeI = i; break; } }
+    for (let i = R.length - 1; i >= S.routeI; i--) { const q = R[i]; if (flat(q, p) < q.r + 0.4 && p.y > q.y - 1.6 && p.y < q.y + 7 && (q.bounce ? S.time - bounced < 0.6 : P.grounded || !q.air || q.any) || (!q.air && !q.bounce && i < R.length - 1 && i <= S.routeI + 1 && flat(R[i + 1], p) < flat(R[i + 1], q) && p.y > q.y - 3)) { if (i < R.length - 1) S.routeI = i + 1; else S.routeI = i; break; } }
     // fell off the high road: go back to where it can be climbed again
     if (P.grounded) while (S.routeI > 0 && R[S.routeI].air && !R[S.routeI].isle && (R[S.routeI - 1].bounce ? R[S.routeI].y - p.y > 3.4 && flat(R[S.routeI - 1], p) > 1 : p.y < R[S.routeI - 1].y - 2.4)) S.routeI--;
     const q = R[S.routeI]; S.target.set(q.x, q.y + 1.3, q.z); S.hasTarget = true;
@@ -147,7 +147,7 @@ export async function init(G) {
   function begin(b, o) {
     for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0;
     if (b === 'free') { setWorld(b, o); S.beat = ''; setBeat('free'); ui.controls(true); ui.fade(0, 1); return; }
-    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } S.time = o.time || 0; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
+    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } S.time = o.time || 0; bounced = -9; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
   }
 
   // ---- ambient tremors, stronger as the gate opens
@@ -292,6 +292,7 @@ export async function init(G) {
   };
   let stoneIdle = 0; const near = (a, r) => flat(a, P.pos) < r, pendingStones = [];
   function openLift() { if (S.flags.lift) return; S.flags.lift = true; M.structures?.lift?.setActive?.(true); M.vfx?.beam?.(true); M.audio?.play?.('column', { vol: 0.9 }); }
+  ev.on('bounce', () => { bounced = S.time; });
   ev.on('stone', e => { const i = e?.i ?? e; if (!(i >= 0) || awake[i]) return; awake[i] = true; ui.hint(null); if (S.beat === 'fen') pendingStones.push(i); });
   ev.on('pulse', p => { if (!M.structures?.stones) L.STONES.forEach((s, i) => { if (!awake[i] && near(s, 11)) ev.emit('stone', { i, count: awake.filter(Boolean).length + 1 }); }); }); // only when the structures module is missing
   ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; });

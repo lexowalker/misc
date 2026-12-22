@@ -67,11 +67,11 @@ export async function createColossus(G, glow) {
       float up=smoothstep(uFace.w-.01,uFace.w+.05,p.y); float crown=up*(.45+.55*smoothstep(uFace.w,uFace.w+.3,p.y));
       float dh=distance(p,uFace.xyz+vec3(0.,0.,-.05)); float ring=exp(-pow((dh-uAns.x)*9.,2.))*uAns.y; float breathe=.8+.2*sin(uTime*.5-dh*5.);
       outgoingLight=outgoingLight*.3+diffuseColor.rgb*.05*(neb+.3); outgoingLight+=(sky*1.5+vec3(.85,.92,1.25)*(s+s2)*1.15+vec3(.35,.45,1.05)*ln*.7)*breathe*(1.+ring*4.); outgoingLight+=vec3(1.,.8,.5)*ring*.45;
-      outgoingLight+=(vec3(.26,.24,.95)*fr*.55+vec3(.9,.8,1.25)*pow(fr,3.)*.9)*(.6+.5*uPortal); float tip=smoothstep(uFace.w+.02,uFace.w+.40,p.y); outgoingLight=mix(outgoingLight,outgoingLight*.35,crown*(1.-tip)); outgoingLight+=mix(vec3(1.,.62,.26),vec3(1.,.86,.7),tip)*crown*(.10+2.6*fr*(.3+tip)+2.6*tip*tip+vein*1.6*(.4+tip))*(1.+ring*2.);
+      outgoingLight+=(vec3(.26,.24,.95)*fr*.20+vec3(.9,.8,1.25)*pow(fr,4.)*.8)*(.6+.5*uPortal); float tip=smoothstep(uFace.w+.02,uFace.w+.40,p.y); outgoingLight=mix(outgoingLight,outgoingLight*.35,crown*(1.-tip)); outgoingLight+=mix(vec3(1.,.62,.26),vec3(1.,.86,.7),tip)*crown*(.10+2.6*fr*(.3+tip)+2.6*tip*tip+vein*1.6*(.4+tip))*(1.+ring*2.);
       vec3 q=p-uFace.xyz; float yy=q.y/uSlit.w; float w=uSlit.y*sqrt(max(0.,1.-yy*yy)); float ax=abs(q.x+.004*sin(q.y*40.+uTime*.8)*step(.001,uSlit.x)); float fz=smoothstep(-.075,-.02,q.z); float core=smoothstep(w,w*.35,ax)*step(abs(yy),1.)*fz; float ha=exp(-max(ax-w,0.)*34.)*exp(-yy*yy*1.1)*fz; outgoingLight=mix(outgoingLight,vec3(0.),(.5*exp(-dot(q.xy,q.xy)*160.)*fz)); outgoingLight+=(vec3(11.,8.6,5.4)*core+vec3(1.25,.72,.42)*ha*.9)*uSlit.x;
       float hz=smoothstep(66.,18.,vWPos.y); outgoingLight=mix(outgoingLight,uFogCol2*.7+uRiftCol*.05*uRift,hz*.9); outgoingLight=mix(outgoingLight,vwFogApply(outgoingLight,vWPos,cameraPosition),.85);
       float th=smoothstep(26.,0.,vWPos.z-uGateZ); outgoingLight+=vec3(.5,.36,1.)*th*th*(.10+.5*fr)*uPortal; if(!beh) outgoingLight+=vec3(1.5,1.2,2.6)*exp(-max(vWPos.z-uGateZ,0.)*.55)*uPortal;
-      if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.16,.12,.34)*uPortal*(.6+.8*n0.r); outgoingLight=mix(vl,outgoingLight*uDim+vl*.35,clamp(dp*.75,0.,1.)); } }` });
+      if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.035,.030,.12)*(.5+.9*n0.r); outgoingLight=mix(vl+vec3(.30,.26,.75)*pow(1.-nd,2.5)*.35,outgoingLight*uDim+vl*.35,clamp(dp*.85,0.,1.)); } }` });
   mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; mesh.name = 'colossus'; root.visible = false; G.scene.add(root);
   const uAnc = { value: Array.from({ length: 7 }, V) }, veil = veils(G, uAnc, UB), fl = glow.alloc(4), dust = sparkPool(glow, 70); dust.grav = -.5; dust.drag = .15;
   // ---- rest data ----
@@ -87,7 +87,7 @@ export async function createColossus(G, glow) {
   // ---- stage parameters: hips y,z, lean, reach, headTurn, slit light, slit width, veil, dim, portal, head droop ----
   const keys = ['y', 'z', 'lean', 'reach', 'track', 'lit', 'open', 'veil', 'dim', 'droop', 'sc'], ST = {
     hidden: { y: 72, z: -744, lean: .02, reach: 0, track: 0, lit: 0, open: .1, veil: 0, dim: .0, droop: .1, sc: .45, dur: 3 }, // sc: it unfolds as it comes through, so antlers and shoulders fit the opening
-    silhouette: { y: 62, z: -700, lean: .10, reach: 0, track: .15, lit: .25, open: .12, veil: 0, dim: .42, droop: .12, sc: .52, dur: 7 },
+    silhouette: { y: 58, z: -694, lean: .10, reach: 0, track: .15, lit: .35, open: .12, veil: 0, dim: .42, droop: .10, sc: .6, dur: 7 },
     emerge: { y: 54, z: -668, lean: .84, reach: .0, track: .45, lit: .8, open: .45, veil: 1, dim: 1, droop: .1, sc: 1, dur: 10.5 },
     look: { y: 49, z: -663, lean: 1.0, reach: .1, track: 1, lit: 1, open: 1, veil: 1, dim: 1, droop: 0, sc: 1, dur: 5 },
     kneel: { y: 40, z: -656, lean: 1.16, reach: 1, track: 1, lit: 1, open: .8, veil: 1, dim: 1, droop: 0, sc: 1, dur: 8 } };
@@ -112,8 +112,8 @@ export async function createColossus(G, glow) {
       // arms: hang by gravity, drifting; the right one opens toward the traveller
       const hang = (s, sd) => { wp(B[s + 'Arm'], a); return rl.set(a.x + sd * SH * (15 + 2 * Math.sin(t * .31 + sd)), a.y - 40 * SH + 1.5 * Math.sin(t * .37 + sd * 2), a.z + 13 + 9 * p.veil + 2.5 * Math.sin(t * .27 + sd)); };
       const L = hang('Left', 1); fdir.set(.12, -.86, .5).normalize(); palmN.set(-.55, -.35, -.5).addScaledVector(fdir, .14).normalize(); palmN.addScaledVector(fdir, -palmN.dot(fdir)).normalize(); const lp = c.copy(L); armSolve('Left', lp, .8, .1, -.7, .8);
-      hang('Right', -1); const k = sm(0, 1, p.reach); pal.set(FS.x - 5.5, 59.6 + br * .5 + .3 * Math.sin(t * .8), FS.z - 15.5); wp(B.RightHand, d); const wristBack = 7.2 * SH; e.copy(rl).lerp(tmpT.set(pal.x - 2.4, pal.y + .8, pal.z - wristBack), k); e.y += Math.sin(k * Math.PI) * 9; e.x -= Math.sin(k * Math.PI) * 7;
-      fdir.set(lerp(-.12, .24, k), lerp(-.86, -.16, k), lerp(.5, .96, k)).normalize(); palmN.set(lerp(.55, .06, k), lerp(-.35, 1, k), lerp(-.5, .5, k)); palmN.addScaledVector(fdir, -palmN.dot(fdir)).normalize(); armSolve('Right', tmpT.copy(e), -.75, -.35, -.2, 1);
+      hang('Right', -1); const k = sm(0, 1, p.reach); pal.set(FS.x - 6.5, 65 + br * .5 + .3 * Math.sin(t * .8), FS.z - 19); wp(B.RightHand, d); const wristBack = 7.2 * SH; e.copy(rl).lerp(tmpT.set(pal.x - 2.4, pal.y + .8, pal.z - wristBack), k); e.y += Math.sin(k * Math.PI) * 9; e.x -= Math.sin(k * Math.PI) * 7;
+      fdir.set(lerp(-.12, .24, k), lerp(-.86, -.16, k), lerp(.5, .96, k)).normalize(); palmN.set(lerp(.55, .06, k), lerp(-.35, 1, k), lerp(-.5, .8, k)); palmN.addScaledVector(fdir, -palmN.dot(fdir)).normalize(); armSolve('Right', tmpT.copy(e), -.75, -.35, -.2, 1);
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) { const bn = B[`${s}Hand${f}${j}`], ch = B[`${s}Hand${f}${j + 1}`]; if (bn && ch) { wp(bn, a); wp(ch, b).sub(a).normalize(); const nn = s === 'Right' ? palmN : lpN; c.crossVectors(b, nn).normalize(); rot(bn, tmpA.copy(c), (.05 + .05 * j) * (s === 'Right' ? .8 : 1.6) + .03 * Math.sin(t * .5 + j)); } }
       // head: seeks the traveller
       wp(B.Head, a); if (PP) b.set(PP.x, PP.y + 1.2 - 52 * bowK, PP.z); else b.set(0, 62, -540); if (!S.init) { aimAt.copy(b); S.init = true; } aimAt.lerp(b, 1 - Math.exp(-dt * .9)); b.copy(aimAt).sub(a); tmpT.set(sw * 6, -lerp(6, 26, p.veil) - 60 * p.droop, 60); b.lerp(tmpT, 1 - p.track).normalize(); b.x = clamp(b.x, -.45, .45); const roll = .07 * Math.sin(t * .23) * p.track; tmpA.set(Math.sin(roll), Math.cos(roll), 0); c.crossVectors(tmpA, b).normalize(); d.crossVectors(b, c); M1.makeBasis(c, d, b); const want = tmpQ.setFromRotationMatrix(M1).multiply(restHeadQ);

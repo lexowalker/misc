@@ -78,14 +78,14 @@ const SURF = /* glsl */`{
   highp vec3 qx=dFdx(P)*.17,qy=dFdy(P)*.17; ruv=ax>.5?u2:u1;
   if(ax<.99){ gset(c,d,2.,u1,vec2(qx.x,-qx.y),vec2(qy.x,-qy.y)); rn=vec3(d.x,d.y,0.); } else { c=vec4(0.); d=c; rn=vec3(0.); }
   if(ax>.01){ gset(c2,d2,2.,u2,vec2(qx.z,-qx.y),vec2(qy.z,-qy.y)); c=mix(c,c2,ax); d=mix(d,d2,ax); rn=mix(rn,vec3(0.,d2.y,d2.x),ax); }
-  c.rgb*=.8+.5*smoothstep(-.4,.5,sin(P.y*1.7+mi*3.+lo*4.)); LAY(wr) dn+=rn*s_*1.5; }
+  c.rgb*=.8+.5*smoothstep(-.4,.5,sin(P.y*1.7+mi*3.+lo*4.)); LAY(wr) dn+=rn*s_*.95; ro+=.14*s_; }
  float iw=1./max(W,1e-4); A*=iw; ro*=iw; ao*=iw; dn*=iw; hh*=iw;
  // ---- macro tone: kills tiling and paints cool and warm drifts
  A.rgb*=(.78+.34*m1.a+.35*m2.a)*mix(vec3(1.),mix(vec3(.80,1.02,1.18),vec3(1.20,1.02,.80),smoothstep(-.5,.5,lo)),.55);
  A.rgb*=mix(vec3(1.),vec3(.78,.95,1.12),fen);
  ao*=.35+.65*cav;
  // ---- water: damp ground, puddles, the wet line round every shore
- float shore=fen*smoothstep(.75,.05,up+mi*.15); float wet=clamp(path*.55+pas*.55+shore+.18+mi*.25,0.,1.);
+ float shore=fen*smoothstep(.75,.05,up+mi*.15); float wet=clamp(path*.55+pas*mix(.5,.30,wr)+shore+.18+mi*.25,0.,1.);
  float lvl=(path-.42)*.9+mi*.95+m1.a*.4-.30-slope*7.; float pud=smoothstep(.0,.05,lvl-hh*.42+.14)*smoothstep(.03,.008,slope)*mix(1.,step(.12,up)*.95,fen)*uPud; pud=clamp(pud,0.,1.)*(1.-wr);
  A.rgb*=mix(1.,.52,wet); ro=mix(ro,ro*.55+.10,wet*.85); A.rgb*=mix(1.,.30,pud); ro=mix(ro,.045,pud); ao=mix(ao,1.,pud);
  vec3 N=normalize(N0+dn*mix(.85,.55,smoothstep(6.,45.,dist))*(1.-pud));

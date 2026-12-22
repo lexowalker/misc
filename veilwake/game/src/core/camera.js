@@ -9,14 +9,14 @@ import { clamp, lerp } from './noise.js';
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI, damp = (r, dt) => 1 - Math.exp(-r * dt), sm = t => t * t * (3 - 2 * t);
 const EASE = { lin: t => t, inout: sm, soft: t => t * t * t * (t * (t * 6 - 15) + 10), in: t => t * t, out: t => 1 - (1 - t) * (1 - t) };
 // zone framing on top of follow: big places get a longer, wider lens [extra distance, extra fov, extra pitch]
-const ZONE = { gloam: [0, 0, 0], pass: [-0.5, 1, -0.02], fen: [0.9, 3, -0.035], isles: [1.5, 4, 0.03], sanctum: [1.6, 3, -0.03] };
+const ZONE = { gloam: [0, 0, 0], pass: [-0.5, 1, -0.02], fen: [0.2, 2, -0.03], isles: [0.9, 3, 0.03], sanctum: [1.0, 3, -0.03] };
 export async function init(G) {
   const cam = G.camera, V = () => new THREE.Vector3(), tgt = V(), anchor = V(), d = V(), a = V(), look = V(), pos = V(), fPos = V(), fLook = V(), gazeP = V(), bPos = V(), keep = V(), m4 = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0;
   const eases = [];
   const C = G.cam = {
     yaw: Math.PI, pitch: 0.12, dist: 5.6, shake: 0, sens: 0.0047, invertY: false, assist: 1, shotState: null, idle: 9, restPitch: 0.12, height: 0, pos: fPos,
-    follow: { want: 5.5, height: 2.12, fov: 56, side: 0.55, pitch: 0.12 },
+    follow: { want: 5.2, height: 2.1, fov: 56, side: 0.55, pitch: 0.12 },
     get want() { return C.follow.want; }, set want(v) { C.follow.want = v; }, get fov() { return C.follow.fov; }, set fov(v) { C.follow.fov = v; }, get side() { return C.follow.side; }, set side(v) { C.follow.side = v; },
     ease(obj, secs = 1.5) { return new Promise(res => { for (const k in obj) { for (let i = eases.length - 1; i >= 0; i--) if (eases[i].k === k) { eases[i].res?.(); eases.splice(i, 1); } eases.push({ k, o: k === 'yaw' || k === 'pitch' && obj.abs ? C : C.follow, a: null, b: obj[k], t: 0, d: Math.max(0.001, secs), res: null }); } if (eases.length) eases[eases.length - 1].res = res; else res(); }); },
     gaze(p, secs = 3, strength = 1) { if (!p) { gazeT = 0; return; } gazeP.copy(p); gazeT = secs; gazeS = strength; },
@@ -53,7 +53,7 @@ export async function init(G) {
     if ((tgt.x - P.pos.x) ** 2 + (tgt.z - P.pos.z) ** 2 > 36) { tgt.x = P.pos.x; tgt.z = P.pos.z; } if (tgt.y - py > 5) baseY = tgt.y = py + 5; else if (py - tgt.y > 4) baseY = tgt.y = py - 4;
     const la = 0.1 + glideK * 0.1; aheadX += (P.vel.x * la - aheadX) * damp(2.2, dt); aheadZ += (P.vel.z * la - aheadZ) * damp(2.2, dt);
     // --- framing. The pivot is above the head and right of him, so he stands low and left and the world gets the rest ---
-    const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.5) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
+    const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.2) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
     d.set(-sy * cp, Math.sin(C.pitch), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
     // the pivot itself must not sit inside a wall beside or above him
     a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al; if (c < al) anchor.copy(a).addScaledVector(fLook, Math.max(0, c)); }

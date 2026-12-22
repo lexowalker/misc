@@ -1,4 +1,4 @@
-"""Stand-in hero (blood elf ranger-mage) and colossus, sculpted around a mixamo style skeleton. python human.py [hero|colossus]
+"""Stand-in hero (blood elf ranger-mage), sculpted around a mixamo style skeleton. python human.py (the colossus is titan.py)
 The bind pose is an A-pose, which also exercises the rest-pose correction of the retargeter."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from sdf import *
@@ -73,14 +73,18 @@ def ear(ax, h, z):
     X = ax - .068; Y = h + .012; Z = z + .004; dx, dy, dz = .800, .395, -.452; l = X * dx + Y * dy + Z * dz; L = .178; t = sat(l / L); up = .05 * t * t; nx, ny, nz = -.40, .918, .0; v = X * nx + Y * ny + Z * nz - up; q = nx * dx + ny * dy; bx = dy * nz - dz * ny; by = dz * nx - dx * nz; bz = dx * ny - dy * nx; w = X * bx + Y * by + Z * bz
     wd = .027 * (1 - t) ** .85 * (1 + .5 * ss(.0, .35, t) * (1 - t)) + .0018; th = .0062 * (1 - .55 * t); conch = .0065 * ss(wd, 0., abs(v)) * ss(.05, .3, t) * ss(1., .6, t) + .008 * (1 - ss(.0, .014, len3(l - .022, v, 0.))); s = max(abs(w + .0) - th, abs(v) - wd, l - L, -l - .02) ; front = -w; return smax(s, front - th + conch, .003) * .8, t
 @njit(**J)
+def almond(ax, h):
+    """signed height past the lid opening, negative inside. inner corner low, outer corner lifted"""
+    X = (ax - .0310) / .0158; k = math.sqrt(max(0., 1 - X * X)); Y = h + .0002 - .13 * (ax - .0305); return max(Y - .0058 * k * (1 + .12 * X), -Y - .0044 * k)
+@njit(**J)
 def face(x, h, z):
     ax = abs(x); d = ell(x, h, z, 0., .030, -.014, .074, .088, .094); d = smin(d, ell(x, h, z, 0., -.030, .022, .058, .080, .066), .03)
     d = smin(d, cap(ax, h, z, .047, -.050, -.012, .010, -.098, .058, .017, .014)[0], .028); d = smin(d, ell(x, h, z, 0., -.099, .068, .018, .014, .015), .018)            # jaw, chin
     d = smin(d, ell(ax, h, z, .042, -.022, .050, .020, .015, .022), .036); d = smin(d, cap(ax, h, z, .010, .019, .080, .050, .024, .058, .010, .010)[0], .016)             # cheekbones, brow
-    d = smax(d, -ell(ax, h, z, .031, .001, .094, .020, .0125, .016), .015); d = smax(d, -ell(ax, h, z, .056, -.058, .070, .015, .024, .012), .035)                         # sockets, hollow cheek
+    d = smax(d, -ell(ax, h, z, .031, .001, .094, .020, .0125, .016), .015); d = smax(d, -ell(ax, h, z, .058, -.060, .070, .012, .024, .007), .035)                         # sockets, hollow cheek
     n = cap(x, h, z, 0., .014, .080, 0., -.034, .1045, .0075, .0088)[0]; n = smin(n, len3(x, h + .0385, z - .1035) - .0092, .006); n = smin(n, ell(ax, h, z, .0105, -.0425, .0945, .0068, .0062, .0095), .006); d = smin(d, n, .012); d = smax(d, -ell(ax, h, z, .0055, -.0485, .098, .0032, .003, .005), .003)
     m = ell(x, h, z, 0., -.070, .066, .032, .024, .022); d = smin(d, m, .012); u = cap(ax, h, z, .0225, -.0705, .0800, .0035, -.0655, .0905, .0022, .0044)[0]; l = cap(ax, h, z, .0200, -.0725, .0805, .0, -.0775, .0895, .0024, .0055)[0]; d = smin(d, min(u, l), .004); d = smax(d, -cap(ax, h, z, .0, -.0712, .0965, .0235, -.0712, .0835, .0014, .0008)[0], .0025)
-    e = len3(ax - .0305, h - .0005, z - .0710); lid = e - .0154; X = (ax - .0305) / .0150; op = .0076 * math.sqrt(max(0., 1 - X * X)) ; Y = h - .0005 - .10 * (ax - .0305); lid = smax(lid, -(max(abs(Y + .0004) - op, .078 - z)), .0015); d = smin(d, lid, .005); return min(d, e - .0138), e
+    e = len3(ax - .0305, h - .0005, z - .0710); lid = e - .0154; lid = smax(lid, -(max(almond(ax, h), .072 - z)), .0012); d = smin(d, lid, .005); return min(d, e - .0138), e
 @njit(**J)
 def neck(x, y, z): return cap(x, y, z, 0., 1.44, -.022, 0., 1.63, -.010, .064, .054)[0]
 _hs = Strands(); _hr = np.random.default_rng(17)
@@ -221,11 +225,12 @@ def hero_c(x, y, z, nx, ny, nz, ao, h, kd, s, t):
         H = y - HY; Z = z - HZ; g = hair(x, y, z)[0]; f, e = face(x, H, Z); er, et = ear(ax, H, Z)
         if g < min(f, er, neck(x, y, z)) + .0005:
             k = flow(x, y, z); rt = ss(.05, -.02, H) ; c = mix3((.45, .27, .11), (.98, .82, .50), sat(.50 + .60 * k + .10 * rt)); c = mul3(c, .40 + .68 * ao); return c[0], c[1], c[2], .48 + .10 * k, 0., 0., 0., 0.
-        if e - .0138 < .0006 and e - .0138 <= f + .0006: # glowing gold eyes
-            X = (ax - .0305 + .0008) / .0068; Y = (H - .0003) / .0068; r = hyp(X, Y); ir = 1 - ss(.86, 1.02, r); pu = 1 - ss(.28, .40, r); c = mix3((.62, .58, .54), mix3((.95, .66, .20), (.45, .22, .04), ss(.4, 1., r)), ir); c = mul3(c, 1 - .85 * pu); sh = ss(.0075, .001, H); eg = ir * (1 - pu) * .75; hl = 1 - ss(.10, .20, hyp((x - (.0305 if x > 0 else -.0305)) / .0068 + .35, Y - .35)); return c[0] * sh + hl * .5, c[1] * sh + hl * .5, c[2] * sh + hl * .5, .08, 0., min(1., eg + hl), min(1., eg * .72 + hl), min(1., eg * .26 + hl)
+        al = almond(ax, H)
+        if e - .0138 < .0006 and e - .0138 <= f + .0006 and al < .0004: # glowing gold eyes
+            X = (ax - .0305 + .0008) / .0068; Y = (H - .0003) / .0068; r = hyp(X, Y); ir = 1 - ss(.86, 1.02, r); pu = 1 - ss(.28, .40, r); c = mix3((.62, .58, .54), mix3((.95, .66, .20), (.45, .22, .04), ss(.4, 1., r)), ir); c = mul3(c, 1 - .85 * pu); sh = ss(.0002, -.0030, al) * .75 + .25; eg = ir * (1 - pu) * .75; hl = 1 - ss(.10, .20, hyp((x - (.0305 if x > 0 else -.0305)) / .0068 + .35, Y - .35)); return c[0] * sh + hl * .5, c[1] * sh + hl * .5, c[2] * sh + hl * .5, .08, 0., min(1., eg + hl), min(1., eg * .72 + hl), min(1., eg * .26 + hl)
         n = fbm(x * 40, y * 40, z * 40, 3); c = mix3((.72, .50, .40), (.86, .66, .54), .5 + .35 * n); rd = max(ss(.030, .008, len3(ax - .046, H + .030, Z - .062)) * .35, ss(.018, .006, len3(x, H + .038, Z - .104)) * .35, (.55 * et * ss(.004, 0., er)) if er < f else 0.); c = mix3(c, (.82, .42, .34), rd)
         lp = ss(.0035, .0005, min(cap(ax, H, Z, .0225, -.0705, .0800, .0035, -.0655, .0905, .0022, .0040)[0], cap(ax, H, Z, .0200, -.0725, .0805, .0, -.0770, .0895, .0024, .0050)[0])); c = mix3(c, (.66, .31, .28), lp * .75); li = ss(.0022, .0006, abs(H + .0712)) * ss(.026, .021, ax) * (1. if Z > .07 else 0.); c = mul3(c, 1 - .55 * li)
-        br = (1 - ss(.0022, .0052, abs(H - .0225 - .10 * (ax - .03) + 40. * max(0., ax - .040) ** 2))) * ss(.008, .013, ax) * ss(.058, .046, ax) * (1. if Z > .035 else 0.); c = mix3(c, (.40, .25, .11), br * .9); la = ss(.0028, .0008, abs(e - .0150)) * ss(-.002, .004, H - .0005) * (1. if Z > .066 and ax > .014 else 0.); c = mix3(c, (.10, .06, .045), la * .85); so = ss(.024, .012, len3(ax - .031, (H - .002) * 1.4, Z - .078)); c = mix3(c, (.50, .28, .24), so * .35); hs = ss(.052, .075, H + .25 * abs(ax - .0) - .0); c = mix3(c, (.60, .40, .25), hs * .35); c = mul3(c, .50 + .56 * ao); return c[0], c[1], c[2], .44 - .12 * lp + .05 * n, 0., 0., 0., 0.
+        br = (1 - ss(.0022, .0052, abs(H - .0225 - .10 * (ax - .03) + 40. * max(0., ax - .040) ** 2))) * ss(.008, .013, ax) * ss(.058, .046, ax) * (1. if Z > .035 else 0.); c = mix3(c, (.40, .25, .11), br * .9); la = ss(.0020, .0005, abs(al - .0002)) * (1. if H > .05 * (ax - .03) else .45) * (1. if Z > .055 and .013 < ax < .049 else 0.); c = mix3(c, (.10, .06, .045), la * .85); so = ss(.024, .012, len3(ax - .031, (H - .002) * 1.4, Z - .078)); c = mix3(c, (.50, .28, .24), so * .28); hs = ss(.052, .075, H + .25 * abs(ax - .0) - .0); c = mix3(c, (.60, .40, .25), hs * .35); c = mul3(c, .50 + .56 * ao); return c[0], c[1], c[2], .44 - .12 * lp + .05 * n, 0., 0., 0., 0.
     p = body_parts(x, y, z); i, m = argmin12(p)
     if i == 8: n = fbm(x * 40, y * 40, z * 40, 3); u, v, w = arm_frame(ax, y, z); gl = ss(.086, .082, v + .004 * math.sin(u * 200)); c = mix3((.72, .50, .40), (.86, .66, .54), .5 + .35 * n); c = mul3(c, .5 + .55 * ao); l, r = hide(x, y, z, (.10, .06, .05), (.28, .16, .11), ao, 0., 0.); c = mix3(c, l, gl); return c[0], c[1], c[2], mix(.48, r, gl), 0., 0., 0., 0.
     if i == 10: c, r = gold(x, y, z, ao, h); pt = pauldron(x, y, z)[1]; ey = ss(.006, .003, len3(x - .1655, y - 1.583, z - .078)) + ss(.006, .003, len3(x - .1505, y - 1.583, z - .078)); q = ss(.72, .95, pt) * .4; c = mix3(c, (.45, .10, .06), q * .5); return c[0], c[1], c[2], r, .92, min(1., ey), min(1., ey * .6), ey * .2
@@ -312,4 +317,4 @@ def hero():
           skin=human_skin(rig, JO), tail=lambda m: {'skel': skeleton(rig)})
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['hero', 'colossus']: globals()[n]()
+    for n in sys.argv[1:] or ['hero']: globals()[n]()

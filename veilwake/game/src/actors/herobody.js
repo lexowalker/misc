@@ -125,7 +125,7 @@ export async function createBody(G, P) {
     ground(dt, plant * (1 - 0));
     head(dt, ow);
     // eased uniforms: cloth drag in hero space, eye glow with a slow blink of light
-    v0.set(P.vel.x, P.vel.y * 0.7, P.vel.z).applyAxisAngle(Y, -P.facing); drag.value.lerp(v0, damp(7, dt)); eye.value = 1 + 0.25 * Math.sin(tm * 1.3) + attK * 2.5;
+    v0.set(P.vel.x, P.vel.y, P.vel.z).applyAxisAngle(Y, -P.facing).applyQuaternion(q0.copy(tilt.quaternion).invert()).clampLength(0, 14); drag.value.lerp(v0, damp(7, dt)); eye.value = 1 + 0.25 * Math.sin(tm * 1.3) + attK * 2.5;
   }
   const setT = (n, t, loop) => { const a = A[n]; if (!a) return; const d = a.getClip().duration; a.time = loop ? ((t % d) + d) % d : Math.min(t, d - 1e-3); };
   // hips and feet: crouching poses drop the hips until the lowest foot stands on the ground, then both feet reach for the real slope under them
@@ -175,8 +175,21 @@ function cleanSkin(mesh) {
 }
 // Lit through the shared world model. Extra: silk and hair move with the air (vertex), eyes and gems burn (emissive), a thin warm rim keeps him readable against dark ground
 function heroMat(G, m, drag, eye) {
-  m.envMapIntensity = 0.8; if (m.emissiveMap) { m.emissive?.setRGB(1, 1, 1); m.emissiveIntensity = 2.2; }
-  G.mat?.lit?.(m, { rim: 0.42, wet: 0.55, fill: 1, touch: 0.25, base: 1, uniforms: { uDrag: drag, uEye: eye }, head: 'uniform float uEye;', frag: 'outgoingLight+=totalEmissiveRadiance*(uEye-1.);' });
+  m.envMapIntensity = 0.35; if (m.normalScale) m.normalScale.setScalar(0.8); if (m.emissiveMap) { m.emissive?.setRGB(1, 1, 1); m.emissiveIntensity = 2.2; }
+  G.mat?.lit?.(m, {
+    rim: 0.3, wet: 0.3, fill: 0.7, touch: 0.25, base: 1, uniforms: { uDrag: drag, uEye: eye, uMapV: { value: m.map || null } },
+    // hair is found by its colour (one texture read per vertex), cloth by where it hangs in the bind pose. uDrag is his velocity in body space
+    vhead: `varying vec3 vBindP; uniform highp vec3 uDrag; ${m.map ? 'uniform sampler2D uMapV;' : ''}`,
+    vert: `vBindP=position; { float sp=length(uDrag), ax=abs(position.x); vec3 wd=-uDrag; float ph=uTime*(3.+sp*.9);
+      ${m.map ? 'vec3 hc=textureLod(uMapV,uv,3.).rgb; float hr=smoothstep(.42,.6,hc.g/max(hc.r,.02))*smoothstep(.05,.14,hc.r-hc.b)*smoothstep(1.62,1.2,position.y)*step(1.02,position.y)*smoothstep(-.02,-.09,position.z)*(1.-smoothstep(.17,.23,ax));' : 'float hr=0.;'}
+      transformed+=hr*(vec3(wd.x*.014,wd.y*.016,min(0.,wd.z)*.016)+vec3(.5,.2,.4)*(.012+.0045*sp)*sin(ph+position.y*13.+position.x*17.));
+      float cl=smoothstep(.96,.45,position.y)*step(.38,position.y)*smoothstep(.075,.11,abs(position.z))*(1.-smoothstep(.17,.24,ax)); float bk=step(position.z,0.);
+      transformed+=cl*(vec3(wd.x*.012,max(0.,wd.y)*.013,bk>.5?min(0.,wd.z)*.02:max(0.,wd.z)*.02)+vec3(.35,.1,.5)*(.006+.003*sp)*sin(ph*1.1+position.y*11.+position.x*9.+bk*2.)); }`,
+    // the generator never saw the armpits and the inside of the coat and left them white: dye them like the cloth around them
+    head: 'uniform float uEye; varying vec3 vBindP;',
+    surf: `roughnessFactor=mix(max(roughnessFactor,.66),roughnessFactor,clamp(metalnessFactor*1.6,0.,1.)); { vec3 c=diffuseColor.rgb; float mn=min(c.r,min(c.g,c.b)),mx=max(c.r,max(c.g,c.b)),y=vBindP.y; float k=smoothstep(.10,.28,mn)*(1.-smoothstep(.25,.5,(mx-mn)/max(mx,.01)))*smoothstep(.5,.6,y)*(1.-smoothstep(1.45,1.5,y))*(1.-smoothstep(.24,.3,abs(vBindP.x))); diffuseColor.rgb=mix(c,vec3(.085,.012,.016)*(.6+mx),k); }`,
+    frag: 'outgoingLight+=totalEmissiveRadiance*(uEye-1.)+diffuseColor.rgb*vec3(.15,.13,.13);' // last term: a breath of light that travels with him, so red and gold survive the darkest wood,
+  });
 }
 // No model yet: a cloaked capsule so the game stays playable
 function fallback(G, P, root, tilt, inner) {
