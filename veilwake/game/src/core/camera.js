@@ -57,16 +57,16 @@ export async function init(G) {
     d.set(-sy * cp, Math.sin(C.pitch), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
     // the pivot itself must not sit inside a wall beside or above him
     a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al; if (c < al) anchor.copy(a).addScaledVector(fLook, Math.max(0, c)); }
-    // --- collision: exact ray plus two whiskers that ease the boom in before the wall arrives. Slim trunks may cross the view ---
+    // --- collision: exact ray plus two whiskers that ease the boom in before the wall arrives. Slim pillars may cross the view, the lens slides around them ---
     if (G.phys) {
-      free = G.phys.camClear(anchor, d, want, 0.72); let wl = 0, wr = 0;
-      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 0.72); if (q < 0) wl = w; else wr = w; }
+      free = G.phys.camClear(anchor, d, want, 1.0); let wl = 0, wr = 0;
+      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 1.0); if (q < 0) wl = w; else wr = w; }
       const w = Math.min(wl, wr); if (w < free) free = Math.max(free * 0.6, lerp(free, w, 0.35));
       // can the lens see him? The pivot is beside him, so that is a second question. Slim trunks only count when they keep covering him
-      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 0.72); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.32) see = all;
+      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 1.0); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.32) see = all;
       if (see < len - 0.15) free = Math.max(0.55, free * see / len);
       // boom squeezed: slide around toward the open side
-      if (!hard && C.idle > 0.35 && free < want * 0.62) { const s = clamp((wr - wl) / want, -1, 1); swing += ((Math.abs(s) > 0.12 ? -Math.sign(s) * 0.9 : 0) - swing) * damp(4, dt); } else swing -= swing * damp(5, dt); if (!hard && Math.abs(swing) > 0.002) C.yaw = wrap(C.yaw + swing * dt);
+      if (!hard && C.idle > 0.35 && free < want * 0.62) { const s = clamp((wr - wl) / want, -1, 1); swing += ((Math.abs(s) > 0.12 ? -Math.sign(s) * 0.9 : 0) - swing) * damp(4, dt); } else { const g = !hard && C.idle > 0.35 && sp > 1 ? G.phys.dodge(a, fPos, len, 1.3) : 0; swing += (g * 1.5 - swing) * damp(5, dt); } if (!hard && Math.abs(swing) > 0.002) C.yaw = wrap(C.yaw + swing * dt);
     } else free = want;
     if (free < C.dist - 0.02) { C.dist = hard ? free : Math.max(C.dist + (free - C.dist) * damp(16, dt), C.dist - 19 * dt); clearT = 0.28; } else { clearT -= dt; if (clearT <= 0) C.dist += (free - C.dist) * damp(1.9, dt); }
     fPos.copy(anchor).addScaledVector(d, C.dist); if (G.terrain) { const ty = Math.max(G.terrain.height(fPos.x, fPos.z) + 0.35, fPos.z < -172 && fPos.z > -375 ? G.layout.WATER_Y + 0.4 : -1e3); if (fPos.y < ty) fPos.y = ty; }

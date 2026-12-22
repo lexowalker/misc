@@ -176,9 +176,10 @@ export async function createBody(G, P) {
   }
   const qF = new THREE.Quaternion();
   // head: an explicit target (creature, sage, gate), else where the player is looking, else into the turn. The neck takes 40 percent
+  let glT = 2, glN = 0, glY = 0, glP = 0; // standing still he looks around: up into the canopy, over a shoulder, back to where the player looks
   function head(dt, ow) {
     if (!B.Head) return; let y = 0, p = 0, w = 0; const T = P.lookTarget; if (T) { hp(B.Head, v0); const e = Math.hypot(T.x - P.pos.x, T.z - P.pos.z); y = wrap(Math.atan2(T.x - P.pos.x, T.z - P.pos.z) - P.facing); p = -Math.atan2(T.y - P.pos.y - v0.y, e); w = Math.abs(y) > 2.2 ? 0.3 : 1; }
-    else if (idleT > 0.6 && G.cam && !G.cam.shotState) { y = wrap(G.cam.yaw - P.facing); p = -0.1 + G.cam.pitch * 0.4; w = Math.abs(y) > 1.9 ? 0 : 0.8; } else if (P.gliding) { p = -P.pitch * 0.62; y = clamp(P.turnRate * 0.22, -0.6, 0.6); w = 1; } else { y = clamp(P.turnRate * 0.09, -0.5, 0.5); w = P.grounded ? 1 : 0.4; }
+    else if (idleT > 0.6 && G.cam && !G.cam.shotState) { y = wrap(G.cam.yaw - P.facing); glT -= dt; if (idleT < 1.5) { glY = glP = 0; glT = 1; } else if (glT <= 0) { const r = Math.sin(++glN * 12.9898) * 43758.5453, u = r - Math.floor(r); glY = glN % 3 ? (u - 0.5) * 1.5 : 0; glP = glN % 3 ? -0.28 * ((u * 7) % 1) + 0.06 : 0; glT = 1.4 + 2.6 * ((u * 13) % 1); } y = clamp(y + glY, -1.7, 1.7); p = -0.1 + G.cam.pitch * 0.4 + glP; w = Math.abs(y) > 1.9 ? 0 : 0.8; } else if (P.gliding) { p = -P.pitch * 0.62; y = clamp(P.turnRate * 0.22, -0.6, 0.6); w = 1; } else { y = clamp(P.turnRate * 0.09, -0.5, 0.5); w = P.grounded ? 1 : 0.4; }
     lookW += (w - lookW) * damp(5, dt); lookY += (clamp(y, -1.15, 1.15) - lookY) * damp(5.5, dt); lookP += (clamp(p, -0.75, 0.45) - lookP) * damp(5.5, dt); const a = lookY * lookW, b = lookP * lookW * (P.lookTarget && ow > 0.5 ? 0.7 : 1); rot('Spine2', Y, a * 0.18); rot('Neck', Y, a * 0.32); rot('Head', Y, a * 0.5); v4.set(Math.cos(a), 0, -Math.sin(a)); rot('Neck', v4, b * 0.4); rot('Head', v4, b * 0.6);
   }
   // does the glide clip lie flat already? If the hips to head line stands up, the whole body is pitched instead
@@ -204,7 +205,7 @@ function heroMat(G, m, H, fx) {
       vec3 hSpec(vec3 N,vec3 T,vec3 V,vec3 L,float e){ vec3 Hv=normalize(L+V); float th=dot(T,Hv); return vec3(pow(sqrt(max(1.-th*th,0.)),e))*clamp(dot(N,L)*.7+.35,0.,1.); }`,
     surf: `{ vec3 c=diffuseColor.rgb; float mx=max(c.r,max(c.g,c.b)), ao=vFx.x*vFx.x; hrM=smoothstep(.35,.7,vFx.y); skM=smoothstep(.35,.65,vFx.w)*smoothstep(.10,.22,c.g); gdM=smoothstep(.22,.55,metalnessFactor)*(1.-hrM)*(1.-skM);
       crM=smoothstep(.5,.8,(c.r-max(c.g,c.b))/max(c.r,.004))*(1.-gdM);
-      c=mix(c,c*vec3(1.5,.62,.72),crM); c=mix(c,c*vec3(1.16,.96,.64)*clamp(.45+1.35*mx,.55,1.15),hrM); c=mix(c,c*vec3(1.02,.88,.80),skM); c=mix(c,min(c*vec3(2.5,1.62,.70),vec3(.95,.72,.34)),gdM);
+      c=mix(c,c*vec3(1.5,.62,.72),crM); c=mix(c,c*vec3(1.19,.94,.73)*clamp(.45+1.35*mx,.55,1.15),hrM); c=mix(c,c*vec3(1.02,.88,.80),skM); c=mix(c,min(c*vec3(2.5,1.62,.70),vec3(.95,.72,.34)),gdM);
       float cl=(1.-gdM)*(1.-skM)*(1.-hrM), tn=cl*mix(.25,.5,crM); c*=1.+tn*.9; diffuseColor.rgb=c*mix(.30,1.,ao); metalnessFactor=gdM*.82+tn; // a little metalness tints the sheen of dyed leather with its own colour instead of grey
       roughnessFactor=mix(mix(.68,.84,crM),.30+.2*(1.-smoothstep(.05,.2,mx)),gdM); roughnessFactor=mix(roughnessFactor,.56,skM); roughnessFactor=mix(roughnessFactor,.72,hrM);
       vec2 e0=(vBindP.xy-vec2(.0304,1.7033))*vec2(1.,1.2), e1=(vBindP.xy-vec2(-.0383,1.7042))*vec2(1.,1.2); float r2=min(dot(e0,e0),dot(e1,e1)); float ir=step(.05,vBindP.z)*smoothstep(8.4e-5,1.2e-5,r2);
@@ -221,9 +222,11 @@ function heroMat(G, m, H, fx) {
       outgoingLight+=rimc*pow(max(dot(-V,uRimDir),0.),2.)*(skM*smoothstep(.085,.11,abs(vBindP.x))*step(1.6,vBindP.y)*vec3(.75,.16,.07)+hrM*pow(1.-nv,1.5)*vec3(.34,.24,.12));
       if(hrM>.01){ vec3 T=normalize(vec3(0.,1.,0.)-N*N.y+N*(dot(diffuseColor.rgb,vec3(1.1))-.42)*.9+vec3(1e-4)); outgoingLight+=hrM*sh*(hSpec(N,T,V,uKeyDir,46.)*key*vec3(.34,.28,.18)+hSpec(N,T,V,uRimDir,20.)*rimc*vec3(.30,.23,.13)); }
       // lantern and wings: two warm points close to him
-      highp vec3 l=uLanPos-vWPos; highp float d2=dot(l,l); l*=inversesqrt(d2+1e-4); float n1=dot(N,l); outgoingLight+=uLanCol/(1.+d2*.55)*sh*(A*max(n1*.8+.2,0.)+F0*pow(max(dot(N,normalize(l+V)),0.),e)*(e+8.)*.05*max(n1,0.));
+      highp vec3 l=uLanPos-vWPos; highp float d2=dot(l,l); l*=inversesqrt(d2+1e-4); float n1=dot(N,l); outgoingLight+=uLanCol*(1.-.38*skM)/(1.+d2*.55)*sh*(A*max(n1*.8+.2,0.)+F0*pow(max(dot(N,normalize(l+V)),0.),e)*(e+8.)*.05*max(n1,0.));
       l=uWingPos-vWPos; d2=dot(l,l); l*=inversesqrt(d2+1e-4); n1=dot(N,l); outgoingLight+=uWingCol/(1.+d2*5.)*sh*(A*max(n1*.75+.25,0.)+pow(1.-nv,2.)*max(n1,0.)*.12); }`,
   });
+  // three turns its five shadow taps by per-pixel noise. That is film grain on a wall and a halftone print on a face, so on him the taps stand still
+  const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'const float phi = 0.6;').replace('vec2 radius = shadowRadius * texelSize;', 'vec2 radius = shadowRadius * 1.25 * texelSize;')); };
 }
 // No model yet: a cloaked capsule so the game stays playable
 function fallback(G, P, root, tilt, inner) {

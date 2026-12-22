@@ -75,7 +75,7 @@ export async function init(G) {
       for (const b of end.querySelectorAll('button')) press(b, () => { if (p.done) return; T.buzz(10); const e = end; e.classList.remove('on'); end = null; after('end', 1, () => e.remove()); p.resolve(b.dataset.e); });
       void end.offsetWidth; end.classList.add('on'); return p;
     },
-    hideAll() { this.subtitle(null); this.objective(null); this.clearChoice(); showHint(null); this.letterbox(false); cine = controls = answering = false; refresh(); title?.remove(); title = null; end?.remove(); end = null; card.classList.remove('on'); },
+    hideAll() { mote.classList.remove('on'); this.subtitle(null); this.objective(null); this.clearChoice(); showHint(null); this.letterbox(false); cine = controls = answering = false; refresh(); title?.remove(); title = null; end?.remove(); end = null; card.classList.remove('on'); },
   };
   let keyE = false; addEventListener('keydown', e => { if (e.code === 'KeyE') keyE = true; if (e.code === 'Escape' && controls) panel.toggle(); if (cine && !e.repeat && ['Space', 'Enter'].includes(e.code)) T.onTap?.(); }); addEventListener('keyup', e => { if (e.code === 'KeyE') keyE = false; }); addEventListener('blur', () => { keyE = false; });
   const panel = ui.panel = makePanel(G, root, set, T, press); press(gear, () => panel.toggle(true));

@@ -16,7 +16,7 @@ export function plantWorld(G, F, kit) {
   const glow = (x, y, z, t, k, rad = 6) => { const q = 3.5, id = Math.floor(x / q) + 1000 * (Math.floor(y / q) + 100 + 1000 * (Math.floor(z / q) + 500)), w = k; let o = lamps.get(id); if (!o) lamps.set(id, o = { x: 0, y: 0, z: 0, r: 0, g: 0, b: 0, w: 0, rad: 0 }); o.x += x * w; o.y += y * w; o.z += z * w; o.r += t[0] * k; o.g += t[1] * k; o.b += t[2] * k; o.w += w; o.rad = Math.max(o.rad, rad); };
   const lamp = (x, y, z, t, k, rad, soft, down = 0, wake = 0) => big.push({ x, y, z, r: t[0] * k, g: t[1] * k, b: t[2] * k, rad, soft, down, wake });
   // ---- keep-out circles [x,z,r]
-  const KEEP = [[SPAWN.x, SPAWN.z, 3.2], [NIM_SPOT.x, NIM_SPOT.z, 7.5], [LIFT.x, LIFT.z, 11], ...LANTERNS.map(l => [l[0], l[1], 1.7]), ...STONES.map(s => [s.x, s.z, 8]), ...BOUNCERS.map(b => [b.x, b.z, b.r + 2.2]), ...SHELVES.map(s => [s.x, s.z, s.r + 1.5]), ...MESAS.map(s => [s.x, s.z, s.r + 2]), ...CHECKPOINTS.map(c => [c.x, c.z, 2.2])];
+  const KEEP = [[SPAWN.x, SPAWN.z, 3.2], [NIM_SPOT.x, NIM_SPOT.z, 7.5], [LIFT.x, LIFT.z, 11], ...LANTERNS.map(l => [l[0], l[1], 1.7]), ...STONES.map(s => [s.x, s.z, 11]), ...BOUNCERS.map(b => [b.x, b.z, b.r + 2.2]), ...SHELVES.map(s => [s.x, s.z, s.r + 1.5]), ...MESAS.map(s => [s.x, s.z, s.r + 2]), ...CHECKPOINTS.map(c => [c.x, c.z, 2.2])];
   for (const l of LOGS) { const n = Math.ceil(l.len / 2); for (let i = 0; i <= n; i++) { const t = (i / n - .5) * l.len; KEEP.push([l.x + Math.cos(l.yaw) * t, l.z - Math.sin(l.yaw) * t, l.r + 1]); } }
   const kept = (x, z, r) => { for (const k of KEEP) if ((x - k[0]) ** 2 + (z - k[1]) ** 2 < (k[2] + r) ** 2) return true; return false; };
   // fen travel lanes: ground hops and the glide line at cap height

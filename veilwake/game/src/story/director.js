@@ -41,7 +41,7 @@ export async function init(G) {
   // ---- world state helpers
   const setRift = (v, secs = 4) => { riftTo = v; riftRate = Math.abs(v - rift) / Math.max(0.01, secs); if (secs <= 0) { rift = v; } };
   const gateFor = r => r < 0.78 ? r * 0.3 : 0.234 + (r - 0.78) / 0.22 * 0.766; // barely ajar until the finale, then wide
-  function tremor(k = 1) { if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.1 + k * 1.9); ui.touch?.buzz?.(60 + 120 * k); M.post?.flash?.([0.5, 0.36, 0.95], 0.05 + 0.1 * k, 1.4); ev.emit('tremor', k); }
+  function tremor(k = 1) { if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.1 + k * 1.9); ui.touch?.buzz?.(60 + 120 * k); M.post?.flash?.([0.5, 0.36, 0.95], 0.018 + 0.036 * k, 1.1); ev.emit('tremor', k); }
   const music = c => M.audio?.music?.(c), nim = () => M.creatures?.nim, orun = () => M.creatures?.orun, col = () => M.creatures?.colossus;
   const nimState = s => { try { nim()?.setState?.(s); } catch (e) { console.warn('[story] nim', e); } };
   const setBeat = b => { if (S.beat === b) return; S.beat = b; ev.emit('beat', b); music(MUSIC[b]); if (rift < RIFT[b]) setRift(RIFT[b], 5); };
@@ -210,7 +210,7 @@ export async function init(G) {
           if (i === 2) { if (lan) lan.lit = Math.min(1, (lan.lit || 0) + G.dt * 0.7); if (!lit) { lit = true; M.audio?.play?.('lantern', { vol: 0.8 }); } } } }); P.playAnim?.('kneel', { hold: true, fade: 0 });
         yield* rail(SH.wake, ['n04'], { lead: 0.7, tail: 0.1 });
         P.playAnim?.('wake', { fade: 0.25 }); yield* rail(SH.waking, ['h01'], { lead: 2.6, tail: 0.25 });
-        yield* rail(SH.rise, [], { during: t => { if (t > 1 && !carded) { carded = true; ui.chapterCard('The Waking Gate', 'Chapter One', 4.4); } } });
+        yield* rail(SH.rise, [], { during: t => { if (t > 3 && !carded) { carded = true; ui.chapterCard('The Waking Gate', 'Chapter One', 4.4); } } });
       }, () => { P.stopAnim?.(0.4); ui.fade(0, 0.6); setRift(0, 2); nimState('scared'); });
     },
     *gloam(o) {
@@ -230,7 +230,7 @@ export async function init(G) {
         if (!was.met && !G.params.dev) { yield* until(() => !D.busy || was.met, 2); if (!was.met) yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 5.6); P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('fear'); yield* cover('g04', [[SH.nimPeek], [SH.nimSee, '5.0s']], { lead: 0.8, tail: 0.7, during: (t, i) => { const n = nim(); if (n) n.look = !i && t > 2.4 ? G.camera.position : null; } }); }, () => { const n = nim(); if (n) n.look = null; }, { wait: 0 }); }
         else if (!was.met) D.say('g04', { prio: 2 });
         objective('Open your hand'); let t = 0;
-        while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 75) break; } // walked on, or never found it: Nim gathers its own courage
+        while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 45) break; } // walked on, or never found it: Nim gathers its own courage
         ui.hint(null); if (!was.met) nimState('follow'); S.flags.nimMet = true;
         if (was.met) { yield 0.5; yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 3.6); const eyes = () => P.lookAt?.(nim()?.pos || null); P.playAnim?.('offer', { hold: true, fade: 0.5 }); let ch = false, tk = 0; const w = new V3(), fx = Math.sin(P.facing), fz = Math.cos(P.facing);
           yield* rail(SH.nimHand, ['h03'], { lead: 0.5, tail: 1, during: t => { eyes(); if ((tk -= G.dt) <= 0 && t > 0.4) { tk = 0.2; const h = P.bones?.handR; if (h) { h.getWorldPosition(w); w.x += fx * 0.32; w.z += fz * 0.32; w.y += 0.34; } else w.set(P.pos.x + fx * 0.8, P.pos.y + 1.4, P.pos.z + fz * 0.8); nim()?.goto?.(w); } if (t > 2.6 && !ch) { ch = true; nim()?.chirp?.('happy'); } } });

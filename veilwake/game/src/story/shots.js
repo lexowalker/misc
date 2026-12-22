@@ -36,7 +36,7 @@ export function makeShots(G) {
     lantern: () => { const [x, z] = L.LANTERNS[1] || [2, -24], y = hAt(x, z); return { path: [[x - 2.7, y + 1.1, z + 4.2], [x - 1.9, y + 1.45, z + 3.1]], look: [[x + 0.3, y + 1.5, z], [x + 0.3, y + 1.72, z]], dur: 5.5, fov: [36, 32] }; },
     // bowed head from low in front of him, creeping in; then he looks up and we rise with his face
     wake: () => portrait({ az: [0.62, 0.36], d: [1.75, 1.3], up: [-0.5, -0.42], fov: [36, 30], low: 0.17, dur: 9 }),
-    waking: () => portrait({ az: [0.36, 0.55], d: [1.35, 1.5], up: [-0.36, 0.04], fov: [32, 30], low: 0.14, dur: 4.4, ease: 'inout', follow: 4 }),
+    waking: () => portrait({ az: [0.36, 0.55], d: [1.35, 1.75], up: [-0.36, 0.04], fov: [32, 30], low: 0.14, dur: 4.4, ease: 'inout', follow: 11 }),
     rise: () => { const { x, y, z } = P.pos; return { path: [[x + 1.9, y + 0.7, z - 2.3], [x + 2.8, y + 1.35, z - 0.2], [x + 2.2, y + 2, z + 2.6], [x + 0.9, y + 2.5, z + 4.6]], look: [[x, y + 1.35, z], [x, y + 1.45, z - 0.4], [x + 0.2, y + 1.7, z - 1.6], [x + 0.5, y + 2, z - 5]], dur: 5.6, fov: [40, 54] }; },
     // --- Nim
     // the small thing trembling behind its root, seen the way he sees it

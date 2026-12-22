@@ -3,7 +3,7 @@
 //   cylinder, solid on its sides between y0..y1, walkable on top (dome adds h*(1-(d/r)^2)). thin:true => only the top is solid from above (one-way platform)
 // {type:'box', x,y,z, hx,hy,hz, yaw, surface}  oriented box (yaw only), walkable top
 // {type:'log', x,z,y, len,r,yaw, surface}      horizontal cylinder (walk over it), y = axis height
-// noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks default to 1.7 r, their roots flare).
+// noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks: r times flare when flare is given, else 1.7 r).
 // Contract: a body never tunnels (sub-steps of 0.25 m), is never thrown further than it moved (overlaps relax at 5 m/s), bonks its head under
 // solids instead of being shoved out sideways, and pops on top if it ever ends up deep inside something wide.
 import * as THREE from 'three';
@@ -13,7 +13,7 @@ export async function init(G) {
   const key = (i, j) => i * 100003 + j;
   function add(c) {
     c.enabled ??= true; list.push(c);
-    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2; if (c.type === 'cyl' && c.surface === 'wood' && c.top === 'none') { c.flare ??= 1.4; c.R = R * c.flare + 1.2; } // tree trunks: the drawn buttresses are wider than the trunk radius handed in
+    const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2; if (c.type === 'cyl' && c.surface === 'wood' && c.top === 'none') { c.camR ??= c.flare ? c.r * c.flare + 0.3 : c.r * 1.7 + 0.15; c.flare ??= 1.4; c.R = R * c.flare + 1.2; } // tree trunks: the drawn buttresses are wider than the trunk radius handed in
     if (c.type !== 'cyl') { c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); }
     for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     return c;
@@ -106,9 +106,9 @@ export async function init(G) {
   // Free distance from p along unit d up to max. minR: slimmer cylinders only matter when they are right at the camera end (thin trunks may cross the view).
   function rayC(c, p, d, max) {
     if (c.type === 'cyl') { // trunks flare into buttresses that are wider than what the body collides with
-      let r = c.camR ?? (c.surface === 'wood' && c.top === 'none' ? c.r * 1.7 + 0.15 : c.r + 0.22); const ox = p.x - c.x, oz = p.z - c.z, A = d.x * d.x + d.z * d.z, B = ox * d.x + oz * d.z, R2 = ox * ox + oz * oz; if (R2 < r * r) r = Math.min(r, c.r + 0.22); const C = R2 - r * r; let t0 = -1e9, t1 = 1e9;
+      let r = c.camR ?? c.r + 0.22; const ox = p.x - c.x, oz = p.z - c.z, A = d.x * d.x + d.z * d.z, B = ox * d.x + oz * d.z, R2 = ox * ox + oz * oz; if (R2 < r * r) r = Math.min(r, c.r + 0.22); const C = R2 - r * r; let t0 = -1e9, t1 = 1e9;
       if (A < 1e-7) { if (C > 0) return max; } else { const D = B * B - A * C; if (D <= 0) return max; const s = Math.sqrt(D); t0 = (-B - s) / A; t1 = (-B + s) / A; }
-      const lo = (c.thin ? c.y1 - 0.5 : c.y0) - 0.15, hi = c.y1 + (c.dome || 0) * 0.6 + 0.2; if (Math.abs(d.y) < 1e-6) { if (p.y < lo || p.y > hi) return max; } else { let a = (lo - p.y) / d.y, b = (hi - p.y) / d.y; if (a > b) { const q = a; a = b; b = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+      const lo = (c.thin ? c.y1 - 0.5 - c.r * 0.18 : c.y0) - 0.15, hi = c.y1 + (c.dome || 0) * 0.6 + 0.2; if (Math.abs(d.y) < 1e-6) { if (p.y < lo || p.y > hi) return max; } else { let a = (lo - p.y) / d.y, b = (hi - p.y) / d.y; if (a > b) { const q = a; a = b; b = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
       return t1 > t0 && t0 > 0.05 && t0 < max ? t0 : max;
     }
     if (c.type === 'log') return max;
@@ -121,10 +121,17 @@ export async function init(G) {
   function camClear(p, d, max, minR = 0) {
     let best = max; stamp++;
     for (let s = 0; s <= 2; s++) { const l = near(p.x + d.x * max * s / 2, p.z + d.z * max * s / 2);
-      for (let i = 0; i < l.length; i++) { const c = l[i]; if (c._st === stamp || !c.enabled || c.noCam) continue; c._st = stamp; const slim = c.type === 'cyl' && c.r < minR; const t = rayC(c, p, d, max + (slim ? 0.5 : 0)); if (slim && t < max - 1) continue; if (t < best) best = t; } }
+      for (let i = 0; i < l.length; i++) { const c = l[i]; if (c._st === stamp || !c.enabled || c.noCam) continue; c._st = stamp; const slim = c.type === 'cyl' && c.r < minR; const t = rayC(c, p, d, max + (slim ? 0.5 : 0)); if (slim && t < max - 1 - c.r) continue; if (t < best) best = t; } }
     if (G.terrain) { let pt = 0; for (let t = 0.5; t < best; t += 0.5) { const y = p.y + d.y * t - 0.3 - G.terrain.height(p.x + d.x * t, p.z + d.z * t); if (y < 0) { let a = pt, b = t; for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (p.y + d.y * m - 0.3 < G.terrain.height(p.x + d.x * m, p.z + d.z * m)) b = m; else a = m; } best = Math.min(best, a); break; } pt = t; } }
     return Math.max(0.5, best - 0.12);
   }
-  G.phys = { add, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
+  // slim things (r < maxR) crossing the segment p..p + d*len: returns how hard and to which side the lens should slide to clear them, -1..1 (+ = increase yaw)
+  function dodge(p, d, len, maxR) {
+    let best = 0; const h = Math.hypot(d.x, d.z), ux = d.x / Math.max(1e-4, h), uz = d.z / Math.max(1e-4, h), L = len * h, l = near(p.x + d.x * len * 0.5, p.z + d.z * len * 0.5);
+    for (let i = 0; i < l.length; i++) { const c = l[i]; if (c.type !== 'cyl' || !c.enabled || c.noCam || c.thin || c.r >= maxR || c.r < 0.25 || c.y1 < p.y - 0.6 || c.y0 > p.y + 1) continue; const x = c.x - p.x, z = c.z - p.z, t = x * ux + z * uz; if (t < 0.5 || t > L + c.r + 0.6) continue;
+      const q = x * uz - z * ux, m = c.r + 0.55, w = 1 - Math.abs(q) / m; if (w > Math.abs(best)) best = q > 0 ? -w : w; }
+    return best;
+  }
+  G.phys = { add, dodge, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
   return {};
 }
