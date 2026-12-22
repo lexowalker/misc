@@ -71,3 +71,5 @@ assets/manifest.json {models:{name:{bytes,tris}}, tex:{file:{bytes}}, audio:{id:
 `node tools/shot.mjs OUTDIR "name|x,z|yawDeg|pitchDeg|js|steps" ...` or `"name|cam:x,y,z|look:x,y,z|js|steps"`. Software GL, so frame times here mean nothing; draw calls and triangles do.
 `--query=start=fen` starts at a beat (works once the story module exists). Write shots to the scratchpad, never into the repo. LOOK at your images with the Read tool and iterate.
 Do not touch git. Another agent may be mid-edit in its own files: if the boot breaks because of someone else's file, use `--query=skip=<substring>` to leave that module out and carry on.
+
+# Chapters two and three: see DESIGN2.md. Exact contracts of the new parts are kept in docs/API2.md by their owners.
