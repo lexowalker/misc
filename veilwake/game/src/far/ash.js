@@ -11,5 +11,5 @@ export async function init(G, stage) {
     if (G.params.skip.includes('ash-' + name)) continue; try { const m = await import(file); const r = await m[f](X); if (r) { X[name] = r; parts.push(r); } } catch (e) { console.error('[ash] ' + name, e); } await stage.slice(); }
   const each = (f, a, b) => { for (const p of parts) if (p[f]) try { p[f](a, b); } catch (e) { if ((p.errs = (p.errs || 0) + 1) < 4) console.error('[ash] ' + f, e); } };
   G.ashX = G.params.dev ? X : undefined;
-  return { update(dt, t) { each('update', dt, t); }, endFrame() { each('endFrame'); }, async wake() { await T.wake(); for (const p of parts) if (p.wake) await p.wake(); }, sleep() { each('sleep'); T.sleep(); } };
+  return { update(dt, t) { if (X.ground.north) X.ground.north.visible = !(G.story?.beat === 'homeward' || G.ride?.kind === 'homeward') || !stage.items.homeward || G.camera.position.z < -4700; each('update', dt, t); }, endFrame() { each('endFrame'); }, async wake() { await T.wake(); for (const p of parts) if (p.wake) await p.wake(); }, sleep() { each('sleep'); T.sleep(); } };
 }

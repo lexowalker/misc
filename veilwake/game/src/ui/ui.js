@@ -50,7 +50,7 @@ export async function init(G) {
     get attuneHeld() { return T.attuneHeld || keyE; },
     letterbox(on) { root.classList.toggle('bars', !!on); },
     // the land behind the white or black picture is still waking: after a moment the seam of the title breathes there, so nobody thinks it has stopped
-    wait(on, colour = 'black') { waiter.classList.toggle('white', colour === 'white'); waiter.classList.toggle('on', !!on); }, get white() { return fade.c === 'white' ? fade.v : 0; },
+    wait(on, colour = 'black') { waiter.classList.toggle('white', colour === 'white'); waiter.classList.toggle('on', !!on); }, get black() { return fade.c === 'white' ? 0 : fade.v; }, get white() { return fade.c === 'white' ? fade.v : 0; },
     fade(to, secs = 0.8, colour) { if (colour || to > 0 && fade.v < 0.02) { const c = colour || 'black'; if (c !== fade.c) { fade.c = c; black.classList.toggle('white', c === 'white'); } } fade.p?.resolve(); const p = deferred(); if (secs <= 0) { fade.v = fade.to = to; fade.d = 0; p.resolve(); return p; } Object.assign(fade, { from: fade.v, to, t: 0, d: secs, p }); return p; },
     get skipOn() { return skipT > 0; },
     subtitle(who, text) { if (text == null) { sub.classList.remove('on'); return; } subW.textContent = who || ''; subW.className = who === 'Caelith' ? 'me' : /shell|Ooma/.test(who) ? 'ooma' : /ash|Quiet/.test(who) ? 'sun' : ''; subT.textContent = text; sub.classList.remove('on'); void sub.offsetWidth; sub.classList.add('on'); },

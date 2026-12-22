@@ -22,6 +22,7 @@ export function makeKit(X) {
   K.say = (id, o) => D.say(id, { prio: 2, ...o });
   K.talk = function* (ids, gap = 0) { let h = null; for (const id of ids) { h = K.say(id); if (gap) { yield h; yield gap; } } if (h && !gap) yield h; };
   K.wait = function* (h, max = 90) { let t = 0; while (h && !h.done && t < max) { yield; t += G.dt; } return h?.value; }; // a handle of a mechanic, never for ever
+  const heard = new Set(); ev.on('line', e => heard.add(e?.id ?? e)); K.rest = ids => { for (const id of ids) if (!heard.has(id)) K.say(id); }; // what had to give way to a scene is said afterwards
   K.near = (a, r) => flat(a, P.pos) < r;
   K.stand = (x, y, z, yaw) => { P.teleport(x, y == null ? undefined : y + 0.03, z, yaw); };
 
@@ -63,7 +64,7 @@ export function makeKit(X) {
     if (HOME(b)) X.setWorld('offer', { flags: S.flags }); cast(b); settle(b); S.cp2 = cp?.id || ''; if (HOME(b)) { const q = b === 'offer' ? L2.OFFER.start : L2.DAWN.start; K.stand(q.x, q.y, q.z, q.yaw); } P.lockInput = false; ui.controls(b !== 'end'); if (!['dawn', 'end', 'day'].includes(b)) ui.fade(0, 1.2);
   };
   // ---- the picture behind the title for the addresses #platform, #far-shore, #quiet-sun
-  K.behindTitle = b => { restore(b, {}); if (HOME(b)) X.setWorld('offer', {}); cast(b); if (HOME(b)) K.stand(0, Y, -538, Math.PI); P.hidden = !HOME(b); nimState(HOME(b) ? 'follow' : 'hidden'); X.music(HOME(b) ? 'offer' : b === 'ash' ? 'ash' : 'shore'); shotOn(K.shots['title_' + (HOME(b) ? 'offer' : b)]); };
+  K.behindTitle = b => { restore(b, {}); if (HOME(b)) X.setWorld('offer', {}); cast(b); if (HOME(b)) K.stand(-2.3, Y, -538, Math.PI); else { const c = L2.startOf(b); K.stand(c.x, c.y, c.z, c.yaw); } P.hidden = !HOME(b); nimState(HOME(b) ? 'follow' : 'hidden'); X.music(HOME(b) ? 'offer' : b === 'ash' ? 'ash' : 'shore'); shotOn(K.shots['title_' + (HOME(b) ? 'offer' : b)]); };
 
   // ---- checkpoints: any one of this beat he stands on
   K.checkpoints = () => { const p = P.pos; for (const c of C2) if (c.beat === S.beat && c.id !== S.cp2 && !c.held && !c.ride && flat(c, p) < 7 && Math.abs((c.y ?? K.ground(c.x, c.z)) - p.y) < 2.5) { S.cp2 = c.id; ev.emit('checkpoint', c.id); save(); break; } };
@@ -75,7 +76,7 @@ export function makeKit(X) {
   // ---- every step
   ev.on('tether', e => { if ((e?.what ?? 'grab') === 'grab') { S.hung = e.id; } }); ev.on('respawn', () => { S.hung = null; if (X.isFar(S.beat) && S.route.length) X.stepRoute(true); });
   let zoneT = 0;
-  K.update = dt => { U.update(dt); if (!X.isFar(S.beat)) return; if ((zoneT -= dt) < 0) { zoneT = 0.25; const t = G.tether?.target ?? U.tether.target; const mode = G.tether ? undefined : t ? 'tether' : null; if (mode !== undefined && !G.mech) ui.attuneMode(mode); } };
+  K.update = dt => { U.update(dt); if (!X.isFar(S.beat)) return; { const n = S.motes ||= [0, 0], q = G.stats; if (S.beat !== 'end' && (q.motes || 0) > n[0]) n[0] = q.motes; if ((q.motesTotal || 0) > n[1]) n[1] = q.motesTotal; } if ((zoneT -= dt) < 0) { zoneT = 0.25; const t = G.tether?.target ?? U.tether.target; const mode = G.tether ? undefined : t ? 'tether' : null; if (mode !== undefined && !G.mech) ui.attuneMode(mode); } };
   // contextual reminders, only while a gesture is still unlearned
   K.watch = () => {
     const q = S.route[S.routeI]; if (!q || ui.prompt) return; if (q.hang && !ui.did.has('tether') && flat(q, P.pos) < 13) ui.hint('tether');

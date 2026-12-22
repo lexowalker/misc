@@ -39,12 +39,12 @@ export async function makeLook(G, stage) {
   // everything of mother of pearl, and the anemones. One program. aI = (x, y, z, kind)
   // kind 0 nautilus: x light inside. kind 2 scallop: x glow while it sings, y share of the fan that is lit, z how far it is open. kind 4 anemone: x squash of a landing, y glow, z tint 0..1
   M.shell = (g, caustics = 1) => model(g, { wet: .5, caustics, rim: .12, trans: .4, mask: true, nacre: 1, nacreK: 'vNk', coral: 1, coralK: 'vI.w>3.5?.35+.65*vAux.x:0.', vhead: 'attribute vec4 aI; varying vec4 vI; varying float vNk; varying highp vec3 vLo;', head: 'varying vec4 vI; varying float vNk; varying highp vec3 vLo;',
-    vert: `vI=aI; vLo=position; vNk=aI.w<.5?_mask.x*.42:aI.w<2.5?_mask.x*.45:.06;
+    vert: `vI=aI; vLo=position; vNk=aI.w<.5?_mask.x*mix(.40,.28,smoothstep(8.,20.,position.y)):aI.w<2.5?_mask.x*.45:.06;
       if(aI.w>1.5&&aI.w<2.5){ float a=-(aI.z-.35)*.62*_mask.y, c=cos(a), s=sin(a); vec3 q=transformed-vec3(0.,.35,-.55); transformed=vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c)+vec3(0.,.35,-.55); transformed.y+=.012*sin(uTime*1.1+position.x)*_mask.y; }
       if(aI.w>3.5){ float ph=_aux.z*6.2832, t=_mask.z*_mask.y; transformed.xz*=1.+aI.x*(.16+.25*t)+.02*sin(uTime*.9+vVwPh*6.); transformed.y*=1.-aI.x*.42*(1.-t*.5); transformed+=vec3(sin(uTime*1.3+ph),.35*sin(uTime*1.7+ph*2.),cos(uTime*1.1+ph))*t*t*.075; }`,
     surf: `{ float br=.5+.5*sin(uTime*.6+vVwPh*6.28), k=vwNear(vWPos)*.6+vwR*1.7; vec3 a=diffuseColor.rgb;
       if(vI.w<.5){ float deep=smoothstep(12.,-22.,vLo.z), up=smoothstep(46.,2.,vLo.y); a=mix(a*vec3(.92,.84,.80),a*vec3(1.05,.98,.94),vMask.x); a=mix(a,a*vec3(.62,.86,.86),vMask.y*.6); a=mix(a,(dot(a,vec3(.3,.5,.2))*1.1+.07)*vec3(1.13,.93,.88),vMask.x*.62);
-        totalEmissiveRadiance+=vMask.x*vI.x*((vec3(1.,.58,.50)*.15+vec3(1.,.66,.44)*.26*deep*up)*(.45+.9*a)+vec3(1.,.72,.44)*pow(vMask.z,2.)*.40*(.6+.4*sin(uTime*.8-vMask.w*18.)))*(.86+.14*br)*uGlow; }
+        totalEmissiveRadiance+=vMask.x*vI.x*((vec3(1.,.54,.50)*.23+vec3(1.,.66,.44)*.26*deep*up)*(.45+.9*a)+vec3(1.,.72,.44)*pow(vMask.z,2.)*.40*(.6+.4*sin(uTime*.8-vMask.w*18.)))*(.86+.14*br)*uGlow; }
       else if(vI.w<2.5){ a*=vec3(1.04,.97,.95); float f=vAux.w, e=vI.y*1.04-.02, lit=smoothstep(e+.03,e-.03,f)*step(.01,vI.y), front=exp(-pow((f-e)*16.,2.))*step(.01,vI.y)*step(vI.y,.99), rib=.55+.45*cos(f*6.2832*14.);
         totalEmissiveRadiance+=(vec3(1.,.60,.40)*vMask.x*(lit*(.24+.5*rib)+front*1.2+vI.x*(.16+.22*rib)*(.7+.3*br))+vec3(1.,.74,.36)*vMask.z*(.12+.5*vI.x+lit*.9)+vec3(1.,.55,.4)*vMask.x*k*.4)*uGlow; }
       else { vec3 t0=mix(vec3(1.,.44,.42),vec3(.42,.80,.86),vI.z); float l=dot(a,vec3(.3,.5,.2)); a=mix(a,(l*1.25+.04)*t0*1.5,.55); float t=vMask.z*vMask.y; totalEmissiveRadiance+=(mix(vec3(1.,.30,.22),vec3(.16,.85,.86),vI.z)*(t*t*(.9+.5*br)+vMask.x*.10)*(1.+vI.y*2.5+k)+mix(vec3(1.,.72,.42),vec3(.8,1.,.9),vI.z)*pow(t,6.)*1.3)*uGlow; }

@@ -25,9 +25,10 @@ export function makeCh2(X, K) {
         }
       } finally { off(); S.calls.length = 0; ui.hint(null); }
       // ---- goodbye. He may walk back to the old man, or not: the words reach him anyway
-      setRoute([home]); objective('Step into the open hand'); yield* until(() => !D.busy || near(OF.palm, 5.2), 10); orun()?.setState?.('gesture'); say('p05'); let bye = 0; const step = () => near(OF.palm, OF.palm.r + 0.9) || P.pos.z < -546.8 && near(OF.palm, 6.6);
+      setRoute([home]); objective('Step into the open hand'); orun()?.setState?.('gesture'); say('p05'); let bye = 0; const step = () => near(OF.palm, OF.palm.r + 0.9) || P.pos.z < -546.8 && near(OF.palm, 6.6);
       while (!step()) { const op = orun()?.pos; if (op && flat(op, P.pos) < 6 && bye < 1) { bye = 1; P.lookAt?.(orun()?.headPos || null); gaze(3, 0.7, orun()?.headPos); } else if (bye === 1 && flat(op, P.pos) > 9) { bye = 2; P.lookAt?.(null); } tt += G.dt; if (tt > 190 && P.grounded) { yield* until(() => !P.lockInput, 2); P.lockInput = true; yield P.walkTo?.(-2.4, -546.4, 3); P.lockInput = false; break; } yield; }
-      P.lookAt?.(null); orun()?.setState?.('stand');
+      yield* until(() => !D.busy, 40); // it does not close before the old man has said goodbye
+      P.lookAt?.(null); orun()?.setState?.('stand'); setRoute([]); objective(null);
       // ---- it closes, gently, and lifts
       let c = null, t = 0; const pa = OF.lift.path, len = OF.lift.secs, pose = () => { const k = Math.min(1, t / len), u = k * k * (3 - 2 * k), x = u * (pa.length - 1), i = Math.min(pa.length - 2, Math.floor(x)), w = x - i, a = pa[i], b = pa[i + 1]; return v.set(a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w); };
       yield* scene(function* () {
@@ -58,7 +59,7 @@ export function makeCh2(X, K) {
         P.playAnim?.('look', { hold: true, fade: 0.8 }); let c = false; tryDo(() => fauna().sky?.pass?.()); yield* rail(SH().ocean, ['w01'], { lead: 3.2, tail: 1.2, during: t => { if (t > 1 && !c) { c = true; sound('reveal', { vol: 0.7 }); } } });
       }, () => { ui.fade(0, 0.8); P.stopAnim?.(0.4); if (G.cam) G.cam.pitch = -0.06; act('joy'); }, { quiet: true, wait: 0.1 });
       save(); act('joy'); const way = [...K.path([[0, -2016], [5, -2028], [-2, -2042]], 4), pt(-3, -2047.5, null, 2.6), H.lamp('t0'), H.plat('rim0'), pt(0, -2066, 5.7, 2.6, { air: true }), H.lamp('t1'), H.plat('rim2'), pt(-1.6, -2109, 5.7, 2.6, { air: true }), H.lamp('t2'), H.lamp('t3'), H.plat('rim4'), ...K.path([[-14, -2144], [-30, -2150]], 4), H.cap('an0'), H.plat('shelf0'), H.plat('shelf1'), H.plat('shelf2', 0.8), H.cap('an1'), H.plat('shelf3'), pt(25, -2177.5, null, 4), pt(L.FIRST_STATUE.x + 1.5, L.FIRST_STATUE.z + 4.5, null, 3.6)];
-      setRoute(way); objective('Walk toward the singing'); gaze(2.6, 0.5); let tried = 0, t = 0;
+      setRoute(way); objective(P.pos.z > -2030 ? 'Walk toward the singing' : P.pos.z > -2130 ? 'Follow the lanterns' : 'Through the coral'); gaze(2.6, 0.5); let tried = 0, t = 0;
       if (!o.cont) spawn(function* () { yield* until(() => P.pos.z < -2019, 14); say('w02', { stale: 12 }); tryDo(() => fauna().kin?.setState?.('play')); sound('nim_happy'); }());
       const gone = () => P.pos.z < -2172 && P.grounded && P.pos.y < 4;
       while (!gone()) {

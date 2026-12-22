@@ -15,7 +15,7 @@ export function makeShots2(G, SH, K) {
   return {
     face, sunFace, giant, over,
     // behind the title: he waits on the platform, the great head bowed over him
-    title_offer: () => ({ path: live(v => { const a = G.time * 0.05; return v.set(5.2 + Math.sin(a) * 2.2, Y + 1.5 + Math.sin(a * 1.3) * 0.4, -529.5 + Math.cos(a) * 1.2); }), look: live(v => { const a = G.time * 0.05; return v.set(-2 + Math.sin(a) * 2, Y + 15, -600); }), dur: 1e7, fov: 50 }),
+    title_offer: () => ({ path: live(v => { const a = G.time * 0.05; return v.set(Math.sin(a) * 0.9, Y + 1.25 + Math.sin(a * 1.3) * 0.3, -527.6 + Math.cos(a) * 1.2); }), look: live(v => { const a = G.time * 0.05; return v.set(Math.sin(a) * 0.5, Y + 15.5, -600); }), dur: 1e7, fov: 50 }),
     title_shore: () => ({ path: live(v => { const a = G.time * 0.04; return v.set(6 + Math.sin(a) * 7, 2.6 + Math.sin(a * 1.4) * 0.7, -1998 + Math.cos(a) * 4); }), look: live(v => { const a = G.time * 0.04; return v.set(-6 + Math.sin(a) * -8, 17, -2090); }), dur: 1e7, fov: 52 }),
     title_ash: () => ({ path: live(v => { const a = G.time * 0.035; return v.set(-5 + Math.sin(a) * 6, 3.4 + Math.sin(a * 1.6), -4399 + Math.cos(a) * 3); }), look: live(v => v.set(4, 9, -4560)), dur: 1e7, fov: 50 }),
 
@@ -50,10 +50,11 @@ export function makeShots2(G, SH, K) {
     come: () => over({ to: she, back: 4.8, side: -1.6, up: 1.5, dur: 5, fov: [56, 50] }),
 
     // --- ash
-    landing: () => { const { x, y, z } = P.pos; return { path: [[x + 5.5, y + 1.3, z - 6.5], [x + 3.6, y + 1.5, z - 5]], look: live(v => { const h = she(); return Math.hypot(h.x - x, h.z - z) < 60 ? v.set(mix(x, h.x, 0.16), y + 1.5, mix(z, h.z, 0.16)) : v.set(x, y + 1.5, z + 3); }), dur: 4.5, fov: [48, 42] }; },
+    landing: () => { // both of them: her great face on one side, he on the other, seen from across the line between them
+      const { x, y, z } = P.pos, g = { x: 9, z: -4402, y: y + 2 }, e = { ...g }; return { path: live((v, t) => { const h = isura()?.headPos || she(), k = Math.hypot(h.x - x, h.z - z) < 30; e.x = k ? h.x : 9; e.y = k ? h.y : y + 2; e.z = k ? h.z : -4402; for (const c of ['x', 'y', 'z']) g[c] += (e[c] - g[c]) * 0.08; const dx = g.x - x, dz = g.z - z, l = Math.hypot(dx, dz) || 1, s = dx > 0 ? 1 : -1, r = l * 0.7 + 5.5 - t * 0.9; return v.set(x + dx * 0.4 + s * dz / l * r, y + 1.25 + t * 0.3, z + dz * 0.4 - s * dx / l * r); }), look: live(v => v.set(mix(x, g.x, 0.42), y + 1.2 + Math.min(3, Math.max(0, g.y - y - 1.6) * 0.45), mix(z, g.z, 0.42))), dur: 4.5, fov: [50, 44] }; },
     grey: () => { const { x, y, z } = P.pos; return { path: [[x + 0.5, y + 2.4, z + 6], [x + 1, y + 9, z + 13], [x + 1, y + 21, z + 22]], look: [[x, y + 2, z - 12], [x, y + 3, z - 40], [x, y + 2, z - 60]], dur: 7.5, fov: [46, 58], ease: 'inout' }; }, // one red coat in all of it
-    breath: () => { const s = L2.STATUES[0], a = Math.atan2(P.pos.x - s.x, P.pos.z - s.z), y = K.ground(s.x, s.z), b = a + 1.0; return { path: [[s.x + Math.sin(b) * 5, y + 1.2, s.z + Math.cos(b) * 5], [s.x + Math.sin(b - 0.25) * 4.1, y + 1.7, s.z + Math.cos(b - 0.25) * 4.1]], look: [[mix(s.x, P.pos.x, 0.3), y + 1.6, mix(s.z, P.pos.z, 0.3)], [mix(s.x, P.pos.x, 0.2), y + 2, mix(s.z, P.pos.z, 0.2)]], dur: 5, fov: [46, 40] }; },
-    glad: () => portrait({ az: [-0.5, -0.38], d: [1.8, 1.55], up: [-0.1, -0.12], fov: [33, 29], low: 0.13, dur: 3.6 }),
+    breath: () => { const s = L2.STATUES[0], a = Math.atan2(P.pos.x - s.x, P.pos.z - s.z), y = K.ground(s.x, s.z), b = a + 1.0; return { path: [[s.x + Math.sin(b) * 5, y + 1.2, s.z + Math.cos(b) * 5], [s.x + Math.sin(b - 0.25) * 4.1, y + 1.7, s.z + Math.cos(b - 0.25) * 4.1]], look: [[mix(s.x, P.pos.x, 0.5), y + 1.6, mix(s.z, P.pos.z, 0.5)], [mix(s.x, P.pos.x, 0.42), y + 1.8, mix(s.z, P.pos.z, 0.42)]], dur: 5, fov: [50, 46] }; },
+    glad: () => portrait({ az: [-0.95, -0.8], d: [2.3, 2.05], up: [-0.12, -0.14], fov: [33, 30], low: 0.13, dur: 3.6 }),
     // --- hearts: the ring of colour rolls over the land. From beyond the heart, back toward the husk
     ring: i => { const h = L2.HEARTS[i], a = Math.atan2(h.x - L2.HUSK.x, h.z - L2.HUSK.z), s = Math.sin(a), c = Math.cos(a), q = 0.5; return { path: [[h.x + (s + c * q) * 13, h.y + 5, h.z + (c - s * q) * 13], [h.x + (s + c * q) * 31, h.y + 20, h.z + (c - s * q) * 31]], look: [[h.x, h.y + 1.5, h.z], [h.x - s * 24, h.y - 6, h.z - c * 24]], dur: 5.4, fov: [50, 64], ease: 'out' }; },
     husk: () => ({ path: [[-9, 2.2, -4668], [-3, 4, -4680]], look: [[0, 11, -4730], [0, 14, -4740]], dur: 6, fov: [54, 60] }),
@@ -63,6 +64,7 @@ export function makeShots2(G, SH, K) {
     // he stands before it, small, the ring of light over him
     answer: () => over({ to: sunFace, back: 5, side: 1.5, up: 0.9, dur: 8, aim: 0.62, fov: [58, 54], drift: 0.6 }),
     bow: () => { const l = V().copy(sunFace()); return { path: live((v, t) => sway(v.set(P.pos.x + 12 - t * 1.5, P.pos.y + 1.7 + t * 1.2, P.pos.z + 9 - t), 0.05)), look: live((v, t) => { l.lerp(sunFace(), 0.05); return v.set(mix(P.pos.x, l.x, 0.6), mix(P.pos.y + 1.6, l.y, 0.62), mix(P.pos.z, l.z, 0.6)); }), dur: 6, fov: [62, 56] }; },
+    gather: () => portrait({ yaw: () => P.facing, az: [1.3, 1.12], d: [3.1, 2.7], up: [-0.26, -0.22], fov: [38, 34], low: 0.2, side: 0.3, dur: 5.6 }), // from the side: the light comes to his hands and does not cross his face
     ember: () => portrait({ yaw: () => P.facing, az: [0.62, 0.5], d: [2.9, 2.4], up: [-0.3, -0.26], fov: [36, 32], low: 0.2, dur: 5 }),
     bloom: () => ({ path: [[10, 5, -4708], [16, 22, -4694], [26, 40, -4672]], look: [[0, 6, -4740], [-20, 8, -4760], [-60, 6, -4790]], dur: 6, fov: [54, 64] }),
 
@@ -70,7 +72,7 @@ export function makeShots2(G, SH, K) {
     carryHome: () => ({ path: [[3.4, Y + 1.1, -542], [2.2, Y + 1.5, -541]], look: [[0, Y + 1.3, -536], [0, Y + 1.4, -535.6]], dur: 5, fov: [46, 40] }),
     letgo: () => ({ path: live(v => sway(v.set(P.pos.x + 1.5, P.pos.y + 1.45, P.pos.z + 3.9), 0.04)), look: live(v => v.set(P.pos.x + 0.5, P.pos.y + 1.9, P.pos.z - 14)), dur: 1e6, fov: 52 }),
     release: () => portrait({ yaw: () => PI, az: [-0.62, -0.5], d: [3, 2.6], up: [-0.16, -0.24], fov: [36, 34], low: 0.12, dur: 5 }),
-    follow: () => { const p = V(); return { path: live((v, t) => sway(v.set(P.pos.x + 2.4 - t, P.pos.y + 1.1 + t * 0.9, P.pos.z + 5.4 + t * 2.4), 0.04)), look: live((v, t) => { const e = G.ember?.pos; if (e && t < 0.55) p.lerp(v.copy(e), 0.06); else p.lerp(v.set(60, Y + 18, -760), 0.012); if (p.lengthSq() < 1) p.set(P.pos.x, P.pos.y + 2, P.pos.z - 10); return v.copy(p); }), dur: 9, fov: [48, 60] }; },
+    follow: () => { const p = V().set(P.pos.x + 1, P.pos.y + 1.8, P.pos.z - 9); return { path: live((v, t) => sway(v.set(P.pos.x + 2.4 - t, P.pos.y + 1.1 + t * 0.9, P.pos.z + 5.4 + t * 2.4), 0.04)), look: live((v, t) => { const e = G.ember?.pos; if (e && t < 0.55) p.lerp(v.copy(e), 0.06); else p.lerp(v.set(60, Y + 18, -760), 0.012); return v.copy(p); }), dur: 9, fov: [48, 60] }; },
     warm: () => portrait({ yaw: () => PI, az: [0.72, 0.5], d: [1.8, 1.5], up: [-0.1, -0.12], fov: [32, 28], low: 0.14, dur: 7 }), // the first sunlight that ever reached that face
     long: () => ({ path: [[-13, Y + 1.2, -525], [-10, Y + 2.4, -522]], look: [[14, Y + 8, -600], [22, Y + 13, -640]], dur: 9, fov: [54, 60], ease: 'lin' }), // over the mirror floor, between the stones, into the light
     sage: (k = 0) => { const o = orun(), h = live(v => o?.headPos ? v.copy(o.headPos) : v.set(0, Y + 1.6, -522)); return { path: live((v, t) => { const q = h(0); return sway(v.set(q.x + mix(k ? -1.6 : 2.6, k ? -1.3 : 2, t), q.y + 0.12, q.z - mix(k ? 1.9 : 2.8, k ? 1.6 : 2.3, t)), 0.02); }), look: live(v => { const q = h(0); return v.set(q.x + (k ? 0 : 0.2), q.y - 0.18, q.z); }), dur: 7, fov: k ? [32, 28] : [38, 33], ease: 'lin' }; },

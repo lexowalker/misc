@@ -7,10 +7,11 @@ const FILES = { elder: () => import('./fauna/elder.js'), isura: () => import('./
 const built = {}; let glow = null, core = [];
 function api(G) { return G.fauna ||= { stages: built, get elder() { return this.ooma; }, get statue() { return this.statues; }, get palm() { return G.creatures?.colossus?.palmApi; } }; }
 const safe = (n, f) => { try { return f(); } catch (e) { const k = 'err_' + n; if ((built[k] = (built[k] || 0) + 1) < 4) console.error('[fauna] ' + n, e); } };
-export async function init(G) {
+let part = null; export const init = G => part ||= start(G); // a reload on the last morning has no far land: actors/creatures.js asks for this by itself then
+async function start(G) {
   const F = api(G); useNoise(); glow = glowBatch(G, 640); glow.mesh.name = 'fauna-glow'; glow.mesh.userData.keep = true; glow.mesh.userData.mod = 'core/fauna'; F.glow = glow;
   const point = name => { const b = built[name] || {}; for (const k of ['ooma', 'isura', 'jellies', 'statues', 'sky', 'shore', 'sun']) F[k] = b[k]?.api || null; }; G.ev.on('stage', e => point(e.now)); F.point = point;
-for (const [n, make] of [['gate', m => m.createGate(G, glow)], ['kin', m => m.createKin(G, o => { o.userData.mod = 'core/fauna'; o.userData.keep = true; G.scene.add(o); }, glow)]]) if (!G.params.skip.some(s => ('fauna/' + n).includes(s))) try { const o = await make(await FILES[n]()); if (o) { core.push({ n, o }); F[n] = o.api; } } catch (e) { console.warn('[fauna] ' + n, e); }
+  for (const [n, make] of [['gate', m => m.createGate(G, glow)], ['kin', m => m.createKin(G, o => { o.userData.mod = 'core/fauna'; o.userData.keep = true; G.scene.add(o); }, glow)]]) if (!G.params.skip.some(s => ('fauna/' + n).includes(s))) try { const o = await make(await FILES[n]()); if (o) { core.push({ n, o }); F[n] = o.api; } } catch (e) { console.warn('[fauna] ' + n, e); }
   return { update(dt, t) { for (const c of core) safe(c.n, () => c.o?.update?.(dt, t)); }, endFrame() { glow.flush(); } };
 }
 export async function stage(G, st) {

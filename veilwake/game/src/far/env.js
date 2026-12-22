@@ -34,7 +34,7 @@ export const LOOKS = {
   husk: look({ fog: [0.0085, 0.020, 0, 0.7], mist: [0.028, 0.5, 0, 1.2], fogA: [0.040, 0.016, 0.009], fogB: [0.300, 0.105, 0.030], ambS: [0.026, 0.015, 0.012], ambG: [0.072, 0.028, 0.012], moon: [0.75, 0.66, 0.62], moonI: [0.55], env: [0.9], fill: [0.20, 0.13, 0.09], halo: [0.6, 0.25, 0.1], pos: dir(0, 14), dir: dir(-20, 62),
     env4: [0, 0, 1, 0], och: [0.040, 0.018, 0.010], emb: [1.3, 0.36, 0.08], exposure: [1.3], bloom: [0.40], sat: [1.14], vig: [0.62], rays: [0], con: [0.5], lift: [0.007, 0.003, 0.002], sh: [0.012, 0.000, -0.004], hi: [0.03, 0.01, -0.012] }),
   gold: look({ fog: [0.0070, 0.020, 0, 0.6], mist: [0.022, 0.5, 0, 1.2], fogA: [0.170, 0.098, 0.050], fogB: [1.05, 0.62, 0.26], ambS: [0.110, 0.074, 0.052], ambG: [0.170, 0.100, 0.046], moon: [1.0, 0.82, 0.58], moonI: [1.4], env: [1.1], fill: [0.26, 0.18, 0.10], halo: [1, 0.7, 0.35], pos: dir(0, 14), dir: dir(-20, 62),
-    env4: [0, 0, 1, 0.7], och: [0.170, 0.100, 0.055], emb: [1.5, 0.75, 0.25], exposure: [1.1], bloom: [0.42], sat: [1.14], vig: [0.45], rays: [0], con: [0.42], lift: [0.007, 0.004, 0.001], sh: [0.010, 0.002, -0.004], hi: [0.04, 0.02, -0.012] }),
+    env4: [0, 0, 1, 0.7], och: [0.170, 0.100, 0.055], emb: [1.5, 0.75, 0.25], exposure: [1.35], bloom: [0.42], sat: [1.14], vig: [0.45], rays: [0], con: [0.42], lift: [0.007, 0.004, 0.001], sh: [0.010, 0.002, -0.004], hi: [0.04, 0.02, -0.012] }),
   white: look({ fog: [0.0065, 0.0001, 0, 0], fogA: [2.6, 2.4, 2.9], fogB: [3.4, 3.1, 3.6], ambS: [0.9, 0.85, 1.0], ambG: [0.7, 0.66, 0.8], moon: [1, 1, 1.1], moonI: [2], och: [2.6, 2.4, 2.9], exposure: [1.2], bloom: [0.5], rays: [0] }),
 };
 LOOKS.white.env4 = [0, 0, 0, 0]; const ORDER = Object.keys(LOOKS), IX = Object.fromEntries(ORDER.map((k, i) => [k, i])), KEYS = Object.keys(base);
@@ -88,6 +88,7 @@ vec3 envSky(highp vec3 d,highp vec3 eye){ vec3 c=vec3(0.); float oc=uEnv4.x, up=
  float r=1.-min(oc+uEnv4.z,1.); if(r>.004) c+=mix(uFogCol,uFogCol2,pow(max(dot(d,uMoonPos),0.),6.))*r;
  // the same air as everything else, so sky and land sink into one colour
  if(up<.5||uEnv4.z>.5){ highp vec3 P=eye+d*1100.; float f=1.-exp(-min(vwFogOD(P,eye)*mix(1.,.55,oc),9.)); c=mix(c,vwFogColor(d),f*smoothstep(.45,-.02,d.y)); }
+ if(uFogWall.z>0.&&d.z<-.02){ highp float T=(eye.z-uFogWall.y+30.)/-d.z; if(T>0.){ highp float h=eye.y+d.y*T; float n=vwWarp(vec3(eye.x+d.x*T,h,0.)*.041+vec3(-uTime*.066,uTime*.022,0.)); c=mix(c,vwFogColor(d),1.-exp(-uFogWall.z*smoothstep(uFogWall.w,uFogWall.w*.35,h+n*6.)*smoothstep(uFogWall.x-6.,uFogWall.x+24.,eye.z))); } } // the wall of mist hides the sky as well, or whatever stands in it would show as a cut-out
  return mix(c,uEnvK.rgb,uEnvK.a); }
 `;
 const SKY_VS = 'varying highp vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(p.xy,p.w*.999995,p.w); }';
@@ -102,7 +103,7 @@ export async function init(G, core) {
   const SU = { ...S.uniforms, uMoonR: u(mR), uMoonU: u(mU), uEnv4: u(new THREE.Vector4()), uOc1: C(), uOc2: C(), uOc3: C(), uOcH: C(), uEmb: C(), uHuskD: u(new THREE.Vector4(0, 0, -1, 1)), uWD: u(w1[0]), uWR: u(w1[1]), uWU: u(w1[2]), uW2D: u(w2[0]), uW2R: u(w2[1]), uW2U: u(w2[2]), uG1D: u(g1[0]), uG1R: u(g1[1]), uG1U: u(g1[2]), uEnvK: u(new THREE.Vector4()) };
   const GLSL_SKY = M.GLSL_FAR + S.GLSL + GLSL_ENV, skyUniforms = { ...M.commonUniforms(), ...F, ...SU };
   const domeMat = new THREE.ShaderMaterial({ name: 'far-sky', vertexShader: SKY_VS, uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, toneMapped: false, fragmentShader: `varying highp vec3 vD; ${M.GLSL_COMMON} ${GLSL_SKY} void main(){ highp vec3 d=normalize(vD); gl_FragColor=vec4(clamp(envSky(d,cameraPosition),vec3(0.),vec3(24.)),0.); }` });
-  const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), domeMat); dome.name = 'far-sky'; dome.frustumCulled = false; dome.renderOrder = 1000; dome.userData.reflect = true; dome.layers.enable(3); core.add(dome); if (S.stars) S.stars.layers.enable(3);
+  const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), domeMat); dome.name = 'far-sky'; dome.frustumCulled = false; dome.renderOrder = 1000; dome.userData.reflect = true; dome.visible = false; dome.layers.enable(3); core.add(dome); if (S.stars) S.stars.layers.enable(3);
 
   // ---------- which look, how much
   const want = { awake: 0, husk: 0, warm: 0, grief: 0, white: 0 }, is = { ...want }, W = new Float32Array(ORDER.length); let life = 0, lifeTo = 0, forced = null, forcedK = 0, breach = 0, side = 0, stage = null;
@@ -116,6 +117,7 @@ export async function init(G, core) {
   }
   const c4 = (c, a) => c.setRGB(a[0], a[1], a[2]), last = new V3(1e6, 0, 0);
   const realm = { looks: LOOKS, order: ORDER, keys: KEYS, w: W, weights,
+    show(on) { dome.visible = on; if (!on) { W.fill(0); E.air?.hide(); } }, // this file's things live in the core group, which stays in the scene at home
     tune(cur) { // called after the blend, before the numbers go to the shaders
       SU.uEnv4.value.set(cur.env4[0], cur.env4[1], cur.env4[2], cur.env4[3]); c4(SU.uOc1.value, cur.oc1); c4(SU.uOc2.value, cur.oc2); c4(SU.uOc3.value, cur.oc3); c4(SU.uOcH.value, cur.och); c4(SU.uEmb.value, cur.emb); F.uCaust.value.x = cur.caust[0];
       const c = G.camera.position; mR.set(cur.pos[0], cur.pos[1], cur.pos[2]).normalize(); mU.copy(mR); mR.cross(up).normalize(); mU.crossVectors(mR, mU); { const h = SU.uHuskD.value; h.set(-c.x, 0, L2.HUSK.z - c.z, 0); const l = Math.hypot(h.x, h.z) || 1; h.x /= l; h.z /= l; if (l < 60) { h.x = 0; h.z = -1; } h.y = 0; h.w = 1 - 0.55 * is.warm; }
@@ -124,7 +126,6 @@ export async function init(G, core) {
       const wall = U.uFogWall.value; if (c.z < -1950 && c.z > -2520 && G.stages?.now === 'shore') { wall.set(-2353, -2392, 5.5 * (1 - is.awake), 92); } else wall.z = 0; },
     env(envs, paint, apply) { let b = 0; for (let j = 1; j < W.length; j++) if (W[j] > W[b]) b = j; let n = ORDER[b]; n = SAME[n] || n; if (envs[n] === undefined) { const keep = W.slice(), k = is.white; is.white = 0; W.fill(0); W[IX[n]] = 1; apply(); paint(n, domeMat, AT[n]); is.white = k; W.set(keep); apply(); } return n; },
   };
-  S.setRealm(realm);
 
   // ---------- G.env
   const E = G.env = {
@@ -139,6 +140,7 @@ export async function init(G, core) {
   for (const k of ['awake', 'husk', 'warm', 'grief', 'white']) Object.defineProperty(E, k, { get: () => is[k], set: v => { v = clamp(+v || 0); want[k] = v; if (k === 'grief' || k === 'white') is[k] = v; } });
   const mirror = E.mirror = createMirror(G); E.reflect = mirror.reflect; E.ripple = (x, z, p) => mirror.ripple(x, z, p);
   const air = createFarAir(G, core); E.air = air;
+  S.setRealm(realm);
   const follow = () => { // the story and the mechanics tell where we are, nobody has to call
     const f = G.story?.far, b = G.story?.beat; if (f) { if (f.wake > 0) want.awake = Math.max(want.awake, f.wake); if (['elder', 'flight', 'ash', 'hearts', 'sun', 'homeward'].includes(b)) want.awake = 1; want.warm = b === 'homeward' ? 0 : clamp(f.gold || 0); if (f.hearts?.every?.(Boolean)) want.husk = 1; if (f.dawn !== undefined && S.dawn !== f.dawn && (f.dawn > 0 || S.dawn > 0) && !S.away) S.dawn = f.dawn; }
     const l = G.life, p = G.player?.pos; if (l && p && p.z < -4380) { const at = l.at?.(p.x, p.z) || 0, all = l.total || 0; lifeTo = clamp(at * 0.42 + smooth(0.02, 0.75, all) * 0.75); } else lifeTo = 0;

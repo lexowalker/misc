@@ -140,9 +140,9 @@ export async function createColossus(G, glow) {
     kneel: { y: 66.5, z: -643, lean: 1.36, reach: 1, track: 1, lit: .6, open: .7, veil: 1, dim: 1, droop: 0, sc: .84, dur: 4 },
     // chapter two: the hand comes down on the rim of the plateau, closes, and carries him into the gate
     offer: { y: 64, z: -634, lean: 1.44, reach: 1, track: 1, lit: .75, open: .8, veil: 1, dim: 1, droop: 0, sc: .84, dur: 4 },
-    // the last morning: he stands in the calm gate and lifts a hand
-    gate: { y: 60, z: -668, lean: .05, reach: 0, track: 1, lit: .55, open: .62, veil: .8, dim: 1, droop: 0, sc: .5, dur: 5 } };
-  ST.close = ST.lift = ST.offer; const OFS = { offer: 1, close: 1, lift: 1 }, OP = G.layout2?.OFFER, PA = OP?.lift?.path || [[-5, 62.6, -550], [-5, 70, -560], [-2, 82, -590], [0, 90, -630], [0, 90, -668]];
+    // the last morning: he stands beside the calm gate, up to his knees in the mist, and lifts a hand. In the gate itself is Ooma's face (far/fauna/gate.js)
+    gate: { y: 82, z: -640, lean: .07, reach: 0, track: 1, lit: .55, open: .62, veil: .8, dim: 1, droop: 0, sc: .46, dur: 5 } };
+  ST.close = ST.lift = ST.offer; const GX = -45, OFS = { offer: 1, close: 1, lift: 1 }, OP = G.layout2?.OFFER, PA = OP?.lift?.path || [[-5, 62.6, -550], [-5, 70, -560], [-2, 82, -590], [0, 90, -630], [0, 90, -668]];
   const along = (k, o) => { const x = clamp(k) * (PA.length - 1), i = Math.min(PA.length - 2, Math.floor(x)), w = x - i, a = PA[i], b = PA[i + 1]; return o.set(lerp(a[0], b[0], w), lerp(a[1], b[1], w), lerp(a[2], b[2], w)); };
   const OO = { k: 0, cl: 0, clTo: null, lift: 0, set: null, gate: 0, ash: [1, 1, 1], ashTo: [1, 1, 1], pos: V(), v0: V() }, PALM = along(0, V());
   // the kneel is a scene of its own. Behind the cut he has come all the way through and stands on the gate island; then one foot goes back, the knee comes down, the head bows, the hand opens
@@ -178,7 +178,7 @@ export async function createColossus(G, glow) {
     if (kn && !of) { const u = kd * kd * (1.6 - .6 * kd), SL = SCALE * p.sc, jolt = S.t > KN.hit ? Math.exp(-(S.t - KN.hit) * 3.2) * Math.sin((S.t - KN.hit) * 9) : 0; p.y = lerp(GY + .985 * SL, ST.kneel.y, u) - jolt * 1.1; p.z = lerp(-632, ST.kneel.z, sm(.8, 3.3, S.t)); p.lean = lerp(.24, ST.kneel.lean, sm(1.1, 4.8, S.t)); p.reach = sm(...KN.reach, S.t);
       if (S.hit < 1 && S.t > KN.back[1] - .1) { S.hit = 1; G.audio?.play?.('colossus_step', { vol: .7 }); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, .5); puff(-14, -655, .4); }
       if (S.hit < 2 && S.t > KN.hit) { S.hit = 2; G.audio?.play?.('colossus_step', { vol: 1 }); if (G.story?.tremor) G.story.tremor(.8); else if (G.cam) G.cam.shake = 2; C.speak(.45); puff(-13, -622, 1); } }
-    const SC = SCALE * p.sc, SH = SC / 74; root.scale.setScalar(SC); root.position.set(sw * 1.4, p.y + br * .55 - hipR.y * SC, p.z - hipR.z * SC); root.rotation.set(rig ? 0 : p.lean, 0, sw * .012); root.updateMatrixWorld(true);
+    const SC = SCALE * p.sc, SH = SC / 74; root.scale.setScalar(SC); root.position.set(sw * 1.4 + (C.stage === 'gate' ? GX : 0), p.y + br * .55 - hipR.y * SC, p.z - hipR.z * SC); root.rotation.set(rig ? 0 : p.lean, 0, sw * .012); root.updateMatrixWorld(true);
     const PP = G.player?.pos;
     if (rig) {
       for (const r of all) r.b.quaternion.copy(r.q); root.updateMatrixWorld(true); const ln = p.lean + br * .012 + bowK * .07; rot(B.Hips, X, ln * .42); rot(B.Spine, X, ln * .2); rot(B.Spine1, X, ln * .2); rot(B.Spine2, X, ln * .18); rot(B.Spine1, Y, sw * .05 - p.reach * (kn ? -.16 : .10)); if (of) reachBody(OL);

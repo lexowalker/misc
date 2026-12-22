@@ -6,7 +6,8 @@ export function makeCh3(X, K) {
   const waves = where => { const w = m('waves'); if (!S.wavesOn) { S.wavesOn = where; tryDo(() => w.start({ where, first: 9 })); } }, calm = () => { if (S.wavesOn) { S.wavesOn = null; tryDo(() => m('waves').calm()); } };
   // the first waves explain themselves: where to stand, then what an open hand can do
   const waveHints = () => { if (S.inScene || ui.prompt || P.mode === 'drive') return; const e = G.waves?.eta ?? Infinity; if (e > 6 || e < 0.4) return; if (!ui.did.has('shelter')) ui.hint('shelter'); else if (!ui.did.has('parry')) ui.hint('parry'); };
-  const lost = { i: -1, t: 0 }, help = secs => { if (S.inScene || P.mode === 'drive') return; if (lost.i !== S.routeI) { lost.i = S.routeI; lost.t = 0; } lost.t += G.dt; if (lost.t > secs && P.grounded && S.route[S.routeI]) { lost.t = 0; K.carry(S.route[Math.min(S.route.length - 1, S.routeI + (S.route[S.routeI].hang || S.route[S.routeI].wind ? 1 : 0))]); } };
+  const lost = { i: -1, t: 0, n: 0 }, help = secs => { if (S.inScene || P.mode === 'drive') return; if (lost.i !== S.routeI) { lost.i = S.routeI; lost.t = 0; } lost.t += G.dt; if (lost.t > secs && P.grounded && S.route[S.routeI]) { lost.t = 0; if (++lost.n > 3 && S.beat === 'hearts') { lost.n = 0; K.carry(S.route[S.route.length - 1]); return; } // three times is enough: straight to the heart
+      K.carry(S.route[Math.min(S.route.length - 1, S.routeI + (S.route[S.routeI].hang || S.route[S.routeI].wind ? 1 : 0))]); } };
   return {
     // ------------------------------------------------------------ no colour at all
     *ash(o) {
@@ -25,7 +26,7 @@ export function makeCh3(X, K) {
       }
       // ---- grief rolls out of the husk, and an old man says what he did
       const way = [...K.path([[-3, -4470], [-3, -4482]], 4), pt(0, -4486, 1.4, 3), ...K.path([[2, -4512], [2, -4530]], 5), K.plat('rimA', 0.7), { ...K.plat('rimB', 0.8) }, ...K.path([[8, -4604], [0, -4634], [0, -4654]], 5)];
-      setRoute(way); if (o.cont) while (S.routeI < way.length - 1 && way[S.routeI].z > P.pos.z - 2) S.routeI++; objective('Walk toward the ember light'); gaze(2.6, 0.6); waves('land');
+      if (f.seen.d01) K.rest(['d02', 'd03', 'd04']); setRoute(way); if (o.cont) while (S.routeI < way.length - 1 && way[S.routeI].z > P.pos.z - 2) S.routeI++; objective('Walk toward the ember light'); gaze(2.6, 0.6); waves('land');
       const secret = spawn(function* () { yield* until(() => P.pos.z < -4494 || S.beat !== 'ash', 80); if (S.beat !== 'ash') return; yield* until(() => !D.busy && !S.inScene, 8); if (!f.seen.d08) { for (const id of ['d06', 'd07', 'd08']) say(id); f.seen.d08 = true; } }()); void secret;
       let chasm = false; while (!(P.pos.z < -4646 && P.grounded)) { yield; waveHints(); help(80); const by = P.pos.z < -4546 && P.pos.z > -4566; if (by && !chasm) { chasm = true; objective('Bring the bridge back to life'); } else if (chasm && P.pos.z < -4574 && S.objective !== 'Walk toward the ember light') objective('Walk toward the ember light'); }
       yield* until(() => !D.busy, 12); objective(null);
@@ -49,7 +50,7 @@ export function makeCh3(X, K) {
             const i = pend.shift(), n = 3 - left() - pend.length; marks(); save(); ui.hint(null); objective(null); yield 0.6;
             yield* scene(function* () { act('joy'); yield* rail(() => SH().ring(i), n === 1 ? ['r02'] : n === 2 ? ['r03'] : [], { lead: 1.4, tail: 0.5 }); }, () => { act(n < 3 ? null : 'hide'); }, { quiet: true, wait: 0.2 }); cur = -1; continue;
           }
-          if (cur < 0 || f.hearts[cur]) { let bd = 1e9; for (let i = 0; i < 3; i++) if (!f.hearts[i]) { const d = flat(L2.HEARTS[i].start, P.pos) + (i === 2 ? 30 : i); if (d < bd) { bd = d; cur = i; } } setRoute(route(cur)); objective(words[left() - 1]); gaze(2.4, 0.7); by = tt = 0; S.heartAt = cur; }
+          if (cur < 0 || f.hearts[cur]) { let bd = 1e9; for (let i = 0; i < 3; i++) if (!f.hearts[i]) { const d = flat(L2.HEARTS[i].start, P.pos) + (i === 2 ? 30 : i); if (d < bd) { bd = d; cur = i; } } setRoute(route(cur)); objective(words[left() - 1]); gaze(2.4, 0.7); by = tt = lost.n = 0; S.heartAt = cur; }
           else for (let i = 0; i < 3; i++) if (i !== cur && !f.hearts[i] && flat(L2.HEARTS[i].start, P.pos) < 16 && P.pos.y < 8) { cur = S.heartAt = i; setRoute(route(i)); by = tt = 0; break; } // he went another way: then that one
           const h = L2.HEARTS[cur], here = flat(h, P.pos) < 7.5 && Math.abs(P.pos.y - h.y) < 4; if (!here && flat(h.start, P.pos) < 18 && S.objective !== place[cur]) objective(place[cur]);
           if (here) { by += G.dt; if (S.objective !== 'Hold your hand to the heart') objective('Hold your hand to the heart'); if (by > 0.8 && !ui.prompt && !G.input.attuneHeld) { ui.did.delete('hold'); ui.hint('hold'); } if (by > 45) { tryDo(() => H().wake(cur)); get(cur); } } else { if (ui.prompt === 'hold') ui.hint(null); waveHints(); help(75); }
@@ -80,7 +81,7 @@ export function makeCh3(X, K) {
       } finally { d1(); S.tearAt = ''; }
       f.tears = [3, 3, 3]; tryDo(() => { for (const s of A.statues) if (s.tear != null) G.statues?.wake?.('sun:' + s.id); m('tears').stop(); }); objective(null); yield* until(() => !D.busy, 10);
       // ---- 3: it listens. Say what you came to say
-      mood('listen'); ev.emit('sun-phase', 3); music('sun'); if (once('children')) yield* scene(function* () { yield* rail(() => SH().sun2(1), ['b07'], { lead: 1.4, tail: 1 }); }, () => { if (G.cam) { G.cam.yaw = PI; G.cam.pitch = -0.24; } }, { quiet: true, wait: 0.6 });
+      mood('listen'); ev.emit('sun-phase', 3); music('sun'); if (once('children')) yield* scene(function* () { yield* rail(() => SH().sun2(1), ['b07'], { lead: 1.4, tail: 1 }); }, () => { if (G.cam) { G.cam.yaw = Math.atan2(A.x - P.pos.x, A.z - P.pos.z); G.cam.pitch = -0.24; } }, { quiet: true, wait: 0.6 });
       const an = pt(A.answer.x, A.answer.z, 0, 2.6); setRoute([an]); objective('Go to it'); t = 0; while (!near(A.answer, 3.4)) { yield; t += G.dt; if (t > 40 && P.grounded) { K.stand(an.x, 0, an.z, PI); break; } }
       setRoute([]); objective('Answer the sun'); act('brave'); P.act?.(null); P.lockInput = true; P.facing = Math.atan2(A.x - P.pos.x, A.z - P.pos.z); P.lookAt?.(face()); shotOn({ ...SH().answer(), dur: 26 }); const Q = [['q7', 'We\'re still here', 'a7'], ['q8', 'We missed you', 'a8'], ['q9', 'You can rest now', 'a9']]; let c = null; idle = 0;
       while (f.words.some(k => !k)) {
@@ -95,7 +96,7 @@ export function makeCh3(X, K) {
       ui.hint(null); objective(null);
       yield* scene(function* () {
         let e = null; P.act?.('reach'); yield* rail(SH().bow, [], { during: s => { f.gold = Math.max(f.gold, 0.5 + 0.5 * Math.min(1, s / 5)); } }); f.gold = 1; mood('ember'); ev.emit('ember', 'take'); tryDo(() => sun()?.dissolve?.()); tryDo(() => G.life?.all?.(14));
-        yield* rail(() => ({ ...SH().sun2(1), dur: 5.2 }), []); e = tryDo(() => m('ember').gather(v.copy(sun()?.headPos || face()), 4)); P.act?.('carry'); yield* rail(SH().ember, [], { during: s => { f.ember = Math.min(1, s / 4); } }); yield* until(() => !e || e.done, 4);
+        yield* rail(() => ({ ...SH().sun2(1), dur: 5.2 }), []); e = tryDo(() => m('ember').gather(v.copy(sun()?.headPos || face()), 4)); P.act?.('carry'); yield* rail(SH().gather, [], { during: s => { f.ember = Math.min(1, s / 4); } }); yield* until(() => !e || e.done, 4);
       }, () => { f.gold = f.ember = 1; tryDo(() => { m('ember').carry(true); G.life?.all?.(8); }); P.act?.('carry'); P.lookAt?.(null); act('brave'); if (G.cam) { G.cam.yaw = 0; G.cam.pitch = -0.08; } }, { quiet: true, wait: 0 });
       // ---- out, into colour
       P.lockInput = false; tryDo(() => fauna().isura?.come?.()); K.prepare('home'); setRoute([pt(0, -4742, 0, 4), pt(0, -4726, 0, 4), pt(0, -4714, null, 3.4)]); objective('Carry it outside'); t = 0; while (P.pos.z < -4719) { yield; t += G.dt; if (t > 60 && P.grounded) break; } objective(null); setRoute([]);
@@ -133,8 +134,8 @@ export function makeCh3(X, K) {
     },
     // ------------------------------------------------------------ the end of the whole game
     *end() {
-      const f = F(); P.lockInput = true; ui.controls(false); ui.stones(null); objective(null); setRoute([]); if (G.zone) G.zone.force = 'dawn'; f.ember = 0; shotOn(SH().drift); yield 0.6;
-      const e = ui.endCard({ title: 'Veilwake', over: 'The End', time: X.elapsed(), motes: G.stats.motes || 0, total: G.stats.motesTotal || 0, stay: 'Stay a while', whole: true }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1); if (e.value === 'again') { tryDo(() => { for (const c of [1, 2, 3]) X.clearSave(c); }); X.again(); } else X.start('day'); yield 9;
+      const f = F(); P.lockInput = true; ui.controls(false); ui.stones(null); objective(null); setRoute([]); if (G.zone) G.zone.force = 'dawn'; f.ember = 0; shotOn(SH().drift); if (G.sky && !(G.sky.dawn >= 0.99)) { S.waiting = true; yield Promise.race([Promise.resolve(tryDo(() => G.sky.prepareDawn?.())).catch(() => {}), new Promise(r => setTimeout(r, 9000))]); S.waiting = false; f.dawn = 1; G.sky.dawn = 1; tryDo(() => G.structures?.dawn?.show?.(true)); } yield 0.6; if (ui.black > 0.01) ui.fade(0, 1.2);
+      const e = ui.endCard({ title: 'Veilwake', over: 'The End', time: X.elapsed(), motes: Math.max(G.stats.motes || 0, S.motes?.[0] || 0), total: Math.max(G.stats.motesTotal || 0, S.motes?.[1] || 0), stay: 'Stay a while', whole: true }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1); if (e.value === 'again') { for (const c of [1, 2, 3]) X.clearSave(c); X.again(); } else X.start('day'); yield 9;
     },
     // ------------------------------------------------------------ daylight, for as long as he likes
     *day() {
