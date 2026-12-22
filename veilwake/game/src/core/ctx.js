@@ -24,6 +24,6 @@ export const G = {
   time: 0, dt: 0, frame: 0, paused: false, timeScale: 1,
   size: { w: 844, h: 390, dpr: 1, rotated: false }, // stage size in CSS px, always landscape
   quality: { name: 'high', dpr: 1.7, shadow: 1536, msaa: 4, density: 1, bloom: 5, tex: 2048 }, // set by core/quality.js before any module runs
-  governor: null, restore: null, lost: false, // runtime quality control, save carried over a reload, WebGL context gone
+  governor: null, restore: null, lost: false, lighter: false, redraw: false, // runtime quality control, save carried over a reload, WebGL context gone, started lighter after such a loss, draw one frame although paused
   stats: { motes: 0, motesTotal: 0, startTime: 0 },
 };

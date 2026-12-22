@@ -5,6 +5,7 @@ import { stone, cache } from './mats.js';
 import { PALE, DARK, SLATE, WOOD, stoneCol, column, drum, wall, slab, fungus, bracket, tuft, crystals, boulder, tube, tint } from './parts.js';
 import { shader, ADD, MUL } from './effects.js';
 import { Lods, Chunks, shadowOnly } from './lod.js';
+import { arcade, drums } from './masonry.js';
 const AMBER = [1.0, 0.50, 0.13], CYAN = [0.10, 0.95, 0.85], TEAL = [0.05, 0.75, 0.80], MAG = [0.95, 0.18, 0.75], VIO = [0.50, 0.25, 1.0], GOLD = [1.0, 0.72, 0.28], GREEN = [0.15, 0.95, 0.55], CORAL = [1.0, 0.36, 0.20];
 
 // GLB material with a per-instance vec4 aI. emis: GLSL that edits totalEmissiveRadiance, vert: GLSL after begin_vertex
@@ -28,7 +29,7 @@ export async function build(G, tex, out) {
   const L = G.layout, H = (x, z) => G.terrain ? G.terrain.height(x, z) : 0, src = s => G.lightvol?.addSource(s), wet = (x, z) => Math.max(H(x, z), L.WATER_Y), phys = c => G.phys?.add(c), ups = [], scene = G.scene;
   const glow = (x, y, z, c, k, rad) => src({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad });
   const [pLan, pArch, pStone, pBounce, lLan, lArch, lStone, lBounce] = (await Promise.all(['lantern', 'arch', 'songstone', 'bouncer', 'lantern_l', 'arch_l', 'songstone_l', 'bouncer_l'].map(n => G.assets?.model(n)))).map(part), lods = out.lods;
-  const wood = new Chunks(3, (x, z) => z > -58 ? 0 : z > -118 ? 1 : 2), fen = new Chunks(4, (x, z) => z < -325 && x > -25 ? 3 : x < -22 ? 0 : x > 28 ? 2 : 1);   // merged statics in chunks that cull on their own
+  const wood = new Chunks(3, (x, z) => z > -58 ? 0 : z > -118 ? 1 : 2), fkey = (x, z) => z < -325 && x > -25 ? 3 : x < -22 ? 0 : x > 28 ? 2 : z > -232 ? 1 : 4, fenHi = new Chunks(5, fkey), fenLo = new Chunks(5, fkey), fen = { add(g, m, o) { fenHi.add(g, m, o); fenLo.add(g, m, o); } };   // merged statics in chunks that cull on their own
 
   // ---------- LANTERNS ----------
   const N = L.LANTERNS.length, lan = out.lanterns = [], lit = new Float32Array(N * 4), kin = new Float32Array(N), uLit = { value: new Float32Array(16) };
@@ -87,20 +88,24 @@ export async function build(G, tex, out) {
   for (const [x, z, h, s] of [[-3.1, -141, 3.4, 11], [1.0, -153.4, 2.2, 12]]) { const d = L.pathDist(x, z); if (d > 2.2) pillar(wood, x, z, h, 0.45, s); }
 
   // ---------- THE ARCH at the pass exit ----------
+  // two of its sisters went down in the fen: [x, z, foot y, yaw, scale, lean x, lean z]
+  const SUNK = [[12.6, -207, L.WATER_Y - 3.3, -0.62, 1.0, 0.10, -0.20], [17.5, -345, L.WATER_Y - 3.0, -0.8, 1.05, -0.08, 0.17]];
   { const ax = 0.55, az = -170.5, ay = H(ax, az) - 0.25, sc = 1.3; out.arch = new THREE.Vector3(ax, ay, az);
     if (pArch) {
       const op = opening(pArch.geo, { seedY: 0.3 }), b = pArch.geo.boundingBox; if (pArch.mat.emissiveMap) pArch.mat.emissive.setRGB(1, 1, 1);
-      lods.push(new Lods(G, { geo: pArch.geo, lod: lArch?.geo, mat: glbMat(G, pArch.mat, { key: 'arch', emis: 'totalEmissiveRadiance*=.7*(1.+1.5*vwNear(vWPos)+2.*vwRing(vWPos));', lit: { rim: 0.35 } }), items: [M(ax, ay, az, 0, sc)], near: 34, far: 190, shadow: 40, name: 'arch' }));
+      lods.push(new Lods(G, { geo: pArch.geo, lod: lArch?.geo, mat: glbMat(G, pArch.mat, { key: 'arch', emis: 'totalEmissiveRadiance*=.7*(1.+1.5*vwNear(vWPos)+2.*vwRing(vWPos));', lit: { rim: 0.35 } }), items: [M(ax, ay, az, 0, sc), ...SUNK.map(([x, z, y, yaw, k, rx, rz]) => M(x, y, z, yaw, k, rx, rz))], near: 34, far: 190, shadow: 40, name: 'arch' }));
+      for (const [x, z, y, yaw, k, rx, rz] of SUNK) for (const e of [-1, 1]) { const v = new THREE.Vector3(e * 3, 3, 0).applyMatrix4(M(x, y, z, yaw, k, rx, rz)); phys({ type: 'box', x: v.x, y: v.y, z: v.z, hx: 0.85 * k, hy: 2.6 * k, hz: 0.9 * k, yaw, surface: 'stone' }); }
       const xl = op && !op.leak ? op.x0 : -2.3, xr = op && !op.leak ? op.x1 : 2.3, hz = (b.max.z - b.min.z) / 2 * sc * 0.8; for (const [a, c] of [[b.min.x, xl], [xr, b.max.x]]) phys({ type: 'box', x: ax + (a + c) / 2 * sc, y: ay + 3, z: az, hx: Math.max(0.2, (c - a) / 2 * sc), hy: 4, hz, yaw: 0, surface: 'stone' });
     } else for (const e of [-1, 1]) { pillar(wood, ax + e * 3.3, az, 7.5, 0.7, 20 + e, { broken: false }); wood.add(tube([[ax + e * 3.3, ay + 7.4, az], [ax + e * 2.9, ay + 9.4, az], [ax, ay + 11.2, az]], t => 0.6 - 0.25 * t, 10, 12, 0.2), null, { col: stoneCol(PALE), surf: [0.6, 0, 0, 0] }); }
     for (const [dx, dz, s] of [[-5.2, 1.5, 1.6], [5.6, 0.6, 1.9], [4.6, 3.0, 0.9], [-4.4, -2.2, 0.8]]) { const x = ax + dx, z = az + dz; wood.add(boulder(dx + 9, 3), M(x, H(x, z) + s * 0.2, z, dx, s), { col: stoneCol(SLATE), surf: [1, 0, 0, 0] }); }
     for (let i = 0; i < 16; i++) { const r = rng(i + 300), e = i % 2 ? 1 : -1, x = ax + e * (3.3 + r() * 1.6), z = az + (r() - 0.5) * 5; fungus(wood, x, H(x, z), z, 0.25 + r() * 0.5, r() > 0.5 ? TEAL : MAG, i, 0.8); }
     glow(ax - 3.4, ay + 1, az - 0.5, TEAL, 0.9, 10); glow(ax + 3.6, ay + 1, az - 0.5, MAG, 0.7, 10); }
 
-  // ---------- FEN: half sunk walls and pillars ----------
-  const fwall = (x, z, w, h, yaw, seed, rx, rz) => { const y = H(x, z) - 0.7; wall(fen, M(x, y, z, yaw, 1, rx, rz), w, h, 0.7, seed, { windows: Math.round(w / 2.6) }); phys({ type: 'box', x, y: y + h * 0.18, z, hx: w * 0.49, hy: h * 0.24, hz: 0.48, yaw, surface: 'stone' }); };
-  fwall(-10.5, -198, 8, 6.2, 0.5, 21, 0.05, 0.05); fwall(12.5, -207, 7, 5.2, -0.6, 22, -0.04, -0.07); fwall(-17, -262, 9, 6.6, 1.1, 23, 0.03, 0.08); fwall(20, -238, 6.4, 5.0, -1.2, 24, 0, -0.10); fwall(-15, -352, 8, 6.0, 0.9, 25, 0.02, 0.05); fwall(17, -345, 7, 5.6, -0.8, 26, 0.02, -0.06);
-  [[-6.6, -188, 4.6, 0.55, 31], [7.4, -191, 3.0, 0.55, 32], [-8.5, -215, 2.2, 0.55, 33], [9.8, -224, 5.6, 0.6, 34], [-46, -246, 4.4, 0.6, 35], [-52, -231, 2.6, 0.6, 36], [24, -254, 3.4, 0.55, 37], [-26, -290, 4.8, 0.6, 38], [-8, -345, 5.2, 0.6, 39], [8.4, -344.5, 6.4, 0.6, 40]].forEach(([x, z, h, r, s], i) => pillar(fen, x, z, h, r, s, { rz: (i % 3 - 1) * 0.07, broken: i !== 9 }));
+  // ---------- FEN: drowned arcades and pillars, cut stone ----------
+  const FW = L.WATER_Y, fwall = (x, z, yaw, rx, rz, o) => { const y = H(x, z) - 0.35, hs = Math.max(2.2, FW + (o.up ?? 2.5) - y), m = M(x, y, z, yaw, 1, rx, rz), piers = [], q = arcade(fenHi, m, { hs, piers, wl: FW - y, ...o }); arcade(fenLo, m, { hs, lo: true, wl: FW - y, ...o }); const p = new THREE.Vector3(); for (const [px, h] of piers) { p.set(px, 0, 0).applyMatrix4(m); phys({ type: 'box', x: p.x, y: y + h / 2, z: p.z, hx: (o.pw ?? 1.05) / 2 + 0.05, hy: h / 2, hz: 0.62, yaw, surface: 'stone' }); }
+    for (let i = 0; i < 7; i++) { const r = rng(o.seed * 5 + i), lx = (r() - 0.5) * q.W, e = r() > 0.5 ? 1 : -1; p.set(lx, 0, e * (0.9 + r() * 0.7)).applyMatrix4(m); const g = H(p.x, p.z); if (g > FW - 1.2) fungus(fen, p.x, Math.max(g, FW - 0.15), p.z, 0.25 + 0.4 * r(), i % 3 ? TEAL : VIO, o.seed + i, 0.8); } };
+  fwall(-10.8, -198, 0.5, 0.03, 0.03, { n: 3, seed: 21, fall: 2, rise: 1.9 }); fwall(-17, -262, 1.1, 0.02, 0.05, { n: 3, seed: 23, rise: 1.8, fall: 0 }); fwall(20, -238, -1.2, 0, -0.05, { n: 2, seed: 24, rise: 1.5, fall: 1 }); fwall(-15, -352, 0.9, 0.02, 0.03, { n: 3, seed: 25, rise: 1.6, fall: 1 });
+  [[-6.6, -188, 4.6, 0.55, 31], [7.4, -191, 3.0, 0.55, 32], [-8.5, -215, 2.2, 0.55, 33], [9.8, -224, 5.6, 0.6, 34], [-46, -246, 4.4, 0.6, 35], [-52, -231, 2.6, 0.6, 36], [24, -254, 3.4, 0.55, 37], [-26, -290, 4.8, 0.6, 38], [-8, -345, 5.2, 0.6, 39], [8.4, -344.5, 6.4, 0.6, 40]].forEach(([x, z, h, r, s], i) => { const y = H(x, z) - 0.25; for (const lo of [false, true]) drums(lo ? fenLo : fenHi, M(x, y, z, s, 1, 0, (i % 3 - 1) * 0.06), h, r, s, { broken: i !== 9, lo }); phys({ type: 'cyl', x, z, r: r * 1.22, y0: y - 1, y1: y + h, top: 'none', surface: 'stone' }); });
   drum(fen, -4.8, H(-4.8, -203) + 0.25, -203, 0.9, 2.2, 0.5, 5); drum(fen, 6.2, H(6.2, -232) + 0.2, -232, -0.6, 2.4, 0.5, 6);
 
   // ---------- MESA ----------
@@ -187,7 +192,7 @@ export async function build(G, tex, out) {
   }
 
   const rock = stone(G, tex, {}); out.rockMat = rock;
-  wood.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, { shadow: true }), c = m.geometry.boundingSphere.center; m.name = 'wood-stone'; out.near.push([m, c.x, c.z, 95, undefined, 52]); }); fen.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, {}), c = m.geometry.boundingSphere.center; m.name = 'fen-stone'; out.near.push([m, c.x, c.z, 200, -100]); }); out.tris += wood.tris + fen.tris; out.info.wood = wood.tris; out.info.fen = fen.tris;
+  wood.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, { shadow: true }), c = m.geometry.boundingSphere.center; m.name = 'wood-stone'; out.near.push([m, c.x, c.z, 95, undefined, 52]); }); fenHi.s.forEach((q, i) => { const m = mesh(q.geometry(), rock, scene, {}), l = mesh(fenLo.s[i].geometry(), rock, scene, {}), c = m.geometry.boundingSphere.center; m.name = 'fen-stone'; l.name = 'fen-stone-far'; out.swap.push([m, l, c.x, c.z, 42, -100, 200]); }); out.tris += wood.tris + fenHi.tris; out.info.wood = wood.tris; out.info.fen = fenHi.s.map(q => q.tris); out.info.fenLo = fenLo.s.map(q => q.tris);
   return { update(dt, t) { for (const f of ups) f(dt, t); } };
 }
 

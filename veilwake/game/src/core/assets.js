@@ -9,16 +9,31 @@ const TILES = ['moss', 'soil', 'rock', 'sand'].flatMap(n => ['albedo', 'normal',
 const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 
 // ---------- downloads that start before anything else runs ----------
-export const net = { got: 0, want: 0, tiles: 0 };
-async function bytes(p, prio) {
-  const r = await fetch(url(p), prio ? { priority: prio } : undefined); if (!r.ok) throw new Error(p + ' http ' + r.status); if (prio || !r.body?.getReader) return r.arrayBuffer();
-  const parts = [], rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; net.got += value.length; } const o = new Uint8Array(n); n = 0; for (const q of parts) { o.set(q, n); n += q.length; } return o.buffer;
+// One watchdog for all of them. A phone that changes from wifi to cellular leaves connections that never answer and never fail, so when nothing at all
+// has arrived for 12 s every open request is dead: it is cut and asked again. Counted in ticks, so a sleeping page or a busy main thread cannot trip it.
+export const net = { got: 0, want: 7.2e6, quiet: 0, patience: 12, lost: null, code: null }; // set by main.js. lost(name): called when a file could not be had. code: resolves when every source file is in, the big textures wait for it
+const waiting = new Set(); let dog = 0, seen = 0;
+function guard(cut) {
+  waiting.add(cut); if (!dog) { net.quiet = 0; dog = setInterval(() => { const n = performance.getEntriesByType('resource').length; if (n !== seen || document.hidden) { seen = n; net.quiet = 0; } else if (++net.quiet >= net.patience) { net.quiet = 0; for (const c of [...waiting]) c(); } }, 1000); }
+  return () => { waiting.delete(cut); if (!waiting.size) { clearInterval(dog); dog = 0; } };
+}
+export const patient = p => new Promise((r, j) => { const off = guard(() => { off(); j(new Error('stalled')); }); p.then(v => { off(); r(v); }, e => { off(); j(e); }); }); // for requests that cannot be cut, like imports
+async function bytes(p, prio) { // three tries. The second has another address, so that neither a hung preload nor a bad cache entry can answer it
+  for (let k = 0; ; k++) {
+    const c = new AbortController(), off = guard(() => c.abort()); let n = 0, gone = false;
+    try {
+      const r = await fetch(url(p) + (k === 1 ? '?r=1' : ''), { signal: c.signal, ...(prio && { priority: prio }), ...(k > 1 && { cache: 'reload' }) }); if (!r.ok) { gone = k !== 1 && r.status < 500; throw new Error(p + ' http ' + r.status); } if (!r.body?.getReader) return await r.arrayBuffer();
+      const parts = [], rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; net.got += value.length; net.quiet = 0; } const o = new Uint8Array(n); let at = 0; for (const q of parts) { o.set(q, at); at += q.length; } return o.buffer;
+    } catch (e) { net.got -= n; if (gone || k > 1) { e.gone = gone; throw e; } console.warn('[assets] asking again for', p, String(e)); } finally { off(); }
+    await new Promise(r => setTimeout(r, 400 + 800 * k));
+  }
 }
 let first = null; const pics = new Map();
-const pic = n => { let e = pics.get(n); if (!e) { const i = new Image(); i.decoding = 'async'; pics.set(n, e = { i, p: new Promise((r, j) => { i.onload = () => { net.tiles++; r(i); }; i.onerror = () => { net.tiles++; j(new Error('no ' + n)); }; }) }); e.p.catch(() => {}); i.src = url('tex/' + n); } return e; };
+const still = async b => { try { return await createImageBitmap(b); } catch { const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return i; } };
+export const pic = n => { let e = pics.get(n); if (!e) { const b = bytes('tex/' + n).then(ab => new Blob([ab], { type: 'image/webp' })); pics.set(n, e = { b, p: b.then(still) }); e.p.catch(() => {}); } return e; }; // b: the file, p: the decoded picture
 export function prefetch() { // called by main.js as early as possible
-  if (first) return first; net.want = 2.5e6; TILES.forEach(pic);
-  const man = fetch(url('manifest.json')).then(r => r.ok ? r.json() : null).catch(() => null); man.then(m => { if (m?.pack?.geo) net.want = m.pack.geo; });
+  if (first) return first; TILES.forEach(pic);
+  const man = bytes('manifest.json').then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null); man.then(m => { if (m?.pack?.geo) net.want = m.pack.geo + TILES.reduce((s, n) => s + (m.tex?.[n]?.bytes || 0), 0); });
   return first = { man, geo: typeof DecompressionStream === 'undefined' ? Promise.resolve(null) : bytes('pack/geo.glb').then(unzip).catch(e => { console.warn('[assets] no geometry pack', e); return null; }) };
 }
 const chunks = ab => { const v = new DataView(ab), n = v.getUint32(12, true); return [JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, n))), 28 + n]; };
@@ -73,7 +88,7 @@ function unpack(m, d) { // one packed model -> a normal GLB in memory, so GLTFLo
 
 export async function init(G) {
   const cache = new Map(), f0 = prefetch(), gl = new GLTFLoader(), live = new Map(), raw = [], ready = []; let streaming = null, left = 0, busy = 0, booted = false, squeezer = null;
-  const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch(e => { console.warn('[assets] missing', k, e || ''); return null; })); return cache.get(k); };
+  const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch(e => { console.warn('[assets] missing', k, e || ''); if (e && !e.gone && k[0] === 'm') net.lost?.(k); return null; })); return cache.get(k); };
   const phone = matchMedia('(pointer:coarse)').matches, cap = () => squeezer || !phone ? G.quality.tex || 2048 : 1024, man = () => f0.man;
   // straight from bytes to an ImageBitmap: decoded off the main thread, no blob: fetch that a strict CSP would refuse
   const OPT = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
@@ -106,13 +121,13 @@ export async function init(G) {
     manifest: man, stats: { swapped: 0, failed: [] },
     model: n => once('m:' + n, () => load('models', n)),   // gltf {scene, animations} or null
     anim: n => once('a:' + n, () => load('anim', n)),
-    tex: (n, { srgb = false, repeat = true, aniso = 4, flipY = false } = {}) => once('t:' + n, async () => { const i = await pic(n).p; let b = i; try { b = await createImageBitmap(i, { ...OPT, imageOrientation: flipY ? 'flipY' : 'none', ...(i.width > cap() ? { resizeWidth: cap(), resizeQuality: 'high' } : {}) }); } catch { /* the element itself works too */ } const t = new THREE.Texture(b); t.name = n; t.flipY = b === i && flipY; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.needsUpdate = true; return t; }),
+    tex: (n, { srgb = false, repeat = true, aniso = 4, flipY = false } = {}) => once('t:' + n, async () => { const f = await pic(n).b; let b, own = false; try { b = await createImageBitmap(f, { ...OPT, imageOrientation: flipY ? 'flipY' : 'none' }); if (b.width > cap()) b = await createImageBitmap(b, { resizeWidth: cap(), resizeQuality: 'high' }); } catch { b = await still(f); own = true; } const t = new THREE.Texture(b); t.name = n; t.flipY = own && flipY; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.needsUpdate = true; return t; }),
     // the second wave starts by itself once the first is in. Three files at a time, order of appearance. all() resolves when every file has arrived
-    all() { return streaming ||= (async () => { const g = await f0.geo; await Promise.allSettled([...pics.values()].map(e => e.p)); const q = []; for (const n of new Set([...ORDER, ...Object.keys(g?.head.models || {})])) if (g?.head.models[n]?.tex && await packed('models', n)) q.push(n); left = q.length; A.stats.total = q.length; if (!G.params.manual || G.params.squeeze) try { squeezer = await makeSqueezer(G.renderer); A.stats.squeeze = squeezer ? squeezer.error : null; } catch (e) { console.warn('[assets] no texture compression', e); }
-      const work = async () => { while (q.length) { const n = q.shift(); for (let k = 0; k < 3; k++) try { await stream(n); break; } catch (e) { if (k === 2) { A.stats.failed.push(n); console.warn('[assets] keeps its preview', n, e); } else await new Promise(r => setTimeout(r, 800 * (k + 1))); } left--; } }; await Promise.all([work(), work(), work()]); const end = setInterval(() => { if (A.pending) return; clearInterval(end); squeezer?.stop(); }, 1000); })(); },
+    all() { return streaming ||= (async () => { const g = await f0.geo; await Promise.allSettled([net.code, ...[...pics.values()].map(e => e.p)]); const q = []; for (const n of new Set([...ORDER, ...Object.keys(g?.head.models || {})])) if (g?.head.models[n]?.tex && await packed('models', n)) q.push(n); left = q.length; A.stats.total = q.length; if (!G.params.manual || G.params.squeeze) try { squeezer = await makeSqueezer(G.renderer); A.stats.squeeze = squeezer ? squeezer.error : null; } catch (e) { console.warn('[assets] no texture compression', e); }
+      const work = async () => { while (q.length) { const n = q.shift(); for (let k = 0; k < 2; k++) try { await stream(n); break; } catch (e) { if (k) { A.stats.failed.push(n); console.warn('[assets] keeps its preview', n, e); } else await new Promise(r => setTimeout(r, 800 * (k + 1))); } left--; } }; await Promise.all([work(), work(), work()]); const end = setInterval(() => { if (A.pending) return; clearInterval(end); squeezer?.stop(); }, 1000); })(); },
     pump(n = 1) { // puts waiting pictures on the GPU, called by the main loop. Pictures of a model nobody has asked for yet stay in the queue
       for (let i = 0; i < ready.length && n > 0;) { const e = ready[i]; if (!live.has(e.n) && !booted) { i++; continue; } ready.splice(i, 1); if (live.has(e.n)) { apply(e); n--; } else e.b.close?.(); } decode(); return A.pending; },
-    get pending() { return ready.length + raw.length + busy + left; }, booted() { booted = true; pics.clear(); }, retire,
+    get pending() { return ready.length + raw.length + busy + left; }, booted() { booted = true; for (const e of pics.values()) e.p.then(b => b.close?.(), () => {}); pics.clear(); }, retire,
   };
   A.all(); return {};
 }

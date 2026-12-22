@@ -3,6 +3,7 @@
 // mycelium layer that wakes under the player's feet (uStep), near the player (vwNear) and under attune pulses (vwRing).
 // API: G.terrain = { height, normal, WATER_Y, grid, mesh (Group), chunks, playDist(x,z), edgeZ(x), touch(x,z,power,radius), tex:{A,B,C,H}, U:{...} }
 import * as THREE from 'three';
+import { pic } from '../core/assets.js';
 import { fbm, noise2, smooth, lerp, clamp } from '../core/noise.js';
 import { PATH, WATER_Y, STONES, NIM_SPOT, MESAS, SHELVES, BOUNCERS, pathDist } from './layout.js';
 const ISLETS = [[-58, -240, 13, 1.6], [-22, -226, 7, 0.4], [0, -224, 16, 1.4], [28, -262, 9, 1.0], [0, -340, 13, 1.2], [8, -318, 6, 0.3], [-40, -285, 9, 1.4], [70, -230, 12, 2.2], [-75, -300, 14, 3], [44, -330, 10, 1.6]];
@@ -117,7 +118,7 @@ const SURF = /* glsl */`{
 const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.07+.93*pow(1.-max(dot(vv,twN),0.),3.2);
  vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance*.8+outgoingLight*.22+r*F*1.45,twPud); }`;
 // ---------------------------------------------------------------- textures
-const loadImg = n => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { console.warn('[terrain] missing texture', n); res(null); }; i.src = `./assets/tex/${n}.webp`; });
+const loadImg = n => pic(n + '.webp').p.catch(() => { console.warn('[terrain] missing texture', n); return null; }); // core/assets.js: already on its way since the page opened, asked again when a connection hangs
 async function buildArrays(G) {
   const T = G.quality.name === 'low' ? 512 : 1024, px = T * T * 4, cv = document.createElement('canvas'); cv.width = cv.height = T; const cx = cv.getContext('2d', { willReadFrequently: true });
   const names = ['moss', 'soil', 'rock', 'sand'], flat = [[74, 84, 52], [58, 48, 40], [62, 66, 70], [66, 64, 60]];

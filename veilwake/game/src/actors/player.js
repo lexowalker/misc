@@ -5,9 +5,9 @@ import { clamp } from '../core/noise.js';
 export const TUNE = {
   run: 6.8, accel: 44, brake: 38, airAccel: 21, airBrake: 4, over: 13,            // over: how fast speed above the run cap bleeds away
   up: 26, cut: 58, down: 30, hang: 0.58, hangV: 1.8, maxFall: 25,                // gravity: rising, rising with jump released, falling, apex hang multiplier
-  jump: 9.25, jump2: 8.4, coyote: 0.12, buffer: 0.12,
+  jump: 9.25, jump2: 8.4, coyote: 0.2, coyoteDeep: 0.3, buffer: 0.14,        // coyoteDeep: the same grace when there is nothing but air below. A late jump also gets back the height already lost
   glideSink: 1.9, glide: 9.5, glideCoast: 5.6, glideAccel: 13, glideMin: 1.85,   // glideMin: clearance needed before held jump opens the wings
-  mantle: 1.15, vault: 1.05, reach: 0.75,
+  mantle: 1.15, mantleDeep: 1.7, vault: 1.05, reach: 0.75,                       // mantleDeep: how high he can still catch a rim over an abyss
   liftPower: 7.5, attuneCd: 1.1, heavy: 15,
 };
 const T = TUNE, TAU = Math.PI * 2, wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI, damp = (r, dt) => 1 - Math.exp(-r * dt);
@@ -22,7 +22,7 @@ export async function init(G) {
   const lookV = new THREE.Vector3(); let look = null, body = null;
   for (const u of L.UPDRAFTS || []) ph.lifts.push({ x: u.x, z: u.z, r: u.r, y0: u.y0, y1: u.y1, power: T.liftPower, auto: false, enabled: true, updraft: true });
 
-  let coyote = 0, buffer = 0, held = false, prevHeld = false, freshHold = false, cutOk = false, stun = 0, tired = 0, autoGlide = false, wallT = 0, slideT = 0, safeT = 0, spun = 0, walk = null, wadeT = 0;
+  let coyote = 0, buffer = 0, held = false, prevHeld = false, freshHold = false, cutOk = false, stun = 0, tired = 0, autoGlide = false, wallT = 0, slideT = 0, safeT = 0, spun = 0, walk = null, wadeT = 0, edgeY = 0, lostT = 0;
   const wish = { x: 0, z: 0, m: 0 }, man = { on: false, t: 0, T: 0, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, dx: 0, dz: 0 }, home = { on: false, x: 0, y: 0, z: 0 };
 
   function teleport(x, y, z, yaw) {
@@ -37,7 +37,7 @@ export async function init(G) {
   const toward = (tx, tz, a) => { const dx = tx - vel.x, dz = tz - vel.z, d = Math.hypot(dx, dz); if (d <= a || d < 1e-6) { vel.x = tx; vel.z = tz; } else { vel.x += dx / d * a; vel.z += dz / d * a; } };
   function doJump(kind) { // 1 ground, 2 air
     if (kind === 2) { vel.y = vel.y > 0 ? Math.sqrt(T.jump2 ** 2 + vel.y ** 2) : T.jump2; P.jumps = 2; spun = 1; if (wish.m > 0.3) { const s = Math.max(Math.hypot(vel.x, vel.z), T.run * 0.85 * wish.m); vel.x += (wish.x * s - vel.x) * 0.65; vel.z += (wish.z * s - vel.z) * 0.65; } } // energy is conserved, so tapping early costs no height
-    else { vel.y = T.jump; P.jumps = 1; if (P.slope < ph.STEEP && !P.ground) { ph && G.terrain.normal(pos.x, pos.z, n); vel.x += n.x * 5; vel.z += n.z * 5; } }
+    else { const d = P.grounded ? 0 : clamp(edgeY - pos.y, 0, 1.4); vel.y = Math.sqrt(T.jump * T.jump + 2 * T.up * d); P.jumps = 1; if (P.slope < ph.STEEP && !P.ground) { ph && G.terrain.normal(pos.x, pos.z, n); vel.x += n.x * 5; vel.z += n.z * 5; } }
     P.grounded = false; P.gliding = false; coyote = buffer = 0; cutOk = true; home.on = false; P.airTime = 0.02; ev.emit('jump', { n: kind }); body?.jump?.(kind);
   }
   function bounce(c) {
@@ -51,7 +51,7 @@ export async function init(G) {
   function startMantle(l, dx, dz) { man.on = true; man.t = 0; man.x0 = pos.x; man.y0 = pos.y; man.z0 = pos.z; man.x1 = l.x; man.y1 = l.y; man.z1 = l.z; man.dx = dx; man.dz = dz; man.T = 0.13 + 0.17 * clamp((l.y - pos.y) / 1.1); P.gliding = autoGlide = false; home.on = false; body?.mantle?.(man.T); }
 
   function slice(dt) {
-    P.airTime = P.grounded ? 0 : P.airTime + dt; coyote = P.grounded ? T.coyote : coyote - dt; buffer -= dt; stun -= dt; tired -= dt;
+    P.airTime = P.grounded ? 0 : P.airTime + dt; if (P.grounded) { coyote = T.coyote; edgeY = pos.y; } else { if (coyote > 0 && P.airTime < dt * 1.5 && P.jumps === 0 && P.clearance > 3) coyote += T.coyoteDeep - T.coyote; coyote -= dt; } buffer -= dt; stun -= dt; tired -= dt;
     if (man.on) { // ledge grab: rise first, then forward
       man.t = Math.min(1, man.t + dt / man.T); const u = 1 - (1 - man.t) ** 2.2, w = man.t * man.t * (3 - 2 * man.t); pos.set(man.x0 + (man.x1 - man.x0) * w, man.y0 + (man.y1 - man.y0) * u, man.z0 + (man.z1 - man.z0) * w); vel.set(0, 0, 0); P.state = 'mantle';
       if (man.t >= 1) { man.on = false; P.grounded = true; P.jumps = 0; const s = wish.m > 0.2 ? 4.4 : 0.6; vel.set(man.dx * s, 0, man.dz * s); P.airTime = 0; ev.emit('land', { speed: 2, surface: 'ledge', heavy: false }); } return;
@@ -110,7 +110,7 @@ export async function init(G) {
     } else {
       if (wasG && vel.y <= 0) P.jumps = 0; if (coyote <= 0 && P.jumps === 0) P.jumps = 1;
       // mantle: close to a rim and pushing towards it is enough
-      if (vel.y < 1.5 && stun <= 0 && P.airTime > 0.12 && wish.m > 0.25 && !lift?.auto) { const l = ph.ledge(pos.x, pos.y, pos.z, wish.x, wish.z, -0.3, T.mantle, T.reach); if (l && !(l.y < pos.y && Math.hypot(l.x - pos.x, l.z - pos.z) < 0.5) && !(l.c.bounce)) startMantle(l, wish.x, wish.z); }
+      if (vel.y < 1.5 && stun <= 0 && P.airTime > 0.12 && wish.m > 0.25 && !lift?.auto) { const l = ph.ledge(pos.x, pos.y, pos.z, wish.x, wish.z, -0.3, P.clearance > 5 ? T.mantleDeep : T.mantle, T.reach); if (l && !(l.y < pos.y && Math.hypot(l.x - pos.x, l.z - pos.z) < 0.5) && !(l.c.bounce)) startMantle(l, wish.x, wish.z); }
     }
   }
 

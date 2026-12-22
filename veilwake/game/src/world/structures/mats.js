@@ -66,7 +66,7 @@ export function stone(G, tex, o = {}) {
     if (o.ring) s.vertexShader = s.vertexShader.replace('uniform vec4 uTilt;', 'uniform vec4 uTilt; uniform vec3 uRingC;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D sRockA,sRockN,sMossA,sMossN; uniform vec3 sRockM,sMossM; varying vec3 vCol,vGl,vTp,vTN; varying vec4 vSf; varying vec2 vSu; ${o.inst ? 'varying mat3 vO2V;' : ''} ${o.seq ? 'uniform float uSeq,uSeqAll;' : ''} ${o.clip ? 'uniform vec4 uClip;' : ''} ${o.dis ? 'uniform float uShow;' : ''}
-      vec3 sgG; float sgMoss,sgH1,sgCarve; ${SCRIPT}`)
+      vec3 sgG; float sgMoss,sgH1,sgCarve,sgWet,sgAlg=0.; ${SCRIPT}`)
       .replace('#include <map_fragment>', `
       ${o.dis ? 'if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uShow) discard;' : ''}
       ${o.clip ? '{ vec3 cv=vWPos-cameraPosition; float ct=(uClip.w-cameraPosition.y)/cv.y; vec2 cp=cameraPosition.xz+cv.xz*ct-uClip.xy; if(cameraPosition.y<uClip.w||dot(cp,cp)>uClip.z*uClip.z) discard; }' : ''}
@@ -81,14 +81,17 @@ export function stone(G, tex, o = {}) {
       sgMoss=vSf.x*smoothstep(.12,.55,tN.y)*smoothstep(.40,.70,tN.y*.80+(lum-1.)*.12+(macro.g-1.)*.38+(ml-1.)*.12+vSf.x*.14);
       vec2 mn=texture2D(sMossN,tp.xz*1.15).xy*2.-1.; sgG=mix(sgG,vec3(mn.x,0.,mn.y)*.55,sgMoss);
       vec3 mc=mix(vec3(.014,.060,.050),vec3(.060,.150,.062),clamp(ml*.6-.2,0.,1.)*clamp(macro.g*1.4-.6,0.,1.))*(.62+.38*ml);
+      // the fen leaves its mark: soaked black below, a pale tide line, a breath of algae light
+      sgWet=0.; float tide=vWPos.y-(-6.)-.10*sin(vWPos.x*1.7+vWPos.z*1.3)-.16*(lum-1.); if(vWPos.z<-168.&&vWPos.z>-384.&&tide<1.4){ sgWet=smoothstep(.62,.30,tide); sgMoss*=1.-.8*sgWet; rc*=mix(vec3(1.),vec3(.30,.36,.36),sgWet); rc+=vec3(.035,.05,.045)*exp(-pow((tide-.66)*7.,2.))*(.4+.6*lum); sgAlg=exp(-pow((tide-.20)*4.5,2.))*smoothstep(.85,1.25,lum*.6+macro.g*.5); }
       diffuseColor.rgb*=mix(rc,mc,sgMoss);`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(mix(mix(.42,.8,clamp(sgH1-.35,0.,1.)),.92,sgMoss)+vSf.y,.08,1.);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(mix(mix(.42,.8,clamp(sgH1-.35,0.,1.)),.92,sgMoss)+vSf.y-.34*sgWet,.08,1.);`)
       .replace('#include <normal_fragment_maps>', `normal=normalize(normal+${o.inst ? 'vO2V' : 'mat3(viewMatrix)'}*sgG*${(o.bump ?? 0.6).toFixed(2)}*(1.-.6*sgCarve));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float sgP=vSf.w; float sgA=uGlow*(1.+.10*sin(uTime*.8+sgP*6.28)+1.1*vwNear(vWPos)+1.8*vwRing(vWPos));
         ${o.seq ? 'float sd=fract(uSeq-sgP); sgA*=mix(.14+2.6*exp(-sd*7.)*(1.-exp(-sd*60.)),1.25,uSeqAll);' : ''}
         float sgS=mix(1.,sgCarve+.10*sm2.y,step(.01,vSf.z)); if(vSf.y<-.4){ float nv=abs(dot(normal,normalize(vViewPosition))); sgS*=.22+1.5*pow(1.-nv,1.7)+.35*step(.965,nv); } // crystals: bright edges, dark hearts
         totalEmissiveRadiance+=vGl*sgS*sgA*(1.-sgMoss);
+        totalEmissiveRadiance+=vec3(.03,.26,.22)*sgAlg*(.35+1.4*vwNear(vWPos)+2.*vwRing(vWPos));
         totalEmissiveRadiance+=vec3(.02,.13,.11)*sgMoss*smoothstep(1.45,2.3,ml)*smoothstep(.95,1.3,macro.g)*smoothstep(.5,.85,tN.y)*(.35+1.6*vwNear(vWPos)+2.5*vwRing(vWPos)); }`);
   };
   G.mat.lit(m, { wet: 0.55, rim: 0.18, uniforms: uni, ...(o.haze ? { fog: 0, vol: 0, wet: 0, rim: 0.5, frag: HAZE } : {}), ...(o.lit || {}) });

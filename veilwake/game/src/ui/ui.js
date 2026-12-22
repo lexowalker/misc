@@ -10,12 +10,12 @@ export async function init(G) {
   const set = loadSettings(), coarse = matchMedia('(pointer:coarse)').matches;
   const T = makeTouch(G, root, set);
   const hint = el('hint'), barT = el('bar top'), barB = el('bar bot');
-  const hud = el('hud', `<div class="obj"><svg viewBox="0 0 12 12"><path d="M6 .5 8 6 6 11.500 4 6Z" fill="currentColor"/></svg><span></span></div><div class="mote">${ICON.mote}<span></span></div>`);
-  const obj = hud.querySelector('.obj'), objT = obj.lastChild, mote = hud.querySelector('.mote'), moteT = mote.lastChild;
+  const hud = el('hud', `<div class="obj"><svg viewBox="0 0 12 12"><path d="M6 .5 8 6 6 11.500 4 6Z" fill="currentColor"/></svg><span></span></div><div class="stones"><i></i><i></i><i></i></div><div class="mote">${ICON.mote}<span></span></div>`);
+  const obj = hud.querySelector('.obj'), objT = obj.lastChild, stonesE = hud.querySelector('.stones'), mote = hud.querySelector('.mote'), moteT = mote.lastChild;
   const gear = document.createElement('button'); gear.className = 'gear'; gear.setAttribute('aria-label', 'Settings'); gear.innerHTML = ICON.settings; root.append(gear);
   const sub = el('sub', '<b></b><p></p>'), subW = sub.firstChild, subT = sub.lastChild;
   const card = el('card', '<small></small><hr><h2></h2>'), choices = el('choices'), toastE = el('toast');
-  const skip = el('skip', '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><circle class="k" cx="16" cy="16" r="13" pathLength="100"/></svg><span>Hold to skip</span>'), skipK = skip.querySelector('.k');
+  const skip = el('skip', '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><circle class="k" cx="16" cy="16" r="13" pathLength="100"/></svg><span>Hold to skip</span>'), skipK = skip.querySelector('.k'), glint = el('glint', '<i></i><b></b>'); root.insertBefore(glint, hint);
   const black = el('black'); let title = null, end = null;
 
   // ---- small sim-time timers and the black fade
@@ -26,12 +26,12 @@ export async function init(G) {
 
   // ---- contextual gesture hints. Each is shown until the gesture is actually performed.
   const did = new Set(), H = { kind: null, t: 0, acc: 0, look0: 0 };
-  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', jump2: 'Space', glide: 'Space', attune: 'E' };
-  const TXT = { move: 'Move', look: 'Look around', jump: 'Tap to jump', jump2: 'Tap again in the air', glide: 'Jump, then hold to glide', attune: 'Open your hand', answer: 'Hold' };
+  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', jump2: 'Space', glide: 'Space', wind: 'Space', attune: 'E' };
+  const TXT = { move: 'Move', look: 'Look around', jump: 'Tap to jump', jump2: 'Tap again in the air', glide: 'Jump, then hold to glide', wind: 'Glide into the rising wind', attune: 'Open your hand', answer: 'Hold' };
   function showHint(kind) {
     if (kind === H.kind) return; if (kind && did.has(kind) && kind !== 'answer') return;
     H.kind = kind; H.t = 0; H.acc = 0; H.look0 = T.lookPx; hint.classList.remove('on'); if (!kind) return;
-    hint.className = `hint ${kind === 'jump2' ? 'jump two' : kind}`; const label = !coarse && KEYS[kind] ? `${TXT[kind]} <i>${KEYS[kind]}</i>` : TXT[kind];
+    hint.className = `hint ${kind === 'jump2' ? 'jump two' : kind === 'wind' ? 'glide wind' : kind}`; const label = !coarse && KEYS[kind] ? `${TXT[kind]} <i>${KEYS[kind]}</i>` : TXT[kind];
     hint.innerHTML = kind === 'move' ? `<div class="g"><svg class="path" viewBox="0 0 140 140"><circle cx="70" cy="70" r="46"/><path d="M70 12l-6 8h12zM70 128l-6-8h12zM12 70l8-6v12zM128 70l-8-6v12z"/></svg>${ICON.thumb}</div><span>${label}</span>`
       : kind === 'look' ? `<div class="g"><svg class="path" viewBox="0 0 140 140"><path d="M22 84c26-16 70-16 96 0"/><path d="M22 84l11-1-5 9zM118 84l-11-1 5 9z"/></svg>${ICON.thumb}</div><span>${label}</span>`
       : `<div class="g"><s></s><s></s>${ICON.thumb}</div><span>${label}</span>`;
@@ -47,11 +47,19 @@ export async function init(G) {
     get attuneHeld() { return T.attuneHeld || keyE; },
     letterbox(on) { root.classList.toggle('bars', !!on); },
     fade(to, secs = 0.8) { fade.p?.resolve(); const p = deferred(); if (secs <= 0) { fade.v = fade.to = to; fade.d = 0; p.resolve(); return p; } Object.assign(fade, { from: fade.v, to, t: 0, d: secs, p }); return p; },
+    get skipOn() { return skipT > 0; },
     subtitle(who, text) { if (text == null) { sub.classList.remove('on'); return; } subW.textContent = who || ''; subW.className = who === 'Caelith' ? 'me' : ''; subT.textContent = text; sub.classList.remove('on'); void sub.offsetWidth; sub.classList.add('on'); },
-    objective(text, secs = 7) { if (!text) { obj.classList.remove('on'); return; } objT.textContent = text; obj.classList.remove('on'); void obj.offsetWidth; obj.classList.add('on'); after('obj', secs, () => obj.classList.remove('on')); },
+    objective(text, secs = 7) { goal = text || ''; if (!text) { obj.classList.remove('on'); return; } objT.textContent = text; obj.classList.remove('on'); void obj.offsetWidth; obj.classList.add('on'); after('obj', secs, () => obj.classList.remove('on')); },
+    recall(secs = 5) { if (goal && !cine && !answering) ui.objective(goal, secs); }, // the goal once more: after a pause, a fall, or a tap on the corner
+    get goal() { return goal; },
+    // the three Songstones as marks that fill while they wake. list: [bool, bool, bool] or null
+    stones(list) { marks = list; stonesE.classList.toggle('on', !!list); if (list) list.forEach((v, i) => stonesE.children[i].classList.toggle('lit', !!v)); },
+    get marks() { return marks; },
+    // a soft light at the edge of the picture toward something out of view. x, y in stage pixels, a: angle outward
+    glint(on, x = 0, y = 0, a = 0, colour = '') { if (on !== glintOn) { glintOn = on; glint.classList.toggle('on', on); } if (!on) return; if (colour !== glintC) { glintC = colour; glint.style.color = colour; } glint.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(3)}rad)`; },
     hint: showHint,
-    // options {onTap, onSkip}: a tap moves to the next line, holding for a second skips the scene
-    cinematic(on, o = {}) { cine = !!on; T.onTap = o.onTap || null; T.onHold = o.onSkip || null; skip.classList.remove('on'); if (on) showHint(null); refresh(); },
+    // options {onTap, onSkip}. A tap brings up the small Skip control and is passed on to onTap. Only holding that control for a second skips. The first 1.5 s of a scene ignore every finger
+    cinematic(on, o = {}) { cine = !!on; cineT = 0; skipT = 0; T.onTap = on ? () => { if (cineT < 1.5) return; if (T.onHold) { skipT = 3.4; skip.classList.add('on'); } o.onTap?.(); } : null; T.onHold = o.onSkip || null; skip.classList.remove('on'); if (on) showHint(null); refresh(); },
     controls(on) { controls = !!on; if (!on) showHint(null); refresh(); },
     answer(on) { answering = !!on; if (on) { showHint('answer'); T.fill(0); } else if (H.kind === 'answer') showHint(null); refresh(); },
     answerFill(k) { T.fill(k); root.style.setProperty('--fill', k.toFixed(3)); },
@@ -75,8 +83,10 @@ export async function init(G) {
       for (const b of end.querySelectorAll('button')) press(b, () => { if (p.done) return; T.buzz(10); const e = end; e.classList.remove('on'); end = null; after('end', 1, () => e.remove()); p.resolve(b.dataset.e); });
       void end.offsetWidth; end.classList.add('on'); return p;
     },
-    hideAll() { mote.classList.remove('on'); this.subtitle(null); this.objective(null); this.clearChoice(); showHint(null); this.letterbox(false); cine = controls = answering = false; refresh(); title?.remove(); title = null; end?.remove(); end = null; card.classList.remove('on'); },
+    hideAll() { mote.classList.remove('on'); this.stones(null); this.glint(false); this.subtitle(null); this.objective(null); this.clearChoice(); showHint(null); this.letterbox(false); cine = controls = answering = false; refresh(); title?.remove(); title = null; end?.remove(); end = null; card.classList.remove('on'); },
   };
+  let goal = '', marks = null, glintOn = false, glintC = '', cineT = 0, skipT = 0; T.skipHit = p => { if (skipT <= 0) return false; const r = skip.getBoundingClientRect(), a = G.toStage(r.left, r.top), b = G.toStage(r.right, r.bottom); return p.x > Math.min(a.x, b.x) - 16 && p.x < Math.max(a.x, b.x) + 24 && p.y > Math.min(a.y, b.y) - 16 && p.y < Math.max(a.y, b.y) + 16; };
+  T.onCorner = () => ui.recall(); G.ev.on('visible', v => { if (v) ui.recall(); });
   let keyE = false; addEventListener('keydown', e => { if (e.code === 'KeyE') keyE = true; if (e.code === 'Escape' && controls) panel.toggle(); if (cine && !e.repeat && ['Space', 'Enter'].includes(e.code)) T.onTap?.(); }); addEventListener('keyup', e => { if (e.code === 'KeyE') keyE = false; }); addEventListener('blur', () => { keyE = false; });
   const panel = ui.panel = makePanel(G, root, set, T, press); press(gear, () => panel.toggle(true));
   refresh();
@@ -89,9 +99,10 @@ export async function init(G) {
       for (const [k, t] of timers) { t.s -= dt; if (t.s <= 0) { timers.delete(k); t.f(); } }
       if (fade.d > 0) { fade.t += dt; const k = Math.min(1, fade.t / fade.d); fade.v = fade.from + (fade.to - fade.from) * k * k * (3 - 2 * k); if (k >= 1) { fade.d = 0; const p = fade.p; fade.p = null; p?.resolve(); } }
       if (fade.v !== shownFade) { shownFade = fade.v; black.style.opacity = fade.v.toFixed(3); black.style.visibility = fade.v > 0.002 ? 'visible' : 'hidden'; }
-      const h = T.holding > 0.22 && T.onHold ? Math.min(1, (T.holding - 0.22) / 0.78) : 0; if (h !== lastHold) { lastHold = h; skip.classList.toggle('on', h > 0); skipK.style.strokeDashoffset = 100 - h * 100; }
+      if (cine) cineT += dt; if (skipT > 0) { if (T.holding > 0) skipT = Math.max(skipT, 1.2); if ((skipT -= dt) <= 0) skip.classList.remove('on'); }
+      const h = T.onHold ? Math.min(1, T.holding) : 0; if (h !== lastHold) { lastHold = h; skipK.style.strokeDashoffset = 100 - h * 100; }
       const I = G.input; // hint completion
-      if (H.kind) { H.t += dt; if (H.kind === 'move') { if (Math.hypot(I.move.x, I.move.y) > 0.35) H.acc += dt; if (H.acc > 0.7) done('move'); } else if (H.kind === 'look') { if (T.lookPx - H.look0 > 150 || (H.acc += Math.abs(I.look.dx)) > 150) done('look'); } else if (H.kind === 'glide') { if (H.glide && I.jumpHeld) H.acc += dt; if (H.acc > 0.6) done('glide'); } }
+      if (H.kind) { H.t += dt; if (H.kind === 'move') { if (Math.hypot(I.move.x, I.move.y) > 0.35) H.acc += dt; if (H.acc > 0.7) done('move'); } else if (H.kind === 'look') { if (T.lookPx - H.look0 > 150 || (H.acc += Math.abs(I.look.dx)) > 150) done('look'); } else if (H.kind === 'wind') { if (G.player?.gliding && G.player.inLift) H.acc += dt; if (H.acc > 0.5) done('wind'); } else if (H.kind === 'glide') { if (H.glide && I.jumpHeld) H.acc += dt; if (H.acc > 0.6) done('glide'); } }
       else if (H.glide && I.jumpHeld && !did.has('glide')) { H.acc += dt; if (H.acc > 1.5) did.add('glide'); }
     },
   };

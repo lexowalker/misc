@@ -1,0 +1,67 @@
+// Cut stone for the drowned ruins: bevelled blocks with real joints, pointed arches of voussoirs, fluted drums, and what falls off them.
+import * as THREE from 'three';
+import { surf, noise3, fbm3, rng, mix, M, TAU } from './kit.js';
+import { PALE } from './parts.js';
+
+// Chamfered hexahedron. c: 8 corners [x,y,z] indexed x + 2y + 4z, b: chamfer in metres. Faces keep their own normals, so the light rolls over the edges and the faces stay flat.
+export function hexa(c, b = 0.05, plain = false) {
+  const pos = [], nor = [], id = [], at = {}, P = (x, y, z) => [0, 1, 2].map(k => { let s = 0; for (let i = 0; i < 8; i++) s += c[i][k] * (i & 1 ? x : 1 - x) * (i & 2 ? y : 1 - y) * (i & 4 ? z : 1 - z); return s; });
+  const len = (i, j) => Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1], c[i][2] - c[j][2]), e = [Math.min(len(0, 1), len(2, 3)), Math.min(len(0, 2), len(1, 3)), Math.min(len(0, 4), len(1, 5))].map(l => Math.min(0.3, (plain ? 0 : b) / Math.max(l, 0.05)));
+  for (let a = 0; a < 3; a++) for (let s = 0; s < 2; s++) { // one quad per face, inset by the chamfer on its two other axes
+    const u = (a + 1) % 3, v = (a + 2) % 3, q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => { const t = [0, 0, 0]; t[a] = s; t[u] = i ? 1 - e[u] : e[u]; t[v] = j ? 1 - e[v] : e[v]; return P(...t); });
+    const A = q[1].map((x, k) => x - q[0][k]), B = q[3].map((x, k) => x - q[0][k]); let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l * (s ? 1 : -1));
+    const k = pos.length / 3; q.forEach((p, i) => { pos.push(...p); nor.push(...n); const o = [0, 0, 0]; o[a] = s; o[u] = i === 1 || i === 2 ? 1 : 0; o[v] = i > 1 ? 1 : 0; at[a + ':' + o.join('')] = k + i; }); s ? id.push(k, k + 1, k + 2, k, k + 2, k + 3) : id.push(k, k + 2, k + 1, k, k + 3, k + 2);
+  }
+  if (!plain) { const ctr = P(0.5, 0.5, 0.5), tri = (i, j, k) => { const p = q => [pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]], A = p(i), B = p(j), C = p(k), u = B.map((x, q) => x - A[q]), v = C.map((x, q) => x - A[q]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; n[0] * (A[0] - ctr[0]) + n[1] * (A[1] - ctr[1]) + n[2] * (A[2] - ctr[2]) > 0 ? id.push(i, j, k) : id.push(i, k, j); };
+  for (let d = 0; d < 3; d++) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const u = (d + 1) % 3, v = (d + 2) % 3, key = (a, t) => { const o = [0, 0, 0]; o[d] = t; o[u] = i; o[v] = j; return at[a + ':' + o.join('')]; }; const A = key(u, 0), B = key(u, 1), C = key(v, 1), D = key(v, 0); tri(A, B, C); tri(A, C, D); }
+  for (let i = 0; i < 8; i++) { const o = `${i & 1}${i >> 1 & 1}${i >> 2 & 1}`; tri(at['0:' + o], at['1:' + o], at['2:' + o]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(id); return g;
+}
+const box8 = (x0, x1, y0, y1, z0, z1) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0]);
+// every stone comes from its own bed: own tint, own patch of the texture, own offset (never turned: the texture is projected by the normal)
+const own = (r, col, moss, dark = 1) => { const t = (0.72 + 0.62 * r()) * dark, w = (r() - 0.5) * 0.14, o = [r() * 40, r() * 40, r() * 40];  return { col: (x, y, z) => { const n = t * (0.82 + 0.4 * noise3(x * 0.8 + o[0], y * 0.8, z * 0.8)); return [col[0] * n * (1 + w), col[1] * n, col[2] * n * (1 - w)]; }, surf: [moss, (r() - 0.5) * 0.16, 0, 0], tp: (x, y, z) => [x + o[0], y + o[1], z + o[2]] }; };
+
+/* A run of pointed arches, half fallen. Local x runs along the wall, y 0 is the bed. n bays, hw half opening, pw pier width, hs springing height, d depth.
+   fall: index of the bay whose arch has come down (-1 none). piers: receives [x, height] of every pier so the caller can place colliders */
+export function arcade(S, m, { n = 3, hw = 1.05, pw = 1.05, hs = 3, d = 1.15, rise = 1.7, seed = 1, fall = -1, col = PALE, moss = 1, piers = null, wl = 1, lo = false } = {}) {
+  const r = rng(seed * 97 + 11), W = n * hw * 2 + (n + 1) * pw, X0 = -W / 2, R = hw * 1.75, cx = R - hw, th = 0.52, top = Math.acos(cx / R), apex = hs + R * Math.sin(top), jig = k => (r() - 0.5) * k;
+  const put = (c, o = {}) => { const k = o.k ?? 0.028, q = c.map(p => [p[0] + jig(k), p[1] + jig(k), p[2] + jig(k * 1.6)]); if (r() < 0.34) { const i = r() * 8 | 0, w = c.reduce((s, p) => [s[0] + p[0] / 8, s[1] + p[1] / 8, s[2] + p[2] / 8], [0, 0, 0]), a = 0.12 + 0.22 * r(); q[i] = q[i].map((x, j) => mix(x, w[j], a)); } S.add(hexa(q, o.b ?? 0.055, lo), o.m ? m.clone().multiply(o.m) : m, own(r, col, moss, o.dark)); }; // a third of them have lost a corner
+  const core = (x0, x1, y0, y1, k = 0.12) => S.add(hexa(box8(x0 + k, x1 - k, y0, y1, -d / 2 + 0.10, d / 2 - 0.10), 0.02, true), m, { col: [0.012, 0.014, 0.016], surf: [0, 0.3, 0, 0] }); // the shadow behind the joints
+  const px = i => X0 + pw / 2 + i * (hw * 2 + pw), up = i => fall >= 0 && (i === fall || i === fall - 1) ? 0 : 1; // is the arch over bay i standing
+  // how high the wall still stands above the arches
+  const sky = x => { const t = (x - X0) / W, f = fall < 0 ? 1 : Math.min(1, Math.abs(x - (X0 + pw + hw + fall * (hw * 2 + pw))) / (hw * 1.6 + pw)); return hs + (apex - hs) * 0.35 + rise * (0.75 + 0.9 * noise3(t * 3.1 + seed, seed * 0.7, 2)) * Math.sin(Math.PI * Math.min(1, Math.max(0, t * 0.86 + 0.07))) ** 0.5 * f + (apex - hs) * 0.75 * f; };
+  for (let i = 0; i <= n; i++) { const x = px(i), lone = fall >= 0 && !(i > 0 && i - 1 !== fall) && !(i < n && i !== fall), H = lone ? hs * (0.55 + 0.3 * r()) : hs; let y = 0, row = 0; const wide = 0.16; piers?.push([x, H]);
+    put(box8(x - pw / 2 - wide, x + pw / 2 + wide, -0.3, 0.62, -d / 2 - wide, d / 2 + wide), { b: 0.09 }); y = 0.65; core(x - pw / 2, x + pw / 2, 0.3, H - 0.1);
+    while (y < H - 0.42) { let h = 0.56 + 0.26 * r(); if (H - 0.36 - y - h < 0.4) h = H - 0.36 - y; if (row++ % 2) { const s = x + jig(0.4); put(box8(x - pw / 2, s - 0.02, y, y + h, -d / 2, d / 2)); put(box8(s + 0.02, x + pw / 2, y, y + h, -d / 2, d / 2)); } else put(box8(x - pw / 2, x + pw / 2, y, y + h, -d / 2, d / 2)); y += h + 0.03; }
+    if (!lone) put([[-0.04, 0], [0.04, 0], [-0.2, 0.31], [0.2, 0.31]].flatMap(([a, b]) => [[x + Math.sign(a) * pw / 2 + a, H - 0.33 + b]]).flatMap((p, k, all) => k ? [] : [...all.map(q => [q[0], q[1], -d / 2 - (q[1] > H - 0.1 ? 0.17 : 0.03)]), ...all.map(q => [q[0], q[1], d / 2 + (q[1] > H - 0.1 ? 0.17 : 0.03)])]), { b: 0.07 }); // capital: a block that opens upward
+  }
+  const lonely = x => { const i = Math.max(0, Math.min(n, Math.round((x - px(0)) / (hw * 2 + pw)))); return fall >= 0 && !(i > 0 && i - 1 !== fall) && !(i < n && i !== fall); }; // a pier with no arch left on either side
+  const NV = 5; // voussoirs a side
+  for (let i = 0; i < n; i++) { const x = px(i) + pw / 2 + hw, P = (sd, a, q) => [x + sd * (Math.cos(a) * q - cx), hs + Math.sin(a) * q]; let keep = [NV, NV]; if (i === fall) keep = [1 + (r() * 2.4 | 0), 1 + (r() * 2.4 | 0)].map((v, k) => lonely(px(i + 1 - k)) ? 0 : v);
+    for (const [k, sd] of [[0, 1], [1, -1]]) for (let j = 0; j < keep[k]; j++) { const a0 = j / NV * top * 0.955 + 0.012, a1 = (j + 1) / NV * top * 0.955 - 0.012, z = d / 2 + 0.09 + jig(0.05), q = [P(sd, a0, R), P(sd, a0, R + th), P(sd, a1, R), P(sd, a1, R + th)], f = sd > 0 ? [0, 1, 2, 3] : [1, 0, 3, 2]; put([...f.map(t => [...q[t], -z]), ...f.map(t => [...q[t], z])], { k: 0.02, b: 0.045 }); }
+    if (i !== fall) { const z = d / 2 + 0.16, w0 = 0.13, w1 = 0.30, y0 = apex - 0.10, y1 = apex + th + 0.20; put([[-w0, y0], [w0, y0], [-w1, y1], [w1, y1]].flatMap((p, k, all) => k ? [] : [...all.map(t => [x + t[0], t[1], -z]), ...all.map(t => [x + t[0], t[1], z])]), { k: 0.015 }); } }
+  // spandrels and the broken courses above: running bond, cut to the back of the rings, going missing toward the sky
+  const RO = R + th + 0.03, cut = (x, y) => { for (let i = 0; i < n; i++) { const c = px(i) + pw / 2 + hw, dy = y - hs; if (i === fall) continue; if (dy >= RO * Math.sin(Math.acos(cx / RO))) continue; const e = Math.sqrt(Math.max(0, RO * RO - dy * dy)) - cx; if (Math.abs(x - c) < e) return [c, e]; } return null; };
+  let below = [];
+  for (let y = hs + 0.02, row = 0; y < apex + rise + 1.4; row++) { const now = [], h = 0.44 + 0.14 * r(); let x = X0 + (row % 2 ? -0.02 : 0); const off = row % 2 ? 0.5 : 0;
+    while (x < X0 + W - 0.2) { const w = (0.85 + 0.5 * r()) * (x === X0 && off ? 0.6 : 1), x1 = Math.min(X0 + W, x + w), mid = (x + x1) / 2, q = [[x + 0.015, y], [x1 - 0.015, y], [x + 0.015, y + h], [x1 - 0.015, y + h]]; let ok = y + h * 0.6 < sky(mid) && (y + h < sky(mid) - 0.5 || r() > 0.22);
+      const inBay = fall >= 0 && Math.abs(mid - (px(fall) + pw / 2 + hw)) < hw; if (inBay || lonely(mid)) ok = false; if (ok && row && !cut(mid, y - 0.3) && !below.some(([a, b]) => a < mid && b > mid)) ok = false; // nothing hangs in the air
+      if (ok) { for (const [lo, hi] of [[0, 1], [2, 3]]) { const c0 = cut(q[lo][0], q[lo][1]), c1 = cut(q[hi][0], q[hi][1]), cm = cut((q[lo][0] + q[hi][0]) / 2, q[lo][1]); if (c0 && c1 && c0[0] === c1[0]) { ok = false; if (q[lo][0] < c0[0] && q[hi][0] > c0[0]) ok = false; } else { if (c0) q[lo][0] = c0[0] + c0[1]; if (c1) q[hi][0] = c1[0] - c1[1]; if (!c0 && !c1 && cm) { q[lo][0] < cm[0] - cm[1] && cm[0] - cm[1] - q[lo][0] > q[hi][0] - cm[0] - cm[1] ? q[hi][0] = cm[0] - cm[1] : q[lo][0] = cm[0] + cm[1]; } } } if (q[1][0] - q[0][0] < 0.12 || q[3][0] - q[2][0] < 0.12) ok = false; }
+      if (ok) { now.push([q[2][0], q[3][0]]); const loose = y + h > sky(mid) - 0.55, z = d / 2, o = loose ? { m: M(jig(0.12), 0, jig(0.18), jig(0.12), 1, 0, jig(0.10)), b: 0.085 } : {}; put([...q.map(p => [...p, -z]), ...q.map(p => [...p, z])], o); }
+      x = x1; }
+    y += h + 0.025; below = now; }
+  // what came down lies round the foot, some of it heaped high enough to break the water (wl: water level above the bed)
+  const nr = 12 + n * 3 + (fall >= 0 ? 8 : 0); for (let i = 0; i < nr; i++) { const hot = fall >= 0 && i % 5 < 2, heap = i % 3 !== 0, x = hot ? px(fall) + pw / 2 + hw + jig(2.6) : px(r() * (n + 1) | 0) + jig(2.2), sd = r() > 0.5 ? 1 : -1, z = hot ? jig(2.8) : sd * (d / 2 + 0.3 + r() * r() * 1.7), s = 0.8 + 0.6 * r(), w = 0.55 * s, h = 0.32 * s, e = 0.46 * s;
+    put(box8(-w, w, -h, h, -e, e), { m: M(x, heap ? wl + (hot ? 0.30 : 0.12) * (r() * 1.6 - 0.6) - 0.05 : h * r(), z, r() * TAU, 1, jig(0.8), jig(0.8)), k: 0.10, b: 0.09, dark: 0.85 }); if (heap) put(box8(-w, w, -wl * 0.5, wl * 0.5, -e, e), { m: M(x + jig(0.5), wl * 0.4, z + jig(0.5), r() * TAU, 1, jig(0.3), jig(0.3)), k: 0.1, b: 0.09, dark: 0.7 }); }
+  return { W, apex, sky };
+}
+
+// A pillar of separate fluted drums, each a little off the one below. broken: the last drum is torn, otherwise a flared capital
+export function drums(S, m, h, rad, seed, { broken = true, col = PALE, moss = 0.95, flutes = 9, lo = false } = {}) {
+  const r = rng(seed * 31 + 7), nu = lo ? 10 : flutes * 4; let y = 0.72, k = 0, ox = 0, oz = 0;
+  S.add(hexa(box8(-rad * 1.55, rad * 1.55, -0.6, 0.34, -rad * 1.55, rad * 1.55), 0.08, lo), m, own(r, col, moss)); // plinth, then a rounded base
+  S.add(surf(lo ? 10 : 24, 7, (u, v) => { const a = u * TAU, p = [[0, 0.75], [1.05, 0.75], [1.12, 0.70], [1.12, 0.64], [1.22, 0.60], [1.40, 0.50], [1.38, 0.37], [1.2, 0.30]][Math.round(v * 7)]; return [Math.cos(a) * p[0] * rad, p[1], Math.sin(a) * p[0] * rad]; }), m, own(r, col, moss));
+  while (y < h - 0.15) { let H = Math.min(h - y, 0.62 + 0.40 * r()); if (h - y - H < 0.35) H = h - y; const last = y + H >= h - 0.02, sh = 1 - 0.11 * y / Math.max(h, 1), rr = rad * sh, tw = r() * 6; ox += (r() - 0.5) * 0.07 * k; oz += (r() - 0.5) * 0.07 * k; const tilt = (r() - 0.5) * 0.035 * Math.min(k, 3), jag = a => last && broken ? rad * (0.75 * noise3(Math.cos(a) * 1.5 + seed, seed, Math.sin(a) * 1.5) + 0.40 * Math.cos(a - seed)) : 0, rows = last && broken ? [[0, 1], [0.55, 1], [0.93, 1], [0.99, 0.95], [1, 0.60], [1, 0]] : lo ? [[0, 1], [1, 1], [1, 0]] : [[0, 1], [0.05, 1], [0.95, 1], [1, 0.95], [1.004, 0.88], [1.004, 0]], nv = rows.length;
+    S.add(surf(nu, nv, (u, v) => { const a = u * TAU, i = Math.round(v * nv), g = 1 - 0.13 * ((Math.round(u * nu) >> 1) & 1), [t, q] = i ? [rows[nv - i][0], rows[nv - i][1]] : [rows[nv - 1][0], 0]; const bot = i === nv ? 0.93 : 1, chip = Math.max(0, fbm3(Math.cos(a) * 1.3 + seed * 3, (y + t * H) * 0.9, Math.sin(a) * 1.3, 2) - 0.10) * 0.9, R = rr * q * bot * (g - chip * (q > 0.5 ? 1 : 0)); return [Math.cos(a) * R + ox, y + t * H + jag(a) * t * (0.35 + 0.65 * q) * 0.8 + (q < 0.7 && last && broken ? 0.10 * noise3(Math.cos(a) * 4 * q + seed, 2, Math.sin(a) * 4 * q) : 0), Math.sin(a) * R + oz]; }), m.clone().multiply(M(0, 0, 0, tw * 0, 1, tilt, -tilt * 0.6)), own(r, col, moss)); y += H + 0.012; k++; }
+  if (!broken) { S.add(surf(nu, 6, (u, v) => { const a = u * TAU, p = [[0, 0.72], [1.62, 0.72], [1.66, 0.64], [1.30, 0.40], [1.02, 0.12], [1.12, 0.08], [1.0, -0.02]][Math.round(v * 6)], lf = 1 + 0.10 * Math.cos(a * flutes) * (p[1] > 0.2 && p[1] < 0.7 ? 1 : 0); return [Math.cos(a) * p[0] * rad * lf * 0.92 + ox, y + p[1], Math.sin(a) * p[0] * rad * lf * 0.92 + oz]; }), m, own(r, col, moss)); S.add(hexa(box8(-rad * 1.7 + ox, rad * 1.7 + ox, y + 0.74, y + 1.06, -rad * 1.7 + oz, rad * 1.7 + oz), 0.07), m, own(r, col, moss)); }
+}

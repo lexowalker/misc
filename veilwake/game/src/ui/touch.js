@@ -15,7 +15,14 @@ export function makeTouch(G, root, set) {
   function measure() { // button centres in stage space (depends on safe areas and handedness, so read it back from layout)
     for (const b of B) { const r = b.el.getBoundingClientRect(), p = G.toStage(r.left + r.width / 2, r.top + r.height / 2); b.x = p.x; b.y = p.y; b.r = Math.max(r.width, r.height) / 2 + 11; }
   }
-  T.setMode = m => { if (m === T.mode) return; T.mode = m; releaseAll(); layer.dataset.mode = m; measure(); };
+  // a change of mode clears every input value but remembers the fingers still down: a thumb that rested on the stick through a scene steers again the moment play returns
+  T.setMode = m => { if (m === T.mode) return; T.mode = m; for (const p of ptr.values()) { end(p, true); p.role = 'idle'; p.b = null; p.held = 9; } clear(); layer.dataset.mode = m; measure(); if (m === 'play') for (const p of ptr.values()) if (p.s && !T.stickOn) adopt(p); };
+  function adopt(p) { // a finger that was already down: the stick keeps its old base, anything else starts where it is
+    if (T.mode === 'answer') { p.role = 'btn'; p.b = B[1]; press(B[1], true); return; } if (T.mode !== 'play' || buttonAt(p)) return;
+    if (p.s || leftSide(p)) { if (T.stickOn) return; if (!p.s) base(p); plant(p); } else p.role = 'look';
+  }
+  const leftSide = p => set.swap ? p.x > G.size.w * 0.54 : p.x < G.size.w * 0.46, base = p => { const m = STICK_R + 6; p.s = { x: Math.max(m, Math.min(G.size.w - m, p.x)), y: Math.min(G.size.h - m * 0.7, p.y) }; };
+  const plant = p => { p.role = 'stick'; T.stickOn = true; stick.style.transform = `translate(${p.s.x}px,${p.s.y}px)`; stick.classList.add('on'); setStick(p); };
   T.measure = measure;
   const buttonAt = p => { let best = null, bd = 1; for (const b of B) { if (T.mode === 'answer' && b.role !== 'attune') continue; const d = Math.hypot(p.x - b.x, p.y - b.y) / b.r; if (d < bd) { bd = d; best = b; } } return best; };
   const press = (b, on) => { b.el.classList.toggle('down', on); if (b.role === 'jump') { if (on) I.jump = true; I._tj = on; } else { if (on) I.attune = true; T.attuneHeld = on; } };
@@ -27,19 +34,20 @@ export function makeTouch(G, root, set) {
   }
   function down(e) {
     if (T.mode === 'off') return; e.preventDefault(); try { layer.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
-    const q = G.toStage(e.clientX, e.clientY), p = { x: q.x, y: q.y, x0: q.x, y0: q.y, t: e.timeStamp, role: 'look', b: null, turn: false, held: 0 }; T.last = q; I.any = true;
+    const q = G.toStage(e.clientX, e.clientY), p = { x: q.x, y: q.y, x0: q.x, y0: q.y, t: e.timeStamp, role: 'look', b: null, turn: false, held: 0, far: 0, s: null }; T.last = q; I.any = true;
     const old = ptr.get(e.pointerId); if (old) end(old, true);
-    if (T.mode === 'cine') p.role = 'cine';
+    if (T.mode === 'cine') { p.role = 'cine'; p.skip = !!T.skipHit?.(p); p.dead = !p.skip && !!buttonAt(p); } // the small Skip control is the only thing that skips. Fingers landing where the buttons were are leftovers of play
     else {
-      const b = buttonAt(p), left = set.swap ? p.x > G.size.w * 0.54 : p.x < G.size.w * 0.46;
+      const b = buttonAt(p), left = leftSide(p);
       if (b) { p.role = 'btn'; p.b = b; press(b, true); T.buzz(b.role === 'jump' ? 7 : 14); }
       else if (T.mode === 'answer') { p.role = 'btn'; p.b = B[1]; press(B[1], true); }
-      else if (left && e.pointerType !== 'mouse' && !T.stickOn) { p.role = 'stick'; const m = STICK_R + 6; p.s = { x: Math.max(m, Math.min(G.size.w - m, p.x)), y: Math.min(G.size.h - m * 0.7, p.y) }; T.stickOn = true; stick.style.transform = `translate(${p.s.x}px,${p.s.y}px)`; stick.classList.add('on'); setStick(p); }
+      else if (left && e.pointerType !== 'mouse' && !T.stickOn) { base(p); plant(p); }
     }
     ptr.set(e.pointerId, p);
   }
   function move(e) {
-    const p = ptr.get(e.pointerId); if (!p) return; const q = G.toStage(e.clientX, e.clientY), dx = q.x - p.x, dy = q.y - p.y, dt = Math.max(4, e.timeStamp - p.t); p.x = q.x; p.y = q.y; p.t = e.timeStamp;
+    const p = ptr.get(e.pointerId); if (!p) return; const q = G.toStage(e.clientX, e.clientY), dx = q.x - p.x, dy = q.y - p.y, dt = Math.max(4, e.timeStamp - p.t); p.x = q.x; p.y = q.y; p.t = e.timeStamp; p.far = Math.max(p.far, Math.hypot(p.x - p.x0, p.y - p.y0));
+    if (p.role === 'idle') return adopt(p);
     if (p.role === 'stick') return setStick(p);
     if (p.role === 'cine' || T.mode === 'answer') return;
     if (p.role === 'btn' && !p.turn) { if (Math.hypot(p.x - p.x0, p.y - p.y0) < 12) return; p.turn = true; return; }
@@ -49,10 +57,12 @@ export function makeTouch(G, root, set) {
   function end(p, silent) {
     if (p.role === 'stick') { T.stickOn = false; I._tm.x = I._tm.y = 0; stick.classList.remove('on'); knob.style.transform = ''; }
     if (p.b) { let other = false; for (const o of ptr.values()) if (o !== p && o.b === p.b) other = true; if (!other) press(p.b, false); }
-    if (p.role === 'cine' && !silent && p.held < 0.45) T.onTap?.();
+    if (p.role === 'cine' && !silent && !p.skip && !p.dead && p.held < 0.45 && p.far < 10) T.onTap?.();
+    if ((p.role === 'stick' || p.role === 'look') && !silent && p.held < 0.3 && p.far < 9 && p.x0 < 210 && p.y0 < 76) T.onCorner?.(); // a tap on the corner where the goal was written brings it back
   }
   const up = silent => e => { const p = ptr.get(e.pointerId); if (p) { ptr.delete(e.pointerId); end(p, silent); } };
-  function releaseAll() { for (const [id, p] of [...ptr]) { ptr.delete(id); end(p, true); } T.holding = 0; I._tj = false; T.attuneHeld = false; I._tm.x = I._tm.y = 0; }
+  function clear() { T.holding = 0; I._tj = false; T.attuneHeld = false; I._tm.x = I._tm.y = 0; }
+  function releaseAll() { for (const [id, p] of [...ptr]) { ptr.delete(id); end(p, true); } clear(); }
   T.releaseAll = releaseAll;
   layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move); layer.addEventListener('pointerup', up(false)); layer.addEventListener('pointercancel', up(true)); layer.addEventListener('lostpointercapture', up(true));
   // iOS: stop double tap zoom, the loupe and page bounce. Pointer events still arrive.
@@ -64,7 +74,7 @@ export function makeTouch(G, root, set) {
   T.buzz = ms => { if (!set.haptics) return; try { navigator.vibrate ? navigator.vibrate(ms) : tick?.click(); } catch { /* not allowed */ } };
   let cd = -1, air = null;
   T.update = dt => {
-    T.holding = 0; if (T.mode === 'cine') for (const p of ptr.values()) if (p.role === 'cine') { p.held += dt; T.holding = Math.max(T.holding, p.held); }
+    T.holding = 0; for (const p of ptr.values()) { p.held += dt; if (p.role === 'cine' && p.skip && p.far < 30) T.holding = Math.max(T.holding, p.held); }
     if (T.holding >= 1) { const f = T.onHold; releaseAll(); f?.(); }
     const c = Math.round((G.player?.attuneCooldown || 0) * 50) / 50; if (T.mode === 'play' && c !== cd) { cd = c; r1.style.strokeDashoffset = c * 100; bA.classList.toggle('wait', c > 0.02); }
     const a = !!(G.player && !G.player.grounded); if (a !== air) { air = a; bJ.classList.toggle('air', a); }

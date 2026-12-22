@@ -9,19 +9,19 @@ import { rng, noise2, smooth, clamp } from '../core/noise.js';
 const Z = {
   gloam: { con: [0.46], crack: [0.12], fog: [0.0155, 0.045, 0, 1], mist: [0.055, 0.62, 0.1, 1.25], fogA: [0.0042, 0.0135, 0.0255], fogB: [0.074, 0.142, 0.220], ambS: [0.013, 0.027, 0.050], ambG: [0.0060, 0.0115, 0.0125], moon: [0.60, 0.82, 1.18], moonI: [6.6], env: [0.30], gobo: [1, 0.50, 0.05],
     sky: [0.16, 0.7, 0.75, 0.3], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.12, 0.16], n2: [0.05, 0.05, 0.16], n3: [0.10, 0.10, 0.22], halo: [0.22, 0.36, 0.54], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0, 0, 0], aur2: [0, 0, 0], fill: [0.26, 0.31, 0.40], sil: [2.4],
-    exposure: [2.15], bloom: [0.17], sat: [1.18], vig: [0.6], rays: [0.5], lift: [0.004, 0.008, 0.015], gamma: [1.0, 1.0, 1.02], gain: [1.0, 1.0, 1.0], sh: [-0.012, 0.003, 0.022], hi: [0.05, 0.020, -0.02] },
+    exposure: [2.15], bloom: [0.42], sat: [1.18], vig: [0.6], rays: [0.5], lift: [0.004, 0.008, 0.015], gamma: [1.0, 1.0, 1.02], gain: [1.0, 1.0, 1.0], sh: [-0.012, 0.003, 0.022], hi: [0.05, 0.020, -0.02] },
   pass: { con: [0.46], crack: [0.4], fog: [0.022, 0.03, 0, 0.9], mist: [0.075, 0.5, -0.4, 1.2], fogA: [0.0032, 0.0105, 0.0180], fogB: [0.040, 0.100, 0.150], ambS: [0.012, 0.025, 0.044], ambG: [0.007, 0.011, 0.013], moon: [0.58, 0.82, 1.18], moonI: [5.0], env: [0.28], gobo: [0.7, 0.3, 0.05],
     sky: [0.4, 0.8, 0.7, 0.6], zen: [0.003, 0.007, 0.014], n1: [0.02, 0.18, 0.22], n2: [0.10, 0.06, 0.24], n3: [0.22, 0.12, 0.26], halo: [0.20, 0.34, 0.50], cloud: [0.014, 0.028, 0.042], seaA: [0.004, 0.009, 0.016], seaB: [0.016, 0.032, 0.048], bolt: [0], aur1: [0.02, 0.12, 0.10], aur2: [0.05, 0.02, 0.10], fill: [0.24, 0.29, 0.38], sil: [1.8],
-    exposure: [2.0], bloom: [0.18], sat: [1.12], vig: [0.7], rays: [0.9], lift: [0.004, 0.008, 0.015], gamma: [1, 1, 1.02], gain: [1, 1, 1], sh: [-0.012, 0.004, 0.022], hi: [0.04, 0.018, -0.01] },
+    exposure: [2.0], bloom: [0.42], sat: [1.12], vig: [0.7], rays: [0.9], lift: [0.004, 0.008, 0.015], gamma: [1, 1, 1.02], gain: [1, 1, 1], sh: [-0.012, 0.004, 0.022], hi: [0.04, 0.018, -0.01] },
   fen: { con: [0.52], crack: [1], fog: [0.0036, 0.017, -6, 0.85], mist: [0.026, 0.42, -6, 1.15], fogA: [0.0028, 0.0155, 0.0235], fogB: [0.034, 0.076, 0.130], ambS: [0.012, 0.028, 0.046], ambG: [0.0050, 0.0150, 0.0180], moon: [0.66, 0.84, 1.15], moonI: [3.2], env: [0.48], gobo: [0.35, 0.035, 0.03],
     sky: [1, 1, 0.5, 1], zen: [0.0022, 0.0060, 0.0150], n1: [0.02, 0.44, 0.46], n2: [0.24, 0.09, 0.56], n3: [1.15, 0.34, 0.60], halo: [0.17, 0.27, 0.42], cloud: [0.022, 0.036, 0.058], seaA: [0.003, 0.012, 0.018], seaB: [0.014, 0.046, 0.060], bolt: [0.1], aur1: [0.04, 0.72, 0.46], aur2: [0.36, 0.10, 0.70], fill: [0.22, 0.26, 0.33], sil: [0.7],
-    exposure: [1.62], bloom: [0.19], sat: [1.2], vig: [0.45], rays: [0.22], lift: [0.002, 0.006, 0.013], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.0], sh: [-0.010, 0.006, 0.020], hi: [0.035, 0.008, 0.012] },
-  isles: { con: [0.5], crack: [1], fog: [0.0025, 0.017, -14, 0.8], mist: [0, 0.3, -20, 1], fogA: [0.0085, 0.0052, 0.0300], fogB: [0.130, 0.056, 0.120], ambS: [0.021, 0.019, 0.050], ambG: [0.026, 0.0085, 0.040], moon: [1.0, 0.82, 1.02], moonI: [5.0], env: [0.55], gobo: [0.8, 0.055, 0.05],
+    exposure: [1.54], bloom: [0.40], sat: [1.2], vig: [0.45], rays: [0.22], lift: [0.002, 0.006, 0.013], gamma: [1.0, 1.0, 1.0], gain: [1.0, 1.0, 1.0], sh: [-0.010, 0.006, 0.020], hi: [0.035, 0.008, 0.012] },
+  isles: { con: [0.5], crack: [1], fog: [0.0025, 0.017, -14, 0.8], mist: [0, 0.3, -20, 1], fogA: [0.0085, 0.0052, 0.0300], fogB: [0.130, 0.056, 0.120], ambS: [0.021, 0.019, 0.050], ambG: [0.026, 0.0085, 0.040], moon: [1.0, 0.82, 1.02], moonI: [4.2], env: [0.55], gobo: [0.8, 0.055, 0.05],
     sky: [1.0, 1.05, 0.5, 1], zen: [0.0042, 0.0034, 0.0165], n1: [0.03, 0.34, 0.50], n2: [0.20, 0.07, 0.48], n3: [1.30, 0.46, 0.42], halo: [0.34, 0.22, 0.32], cloud: [0.050, 0.025, 0.062], seaA: [0.0045, 0.0030, 0.0200], seaB: [0.170, 0.070, 0.140], bolt: [1], aur1: [0.05, 0.42, 0.55], aur2: [0.60, 0.12, 0.50], fill: [0.26, 0.23, 0.32], sil: [1.3],
-    exposure: [1.62], bloom: [0.18], sat: [1.16], vig: [0.45], rays: [0.2], lift: [0.005, 0.003, 0.014], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [0.004, -0.004, 0.024], hi: [0.045, 0.018, -0.01] },
+    exposure: [1.55], bloom: [0.34], sat: [1.16], vig: [0.45], rays: [0.2], lift: [0.005, 0.003, 0.014], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [0.004, -0.004, 0.024], hi: [0.045, 0.018, -0.01] },
   sanctum: { con: [0.5], crack: [1], fog: [0.0009, 0.014, 20, 0.6], mist: [0, 0.3, 40, 1], fogA: [0.0022, 0.0058, 0.0190], fogB: [0.026, 0.050, 0.108], ambS: [0.015, 0.026, 0.060], ambG: [0.014, 0.016, 0.042], moon: [0.88, 0.90, 1.08], moonI: [4.2], env: [0.7], gobo: [0, 0.03, 0.05],
     sky: [1.15, 1.1, 0.14, 1.7], zen: [0.0016, 0.0026, 0.0110], n1: [0.02, 0.30, 0.52], n2: [0.030, 0.075, 0.36], n3: [1.10, 0.66, 0.34], halo: [0.15, 0.17, 0.28], cloud: [0.022, 0.022, 0.050], seaA: [0.0036, 0.0036, 0.0195], seaB: [0.034, 0.052, 0.150], bolt: [0.7], aur1: [0.04, 0.34, 0.56], aur2: [0.14, 0.16, 0.62], fill: [0.27, 0.24, 0.33], sil: [2.6],
-    exposure: [1.6], bloom: [0.17], sat: [1.14], vig: [0.4], rays: [0.16], lift: [0.002, 0.004, 0.012], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [-0.004, 0, 0.022], hi: [0.04, 0.028, 0.0] },
+    exposure: [1.6], bloom: [0.36], sat: [1.14], vig: [0.4], rays: [0.16], lift: [0.002, 0.004, 0.012], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [-0.004, 0, 0.022], hi: [0.04, 0.028, 0.0] },
 };
 const ORDER = ['gloam', 'pass', 'fen', 'isles', 'sanctum'];
 
@@ -83,7 +83,10 @@ void main(){ vec2 p=(vUv*2.-1.)*2.6; float r=length(p); vec3 l=normalize(L),nr=n
 const SKY_VS = 'varying highp vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(p.xy,p.w*.999995,p.w); }';
 const SKY_U = /* glsl */`
 uniform sampler2D tNeb,tNoise,tMoon; uniform vec3 uN1,uN2,uN3,uZen,uHalo,uCloudC,uSeaA,uSeaB,uMoonR,uMoonU,uM2,uM2R,uM2U; uniform highp vec3 uRiftD,uRiftR,uRiftU; uniform vec4 uSkyP; uniform highp vec4 uBolt[2]; uniform highp vec2 uSeaP; uniform float uMoonExt;
-vec3 vwNebula(vec3 d){ vec4 n=texture(tNeb,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)); n.rgb*=n.rgb*2.; float sw=.92+.08*sin(uTime*.13+d.x*5.); return (n.r*uN1*sw+n.g*uN2+n.b*uN3)*(1.-.82*n.a)*uSkyP.x; }
+vec3 vwNebulaL(vec3 d,float lod){ vec4 n=textureLod(tNeb,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5),lod); n.rgb*=n.rgb*2.; float sw=.92+.08*sin(uTime*.13+d.x*5.); return (n.r*uN1*sw+n.g*uN2+n.b*uN3)*(1.-.82*n.a)*uSkyP.x; }
+vec3 vwNebula(vec3 d){ return vwNebulaL(d,0.); }
+// the air at the horizon: whatever the sky is doing above that bearing, blurred and dimmed. Sky, cloud sea and far land all sink into this one colour, so no edge can show
+vec3 vwHaze(vec3 d){ vec3 b=normalize(vec3(d.x,.17,d.z)); float m=max(dot(b,uMoonPos),0.); return uZen*1.7+vwNebulaL(b,5.)*.36+uCloudC*.35+uHalo*(pow(m,5.)*.10+.012)*uSkyP.y; }
 vec3 vwMoonDisc(vec3 c,vec3 d){ float m=dot(d,uMoonPos); if(m>.6){ vec2 p=vec2(dot(d,uMoonR),dot(d,uMoonU))/(m*uMoonExt); if(max(abs(p.x),abs(p.y))<1.){ vec4 t=textureLod(tMoon,p*.5+.5,0.); c=c*(1.-t.a)+t.rgb*2.*uSkyP.y*vec3(.66,.72,.80); } } return c; }
 // the crack in the sky. x,y are angular offsets from the gate axis. It grows in stages the player can read: .15 a thread, .3 a lit seam, .5 side branches, .7 a wound that bleeds light, 1 the sky is open.
 // vwRiftDark gives how much of the ordinary sky it swallows, so the light always sits in a darker bruise
@@ -110,14 +113,14 @@ vec3 vwRiftSky(vec3 d){ float f=dot(d,uRiftD), vis=max(uSeaP.y,smoothstep(0.,.3,
 const DOME_FS = common => `varying highp vec3 vD; ${common} ${SKY_U}
 void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
  float m=max(dot(d,uMoonPos),0.);
- vec3 c=uZen*(1.6-1.1*up)+vwNebula(d); float bruise=1.-vwRiftDark(d); c*=bruise;
+ vec3 haze=vwHaze(d), c=mix(haze,uZen*(1.6-1.1*up)+vwNebula(d),smoothstep(-.03,.21,d.y)); float bruise=1.-vwRiftDark(d); c*=bruise; haze*=bruise;
  // small companion moon: a thin crescent
  float m2=dot(d,uM2); if(m2>.985){ vec2 p=vec2(dot(d,uM2R),dot(d,uM2U))/(m2*.043); float r=length(p); if(r<1.06){ float a=smoothstep(1.03,.97,r); vec3 N=vec3(p,sqrt(max(0.,1.-r*r))); float l=max(dot(N,normalize(vec3(-.80,.30,.18))),0.); float t=textureLod(tNoise,N.xy*.33+.2,0.).r; c=mix(c,(vec3(1.05,.78,.70)*l*(.55+.8*t)*1.3+vec3(.03,.04,.07)*(.5+t)+vec3(.5,.4,.55)*pow(1.-N.z,3.)*l)*uSkyP.y,a); } }
  c=vwMoonDisc(c,d)*bruise;
  c+=uHalo*(pow(m,260.)*.20+pow(m,60.)*.17+pow(m,11.)*.07)*uSkyP.y;
  // high cloud streaks, silver near the moon
  highp vec2 q=d.xz/(up+.24); q=mat2(.86,.5,-.5,.86)*q; float n1=texture(tNoise,q*vec2(.075,.26)+vec2(uTime*.0016,0.)).r, n2=texture(tNoise,q*vec2(.19,.70)-vec2(uTime*.0024,.1)).r;
- float cl=smoothstep(.40,.80,n1*.66+n2*.40)*uSkyP.z*smoothstep(-.02,.16,d.y); c=mix(c,uCloudC*bruise*(.55+.7*n2)+uHalo*(pow(m,14.)*1.1+pow(m,90.)*1.3)*(.4+n2),cl*.78);
+ float cl=smoothstep(.40,.80,n1*.66+n2*.40)*uSkyP.z*smoothstep(.02,.20,d.y); c=mix(c,uCloudC*bruise*(.55+.7*n2)+uHalo*(pow(m,14.)*1.1+pow(m,90.)*1.3)*(.4+n2),cl*.78);
  highp float D=1300.;
  if(d.y<.0){ // cloud sea far below: two drifting layers with moonlit relief and slow lightning
   highp float T=min((uSeaP.x-min(cameraPosition.y,1e4))/min(d.y,-.0015),4200.); highp vec2 s=cameraPosition.xz+d.xz*T; highp float t=uTime;
@@ -125,7 +128,11 @@ void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
   float e3=texture(tNoise,s*.0137+vec2(t*.002,0.)).g; float h=a*.66+b*.27+e3*.11, rl=clamp(.40+(h-(a2*.66+b2*.27+.05))*6.5,0.,1.8); float tops=smoothstep(.36,.66,h); { float hz=exp(-T*.00075); tops=mix(.42,tops,hz); rl=mix(.7,rl,hz); }
   vec3 sc=mix(uSeaA,uSeaB,tops*rl)+uHalo*pow(m,6.)*tops*rl*.35;
   for(int i=0;i<2;i++){ highp vec2 e=s-uBolt[i].xy; float g=exp(-min(dot(e,e)*uBolt[i].z,30.)); sc+=vec3(.62,.50,1.25)*uBolt[i].w*g*(.25+1.5*(1.-tops)+.6*b); }
-  c=mix(c,sc,smoothstep(0.,-.012,d.y)); D=max(1300.*smoothstep(-.06,0.,d.y),min(T,1300.)); }
+  sc+=haze*tops*rl*.55*smoothstep(-.55,-.04,d.y); c=mix(sc,haze,smoothstep(-.125,-.002,d.y)); D=max(1300.*smoothstep(-.06,0.,d.y),min(T,1300.)); }
+ // low banks of cloud lying across the horizon, in front of the line where sky and sea meet
+ if(abs(d.y)<.15&&uSeaP.y>.5){ vec2 az=normalize(d.xz); float b1=texture(tNoise,az*.47+vec2(uTime*.0005,.13)).r, b2=texture(tNoise,az*1.31+vec2(.4-uTime*.0008,d.y*1.9)).r, b3=texture(tNoise,az*2.9+vec2(uTime*.001,d.y*6.)).g; float puff=b2*.7+b3*.3;
+  for(int i=0;i<2;i++){ float fi=float(i), h=mix(b1,1.-b1,fi)+(b2-.5)*.35, top=mix(-.004,-.030,fi)+mix(.115,.075,fi)*smoothstep(.36,.80,h), k=smoothstep(top+.004,top-.030,d.y+(puff-.5)*.055), low=smoothstep(mix(-.075,-.12,fi),-.012,d.y);
+   float crest=smoothstep(top-.075,top-.006,d.y+(puff-.5)*.05); c=mix(c,haze*mix(.50,.42,fi)+(haze*1.15+uHalo*pow(m,5.)*.55*uSkyP.y*bruise)*crest*(.35+.9*puff),k*low*mix(.62,.55,fi)); } }
  highp vec3 P=cameraPosition+d*D; float f=1.-exp(-min(vwFogOD(P,cameraPosition)*mix(1.,.42,smoothstep(0.,-.05,d.y)),9.));
  c=c*(1.-f)+vwFogColor(d)*f+vwFogGlow(d,D,cameraPosition);
  c+=vwRiftSky(d)*(1.-f*.94);
@@ -143,7 +150,7 @@ export async function init(G) {
     r.setRenderTarget(rt); r.render(s, bcam); r.setRenderTarget(null); m.dispose(); return rt.texture;
   }
   const bandN = new V3().crossVectors(dirOf(-62, 4), dirOf(48, 52)).normalize();
-  const tNoise = bake(TILE_FS, 512, 512, {}, { mips: true, wrap: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), tNeb = bake(NEB_FS, hi ? 2048 : 1024, hi ? 1024 : 512, { uBand: u(bandN) }, { wrap: THREE.RepeatWrapping }), ms = hi ? 1024 : 512, tMoon = bake(MOON_FS, ms, ms, { uPix: u(2.6 / ms * 2) });
+  const tNoise = bake(TILE_FS, 512, 512, {}, { mips: true, wrap: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), tNeb = bake(NEB_FS, hi ? 2048 : 1024, hi ? 1024 : 512, { uBand: u(bandN) }, { wrap: THREE.RepeatWrapping, mips: true }), ms = hi ? 1024 : 512, tMoon = bake(MOON_FS, ms, ms, { uPix: u(2.6 / ms * 2) });
   tNoise.anisotropy = 4;
   // ---- directions
   const MOON_AZ = -27, MOON_EL = 23, MOON_R = 7.6 * DEG, moonPos = dirOf(MOON_AZ, MOON_EL), M2 = dirOf(24, 37), up = new V3(0, 1, 0);
@@ -165,7 +172,7 @@ export async function init(G) {
       vertexShader: `attribute vec4 a; uniform float uPx,uCosM; uniform vec4 uSkyP; varying vec3 vC; ${common}
       void main(){ vec3 d=normalize(position); vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*d,1.); gl_Position=vec4(p.xy,p.w*.99999,p.w);
        float tw=1.+.55*sin(uTime*(1.2+a.z*4.5)+a.z*40.)*smoothstep(.9,.1,d.y)*step(.25,a.y); vec3 t=mix(vec3(1.,.66,.42),mix(vec3(1.,.95,.9),vec3(.55,.74,1.25),smoothstep(.35,.9,a.y)),smoothstep(.0,.35,a.y));
-       float ex=exp(-min(vwFogOD(cameraPosition+d*1300.,cameraPosition),20.)); vC=t*a.w*tw*ex*uSkyP.w*step(dot(d,uMoonPos),uCosM)*(1.-.6*pow(max(dot(d,uMoonPos),0.),30.)); gl_PointSize=a.x*uPx*(1.+.12*(tw-1.)); }`,
+       float ex=exp(-min(vwFogOD(cameraPosition+d*1300.,cameraPosition),20.)); vC=t*a.w*tw*ex*uSkyP.w*smoothstep(.02,.20,d.y)*step(dot(d,uMoonPos),uCosM)*(1.-.6*pow(max(dot(d,uMoonPos),0.),30.)); gl_PointSize=a.x*uPx*(1.+.12*(tw-1.)); }`,
       fragmentShader: 'varying vec3 vC; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); gl_FragColor=vec4(vC*(max(0.,1.-r)*.35+2.*max(0.,1.-r*3.2)),0.); }' });
     const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = -1000; G.scene.add(pts);
   }
@@ -184,14 +191,16 @@ export async function init(G) {
     aurora.frustumCulled = false; aurora.renderOrder = -999; G.scene.add(aurora);
   }
   // ---- far silhouettes: one merged mesh, world static, real parallax
-  const far = new THREE.Mesh(farGeometry(hi), new THREE.ShaderMaterial({ uniforms: { ...CU, tNoise: S.tNoise, uSil, uHalo: S.uHalo }, toneMapped: false,
-    vertexShader: 'attribute vec4 aGlow; varying highp vec3 vP; varying vec3 vN; varying vec4 vG; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; vN=normal; vG=aGlow; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }',
-    fragmentShader: `varying highp vec3 vP; varying vec3 vN; varying vec4 vG; uniform sampler2D tNoise; uniform float uSil; uniform vec3 uHalo; ${common}
+  const far = new THREE.Mesh(farGeometry(hi), new THREE.ShaderMaterial({ uniforms: { ...CU, ...S, uSil }, toneMapped: false,
+    vertexShader: 'attribute vec4 aGlow; attribute vec3 aCap; varying vec3 vK; varying highp vec3 vP; varying vec3 vN; varying vec4 vG; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; vN=normal; vG=aGlow; vK=aCap; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }',
+    fragmentShader: `varying highp vec3 vP; varying vec3 vN; varying vec3 vK; varying vec4 vG; uniform float uSil; ${common} ${SKY_U}
     void main(){ highp vec3 r=vP-cameraPosition; highp float d=length(r); vec3 v=r/d; vec3 n=normalize(vN); if(dot(n,v)>0.) n=-n; vec2 uv=vec2(atan(vN.z,vN.x)*.6+vP.x*.004,vP.y*.0065); float t=texture(tNoise,uv*vec2(1.6,.45)).g, st=texture(tNoise,uv*vec2(.3,2.1)+.37).g, t2=texture(tNoise,vec2(vP.x-vP.z,vP.y)*.021).a;
      n=normalize(n+vec3(t-.5,(st-.45)*.7,t2-.5)*.75); float cav=mix(1.,smoothstep(.1,.7,t),.6);
      vec3 c=(mix(uGndAmb,uSkyAmb,n.y*.5+.5)*.12+uMoonCol*(max(dot(n,uMoonDir),0.)*.085+pow(1.-max(dot(n,-v),0.),4.)*max(0.,.2+dot(v,uMoonPos))*.16))*cav*.8;
-     float tw=.75+.25*sin(uTime*.7+vP.x*.05+vP.y*.09), sp=texture(tNoise,vec2(vP.x+vP.z,vP.y*1.2)*.0105).a; c+=vG.rgb*uGlow*(vG.a*(.45+.8*t)+(1.-vG.a)*(smoothstep(.71,.82,sp)*4.*smoothstep(.45,.7,t2)+.05*smoothstep(.3,.7,st)*max(vN.y,0.)))*tw; c+=uRiftCol*uRift*pow(max(0.,dot(n,normalize(vec3(0.,150.,-660.)-vP))),1.5)*.10*cav;
-     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0021)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+vwFogColor(v)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true }));
+     float ev=.45+.8*t; if(vK.z>0.){ highp vec2 q=(vP.xz-vK.xy)*vK.z; float rr=length(q), a=atan(q.y,q.x)*mix(44.,88.,step(.5,rr))+t2*2.+sin(rr*9.+vK.x)*.8, ax=clamp(1.4-fwidth(a)*.7,0.,1.); float gill=mix(.5,pow(.5+.5*sin(a),1.6),ax); // gills run out from the stem, the light gathers at the heart and along the lip
+      ev=mix(ev,(.16+1.5*exp(-rr*3.4)+.85*smoothstep(.72,1.02,rr))*(.30+1.25*gill)*(.55+.9*st),smoothstep(.15,-.25,vN.y)); }
+     float tw=.75+.25*sin(uTime*.7+vP.x*.05+vP.y*.09), sp=texture(tNoise,vec2(vP.x+vP.z,vP.y*1.2)*.0105).a; c+=vG.rgb*uGlow*(vG.a*ev+(1.-vG.a)*(smoothstep(.71,.82,sp)*4.*smoothstep(.45,.7,t2)+.05*smoothstep(.3,.7,st)*max(vN.y,0.)))*tw; c+=uRiftCol*uRift*pow(max(0.,dot(n,normalize(vec3(0.,150.,-660.)-vP))),1.5)*.10*cav;
+     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0023)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+mix(vwFogColor(v),vwHaze(v)*(1.-vwRiftDark(v)),.6*uSeaP.y)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true }));
   far.frustumCulled = false; far.renderOrder = -1001; G.scene.add(far);
   // ---- moon light with one texel-snapped shadow map
   const sun = new THREE.DirectionalLight(0xffffff, 3); const SR = G.quality.name === 'low' ? 24 : 30; { const s = sun.shadow; sun.castShadow = true; s.mapSize.set(G.quality.shadow, G.quality.shadow); const c = s.camera; c.left = c.bottom = -SR; c.right = c.top = SR; c.near = 1; c.far = 190; s.bias = -0.0006; s.normalBias = 0.045; s.radius = 2.2; }
@@ -252,10 +261,10 @@ export async function init(G) {
 // ---------------------------------------------------------------- far geometry
 // Karst spires, colossal mushrooms and broken floating land. aGlow = rgb glow, a = how evenly it glows (0 = only scattered points of light)
 function farGeometry(hi) {
-  const P = [], N = [], C = [], I = [], R = rng(4242), v = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), TAU = Math.PI * 2;
+  const P = [], N = [], C = [], K = [], I = [], R = rng(4242), v = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), TAU = Math.PI * 2;
   // stack of rings. prof: [y, radius, glowMul, glowEven][]; flute = depth of vertical gullies, jag = vertical raggedness in metres
-  const ring = (cx, cz, prof, seg, flute, jag, seed, glow, lean = [0, 0]) => {
-    const b = P.length / 3; for (let j = 0; j < prof.length; j++) for (let i = 0; i < seg; i++) { const a = i / seg * TAU, ca = Math.cos(a), sa = Math.sin(a), [y, rad, gm = 1, ge = 0] = prof[j], t = j / (prof.length - 1); const gully = Math.abs(noise2(ca * 2.3 + seed, sa * 2.3 - seed)) * 2.0 + Math.abs(noise2(ca * 5.1 - seed, sa * 5.1 + j * 0.12)) * 1.0, big = noise2(ca * 0.9 + seed * 3, sa * 0.9 + y * 0.013); const k = 1 + flute * (0.75 - gully + big * 1.3); P.push(cx + ca * rad * k + lean[0] * t * t, y + jag * noise2(ca * 1.7 + seed, sa * 1.7 + j * 1.3) * (0.3 + t), cz + sa * rad * k + lean[1] * t * t); N.push(0, 0, 0); C.push(glow[0] * gm, glow[1] * gm, glow[2] * gm, ge); }
+  const ring = (cx, cz, prof, seg, flute, jag, seed, glow, lean = [0, 0], cap = 0) => {
+    const b = P.length / 3; for (let j = 0; j < prof.length; j++) for (let i = 0; i < seg; i++) { const a = i / seg * TAU, ca = Math.cos(a), sa = Math.sin(a), [y, rad, gm = 1, ge = 0] = prof[j], t = j / (prof.length - 1); const gully = Math.abs(noise2(ca * 2.3 + seed, sa * 2.3 - seed)) * 2.0 + Math.abs(noise2(ca * 5.1 - seed, sa * 5.1 + j * 0.12)) * 1.0, big = noise2(ca * 0.9 + seed * 3, sa * 0.9 + y * 0.013); const k = 1 + flute * (0.75 - gully + big * 1.3); P.push(cx + ca * rad * k + lean[0] * t * t, y + jag * noise2(ca * 1.7 + seed, sa * 1.7 + j * 1.3) * (0.3 + t), cz + sa * rad * k + lean[1] * t * t); N.push(0, 0, 0); C.push(glow[0] * gm, glow[1] * gm, glow[2] * gm, ge); if (cap) K.push(cx, cz, 1 / cap); else K.push(0, 0, 0); }
     for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) { const q = b + j * seg + i, n = b + j * seg + (i + 1) % seg; I.push(q, q + seg, n, n, q + seg, n + seg); }
   };
   const teal = [0.05, 0.42, 0.40], vio = [0.26, 0.10, 0.55], rose = [0.55, 0.14, 0.34], gold = [0.6, 0.34, 0.10], pick = () => [teal, vio, teal, rose, gold][(R() * 5) | 0];
@@ -263,7 +272,7 @@ function farGeometry(hi) {
   // a family of pillars around one tall parent reads as eroded karst instead of a cone
   const spire = (x, z, h, rad) => { const g = pick(); pillar(x, z, h, rad, g); const m = 2 + (R() * 3 | 0); for (let k = 0; k < m; k++) { const a = R() * TAU, q = rad * (1.0 + R() * 1.1); pillar(x + Math.cos(a) * q, z + Math.sin(a) * q, h * (0.35 + R() * 0.5), rad * (0.35 + R() * 0.4), g); } };
   const shroom = (x, z, h, rad, g) => { const s = R() * 50, sr = rad * 0.10, ln = [(R() - 0.5) * rad * 0.5, (R() - 0.5) * rad * 0.3]; ring(x, z, [[-50, sr * 2.4, 0.05], [h * 0.3, sr * 1.15, 0.12, 0.1], [h * 0.7, sr * 0.8, 0.35, 0.5], [h * 0.93, sr * 1.0, 1.0, 1], [h, sr * 2.2, 1.6, 1]], 9, 0.16, 0, s, g, ln);
-    const X = x + ln[0], Zz = z + ln[1], cap = [[1.0, 0.16, 1.7, 1], [0.985, 0.45, 1.3, 1], [0.955, 0.74, 0.95, 1], [0.915, 0.95, 0.75, 1], [0.905, 1.0, 1.0, 0.9], [0.93, 1.02, 0.5, 0.3]].map(q => [h * q[0], rad * q[1], q[2], q[3]]); for (const [a, b, m] of [[0.07, 0.95, 0.35], [0.20, 0.78, 0.3], [0.32, 0.52, 0.3], [0.385, 0.25, 0.3], [0.40, 0.01, 0.3]]) cap.push([h * 0.94 + rad * a, rad * b, m, 0]); ring(X, Zz, cap, hi ? 26 : 18, 0.05, 0, s, g); };
+    const X = x + ln[0], Zz = z + ln[1], cap = [[1.0, 0.16, 1.7, 1], [0.985, 0.45, 1.3, 1], [0.955, 0.74, 0.95, 1], [0.915, 0.95, 0.75, 1], [0.905, 1.0, 1.0, 0.9], [0.93, 1.02, 0.5, 0.3]].map(q => [h * q[0], rad * q[1], q[2], q[3]]); for (const [a, b, m] of [[0.07, 0.95, 0.35], [0.20, 0.78, 0.3], [0.32, 0.52, 0.3], [0.385, 0.25, 0.3], [0.40, 0.01, 0.3]]) cap.push([h * 0.94 + rad * a, rad * b, m, 0]); ring(X, Zz, cap, hi ? 40 : 28, 0.05, 0, s, g, [0, 0], rad); };
   const isle = (x, y, z, rad) => { const s = R() * 50, g = pick(), d = rad * (0.9 + R() * 1.1); ring(x, z, [[y - d, rad * 0.03, 0.2], [y - d * 0.72, rad * 0.16, 0.3], [y - d * 0.46, rad * 0.36, 0.4], [y - d * 0.22, rad * 0.62, 0.4], [y - d * 0.07, rad * 0.90, 0.7], [y, rad, 1.1], [y + rad * 0.05, rad * 0.90, 1.2], [y + rad * (0.10 + R() * 0.12), rad * 0.55, 0.8], [y + rad * (0.16 + R() * 0.3), rad * 0.16, 0.6]], hi ? 14 : 9, 0.36, rad * 0.22, s, g);
     if (rad > 9) for (let k = 0; k < 4; k++) { const a = R() * TAU, q = rad * (0.2 + R() * 0.45), hh = rad * (0.25 + R() * 0.55), X = x + Math.cos(a) * q, Zz = z + Math.sin(a) * q, w = hh * (0.35 + R() * 0.3); ring(X, Zz, [[y, w * 0.12, 0.4, 0.5], [y + hh, w * 0.10, 1.4, 1], [y + hh * 0.96, w, 1.7, 1], [y + hh * 1.05, w * 0.95, 0.5, 0.3], [y + hh * 1.22, w * 0.5, 0.3], [y + hh * 1.27, 0.02, 0.3]], 8, 0.06, 0, s + k, g); } };
   // walls of spires left and right, leaving the moon and the gate axis readable
@@ -273,5 +282,5 @@ function farGeometry(hi) {
   for (let i = 0; i < 34; i++) { const side = i % 2 ? 1 : -1, z = -400 - R() * 520, x = side * (80 + R() * 330 + (z < -560 ? 50 : 0)); isle(x, R() * 170, z, 6 + R() * R() * 38); }
   for (let j = 0; j < I.length; j += 3) { const a = I[j] * 3, b = I[j + 1] * 3, c = I[j + 2] * 3; e1.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); e2.set(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]); v.crossVectors(e1, e2); for (const q of [a, b, c]) { N[q] += v.x; N[q + 1] += v.y; N[q + 2] += v.z; } }
   for (let j = 0; j < N.length; j += 3) { v.set(N[j], N[j + 1], N[j + 2]).normalize(); N[j] = v.x; N[j + 1] = v.y; N[j + 2] = v.z; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aCap', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g;
 }

@@ -39,12 +39,19 @@ L('z03', 'ORUN', 'The little one. Oh. It was never lost. It was sent ahead to se
 L('z04', 'ORUN', 'And you opened your hand.');
 L('z05', 'ORUN', 'This is how an age begins. Not with a war. With a greeting.');
 
-// Break a long line into subtitle pages at sentence ends, about 90 characters each, timed by length.
+// Parts of recorded lines, said again when they are needed: clip, from second, to second
+LINES.f02b = { who: 'ORUN', text: 'Wake them, and the way up to me will open.', clip: 'f02', from: 6.45 };
+LINES.s03a = { who: 'ORUN', text: 'You expected an invasion. So does every city with a wall. But listen to me.', clip: 's03', from: 0, to: 6.2 };
+LINES.s03b = { who: 'ORUN', text: 'They are not invading. They are arriving.', clip: 's03', from: 6.4 };
+LINES.f06b = { who: 'ORUN', text: 'Falling is only flying that has not been taught. Hold on to the air.', clip: 'f06', from: 2.78 };
+// Where each subtitle page begins in the recording (seconds), measured from the pauses in the voice
+const CUTS = { n03: [5.95, 10.05], g01: [6.75], g04: [6.95], f02: [6.45], f06: [6.4], i01: [7.2], i02: [5.6], s03: [6.45], a1: [7.05], a2: [8.07], a3: [7.67], s04: [6.05] };
+// Break a long line into subtitle pages at sentence ends, about 90 characters each, timed by the table above, else by length.
 function pages(text) { const out = []; let cur = ''; for (const s of text.match(/[^.?!]+[.?!]+\s*/g) || [text]) { if (cur && (cur + s).length > 92) { out.push(cur.trim()); cur = s; } else cur += s; } if (cur.trim()) out.push(cur.trim()); return out; }
 
 export async function init(G) {
   let man = null; try { man = (await G.assets?.manifest?.())?.audio || null; } catch { /* no manifest */ }
-  const durOf = id => { const a = man?.[id] || man?.[`voice/${id}`] || man?.[`vo_${id}`]; return a?.dur || 0; };
+  const durOf = id => { const l = LINES[id], c = l?.clip || id, a = man?.[c]; return a?.dur ? (l?.to || a.dur) - (l?.from || 0) : 0; };
   const est = t => t.length * 0.062 + 1.2;
   const q = []; let cur = null, gap = 0, seq = 0;
   // a line handle is a Promise (resolves true when heard, false when dropped) with a synchronous .done
@@ -57,8 +64,8 @@ export async function init(G) {
   }
   function begin(it) {
     const d = durOf(it.id); cur = it; it.t = 0; it.pages = pages(it.text); const tot = it.pages.reduce((s, p) => s + p.length + 14, 0); let a = 0; const span = d || est(it.text) - 0.4;
-    it.at = it.pages.map(p => { const s = a; a += (p.length + 14) / tot * span; return s; }); it.dur = d ? d + 0.15 : est(it.text); it.pg = -1; it.known = !!d;
-    const p = it.voice ? G.audio?.voice?.(it.id) : null; it.v = p; p?.then?.(r => { if (cur === it && !it.known && r != null && it.t > 0.5) it.dur = Math.min(it.dur, it.t + 0.15); }); // no manifest duration: trust the clip end
+    it.at = it.pages.map(p => { const s = a; a += (p.length + 14) / tot * span; return s; }); if (d && CUTS[it.id]?.length === it.pages.length - 1) CUTS[it.id].forEach((v, i) => { it.at[i + 1] = v; }); it.dur = d ? d + 0.15 : est(it.text); it.pg = -1; it.known = !!d;
+    const p = it.voice ? G.audio?.voice?.(LINES[it.id].clip || it.id, { at: LINES[it.id].from || 0 }) : null; it.v = p; p?.then?.(r => { if (cur === it && !it.known && r != null && it.t > 0.5) it.dur = Math.min(it.dur, it.t + 0.15); }); // no manifest duration: trust the clip end
     G.audio?.duck?.(true); G.ev.emit('line', it.id);
   }
   const name = who => who === 'CAELITH' ? 'Caelith' : D.metOrun ? 'Orun' : 'A distant voice';
@@ -68,7 +75,9 @@ export async function init(G) {
     queue(ids, o) { let h; for (const id of ids) h = say(id, o); return h; },
     stop() { for (const it of q.splice(0)) it.h.finish(false); if (cur) end(false); gap = 0; G.ui?.subtitle?.(null); G.audio?.duck?.(false); },
     trim() { for (let i = q.length - 1; i >= 0; i--) if (q[i].prio < 3) q.splice(i, 1)[0].h.finish(false); }, // forget chatter that has not started
-    skip() { if (cur && cur.t > 0.15) { end(true); gap = 0.05; } }, // next line
+    // next subtitle page, or the end of the line when it was the last. The voice goes along
+    skip() { if (!cur || cur.t < 0.15) return false; const n = cur.pg + 1; if (cur.pg >= 0 && n < cur.at.length) { const it = cur; it.t = it.at[n]; it.v = null; if (it.voice) G.audio?.voice?.(LINES[it.id].clip || it.id, { at: (LINES[it.id].from || 0) + it.at[n] }); } else { end(true); gap = 0.05; } return true; },
+    get pageTime() { return cur ? cur.t - (cur.at[Math.max(0, cur.pg)] || 0) : 9; }, // how long the words on screen have been there
     choose(list) { return G.ui?.choice ? G.ui.choice(list) : Object.assign(Promise.resolve(list[0].id), { done: true, value: list[0].id }); },
     get page() { return cur ? Math.max(0, cur.pg) : -1; }, get lineTime() { return cur ? cur.t : 0; },
     get speaking() { return cur?.id || null; }, get busy() { return !!cur || q.length > 0; },

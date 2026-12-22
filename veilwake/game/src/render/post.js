@@ -16,7 +16,7 @@ void main(){
   vec3 g0=(j+k+l+m)*.25,g1=(a+b+d+e)*.25,g2=(b+c+e+f)*.25,g3=(d+e+g+h)*.25,g4=(e+f+h+i)*.25;
   float w0=.5/(1.+L(g0)*.6),w1=.125/(1.+L(g1)*.6),w2=.125/(1.+L(g2)*.6),w3=.125/(1.+L(g3)*.6),w4=.125/(1.+L(g4)*.6);
   o=(g0*w0+g1*w1+g2*w2+g3*w3+g4*w4)/(w0+w1+w2+w3+w4);
-  float p=max(o.r,max(o.g,o.b)); o*=p/(p+.75);        // no hard threshold, but dim light barely blooms so blacks stay clean
+  o=max(mix(vec3(L(o)),o,1.35),vec3(0.)); float p=max(o.r,max(o.g,o.b)); o*=p*p/(p*p+.5)/(1.+max(p-6.,0.)*.12);        // no hard threshold, but dim light barely blooms so blacks stay clean; halos keep more colour than their source, and tiny glints cannot turn into white balls
  } else o=e*.125+(a+c+g+i)*.03125+(b+d+f+h)*.0625+(j+k+l+m)*.125;
  gl_FragColor=vec4(bad(o)?vec3(0.):o,1.); }`;
 const UP = /* glsl */`
@@ -47,7 +47,8 @@ void main(){
  // the same taps give the lens fringe at the edges of the frame
  float ck=clamp(r2*uChroma*.6,0.,1.); sh.r=mix(sh.r,(e1.r+e3.r)*.5,ck); sh.b=mix(sh.b,(e2.b+e4.b)*.5,ck);
  vec3 col=DEC(clamp(sh,0.,.976));
- vec3 bl=texture2D(tBloom,vUv).rgb; if(bad(col)) col=bl; // a broken pixel borrows its neighbourhood col=col*(1.-uBloom*.25)+bl*uBloom;
+ vec3 bl=texture2D(tBloom,vUv).rgb; if(bad(col)) col=bl; // a broken pixel borrows its neighbourhood
+ col=col*(1.-uBloom*.25)+bl*uBloom;                      // tools/bloomcheck.mjs proves this line reaches the screen
  if(uRays>.003) col+=texture2D(tRays,vUv).rgb*uRays;
  col=mix(col,uFlash.rgb*3.,uFlash.a);
  col*=uExp*uTint; col*=mix(1.,1./(1.+r2*1.9),uVig);
@@ -72,7 +73,7 @@ export async function init(G) {
   const opt = { type, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false };
   let scene = null, mips = [], ray = [], scale = G.quality.dpr;
   const makeScene = () => { scene?.dispose(); scene = new THREE.WebGLRenderTarget(8, 8, { ...opt, depthBuffer: true, samples, resolveDepthBuffer: false }); };
-  const N = Math.max(3, Math.min(6, G.quality.bloom || 5)); for (let i = 0; i < N; i++) mips.push(new THREE.WebGLRenderTarget(4, 4, opt)); for (let i = 0; i < 2; i++) ray.push(new THREE.WebGLRenderTarget(4, 4, opt));
+  const N = Math.max(3, Math.min(6, (G.quality.bloom || 5) + 1)); for (let i = 0; i < N; i++) mips.push(new THREE.WebGLRenderTarget(4, 4, opt)); for (let i = 0; i < 2; i++) ray.push(new THREE.WebGLRenderTarget(4, 4, opt));
   makeScene();
   // --- passes
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -95,7 +96,7 @@ export async function init(G) {
   // --- grade: multipliers on top of the zone look that sky.js blends (G.sky.look)
   const grade = { exposure: 1, bloom: 1, sat: 1, vignette: 1, rays: 1, tint: [1, 1, 1], chroma: 1, letter: 0, grain: 1 }, tweens = [], flash = { c: [1, 1, 1], a: 0, t: 0, d: 1 };
   const DEF = { exposure: 1.5, bloom: 0.16, sat: 1.05, con: 0.3, vig: 0.55, rays: 0.6, lift: [0.01, 0.014, 0.02], gamma: [1, 1, 1], gain: [1, 1, 1], sh: [0, 0.01, 0.025], hi: [0.02, 0.01, 0] };
-  const a3 = (v, a) => v.set(a[0], a[1], a[2]), v = new V3(), wSpread = [1, 0.95, 0.8, 0.62, 0.5, 0.4];
+  const a3 = (v, a) => v.set(a[0], a[1], a[2]), v = new V3(), wSpread = [1, 1.35, 1.25, 1.05, 0.95, 0.85], wNorm = (() => { let s = 0, w = 1; for (let i = 0; i < N; i++) { if (i) w *= wSpread[i]; s += w; } return 3.7 / s; })(); // the wide levels lead: air that glows, not outlines that blur. Same total on every tier
   function sunScreen(dir) { // direction -> uv + visibility 0..1 (fades out as it leaves the frame)
     v.copy(dir).multiplyScalar(500).add(G.camera.position).project(G.camera); const front = dir.dot(_f.set(0, 0, -1).transformDirection(G.camera.matrixWorld));
     mRay.uniforms.uSun.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5); const o = Math.max(Math.abs(v.x), Math.abs(v.y)); return front <= 0.05 ? 0 : Math.max(0, Math.min(1, (1.9 - o) / 0.8));
@@ -113,12 +114,12 @@ export async function init(G) {
       G.sky?.preRender?.(); r.setRenderTarget(scene); r.render(G.scene, G.camera); const calls = info.calls, tris = info.triangles; P.sceneStats.calls = calls; P.sceneStats.tris = tris;
       // bloom
       const d = mDown.uniforms; let src = scene; for (let i = 0; i < N; i++) { d.tSrc.value = src.texture; d.uPx.value.set(1 / src.width, 1 / src.height); d.uFirst.value = i ? 0 : 1; pass(mDown, mips[i]); src = mips[i]; }
-      const ac = r.autoClear; r.autoClear = false; const u = mUp.uniforms; for (let i = N - 2; i >= 0; i--) { u.tSrc.value = mips[i + 1].texture; u.uPx.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); const w = wSpread[i + 1] * 1.05; u.uW.value.set(w, w, w); pass(mUp, mips[i]); } r.autoClear = ac;
+      const ac = r.autoClear; r.autoClear = false; const u = mUp.uniforms; for (let i = N - 2; i >= 0; i--) { u.tSrc.value = mips[i + 1].texture; u.uPx.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); const w = wSpread[i + 1]; u.uW.value.set(w, w, w); pass(mUp, mips[i]); } r.autoClear = ac;
       // shafts from the moon, or from the rift once it is the brighter one
       let ks = 0; const S = G.sky, rift = G.U.uRift.value; if (S?.moonDir) { const kr = S.riftDir ? Math.min(1, Math.max(0, rift * 1.6 - 0.15)) : 0; ks = sunScreen(kr > 0.4 ? S.riftDir : S.moonDir) * L.rays * grade.rays * (kr > 0.4 ? kr * 0.8 : 1 - kr); if (ks > 0.004) { const q = mRay.uniforms; if (kr > 0.4) q.uTint.value.copy(G.U.uRiftCol.value); else q.uTint.value.copy(G.U.uFogCol2.value).multiplyScalar(2); q.tSrc.value = scene.texture; q.uFirst.value = 1; q.uLen.value = 0.62; pass(mRay, ray[0]); q.tSrc.value = ray[0].texture; q.uFirst.value = 0; q.uLen.value = 0.085; pass(mRay, ray[1]); C.tRays.value = ray[1].texture; } }
       // composite
       C.tScene.value = scene.texture; C.tBloom.value = mips[0].texture; C.tRays.value ||= ray[1].texture; C.uPx.value.set(1 / scene.width, 1 / scene.height);
-      C.uExp.value = L.exposure * grade.exposure; C.uBloom.value = L.bloom * grade.bloom; C.uRays.value = ks; C.uSat.value = L.sat * grade.sat; C.uCon.value = L.con ?? 0.3; C.uVig.value = L.vig * grade.vignette; C.uChroma.value = grade.chroma; C.uGrain.value = 0.012 * grade.grain; C.uSharp.value = 0.12 + 0.12 * Math.min(1, Math.max(0, (r.getPixelRatio() / Math.max(0.5, scale)) - 0.9)); C.uFade.value = P.fade; C.uLetter.value = grade.letter;
+      C.uExp.value = L.exposure * grade.exposure; C.uBloom.value = L.bloom * grade.bloom * wNorm; C.uRays.value = ks; C.uSat.value = L.sat * grade.sat; C.uCon.value = L.con ?? 0.3; C.uVig.value = L.vig * grade.vignette; C.uChroma.value = grade.chroma; C.uGrain.value = 0.012 * grade.grain; C.uSharp.value = 0.12 + 0.12 * Math.min(1, Math.max(0, (r.getPixelRatio() / Math.max(0.5, scale)) - 0.9)); C.uFade.value = P.fade; C.uLetter.value = grade.letter;
       a3(C.uTint.value, grade.tint); a3(C.uLift.value, L.lift); a3(C.uGamma.value, L.gamma); a3(C.uGain.value, L.gain); a3(C.uShCol.value, L.sh); a3(C.uHiCol.value, L.hi);
       const fk = flash.t < flash.d ? flash.a * (1 - flash.t / flash.d) ** 2 : 0; C.uFlash.value.set(flash.c[0], flash.c[1], flash.c[2], fk);
       pass(mComp, null); P.sceneStats.post = info.calls - calls; info.calls = calls; info.triangles = tris; // stats readers see the scene pass only

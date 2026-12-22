@@ -55,24 +55,32 @@ export async function init(G) {
   }
 
   // ---------- graph ----------
-  let master, comp, duck, bus = {}, sends = [], sendIn, space = null, dry;
+  let master, comp, duck, bus = {}, sendIn, space = null, dry;
   const ramp = (p, v, tc = .1) => { const t = S.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.setTargetAtTime(v, t, Math.max(.005, tc)); };
   const node = (v, to) => { const g = S.ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function build() {
     const c = S.ctx; master = node(S.vol, c.destination); comp = c.createDynamicsCompressor(); comp.threshold.value = -15; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .008; comp.release.value = .28; comp.connect(master);
     dry = node(1, comp); duck = node(1, comp); bus = { music: node(BUS.music, duck), amb: node(BUS.amb, duck), sfx: node(BUS.sfx, dry), voice: node(BUS.voice, comp) }; sendIn = node(1);
-    for (let i = 0; i < 2; i++) { const conv = c.createConvolver(), g = node(0, dry); conv.normalize = true; conv.connect(g); sends.push({ conv, g, on: false }); }
   }
-  function impulse([sec, tone, pre]) { // generated impulse: decaying noise, darker with time, a few early taps
-    const c = S.ctx, sr = c.sampleRate, n = Math.floor(sec * sr), p = Math.floor(pre * sr), b = c.createBuffer(2, n + p, sr);
-    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0, z = 0; for (let i = 0; i < n; i++) { const t = i / n, a = 1 - Math.exp(-6.283 * tone * (1 - .7 * t) / sr); y += a * ((Math.random() * 2 - 1) - y); z += .015 * (y - z); d[p + i] = (y - z) * Math.exp(-6.9 * t) * Math.min(1, i / (sr * .02)); }
+  const rooms = new Map(), cooked = new Map(), SR = 48000; let cooking = null;
+  function* impulse([sec, tone, pre]) { // generated impulse: decaying noise, darker with time, a few early taps. Pauses every 4096 samples so it can be made in slices
+    const sr = SR, n = Math.floor(sec * sr), p = Math.floor(pre * sr), b = [new Float32Array(n + p), new Float32Array(n + p)];
+    for (let ch = 0; ch < 2; ch++) { const d = b[ch]; let y = 0, z = 0; for (let i = 0; i < n; i++) { if (!(i & 4095)) yield; const t = i / n, a = 1 - Math.exp(-6.283 * tone * (1 - .7 * t) / sr); y += a * ((Math.random() * 2 - 1) - y); z += .015 * (y - z); d[p + i] = (y - z) * Math.exp(-6.9 * t) * Math.min(1, i / (sr * .02)); }
       for (let k = 0; k < 5; k++) { const i = p + Math.floor(sr * (.011 + .017 * k * (1 + .23 * ch))); if (i < d.length) d[i] += (k % 2 ? -.5 : .5) / (k + 1); } }
     return b;
   }
-  function setSpace(z) {
-    if (!S.ctx || space === z || !SPACES[z]) return; space = z; const a = sends[0].on ? 1 : 0, nu = sends[a], old = sends[1 - a]; clearTimeout(nu.t); if (nu.wired) sendIn.disconnect(nu.conv);
-    nu.conv.buffer = impulse(SPACES[z]); sendIn.connect(nu.conv); nu.on = nu.wired = true; ramp(nu.g.gain, SPACES[z][3], .5); old.on = false; ramp(old.g.gain, 0, .5); old.t = setTimeout(safe(() => { if (!old.on && old.wired) { old.wired = false; sendIn.disconnect(old.conv); } }), 3500);
+  function cookNow(z) { const g = impulse(SPACES[z]); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  function cook() { // about 2 ms at a time while the title is up
+    if (!cooking) { const z = Object.keys(SPACES).find(k => !cooked.has(k) && !rooms.has(k)); if (!z) return; cooking = { z, g: impulse(SPACES[z]) }; }
+    const t = performance.now(); while (performance.now() - t < 1.6) { const r = cooking.g.next(); if (r.done) { if (!rooms.has(cooking.z)) cooked.set(cooking.z, r.value); cooking = null; break; } } setTimeout(cook, 12);
   }
+  // Every space owns a convolver that is loaded once, during the title fade. Crossing a border afterwards only connects a node and moves two gains.
+  function room(z) { let r = rooms.get(z); if (r) return r; const c = S.ctx, k = cooked.get(z) || cookNow(z), b = c.createBuffer(2, k[0].length, c.sampleRate); b.copyToChannel(k[0], 0); b.copyToChannel(k[1], 1); cooked.delete(z); const conv = c.createConvolver(); conv.normalize = true; conv.buffer = b; r = { conv, g: node(0, dry), on: false, wired: false, t: 0 }; conv.connect(r.g); rooms.set(z, r); return r; }
+  function setSpace(z) {
+    if (!S.ctx || space === z || !SPACES[z]) return; space = z; const nu = room(z); clearTimeout(nu.t); if (!nu.wired) { sendIn.connect(nu.conv); nu.wired = true; } nu.on = true; ramp(nu.g.gain, SPACES[z][3], .5);
+    for (const old of rooms.values()) if (old !== nu && old.on) { old.on = false; ramp(old.g.gain, 0, .5); old.t = setTimeout(safe(() => { if (!old.on && old.wired) { old.wired = false; sendIn.disconnect(old.conv); } }), 3500); }
+  }
+  function furnish() { const z = Object.keys(SPACES).find(k => !rooms.has(k)); if (!z || !S.ctx) return; if (cooked.has(z)) safe(room)(z); setTimeout(furnish, cooked.has(z) || rooms.has(z) ? 260 : 60); } // one at a time, spread over the fade to black
   const mixDuck = () => { if (!S.ctx) return; const on = S.ducked || S.speaking; ramp(duck.gain, on ? DUCK : 1, on ? .12 : .45); };
 
   // ---------- one shots ----------
@@ -153,9 +161,9 @@ export async function init(G) {
 
   // ---------- voice ----------
   let vo = null;
-  function voice(id) {
-    const d = dur(id), t0 = now(); stopVoice();
-    return new Promise(res => { const v = vo = { id, res: null, s: null, a: null, off: 0, at: 0, b: null, timer: 0, end: 0 }; let done = false;
+  function voice(id, at = 0) { // at: start this many seconds into the clip
+    const d = Math.max(0, dur(id) - at), t0 = now(); stopVoice();
+    return new Promise(res => { const v = vo = { id, res: null, s: null, a: null, off: at, at: 0, b: null, timer: 0, end: 0 }; let done = false;
       v.res = x => { if (done) return; done = true; clearTimeout(v.timer); clearTimeout(v.lost); if (vo === v) { vo = null; S.speaking = null; safe(mixDuck)(); } res(x); };
       if (!d && !has(id)) { v.res(null); return; } const len = d || est; v.timer = setTimeout(() => v.res(d), len * 1000); if (mute || !S.ctx || S.ctx.state !== 'running') return;
       S.speaking = id; safe(mixDuck)(); buffer(id, true).then(safe(b => { if (done || vo !== v) return; if (!b) return; v.b = b; clearTimeout(v.timer); if (!S.held) speak(v); const next = [...Object.values(VOICES)].join(' ').split(' '), i = next.indexOf(id); if (next[i + 1]) buffer(next[i + 1]); S.lag = now() - t0; })); });
@@ -173,7 +181,7 @@ export async function init(G) {
     silent = wav(); hum = new Audio(silent); hum.loop = true; hum.setAttribute('playsinline', ''); hum.play()?.catch?.(() => {}); // a playing media element keeps the page audible with the ring switch off
     for (let i = 0; i < 2; i++) { const d = makeDeck(); decks.push(d); d.el.src = silent; d.el.play()?.then?.(() => { if (!d.cue) d.el.pause(); })?.catch?.(() => {}); } // both elements get their permission inside this gesture
     S.ctx.onstatechange = () => { S.needTouch = S.ctx.state !== 'running'; }; S.unlocked = true; setInterval(safe(tickMusic), 60);
-    const cue = S.cue; S.cue = null; if (cue) setMusic(cue, 1.5); setSpace(S.zone); warm(S.zone); setAmb(S.ambZone || S.zone, 3);
+    const cue = S.cue; S.cue = null; if (cue) setMusic(cue, 1.5); setSpace(S.zone); setTimeout(furnish, 700); warm(S.zone); setAmb(S.ambZone || S.zone, 3);
   }
   function revive() { if (!S.ctx || document.hidden) return; if (S.ctx.state !== 'running') S.ctx.resume?.()?.catch?.(() => {}); if (hum?.paused) hum.play()?.catch?.(() => {}); if (cur && cur.mode !== 'buffer' && cur.el.paused) kick(cur); S.needTouch = false; }
   function sleep() { if (!S.ctx) return; for (const d of decks) if (!d.el.paused) d.el.pause(); hum?.pause(); S.ctx.suspend?.()?.catch?.(() => {}); }
@@ -201,10 +209,10 @@ export async function init(G) {
   on('zone', z => { warm(z); auto(t => { if (S.ambAt < t - 2) setAmb(z); if (S.cueAt < t - 2 && !G.story?.inScene && S.cue !== 'title' && S.cue !== 'finale' && ZONE_CUE[z]) setMusic(ZONE_CUE[z], 4); }); });
   on('beat', b => { const z = BEAT_ZONE[b]; if (!z) return; warm(z); auto(t => { if (S.cueAt < t - 2 && CUES[z]) setMusic(b === 'title' || b === 'intro' ? 'title' : z, 4); }); });
 
-  const api = G.audio = { unlock: safe(unlock), play: safe(play), loop: safe(loop), voice: id => { try { return voice(id); } catch { return Promise.resolve(null); } }, stopVoice: safe(stopVoice), music: (c, o) => music(c, o).catch(e => { S.failed.push(String(e?.message || e)); }), amb: safe(amb),
+  const api = G.audio = { unlock: safe(unlock), play: safe(play), loop: safe(loop), voice: (id, o) => { try { return voice(id, o?.at || 0); } catch { return Promise.resolve(null); } }, stopVoice: safe(stopVoice), music: (c, o) => music(c, o).catch(e => { S.failed.push(String(e?.message || e)); }), amb: safe(amb),
     duck: safe(v => { S.ducked = !!v; mixDuck(); }), pause: safe(pause), setVolume: safe(v => { S.vol = clamp(+v || 0); if (S.ctx) ramp(master.gain, S.vol, .04); }), space: safe(setSpace), duration: dur,
     get state() { return { ctx: S.ctx?.state || 'none', cue: S.cue, zone: S.zone, amb: ambL?.id || null, deck: cur && { cue: cur.cue, mode: cur.mode, t: +cur.el.currentTime.toFixed(2), v: +cur.v.toFixed(2), paused: cur.el.paused }, live: live.length, loops: [...loops.keys()], speaking: S.speaking, bufferMB: +(held / 1e6).toFixed(1), buffers: bufs.size, lag: S.lag, failed: S.failed.slice() }; }, _: { decks, buffer, S, get master() { return master; } } };
-  if (!mute) { G.ev?.once?.('ready', () => { for (const c of ['title', 'gloam']) if (has('mus_' + c)) fetchBytes('mus_' + c); warm('gloam'); }); }
+  if (!mute) { G.ev?.once?.('ready', () => { for (const c of ['title', 'gloam']) if (has('mus_' + c)) fetchBytes('mus_' + c); warm('gloam'); setTimeout(cook, 400); }); }
 
   // world loops follow their sources, checked ten times a second
   let acc = 0; const lift = { x: G.layout?.LIFT?.x ?? 0, y: 4, z: G.layout?.LIFT?.z ?? 0 }; const O = { vol: 1, pos: null, rate: 1 };

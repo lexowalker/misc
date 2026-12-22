@@ -21,7 +21,8 @@ export function probe(renderer) {
 }
 export function pickTier(renderer, params, lost) {
   if (TIERS[params.quality]) return { ...TIERS[params.quality], probe: 0 };
-  const g = probe(renderer), mem = navigator.deviceMemory || 8; let n = !g || g >= 220 ? 'high' : g >= 80 ? 'med' : 'low'; if (mem < 4 && n === 'high') n = 'med'; if (lost) n = lost > 1 ? 'low' : 'med'; // the page was killed for memory before: go lighter
+  const g = probe(renderer), mem = navigator.deviceMemory || 8, T = ['low', 'med', 'high']; let n = !g || g >= 220 ? 'high' : g >= 80 ? 'med' : 'low'; if (mem < 4 && n === 'high') n = 'med';
+  if (lost) { const was = T.indexOf(lost.q), top = lost.n > 1 ? 0 : was < 0 ? 1 : Math.max(0, was - 1); n = T[Math.min(T.indexOf(n), top)]; } // the page ran out of memory before: one step lighter than it was then, never heavier than the probe says
   return { ...TIERS[n], probe: g };
 }
 
@@ -29,16 +30,18 @@ export function pickTier(renderer, params, lost) {
 // If even the lowest step brings no gain the limit is not the GPU load (iPhone low power mode locks pages to 30 fps): the best looking step wins then.
 export function governor(G) {
   const STEPS = [[1, 1, 1], [0.88, 1, 1], [0.78, 1, 0.667], [0.7, 0.5, 0.667]]; // resolution, msaa, shadow map
-  const S = { level: 0, ms: 16.7, hold: 3, log: [] }, mean = [], bad = [0, 0, 0, 0]; let base = null, name = '', sum = 0, n = 0, good = 0, wait = 75, ups = 0;
+  const S = { level: 0, ms: 16.7, hold: 3, log: [] }, mean = [], bad = [0, 0, 0, 0]; let base = null, name = '', sum = 0, n = 0, good = 0, wait = 75, ups = 0, awake = false;
   function set(l, why) {
     if (!base) return; S.level = l; const [k, m, s] = STEPS[l], q = G.quality; S.log.push([Math.round(G.time), l, Math.round(S.ms * 10) / 10, why]); if (S.log.length > 40) S.log.shift();
     const msaa = Math.max(2, Math.round(base.msaa * m)), sh = Math.round(base.shadow * s / 256) * 256; if (q.msaa !== msaa) G.post?.setQuality?.({ msaa }); if (G.post?.scaleRes) G.post.scaleRes(base.dpr * k / G.post.scale);
     const L = G.sky?.sun?.shadow; if (L && L.mapSize.x !== sh) { L.mapSize.set(sh, sh); L.map?.dispose(); L.map = null; } S.hold = 1.5; sum = n = good = 0;
   }
   S.set = set; S.reset = () => { name = ''; };
+  // Safari holds a page inside a frame at 30 fps until it is touched, so nothing measured before that says anything about the device. main.js calls wake() at the first touch
+  S.wake = () => { if (awake) return; awake = true; mean.length = 0; bad.fill(0); wait = 75; ups = sum = n = good = 0; S.dir = 0; S.hold = Math.max(S.hold, 2); };
   S.frame = ms => { // called once per drawn frame with the real time since the last one
     if (G.quality.name !== name) { name = G.quality.name; const t = TIERS[name] || G.quality; base = { dpr: t.dpr, msaa: t.msaa, shadow: t.shadow }; mean.length = 0; bad.fill(0); ups = 0; S.level = 0; set(0, 'tier ' + name); }
-    if (ms > 150) return; if (S.hold > 0) { S.hold -= ms / 1000; return; }
+    if (!awake || ms > 150) return; if (S.hold > 0) { S.hold -= ms / 1000; return; }
     sum += ms; if (++n < 45 || sum < 900) return; const m = S.ms = sum / n; sum = n = 0; const l = S.level; mean[l] = m;
     if (m > 18.6) { good = 0; if (S.was === l && S.dir > 0) { bad[l]++; S.dir = 0; }
       if (l < STEPS.length - 1) { S.dir = -1; set(Math.min(STEPS.length - 1, l + (m > 30 ? 2 : 1)), 'slow'); }
