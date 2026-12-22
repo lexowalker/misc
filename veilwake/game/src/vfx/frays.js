@@ -54,7 +54,8 @@ export function createFrays(G, bursts) {
         gl_Position=al<.003?vec4(0.,0.,-2.,1.):projectionMatrix*mv; gl_PointSize=min(px,64.); vC=mix(vec3(1.1,.35,3.2),vec3(3.2,.5,2.2),step(.6,aS.y))*mix(.8,2.2,k)*al*vxT(p,cameraPosition); }`,
     frag: /* glsl */`varying vec3 vC; void main(){ float r=length(gl_PointCoord*2.-1.); if(r>1.) discard; float f=1.-r; gl_FragColor=vec4(vC*(f*f*.5+pow(f,6.)*2.4),0.); }`
   }), 16, THREE.Points); G.scene.add(dust);
-  let hitCd = 0, vig = -1, vig0 = 1; const dir = new THREE.Vector3(), FL = [.30, .10, .62];
+  let hitCd = 0, vig = -1, vig0 = 1; G.ev.on('respawn', () => { hitCd = 3; }); // nobody is struck while the screen is still black
+  const dir = new THREE.Vector3(), FL = [.30, .10, .62];
   return {
     list, mesh, dust,
     onPulse(p) { for (const f of list) { if (!f.alive) continue; const d = f.pos.distanceTo(p); if (d < FRAYS.pulseRange) { f.alive = false; f.delay = 1.3 * (1 - Math.cbrt(Math.max(0, 1 - d / 26))); f.die = 0; } } },

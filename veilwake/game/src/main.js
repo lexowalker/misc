@@ -6,8 +6,8 @@ import { prefetch, net, patient } from './core/assets.js';
 import { pickTier, governor } from './core/quality.js';
 import { kick, upload, rehearse, texturesOf } from './core/warm.js';
 import { back, watch } from './core/lost.js';
-const V = window.__veil || { tries: 9, fail() {}, moved() {} }; V.main = true; // the watch in index.html: knows how to reload, and what to say when the network fails
-prefetch();
+const V = window.__veil || { tries: 9, fail() {} }; V.main = true; // the watch in index.html: knows how to reload, and what to say when the network fails
+const TEST = params.manual || params.dev; if (TEST) net.patience = 120; prefetch();
 G.layout = layout; window.G = params.dev || params.manual ? G : undefined;
 const $ = s => document.querySelector(s), bar = $('#boot-bar i'), msg = $('#boot-msg'), T0 = performance.now(), B = { times: {}, marks: [], tier: null, start: Math.round(T0), steps: {} };
 const errors = [], log = (m, e) => { errors.push(`${m}: ${e?.stack || e}`); console.error('[veilwake]', m, e); };
@@ -21,9 +21,9 @@ const LIST = [
 ];
 const only = params.skip, OPTIONAL = /lightvolume|water|flora|vfx|creatures|audio|dialog/; // without one of these the game is poorer but can be played to the end
 // A browser remembers a module that failed, so asking again does not help: the page reloads by itself, twice at most. After that the player is asked, unless the game can do without the file.
-const broken = (p, e) => { log('load ' + p, e); if (params.manual || params.dev || (V.tries > 1 && OPTIONAL.test(p))) return {}; V.fail(p); return new Promise(() => {}); };
-const code = LIST.map(([, p]) => only.some(o => p.includes(o)) ? null : patient(import(p)).then(m => ({ m }), e => broken(p, e))); // all files at once, not one round trip after another
-net.code = Promise.all(code); net.lost = k => { if (V.tries < 2 && !params.manual && !params.dev) V.fail(k); }; // a model that could not be had, neither packed nor plain
+const broken = (p, e) => { log('load ' + p, e); if (TEST || !V.done || (V.tries > 1 && OPTIONAL.test(p))) return {}; V.fail(p); return new Promise(() => {}); };
+const code = LIST.map(([, p]) => only.some(o => p.includes(o)) ? null : (V.tries > 1 && !OPTIONAL.test(p) ? import(p) : patient(import(p))).then(m => ({ m }), e => broken(p, e))); // all files at once, not one round trip after another
+net.code = Promise.all(code); net.lost = k => { if (V.tries < 2 && !TEST) V.fail(k); }; // a model that could not be had, neither packed nor plain
 G.canvas = $('#gl'); let renderer;
 try { renderer = G.renderer = new THREE.WebGLRenderer({ canvas: G.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { msg.textContent = 'Veilwake needs WebGL 2, which this browser does not offer.'; throw e; }
 renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // post.js does the output transform
@@ -58,7 +58,7 @@ const mark = name => B.marks.push({ name, tex: new THREE.Texture().id, geo: new 
   let built = 0, warm = 0, shown = 0; const progress = m => { const dl = Math.min(1, net.got / net.want), f = Math.max(shown, 0.4 * dl + 0.35 * built + 0.25 * warm); shown = f; bar.style.width = (f * 100).toFixed(1) + '%'; if (m) V.label = m; if (!V.slow) msg.textContent = V.label; };
   const tick = setInterval(progress, 120); layoutStage(true);
   for (let i = 0; i < LIST.length; i++) {
-    const [label, path] = LIST[i], name = path.slice(2); if (!code[i]) continue; progress(label); await breath(); const { m } = await code[i]; if (!m?.init) continue;
+    const [label, path] = LIST[i], name = path.slice(2); if (!code[i]) continue; progress(label); await breath(); if (V.dead) return; const { m } = await code[i]; if (!m?.init) continue;
     mark(name); const t0 = performance.now(); try { const r = (await m.init(G)) || {}; r.name = path; mods.push(r); } catch (e) { log('init ' + path, e); }
     B.times[name] = Math.round(performance.now() - t0); built = (i + 1) / LIST.length; if (/sky|water|flora|structures|vfx|player|creatures/.test(path)) kick(G);
   }
@@ -70,7 +70,7 @@ const mark = name => B.marks.push({ name, tex: new THREE.Texture().id, geo: new 
   if (params.manual) { await G.assets?.all?.(); while (G.assets?.pending) { G.assets.pump(8); await breath(); } } else { const end = performance.now() + 1200; while (G.assets?.pump?.(2) && performance.now() < end) await breath(); } // whatever has arrived goes in now, the rest follows behind the title
   step('textures'); await upload(G, k => { warm = 0.1 + 0.3 * k; }); warm = 0.4; step('uploaded'); try { await renderer.compileAsync?.(G.scene, G.camera); } catch (e) { log('compile', e); } warm = 0.8; step('compiled'); await breath();
   try { rehearse(G, mods, [[0, 6, -206], [0, 6, 8], [0, 66, -500]]); } catch (e) { log('rehearsal', e); } step('rehearsed'); texturesOf(G, t => G.assets?.retire?.(t)); warm = 1; clearInterval(tick); progress(); render(); step('ready'); V.done?.();
-  const boot = $('#boot'); if (params.manual) boot.remove(); else { boot.style.opacity = 0; setTimeout(() => boot.remove(), 1300); requestAnimationFrame(t => { last = lastRaf = t; loop(t); }); }
+  const boot = $('#boot'); if (params.manual) boot.remove(); else { boot.style.opacity = 0; boot.style.pointerEvents = 'none'; /* an early tap belongs to the title */ setTimeout(() => boot.remove(), 1300); requestAnimationFrame(t => { last = lastRaf = t; loop(t); }); }
   if (navigator.wakeLock) { let lock = null; const hold = () => { if (lock || document.hidden) return; navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => {}); }; addEventListener('pointerup', hold); } // scenes run longer than the iPhone's auto-lock
   if (params.perf) { const e = document.createElement('pre'); e.style.cssText = 'position:fixed;left:50%;top:4px;z-index:60;font:11px/1.3 monospace;color:#9f9;background:#000a;padding:4px 8px;pointer-events:none'; document.body.append(e); let k = 0, a = 0, w = 0; hud = d => { k++; a += d; w = Math.max(w, d); if (a < 500) return; const i = renderer.info.render; e.textContent = `${(1000 * k / a).toFixed(0)} fps  worst ${w.toFixed(0)} ms  ${B.tier} step ${gov.level}  ${G.post?.width}x${G.post?.height}\n${i.calls} calls ${(i.triangles / 1000).toFixed(0)}k tris  ${renderer.info.programs.length} prog  boot ${(B.steps.ready / 1000).toFixed(1)} s  errors ${errors.length}`; k = a = w = 0; }; }
   // Debug API used by tools/*.mjs

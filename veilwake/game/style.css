@@ -24,7 +24,7 @@ svg{display:block}
 .name u{width:2px;height:1.5em;margin:0 .32em;text-decoration:none;position:relative}
 /* main.js drives the bar's width in percent; turned a quarter so it rises. Negative margins keep the same gap as the title seam */
 #boot-bar{width:1.5em;height:2px;margin:0 calc(-.43em + 1px);transform:rotate(-90deg);background:#ffffff14}
-#boot-bar i{height:100%;width:0;margin:0;background:#fff;box-shadow:0 0 14px 2px #b9d7ff88;transition:width .3s}
+#boot-bar i{display:block;height:100%;width:0;margin:0;background:#fff;box-shadow:0 0 14px 2px #b9d7ff88;transition:width .3s}
 
 /* title */
 .title{inset:0;pointer-events:auto;touch-action:none;cursor:pointer}
@@ -154,6 +154,9 @@ svg{display:block}
 .choices{left:50%;bottom:calc(9.5cqh + 12px);transform:translateX(-50%);display:flex;gap:12px;pointer-events:none;opacity:0;transition:opacity .35s}
 .choices.on{opacity:1;pointer-events:auto}
 .choices button{min-height:52px;min-width:148px;padding:6px 24px 8px;font-size:21px;line-height:1.05;font-weight:600;white-space:nowrap;border-radius:26px;border:1.200px solid #f3ead866;background:linear-gradient(#0d1a22d9,#060b11d9);box-shadow:0 4px 20px #0009,inset 0 0 20px #9af4e612;text-shadow:0 1px 3px #000}
+/* asked while he is still free to walk: a column under the right thumb, above the two buttons */
+.choices.side{left:auto;right:calc(var(--sr,0px) + 22px);bottom:auto;top:calc(14cqh + 6px);transform:none;flex-direction:column;align-items:flex-end;gap:7px}.choices.side button{min-height:44px;min-width:0;font-size:18px;padding:3px 20px 5px}
+.swap .choices.side{right:auto;left:calc(var(--sl) + 22px);align-items:flex-start}
 .choices.on button{animation:rise .7s var(--ease) calc(var(--i)*.09s) backwards}
 .choices button:active{border-color:var(--gold);background:#1b2b33e6}.choices .quiet{min-width:0;color:var(--gold);border-color:#ecc58366}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -163,8 +166,8 @@ svg{display:block}
 .toast{left:50%;top:calc(var(--st) + 8px);transform:translateX(-50%);font-size:18px;font-weight:600;opacity:0;transition:opacity .6s;text-shadow:0 0 3px #000,0 1px 5px #000}.toast.on{opacity:1}
 
 /* end card */
-.end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(ellipse 70% 80% at 50% 46%,#03060cb8,#03060c70 55%,#03060c14)}
-.end.on{opacity:1;pointer-events:auto}.end small{font-size:21px;color:var(--gold)}.end h1{font-weight:500;font-size:min(19cqh,76px);line-height:1.02}.end hr{width:320px;margin:12px auto 14px}
+.end{inset:0;padding-left:calc(var(--sl) + 22px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;pointer-events:none;opacity:0;transition:opacity 1.8s;background:linear-gradient(90deg,#03060cc4,#03060c8c 32%,#03060c00 62%)}
+.end.on{opacity:1;pointer-events:auto}.end small{font-size:21px;color:var(--gold)}.end h1{font-weight:500;font-size:min(15.5cqh,62px);line-height:1.04;white-space:nowrap}.end hr{width:320px;margin:12px 0 14px;transform-origin:0 50%;background:linear-gradient(90deg,#f3ead8cc,transparent)}
 .end dl{display:flex;gap:56px}.end dt{font-size:17px;color:var(--dim)}.end dd{font-size:30px;line-height:1.1}.end em{font-style:normal;font-size:19px;color:var(--dim)}
 .end nav{display:flex;gap:16px;margin-top:24px}.end nav button{min-height:48px;min-width:154px;padding:4px 26px 7px;border-radius:26px;border:1.200px solid #f3ead873;font-size:21px;font-weight:600;background:#0a141acc}.end nav button:first-child{background:linear-gradient(#f5e8cd,#dcbf8a);color:#17120a;border-color:transparent}
 

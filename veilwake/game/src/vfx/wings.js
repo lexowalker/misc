@@ -46,7 +46,7 @@ export function createWings(G, bursts) {
         float ro=1.-smoothstep(.0,.62,vH.z*.52); float heat=-.02+.40*ro+.30*(1.-u)*(1.-u)*(1.-.4*av)+1.05*(flow-.42)+rach*.50+.10*barb*(1.-tip)+uFlare*.24; heat-=tip*(.14+.25*rach)+av*.10;
         float rim=4.*body*(1.-body);
         vec3 c=ember(heat)*(.42+.58*barb*(.6+.4*fine))*body; c+=vec3(6.5,3.2,.8)*rach*rach*(.18+1.5*smoothstep(.42,.72,flow))*body; c+=vec3(1.7,.16,.04)*rim*.42; c+=vec3(7.,3.6,1.)*seam*body;
-        float a=body*dis*vH.w; c*=dis*vH.w*uGain*(1.+.9*uFlare)*.62; gl_FragColor=vec4(max(c,0.),clamp(a*(layer>1.5?.72:.58),0.,1.)); }`
+        float a=body*dis*vH.w; c*=dis*vH.w*uGain*(1.+.9*uFlare)*.40; gl_FragColor=vec4(max(c,0.),clamp(a*(layer>1.5?.72:.58),0.,1.)); }`
   }), 24); mesh.visible = false; G.scene.add(mesh);
   const o = new THREE.Vector3(), up = new THREE.Vector3(), f = new THREE.Vector3(), x = new THREE.Vector3(), q = new THREE.Quaternion(), wv = new THREE.Vector3(), tip = new THREE.Vector3(); let k = 0, flare = 0, flap = 0, flapV = 0, lastYaw = 0, roll = 0, acc = 0, phase = 0;
   const W = {

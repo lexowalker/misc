@@ -99,6 +99,7 @@ export function lit(m, o = {}) {
       { highp vec3 fl=uFillPos-vWPos, fp=vWPos-uPlayer-vec3(0.,1.,0.); irradiance+=PI*vwO3.y*uFillCol*(max(dot(vwN,normalize(fl)),0.)*.8+.2)*exp(-min(dot(fp,fp)*.11,30.)); }
       #endif`)
       .replace('#include <opaque_fragment>', `
+      { vec3 ds=reflectedLight.directSpecular; float dp=max(ds.r,max(ds.g,ds.b)); outgoingLight-=ds*(1.-1./(1.+.55*dp)); } // moon glints stay glints: a wet cap far away must not become a white ball once it blooms
       { vec3 vv=normalize(cameraPosition-vWPos); float nv=max(dot(vv,vwN),0.);
       #ifdef USE_AOMAP
       float vwAo=ambientOcclusion;

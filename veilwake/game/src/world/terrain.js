@@ -116,7 +116,8 @@ const SURF = /* glsl */`{
 
 // puddles: the planar mirror shared with the fen (water.js renders it for the wood path as well)
 const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.07+.93*pow(1.-max(dot(vv,twN),0.),3.2);
- vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance*.8+outgoingLight*.22+r*F*1.45,twPud); }`;
+ vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance*.8+outgoingLight*.22+r*F*mix(1.45,2.6,smoothstep(-166.,-188.,vWPos.z)),twPud); }
+ else if(twPud>.01){ vec3 vv=normalize(cameraPosition-vWPos),R=reflect(-vv,twN); float F=.10+.90*pow(1.-max(dot(vv,twN),0.),3.); highp vec3 q=vWPos+R*6.+vec3(0.,1.,0.); outgoingLight+=(vwFogColor(R)*.55+vwVol(q).rgb*.34)*F*twPud; }`; // no mirror on this tier: the puddle still holds the colour of the air and of the lights around it
 // ---------------------------------------------------------------- textures
 const loadImg = n => pic(n + '.webp').p.catch(() => { console.warn('[terrain] missing texture', n); return null; }); // core/assets.js: already on its way since the page opened, asked again when a connection hangs
 async function buildArrays(G) {
@@ -164,7 +165,7 @@ export async function init(G) {
     let id = i + 2, ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0; if (id & 1) bx = by = cx = TS; else ax = ay = cy = TS;
     while ((id >>= 1) > 1) { const mx = (ax + bx) >> 1, my = (ay + by) >> 1; if (id & 1) { bx = ax; by = ay; ax = cx; ay = cy; } else { ax = bx; ay = by; bx = cx; by = cy; } cx = mx; cy = my; }
     const mx = (ax + bx) >> 1, my = (ay + by) >> 1, m = my * GS + mx; let e = 0;
-    if (inside(mx, my)) { const k = (my - oz) * NX + mx - ox, d = PD[k], h = H[k], len = Math.abs(ax - bx) + Math.abs(ay - by); let tol = 0.022 + d * 0.0085; if (h < WATER_Y - 0.5 && h > -12) tol = Math.max(tol, 0.16); if (h < -14) tol = 0.9; e = Math.abs((hAt(ax, ay) + hAt(bx, by)) / 2 - h) / (tol * tolK); if (len > (d < 4 ? 8 : 28)) e = 9; }
+    if (inside(mx, my)) { const k = (my - oz) * NX + mx - ox, d = PD[k], h = H[k], len = Math.abs(ax - bx) + Math.abs(ay - by); let tol = 0.022 + d * 0.0105; if (h < WATER_Y - 0.5 && h > -12) tol = Math.max(tol, 0.16); if (h < -14) tol = 0.9; e = Math.abs((hAt(ax, ay) + hAt(bx, by)) / 2 - h) / (tol * tolK); if (len > (d < 4 ? 8 : 28)) e = 9; }
     if (i < np) e = Math.max(e, err[((ay + cy) >> 1) * GS + ((ax + cx) >> 1)], err[((by + cy) >> 1) * GS + ((bx + cx) >> 1)]);
     if (e > err[m]) err[m] = e;
   }

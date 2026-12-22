@@ -1,9 +1,9 @@
 // Lights that say "here": tall shafts over sleeping Songstones (and the ring stones of the Turning Ground), sockets on the lift dais that fill as the stones wake,
-// and rings that climb the rising winds. One instanced draw call for all of them, additive, depth tested, no textures.
+// rings that climb the rising winds, and one warm star that keeps Nim findable against the light of the last shot. One instanced draw call for all of them, additive, depth tested, no textures.
 //   const B = makeBeacons(G); const i = B.add({ type, x, y, z, r, h, c: [r, g, b], gain }); B.set(i, gain); B.kick(i) flares it once; B.update(dt)
 import * as THREE from 'three';
 import { FOG_GLSL, NOISE_GLSL, base, fxMaterial, fxMesh } from '../vfx/common.js';
-export const SHAFT = 0, SOCKET = 1, WIND = 2;
+export const SHAFT = 0, SOCKET = 1, WIND = 2, STAR = 3;
 export function makeBeacons(G, max = 20) {
   // geometry: 0 shaft strip, 1 flat quad on the ground, 2 star at the heart, 3 five climbing rings
   const P = [], K = [], X = []; let n = 0; const quad = (k, i) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(a, b, 0); K.push(k, i); } X.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; };
@@ -14,11 +14,11 @@ export function makeBeacons(G, max = 20) {
   const mesh = fxMesh(g, fxMaterial({
     uniforms: base({}),
     vert: /* glsl */`attribute vec2 aK; attribute vec4 aP,aC; attribute vec3 aH; uniform float uTime,uPx; varying vec2 vQ; varying vec3 vC; varying vec4 vI; ${FOG_GLSL}
-      void main(){ float k=aK.x,ty=aH.y; vQ=position.xy; vI=vec4(k,ty,fract(aP.x*.137+aP.z*.071),aH.z); vec3 b=aP.xyz,p; float a=aC.w; bool off=a<.004||(k<.5&&ty>1.5)||(k>.5&&k<1.5&&ty>1.5)||(k>1.5&&k<2.5&&ty>.5)||(k>2.5&&ty<1.5);
+      void main(){ float k=aK.x,ty=aH.y; vQ=position.xy; vI=vec4(k,ty,fract(aP.x*.137+aP.z*.071),aH.z); vec3 b=aP.xyz,p; float a=aC.w; bool off=a<.004||(k<.5&&ty>1.5)||(k>.5&&k<1.5&&ty>1.5)||(k>1.5&&k<2.5&&ty>.5&&ty<2.5)||(k>2.5&&(ty<1.5||ty>2.5));
         vec3 to=cameraPosition-b; float dh=length(to.xz); vec3 X=normalize(vec3(to.z,0.,-to.x)+1e-4);
         if(k<.5){ float y=position.y*position.y; float w=max(aP.w*(1.+.35*y),2.2*dh/uPx); p=b+X*position.x*w+vec3(0.,y*aH.x,0.); a*=pow(1.-y,1.4)*(ty>.5?1.:smoothstep(3.5,11.,dh)); }
         else if(k<1.5){ float R=aP.w*(ty>.5?1.:3.4); p=b+vec3(position.x*R,.06,position.y*R); a*=ty>.5?1.:.55; }
-        else if(k<2.5){ p=b+vec3(0.,min(3.4,aH.x*.1),0.); vec3 F=normalize(cameraPosition-p),U=normalize(cross(F,X)); float s=max(2.6,dh*.045); p+=(X*position.x+U*position.y)*s+F*1.6; a*=smoothstep(4.,13.,dh); }
+        else if(k<2.5){ bool st=ty>2.5; p=b+vec3(0.,st?0.:min(3.4,aH.x*.1),0.); vec3 F=normalize(cameraPosition-p),U=normalize(cross(F,X)); float s=st?aP.w:max(2.6,dh*.045); p+=(X*position.x+U*position.y)*s+F*(st?.3:1.6); a*=st?1.:smoothstep(4.,13.,dh); }
         else { float y=fract(aK.y+uTime*.15); p=b+vec3(position.x*aP.w,y*aH.x,position.y*aP.w); a*=smoothstep(0.,.12,y)*smoothstep(1.,.7,y); vI.z=y; }
         vC=aC.rgb*a*pow(vxT(p,cameraPosition),.4); gl_Position=off?vec4(0.,0.,-2.,1.):projectionMatrix*viewMatrix*vec4(p,1.); }`,
     frag: /* glsl */`varying vec2 vQ; varying vec3 vC; varying vec4 vI; uniform float uTime; ${NOISE_GLSL}

@@ -37,7 +37,9 @@ Falling is harmless, you return to the last safe place. Progress is saved in the
 - `assets-src/`: raw models and the motion library.
 - `tools/`: build and test scripts.
 
-How it starts: all code, one geometry pack with tiny preview textures, and the ground textures are fetched in parallel. The full textures follow behind the title and are compressed on the device in a worker (ASTC and EAC), which cuts their memory to a quarter. Every shader is compiled and drawn once before the title opens. A short GPU test picks the starting quality, frame times adjust it afterwards.
+How it starts: all code, one geometry pack with tiny preview textures, and the ground textures are fetched in parallel. The full textures follow behind the title and are compressed on the device in a worker (ASTC and EAC), which cuts their memory to a quarter. Every shader is compiled and drawn once before the title opens. A short GPU test picks the starting quality, frame times adjust it from the first touch on.
+
+When the network misbehaves: a download that stands still for 12 seconds is cut and asked for again, up to three times, then a simpler fallback is used. If a source file fails, the page reloads by itself, twice at most. After that, or when nothing moves for 20 seconds, the loading screen offers "Touch to try again". The watch that does this is `tools/guard.js`; `tools/manifest.mjs` writes it into `index.html`.
 
 Useful address options: `?q=low|med|high` fixes the quality, `?perf` shows the frame rate and draw calls, `?mute`, `?start=fen` starts at a story beat (names in `src/story/director.js`).
 
@@ -46,14 +48,14 @@ Useful address options: `?q=low|med|high` fixes the quality, `?perf` shows the f
 The tools need Node and Playwright with Chromium.
 
 - `node tools/playthrough.mjs OUTDIR --q=low`: plays the whole story with real touch events.
-- `node tools/boot.mjs OUTDIR --mbps=20`: starts it like a visitor, in a sandboxed iframe with a strict policy. Can also block files, turn the phone or drop the graphics context.
+- `node tools/boot.mjs OUTDIR --mbps=20`: starts it like a visitor, in a sandboxed iframe with a strict policy. Can also block or stall files (`--block=core/camera --times=2`, `--hang`), turn the phone or drop the graphics context.
 - `node tools/perf.mjs`: draw calls, triangles, GPU memory by owner, shader programs, init times. `--beats` also checks every story beat.
 - `node tools/feel.mjs --dt=0.0083`: movement numbers at a given time step.
 - `node tools/shot.mjs OUTDIR "name|x,z|yaw|pitch"`: screenshots.
 
 ## Rebuild the assets
 
-- After any change to models, animation, source files or audio: `node tools/manifest.mjs`. It rebuilds the packs, the file list and the preload block in `index.html`. It needs Python with numpy and Pillow (`PY=/path/to/python`).
+- After any change to models, animation, source files or audio: `node tools/manifest.mjs`. It rebuilds the packs, the file list and the generated block in `index.html` (start-up watch and preload list). It needs Python with numpy and Pillow (`PY=/path/to/python`).
 - Models and animation: `tools/pipeline/run.sh`, see `tools/pipeline/README.md`.
 - Ground textures: `python3 tools/tex/make.py`.
 - Sound: `python3 tools/audio/build.py RAW_DIR`. Prompts and settings are in `tools/audio/manifest.json`.

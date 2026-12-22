@@ -12,7 +12,7 @@ const EASE = { lin: t => t, inout: sm, soft: t => t * t * t * (t * (t * 6 - 15) 
 const ZONE = { gloam: [0, 0, 0], pass: [-0.5, 1, -0.02], fen: [0.2, 2, -0.03], isles: [0.9, 3, 0.03], sanctum: [1.0, 3, -0.03] };
 export async function init(G) {
   const cam = G.camera, V = () => new THREE.Vector3(), tgt = V(), anchor = V(), d = V(), a = V(), look = V(), pos = V(), fPos = V(), fLook = V(), gazeP = V(), bPos = V(), keep = V(), m4 = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
-  let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0;
+  let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0, slip = 0, pivK = 1, rise = 0;
   const eases = [];
   const C = G.cam = {
     yaw: Math.PI, pitch: 0.12, dist: 5.6, shake: 0, sens: 0.0047, invertY: false, assist: 1, shotState: null, idle: 9, restPitch: 0.12, height: 0, pos: fPos,
@@ -20,7 +20,7 @@ export async function init(G) {
     get want() { return C.follow.want; }, set want(v) { C.follow.want = v; }, get fov() { return C.follow.fov; }, set fov(v) { C.follow.fov = v; }, get side() { return C.follow.side; }, set side(v) { C.follow.side = v; },
     ease(obj, secs = 1.5) { return new Promise(res => { for (const k in obj) { for (let i = eases.length - 1; i >= 0; i--) if (eases[i].k === k) { eases[i].res?.(); eases.splice(i, 1); } eases.push({ k, o: k === 'yaw' || k === 'pitch' && obj.abs ? C : C.follow, a: null, b: obj[k], t: 0, d: Math.max(0.001, secs), res: null }); } if (eases.length) eases[eases.length - 1].res = res; else res(); }); },
     gaze(p, secs = 3, strength = 1) { if (!p) { gazeT = 0; return; } gazeP.copy(p); gazeT = secs; gazeS = strength; },
-    snap() { const P = G.player; if (!P) return; refY = baseY = P.pos.y; tgt.set(P.pos.x, P.pos.y, P.pos.z); lookVX = lookVY = aheadX = aheadZ = roll = coverT = swing = 0; blend = 0; const z = ZONE[G.layout.zoneAt(P.pos.z)]; zd = z[0]; zf = z[1]; zp = z[2]; glideK = liftK = 0; C.dist = C.follow.want + zd; follow(1 / 60, true); C.dist = free; follow(1 / 60, true); fovK = 0; apply(fPos, fLook, C.follow.fov + zf); },
+    snap() { const P = G.player; if (!P) return; refY = baseY = P.pos.y; tgt.set(P.pos.x, P.pos.y, P.pos.z); lookVX = lookVY = aheadX = aheadZ = roll = coverT = swing = slip = 0; blend = 0; const z = ZONE[G.layout.zoneAt(P.pos.z)]; zd = z[0]; zf = z[1]; zp = z[2]; glideK = liftK = 0; C.dist = C.follow.want + zd; follow(1 / 60, true); C.dist = free; follow(1 / 60, true); fovK = 0; apply(fPos, fLook, C.follow.fov + zf); },
     shot(s) { return new Promise(res => { const p = C.shotState; if (p) p.res?.(); C.shotState = { ...s, t: 0, res, lut: lut(s.path) }; if (s.blendIn) { grab(s.blendIn); } else blend = 0; }); },
     cut() { const s = C.shotState; C.shotState = null; blend = 0; C.snap(); s?.res?.(); },
   };
@@ -32,7 +32,7 @@ export async function init(G) {
   const spline = (p, u, L, out) => { if (typeof p === 'function') return out.copy(p(u)); if (p.length === 1) return out.fromArray(p[0]); if (L) { const N = L.length - 1; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= u) lo = m; else hi = m; } u = (lo + (u - L[lo]) / Math.max(1e-6, L[hi] - L[lo])) / N; } return at(p, u, out); };
   const nz = (f, s) => Math.sin(t * f + s) * 0.6 + Math.sin(t * f * 2.17 + s * 3.1) * 0.28 + Math.sin(t * f * 0.43 + s * 1.7) * 0.5; // slow organic drift
 
-  let free = 5;
+  let free = 5, wall = 5;
   function follow(dt, hard) {
     const P = G.player, I = G.input, F = C.follow; if (!P) return;
     // --- look input: thumb deltas pass through a very short smoother with a touch of glide, no added lag ---
@@ -56,22 +56,26 @@ export async function init(G) {
     const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.2) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
     d.set(-sy * cp, Math.sin(C.pitch), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
     // the pivot itself must not sit inside a wall beside or above him
-    a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al; if (c < al) anchor.copy(a).addScaledVector(fLook, Math.max(0, c)); }
+    a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al, k = clamp(c / al); pivK = hard ? k : pivK + (k - pivK) * damp(k < pivK ? 16 : 3.5, dt); if (pivK < 0.995) anchor.copy(a).addScaledVector(fLook, al * pivK); }
     // --- collision: exact ray plus two whiskers that ease the boom in before the wall arrives. Slim pillars may cross the view, the lens slides around them ---
     if (G.phys) {
-      free = G.phys.camClear(anchor, d, want, 1.0); let wl = 0, wr = 0;
-      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 1.0); if (q < 0) wl = w; else wr = w; }
+      free = G.phys.camClear(anchor, d, want, 1.0, true); let wl = 0, wr = 0;
+      for (let q = -1; q <= 1; q += 2) { const an = q * 0.32, c = Math.cos(an), n = Math.sin(an); a.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c); const w = G.phys.camClear(anchor, a, want, 1.0, true); if (q < 0) wl = w; else wr = w; }
       const w = Math.min(wl, wr); if (w < free) free = Math.max(free * 0.6, lerp(free, w, 0.35));
       // can the lens see him? The pivot is beside him, so that is a second question. Slim trunks only count when they keep covering him
-      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 1.0); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.32) see = all;
-      if (see < len - 0.15) free = Math.max(0.55, free * see / len);
+      a.set(P.pos.x, tgt.y + 1.35, P.pos.z); fPos.copy(anchor).addScaledVector(d, free).sub(a); fPos.x -= cy * slip; fPos.z += sy * slip; const len = fPos.length(); fPos.multiplyScalar(1 / Math.max(0.01, len)); let see = G.phys.camClear(a, fPos, len, 1.0, true); const all = see < len - 0.35 ? see : G.phys.camClear(a, fPos, len, 0); coverT = all < len - 0.35 ? coverT + dt : 0; if (coverT > 0.5) see = all;
+      wall = free; if (see < len - 0.15) free = Math.max(0.55, free * see / len);
       // boom squeezed: slide around toward the open side
       if (!hard && C.idle > 0.35 && free < want * 0.62) { const s = clamp((wr - wl) / want, -1, 1); swing += ((Math.abs(s) > 0.12 ? -Math.sign(s) * 0.9 : 0) - swing) * damp(4, dt); } else { const g = !hard && C.idle > 0.35 && sp > 1 ? G.phys.dodge(a, fPos, len, 1.3) : 0; swing += (g * 1.5 - swing) * damp(5, dt); } if (!hard && Math.abs(swing) > 0.002) C.yaw = wrap(C.yaw + swing * dt);
-    } else free = want;
-    if (free < C.dist - 0.02) { C.dist = hard ? free : Math.max(C.dist + (free - C.dist) * damp(16, dt), C.dist - 19 * dt); clearT = 0.28; } else { clearT -= dt; if (clearT <= 0) C.dist += (free - C.dist) * damp(1.9, dt); }
-    fPos.copy(anchor).addScaledVector(d, C.dist); if (G.terrain) { const ty = Math.max(G.terrain.height(fPos.x, fPos.z) + 0.35, fPos.z < -172 && fPos.z > -375 ? G.layout.WATER_Y + 0.4 : -1e3); if (fPos.y < ty) fPos.y = ty; }
+    } else free = wall = want;
+    if (free < C.dist - 0.02) { const now = C.dist > wall + 0.02; C.dist = hard ? free : Math.max(C.dist + (free - C.dist) * damp(now ? 16 : 5, dt), C.dist - (now ? 19 : 8) * dt); clearT = 0.28; } else { clearT -= dt; if (clearT <= 0) C.dist += (free - C.dist) * damp(1.9, dt); }
+    fPos.copy(anchor).addScaledVector(d, C.dist); if (G.terrain) { const ty = Math.max(G.terrain.height(fPos.x, fPos.z) + 0.35, fPos.z < -172 && fPos.z > -375 ? G.layout.WATER_Y + 0.4 : -1e3); if (fPos.y < ty) fPos.y = ty; if (fPos.z < -122 && fPos.z > -176) { const cl = G.terrain.height(fPos.x, fPos.z) + 3.7 + Math.max(0, fPos.z + 130, -168 - fPos.z) * 0.9; if (fPos.y > cl) fPos.y = cl; } } // the arches of the root pass hang 4.5 m over the path: a gliding lens ducks under them
+    // slim posts never pass through the lens: it steps aside like a dolly and turns back toward him by half
+    let sx = 0; if (G.phys) { const rx = -cy, rz = sy, want = G.phys.lensSlip(fPos, sy, cy, 0.95); let to = want; if (Math.abs(want) > 0.02) { const s = Math.sign(want); a.set(rx * s, 0, rz * s); to = s * Math.min(Math.abs(want), Math.max(0, G.phys.camClear(fPos, a, Math.abs(want) + 0.4) - 0.4)); }
+      slip = hard ? to : slip + (to - slip) * damp(Math.abs(to) > Math.abs(slip) ? 9 : 3, dt); C.slip = slip; if (Math.abs(slip) > 0.004) { sx = slip; fPos.x += rx * slip; fPos.z += rz * slip; if (G.terrain) fPos.y = Math.max(fPos.y, G.terrain.height(fPos.x, fPos.z) + 0.35); } }
+    if (G.phys) { a.set(P.pos.x, tgt.y + 1.5, P.pos.z); const fy = Math.max(0, G.phys.lensFloor(a, fPos.x, fPos.z) - fPos.y); rise = hard ? fy : rise + (fy - rise) * damp(fy > rise ? 14 : 4, dt); if (rise > 0.004) fPos.y += rise; }
     // when squeezed close, look at him rather than past him
-    const near = clamp((2.6 - C.dist) / 1.8); fLook.copy(fPos).addScaledVector(d, -10); if (near > 0) { a.set(P.pos.x, tgt.y + 1.45, P.pos.z).sub(fPos); a.multiplyScalar(10 / Math.max(0.5, a.length())).add(fPos); fLook.lerp(a, near * 0.8); }
+    const near = clamp((2.6 - C.dist) / 1.8); fLook.copy(fPos).addScaledVector(d, -10); if (rise > 0.004) fLook.y -= rise * 1.85; if (sx) { fLook.x += cy * sx * 0.95; fLook.z -= sy * sx * 0.95; } if (near > 0) { a.set(P.pos.x, tgt.y + 1.45, P.pos.z).sub(fPos); a.multiplyScalar(10 / Math.max(0.5, a.length())).add(fPos); fLook.lerp(a, near * 0.8); }
     fovK += (clamp(sp - 5.4, 0, 6) * 0.95 + glideK * 5 + liftK * 6 + clamp(-P.vel.y - 10, 0, 14) * 0.35 - fovK) * damp(3.2, dt);
     roll += (((P.bank || 0) * -0.10 - clamp((P.turnRate || 0) * sp * 0.0009, -0.012, 0.012)) - roll) * damp(4, dt);
   }

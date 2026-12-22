@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { Soup, surf, part, opening, noise3, rng, sm, mix, M, TAU } from './kit.js';
 import { stone, HAZE } from './mats.js';
-import { PALE, SLATE, stoneCol, column, slab, boulder, crystals, tint } from './parts.js';
+import { PALE, SLATE, stoneCol, column, slab, boulder, crystals, tube, tint } from './parts.js';
 import { shader, ADD } from './effects.js';
 import { mesh, glbMat } from './ground.js';
 import { Lods } from './lod.js';
-import { floatRock } from './isles.js';
+import { floatRock, isleMat, crown, splinter } from './isles.js';
 const VIO = [0.55, 0.30, 1.0], AMBER = [1.0, 0.55, 0.16], ICE = [0.5, 0.75, 1.0];
 
 export async function build(G, tex, out) {
@@ -36,10 +36,17 @@ export async function build(G, tex, out) {
   op.y0 = Math.max(0, op.y0 - 1); const pw = (op.x1 - op.x0) / 2, ph = (op.y1 - op.y0) / 2; pc.set(g.x + (op.x0 + op.x1) / 2, g.y + (op.y0 + op.y1) / 2, g.z); uPSize.value.set(pw, ph, 0, 0);
 
   // --- shattered island, great stair, votive lights, chains of rock ---
+  // broken off the great rock and still leaning on it: pieces of the same sculpted isle. [dx, dz, top y, radius, depth scale, tilt x, tilt z]
+  const IP = out.isleParts, SLABS = [[-44, 12, -5, 16, 19, 0.12, 0.20], [46, 6, -4, 18, 22, 0.08, -0.17], [-31, 32, -17, 13, 19, 0.34, 0.16], [31, 34, -14, 15, 15, 0.28, -0.20], [-63, -4, -21, 8, 17, -0.1, 0.42], [66, 15, -19, 9, 10, 0.2, -0.40], [4, 40, -27, 14, 17, 0.36, 0.06], [-54, 24, -36, 6, 13, 0.4, 0.34]];
+  if (IP) { const items = [M(g.x, g.y - 6, g.z - 2, 1.1, [46, 40, 46])], aI = [...tint(VIO, 0.8), 0.3]; SLABS.forEach(([dx, dz, y, rr, sy, tx, tz], i) => { items.push(M(g.x + dx, g.y + y - 0.05 * sy, g.z + dz, 0, 1, tx, tz).multiply(M(0, 0, 0, i * 2.4, [rr * 0.985, sy, rr * 0.985]))); aI.push(...tint(i % 3 ? VIO : ICE, 0.8), i * 0.37 % 1); });
+    const L2 = new Lods(G, { geo: IP.geo, lod: IP.lod, mat: isleMat(G, IP.mat, { far: { ...hz, wet: 0.2 }, uniforms: uniB }), items, aI: new Float32Array(aI), near: 190, cap: 2, far: 900, zMax: -150, recv: false, name: 'gate-rock' }); for (const o of L2.slots) o.userData.reflect = false; out.lods.push(L2);
+    for (const [dx, dz, y, w, h, yaw] of [[-46, 30, -5.5, 2.6, 60, -0.3], [40, 25, -3.5, 3.4, 74, 0.4], [30, 49.5, -14, 1.7, 48, 0.2]]) out.falls.push({ x: g.x + dx, y: g.y + y, z: g.z + dz, yaw, w, h }); }
   // built twice: the far copy (everything west of the turning ground sees it from 250 m or more) carries a quarter of the triangles
   const fill = (S, lo, q) => {
-  floatRock(S, g.x, g.y + 0.2, g.z - 2, 46, 78, 311, { nu: lo ? 30 : 64, nv: lo ? 13 : 26, taper: 0.8, moss: 0.3 });
-  for (const [dx, dz, y, rr, D] of [[-58, 10, -6, 13, 34], [57, 4, 3, 15, 40], [-44, 34, -14, 9, 26], [42, 38, -11, 11, 28], [-74, -12, -20, 8, 24], [78, 16, -16, 7, 20], [10, 52, -20, 7, 22]]) floatRock(S, g.x + dx, g.y + y, g.z + dz, rr, D, 400 + dx, { nu: lo ? 10 : 22, nv: lo ? 7 : 13, taper: 0.8, moss: 0.4 });
+  floatRock(S, g.x, g.y + 0.2, g.z - 2, 46, IP ? 24 : 78, 311, { nu: lo ? 30 : 64, nv: lo ? 10 : 20, taper: 0.8, moss: 0.3 });
+  if (IP) { for (const [dx, dz, y, rr, , tx, tz] of SLABS) crown(S, 0, 0, 0, rr, 400 + dx, { nu: lo ? 14 : 40, moss: 0.35, col: [0.10, 0.095, 0.125], m: M(g.x + dx, g.y + y + 0.1, g.z + dz, 0, 1, tx, tz) });
+    for (let i = 0; i < 13; i++) { const a = -1.9 + i * 0.32 + 0.2 * q(), R = 45.5, len = 16 + 26 * q(), c = Math.sin(a), k = Math.cos(a), w = (q() - 0.5) * 9; S.add(tube([[c * R * 0.86, 0.3, k * R * 0.86], [c * (R + 1.2), 0.2, k * (R + 1.2)], [c * (R + 1.5), -5, k * (R + 1.5)], [c * R * 0.93 - k * w, -len * 0.6, k * R * 0.93 + c * w], [c * R * 0.80 + k * w * 0.4, -len, k * R * 0.80 - c * w * 0.4]], t => 1.15 * (1 - t) ** 0.8 + 0.06, lo ? 4 : 6, lo ? 7 : 14, 0.6), M(g.x, g.y, g.z - 2), { col: [0.06, 0.045, 0.045], surf: [0.3, 0, 0, 0], glow: (x, y) => tint(VIO, 0.9 * sm(g.y - len * 0.7, g.y - len, y)) }); } }
+  else for (const [dx, dz, y, rr, D] of [[-58, 10, -6, 13, 34], [57, 4, 3, 15, 40], [-44, 34, -14, 9, 26], [42, 38, -11, 11, 28], [-74, -12, -20, 8, 24], [78, 16, -16, 7, 20], [10, 52, -20, 7, 22]]) floatRock(S, g.x + dx, g.y + y, g.z + dz, rr, D, 400 + dx, { nu: lo ? 10 : 22, nv: lo ? 7 : 13, taper: 0.8, moss: 0.4 });
   if (gl) { // the model brings its own plinth and stair (its foot is at z + 25). Before it: a paved way, broken columns, fire bowls taller than houses, and candles the size of a man that give the scale away
     for (let i = 0; i < 5; i++) S.add(slab(24 - i * 1.4, 1.0, 3.5, 500 + i, 0.1, lo ? 2 : 3, lo ? 0.1 : 0.5), M(g.x + (i % 2 ? 0.4 : -0.3), g.y + 0.25 - i * 0.07, g.z + 27 + i * 3.75, 0.02 * (i % 3 - 1)), { col: stoneCol(tint(PALE, 0.5), 0.2), surf: [0.3, 0, 0, 0] });
     for (const e of [-1, 1]) { for (let i = 0; i < 5; i++) { const x = g.x + e * (14.5 + i * 0.7), z = g.z + 27.5 + i * 3.3; column(S, M(x, g.y, z, i), 10 - (i * 37 % 6), 0.95, 520 + i + e, { broken: i % 2 === 0, moss: 0.2, col: tint(PALE, 0.7), nu: lo ? 6 : 10, nv: lo ? 5 : 9 }); }
@@ -48,11 +55,11 @@ export async function build(G, tex, out) {
     for (let i = 0; i < 46; i++) { const e = i % 2 ? 1 : -1, w = q(), z = 9 + q() * 30, y = z < 11 ? 10.6 : z < 14.5 ? 8.4 : z < 18.5 ? 5.8 : z < 25 ? 3.4 : 0.8, x = e * (z < 25 ? 9 + w * 15 : 7 + w * 5); S.add(boulder(530, 0), M(g.x + x, g.y + y, g.z + z, 0, [0.22, 0.42, 0.22]), { col: [0.2, 0.1, 0.05], glow: tint(AMBER, 9) }); }
   } else { for (let i = 0; i < 9; i++) S.add(slab(pw * 2.0 + 3 + i * 1.6, 1.5, 3.4, 500 + i, 0.1, lo ? 2 : 3, lo ? 0.1 : 0.6), M(g.x, g.y + 1.2 - i * 1.2 + 1.5, g.z + 14 + i * 3.1), { col: stoneCol(tint(PALE, 0.6), 0.2), surf: [0.2, 0, 0, 0] });
     for (const e of [-1, 1]) for (let i = 0; i < 6; i++) { const x = g.x + e * (pw + 5 + i * 1.6), z = g.z + 13 + i * 4.4; column(S, M(x, g.y - i * 0.4, z, i), 9 - (i * 37 % 5), 0.9, 520 + i + e, { broken: i % 2 === 0, moss: 0.2, col: tint(PALE, 0.8), nu: lo ? 6 : 9, nv: lo ? 5 : 8 }); S.add(boulder(530 + i, 0), M(x - e * 2, g.y + 1.4, z, 0, 0.42), { col: [0.2, 0.1, 0.05], glow: tint(AMBER, 9) }); } }
-  for (let i = 0; i < 12; i++) { const a = q() * TAU, k = 26 + q() * 17, s = 3 + q() * 5; if (Math.cos(a) > 0 || Math.abs(Math.sin(a) * k) < (gl ? 47 : pw + 4) && Math.abs(Math.cos(a) * k) < 27) continue; crystals(S, g.x + Math.sin(a) * k, g.y - 0.6, g.z + Math.cos(a) * k, s, 5, 540 + i, i % 3 ? VIO : ICE, { glow: 1.1 }); }
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, k = 30; crystals(S, g.x + Math.sin(a) * k, g.y - 16 - (i % 3) * 7, g.z + Math.cos(a) * k * 0.9, 9 + (i % 4) * 3, 5, 560 + i, VIO, { dir: -1, glow: 1.0, lean: 0.8 }); }
+  for (let i = 0; i < 12; i++) { const a = q() * TAU, k = 26 + q() * 17, s = 3 + q() * 5; if (Math.cos(a) > 0 || Math.abs(Math.sin(a) * k) < (gl ? 47 : pw + 4) && Math.abs(Math.cos(a) * k) < 27) continue; crystals(S, g.x + Math.sin(a) * k, g.y - 0.6, g.z + Math.cos(a) * k, s, lo ? 3 : 5, 540 + i, i % 3 ? VIO : ICE, { glow: 1.1 }); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, k = 30; crystals(S, g.x + Math.sin(a) * k, g.y - 16 - (i % 3) * 7, g.z + Math.cos(a) * k * 0.9, 9 + (i % 4) * 3, lo ? 3 : 5, 560 + i, VIO, { dir: -1, glow: 1.0, lean: 0.8 }); }
   // two broken chains curling from the gate island toward the turning ground, one great ring of debris round the frame
-  for (const e of [-1, 1]) for (let i = 0; i < 20; i++) { const t = i / 19, a = t * 1.5, x = g.x + e * (40 + 24 * Math.sin(t * Math.PI) - 20 * t * t), y = mix(g.y + 6, 58, t) - 16 * Math.sin(t * Math.PI) + noise3(i * 1.7, e, 0) * 5, z = mix(g.z + 24, -566, t), s = (4.6 * (1 - t) + 1.3) * (0.7 + 0.7 * q()); S.add(boulder(570 + (i % 7), lo ? (s > 3.6 ? 1 : 0) : s > 4 ? 2 : 1), M(x, y, z, q() * 6, [s, s * (0.7 + q()), s], q() * 2, q()), { col: stoneCol(SLATE, 0.2), surf: [0.5, 0, 0, 0], glow: (px, py, pz, nx, ny) => ny < -0.5 ? tint(VIO, 0.25) : [0, 0, 0] }); }
-  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, k = 74 + 9 * q(), s = 0.8 + q() ** 2 * 5; S.add(boulder(570 + (i % 7), lo ? (s > 3.6 ? 1 : 0) : s > 4 ? 2 : 1), M(g.x + Math.cos(a) * k, g.y + 52 + Math.sin(a) * k * 0.9, g.z - 6 + (q() - 0.5) * 26, q() * 6, [s, s * (0.7 + q() * 0.8), s], q() * 2, q()), { col: stoneCol(SLATE, 0.2) }); }
+  for (const e of [-1, 1]) for (let i = 0; i < 20; i++) { const t = i / 19, a = t * 1.5, x = g.x + e * (40 + 24 * Math.sin(t * Math.PI) - 20 * t * t), y = mix(g.y + 6, 58, t) - 16 * Math.sin(t * Math.PI) + noise3(i * 1.7, e, 0) * 5, z = mix(g.z + 24, -566, t), s = (4.6 * (1 - t) + 1.3) * (0.7 + 0.7 * q()); S.add(splinter(570 + (i % 7), lo ? (s > 2.6 ? 1 : 0) : s > 4 || t > 0.6 ? 2 : 1, 0.9), M(x, y, z, q() * 6, [s * 1.4, s * (1.0 + 1.3 * q()), s * 1.2], q() * 2, q()), { col: stoneCol(SLATE, 0.2), surf: [0.5, 0, 0, 0] }); }
+  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, k = 74 + 9 * q(), s = 0.8 + q() ** 2 * 5; S.add(splinter(570 + (i % 7), lo ? (s > 3.6 ? 1 : 0) : s > 4 ? 2 : 1), M(g.x + Math.cos(a) * k, g.y + 52 + Math.sin(a) * k * 0.9, g.z - 6 + (q() - 0.5) * 26, q() * 6, [s * 1.4, s * (1.0 + 1.1 * q()), s * 1.2], q() * 2, q()), { col: stoneCol(SLATE, 0.2) }); }
   }; fill(S, false, rng(77)); const SF = new Soup(); fill(SF, true, rng(77));
   const bm = stone(G, tex, { haze: 1, scale: 0.075, bump: 0.9, uniforms: uniB, lit: hz }), base = mesh(S.geometry(), bm, scene, { recv: false }), far = mesh(SF.geometry(), bm, scene, { recv: false }); base.name = 'gate-island'; far.name = 'gate-island-far'; out.info.gateFar = SF.tris; out.tris += S.tris; out.info.gateBase = S.tris;
 

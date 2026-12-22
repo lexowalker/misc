@@ -113,7 +113,7 @@ vec3 vwRiftSky(vec3 d){ float f=dot(d,uRiftD), vis=max(uSeaP.y,smoothstep(0.,.3,
 const DOME_FS = common => `varying highp vec3 vD; ${common} ${SKY_U}
 void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
  float m=max(dot(d,uMoonPos),0.);
- vec3 haze=vwHaze(d), c=mix(haze,uZen*(1.6-1.1*up)+vwNebula(d),smoothstep(-.03,.21,d.y)); float bruise=1.-vwRiftDark(d); c*=bruise; haze*=bruise;
+ vec3 haze=vwHaze(d), c=mix(haze,uZen*(1.6-1.1*up)+vwNebula(d),smoothstep(0.,.21,d.y)); float bruise=1.-vwRiftDark(d); c*=bruise; haze*=bruise;
  // small companion moon: a thin crescent
  float m2=dot(d,uM2); if(m2>.985){ vec2 p=vec2(dot(d,uM2R),dot(d,uM2U))/(m2*.043); float r=length(p); if(r<1.06){ float a=smoothstep(1.03,.97,r); vec3 N=vec3(p,sqrt(max(0.,1.-r*r))); float l=max(dot(N,normalize(vec3(-.80,.30,.18))),0.); float t=textureLod(tNoise,N.xy*.33+.2,0.).r; c=mix(c,(vec3(1.05,.78,.70)*l*(.55+.8*t)*1.3+vec3(.03,.04,.07)*(.5+t)+vec3(.5,.4,.55)*pow(1.-N.z,3.)*l)*uSkyP.y,a); } }
  c=vwMoonDisc(c,d)*bruise;
@@ -128,7 +128,7 @@ void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
   float e3=texture(tNoise,s*.0137+vec2(t*.002,0.)).g; float h=a*.66+b*.27+e3*.11, rl=clamp(.40+(h-(a2*.66+b2*.27+.05))*6.5,0.,1.8); float tops=smoothstep(.36,.66,h); { float hz=exp(-T*.00075); tops=mix(.42,tops,hz); rl=mix(.7,rl,hz); }
   vec3 sc=mix(uSeaA,uSeaB,tops*rl)+uHalo*pow(m,6.)*tops*rl*.35;
   for(int i=0;i<2;i++){ highp vec2 e=s-uBolt[i].xy; float g=exp(-min(dot(e,e)*uBolt[i].z,30.)); sc+=vec3(.62,.50,1.25)*uBolt[i].w*g*(.25+1.5*(1.-tops)+.6*b); }
-  sc+=haze*tops*rl*.55*smoothstep(-.55,-.04,d.y); c=mix(sc,haze,smoothstep(-.125,-.002,d.y)); D=max(1300.*smoothstep(-.06,0.,d.y),min(T,1300.)); }
+  sc+=haze*tops*rl*.55*smoothstep(-.55,-.04,d.y); c=mix(sc,c,smoothstep(-.125,-.002,d.y)); D=max(1300.*smoothstep(-.06,0.,d.y),min(T,1300.)); }
  // low banks of cloud lying across the horizon, in front of the line where sky and sea meet
  if(abs(d.y)<.15&&uSeaP.y>.5){ vec2 az=normalize(d.xz); float b1=texture(tNoise,az*.47+vec2(uTime*.0005,.13)).r, b2=texture(tNoise,az*1.31+vec2(.4-uTime*.0008,d.y*1.9)).r, b3=texture(tNoise,az*2.9+vec2(uTime*.001,d.y*6.)).g; float puff=b2*.7+b3*.3;
   for(int i=0;i<2;i++){ float fi=float(i), h=mix(b1,1.-b1,fi)+(b2-.5)*.35, top=mix(-.004,-.030,fi)+mix(.115,.075,fi)*smoothstep(.36,.80,h), k=smoothstep(top+.004,top-.030,d.y+(puff-.5)*.055), low=smoothstep(mix(-.075,-.12,fi),-.012,d.y);
@@ -191,26 +191,26 @@ export async function init(G) {
     aurora.frustumCulled = false; aurora.renderOrder = -999; G.scene.add(aurora);
   }
   // ---- far silhouettes: one merged mesh, world static, real parallax
-  const far = new THREE.Mesh(farGeometry(hi), new THREE.ShaderMaterial({ uniforms: { ...CU, ...S, uSil }, toneMapped: false,
+  const far = new THREE.Group(), farMat = new THREE.ShaderMaterial({ uniforms: { ...CU, ...S, uSil }, toneMapped: false,
     vertexShader: 'attribute vec4 aGlow; attribute vec3 aCap; varying vec3 vK; varying highp vec3 vP; varying vec3 vN; varying vec4 vG; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; vN=normal; vG=aGlow; vK=aCap; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }',
     fragmentShader: `varying highp vec3 vP; varying vec3 vN; varying vec3 vK; varying vec4 vG; uniform float uSil; ${common} ${SKY_U}
     void main(){ highp vec3 r=vP-cameraPosition; highp float d=length(r); vec3 v=r/d; vec3 n=normalize(vN); if(dot(n,v)>0.) n=-n; vec2 uv=vec2(atan(vN.z,vN.x)*.6+vP.x*.004,vP.y*.0065); float t=texture(tNoise,uv*vec2(1.6,.45)).g, st=texture(tNoise,uv*vec2(.3,2.1)+.37).g, t2=texture(tNoise,vec2(vP.x-vP.z,vP.y)*.021).a;
      n=normalize(n+vec3(t-.5,(st-.45)*.7,t2-.5)*.75); float cav=mix(1.,smoothstep(.1,.7,t),.6);
      vec3 c=(mix(uGndAmb,uSkyAmb,n.y*.5+.5)*.12+uMoonCol*(max(dot(n,uMoonDir),0.)*.085+pow(1.-max(dot(n,-v),0.),4.)*max(0.,.2+dot(v,uMoonPos))*.16))*cav*.8;
-     float ev=.45+.8*t; if(vK.z>0.){ highp vec2 q=(vP.xz-vK.xy)*vK.z; float rr=length(q), a=atan(q.y,q.x)*mix(44.,88.,step(.5,rr))+t2*2.+sin(rr*9.+vK.x)*.8, ax=clamp(1.4-fwidth(a)*.7,0.,1.); float gill=mix(.5,pow(.5+.5*sin(a),1.6),ax); // gills run out from the stem, the light gathers at the heart and along the lip
+     float ev=.45+.8*t; if(vK.z>0.){ highp vec2 q=(vP.xz-vK.xy)*vK.z; float rr=length(q), a=atan(q.y,q.x)*mix(44.,88.,step(.5,rr))+t2*2.+sin(rr*9.+vK.x)*.8, ax=clamp(1.4-fwidth(a)*.7,0.,1.)*smoothstep(.99,.80,rr); float gill=mix(.5,pow(.5+.5*sin(a),1.6),ax); // gills run out from the stem, the light gathers at the heart and along the lip
       ev=mix(ev,(.16+1.5*exp(-rr*3.4)+.85*smoothstep(.72,1.02,rr))*(.30+1.25*gill)*(.55+.9*st),smoothstep(.15,-.25,vN.y)); }
      float tw=.75+.25*sin(uTime*.7+vP.x*.05+vP.y*.09), sp=texture(tNoise,vec2(vP.x+vP.z,vP.y*1.2)*.0105).a; c+=vG.rgb*uGlow*(vG.a*ev+(1.-vG.a)*(smoothstep(.71,.82,sp)*4.*smoothstep(.45,.7,t2)+.05*smoothstep(.3,.7,st)*max(vN.y,0.)))*tw; c+=uRiftCol*uRift*pow(max(0.,dot(n,normalize(vec3(0.,150.,-660.)-vP))),1.5)*.10*cav;
-     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0023)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+mix(vwFogColor(v),vwHaze(v)*(1.-vwRiftDark(v)),.6*uSeaP.y)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true }));
-  far.frustumCulled = false; far.renderOrder = -1001; G.scene.add(far);
+     float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0023)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+mix(vwFogColor(v),vwHaze(v)*(1.-vwRiftDark(v)),.6*uSeaP.y)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true });
+  far.name = 'far'; for (const g of farGeometry(hi)) { const m = new THREE.Mesh(g, farMat); m.name = 'far-land'; m.renderOrder = -1001; m.matrixAutoUpdate = false; m.userData.reflect = false; far.add(m); } G.scene.add(far); // in four regions, so what lies behind the lens is not drawn
   // ---- moon light with one texel-snapped shadow map
   const sun = new THREE.DirectionalLight(0xffffff, 3); const SR = G.quality.name === 'low' ? 24 : 30; { const s = sun.shadow; sun.castShadow = true; s.mapSize.set(G.quality.shadow, G.quality.shadow); const c = s.camera; c.left = c.bottom = -SR; c.right = c.top = SR; c.near = 1; c.far = 190; s.bias = -0.0006; s.normalBias = 0.045; s.radius = 2.2; }
   G.scene.add(sun, sun.target); U.uShadow.value.w = SR;
   const lx = new V3(), ly = new V3(), ctr = new V3(), fw = new V3(); lx.crossVectors(up, U.uMoonDir.value).normalize(); ly.crossVectors(U.uMoonDir.value, lx).normalize();
   // The map is redrawn every frame only while the hero is really moving. Otherwise every other frame, on the frames the water mirror rests (water.js), which keeps frame times even.
-  r.shadowMap.autoUpdate = false; let shTick = 0; const shHero = new V3(1e6, 0, 0), shCam = new V3(1e6, 0, 0), shStat = { drawn: 0, skipped: 0 };
+  r.shadowMap.autoUpdate = false; const shHero = new V3(1e6, 0, 0), shCam = new V3(1e6, 0, 0), shStat = { drawn: 0, skipped: 0 };
   function placeSun() {
-    const P0 = G.player?.pos || G.camera.position, step = P0.distanceTo(shHero) / Math.max(G.dt || 0.016, 0.004), jump = shCam.distanceToSquared(G.camera.position) > 9; shHero.copy(P0); shTick++;
-    if (!jump && step < 1.6 && shTick % 2 === 0) { shStat.skipped++; return; } shCam.copy(G.camera.position); r.shadowMap.needsUpdate = true; shStat.drawn++;
+    const P0 = G.player?.pos || G.camera.position, step = P0.distanceTo(shHero) / Math.max(G.dt || 0.016, 0.004), jump = shCam.distanceToSquared(G.camera.position) > 9; shHero.copy(P0);
+    if (!jump && step < 1.6 && !(G.frame & 1)) { shStat.skipped++; return; } shCam.copy(G.camera.position); r.shadowMap.needsUpdate = true; shStat.drawn++;
     const P = G.player?.pos, cam = G.camera; cam.getWorldDirection(fw); const near = P && P.distanceToSquared(cam.position) < 1600; ctr.copy(near ? P : cam.position); fw.y = 0; fw.normalize(); ctr.addScaledVector(fw, near ? 13 : 20);
     const tx = 2 * SR / sun.shadow.mapSize.x, a = ctr.dot(lx), b = ctr.dot(ly); ctr.addScaledVector(lx, Math.round(a / tx) * tx - a).addScaledVector(ly, Math.round(b / tx) * tx - b); // whole texels only, so edges never swim
     sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(U.uMoonDir.value, 110); U.uShadow.value.set(ctr.x, ctr.y, ctr.z, SR);
@@ -228,8 +228,8 @@ export async function init(G) {
     for (const k of keys) { const t = cur[k]; for (let i = 0; i < t.length; i++) { let s = 0; for (let j = 0; j < 5; j++) if (w[j] > 0) s += w[j] * Z[ORDER[j]][k][i]; t[i] = s; } }
     v4(U.uFog.value, cur.fog); v4(U.uMist.value, cur.mist); v4(U.uGobo.value, cur.gobo); col(U.uFogCol.value, cur.fogA); col(U.uFogCol2.value, cur.fogB); col(U.uSkyAmb.value, cur.ambS); col(U.uGndAmb.value, cur.ambG); col(U.uMoonCol.value, cur.moon);
     col(S.uN1.value, cur.n1); col(S.uN2.value, cur.n2); col(S.uN3.value, cur.n3); col(S.uZen.value, cur.zen); col(S.uHalo.value, cur.halo); col(S.uCloudC.value, cur.cloud); col(S.uSeaA.value, cur.seaA); col(S.uSeaB.value, cur.seaB); v4(S.uSkyP.value, cur.sky); col(A1.value, cur.aur1); col(A2.value, cur.aur2); col(U.uFillCol.value, cur.fill); uSil.value = cur.sil[0]; S.uSeaP.value.y = cur.crack[0];
-    col(sun.color, cur.moon); sun.intensity = cur.moonI[0]; for (const k of ['con', 'exposure', 'bloom', 'sat', 'vig', 'rays']) look[k] = cur[k][0]; aurora.visible = cur.aur1[1] + cur.aur2[0] > 0.02;
-    const R = clamp(U.uRift.value); if (R > 0) { look.exposure *= 1 - 0.10 * R; look.sat *= 1 + 0.06 * R; look.con = Math.min(0.62, look.con + 0.08 * R); }
+    col(sun.color, cur.moon); sun.intensity = cur.moonI[0]; for (const k of ['con', 'exposure', 'bloom', 'sat', 'vig', 'rays']) look[k] = cur[k][0]; aurora.visible = cur.aur1[1] + cur.aur2[0] > 0.02; far.visible = w[0] < 0.995; // the wood's own fog hides the far land completely
+    const R = clamp(U.uRift.value); if (R > 0) { look.exposure *= 1 - 0.10 * R; look.bloom *= 1 - 0.48 * R; look.sat *= 1 + 0.06 * R; look.con = Math.min(0.62, look.con + 0.08 * R); }
   }
   // ---- environment map per zone, painted from this very sky, swapped at the zone boundary while its strength dips
   const envs = {}; try {
@@ -268,13 +268,13 @@ function farGeometry(hi) {
     for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) { const q = b + j * seg + i, n = b + j * seg + (i + 1) % seg; I.push(q, q + seg, n, n, q + seg, n + seg); }
   };
   const teal = [0.05, 0.42, 0.40], vio = [0.26, 0.10, 0.55], rose = [0.55, 0.14, 0.34], gold = [0.6, 0.34, 0.10], pick = () => [teal, vio, teal, rose, gold][(R() * 5) | 0];
-  const pillar = (x, z, h, rad, g) => { const n = hi ? 9 : 7, s = R() * 50, p = [], neck = 0.55 + R() * 0.3; for (let j = 0; j <= n; j++) { const t = j === n ? 1 : j / (n - 1) * 0.975; p.push([-60 + (h + 60) * t, rad * (1.55 - 0.75 * smooth(0, 0.5, t) + 0.10 * Math.sin(t * 17 + s) + 0.09 * (((t * 5.3 + s) % 1) - 0.5) + 0.05 * Math.sin(t * 39 + s * 3)) * (t > 0.99 ? 0.08 : 1 - neck * smooth(0.6, 1.02, t)), smooth(0.15, 0.8, t), 0]); } ring(x, z, p, hi ? 13 : 9, 0.36, h * 0.09, s, g, [(R() - 0.5) * rad * 1.8, (R() - 0.5) * rad]); };
+  const pillar = (x, z, h, rad, g, kid = 0) => { const near = Math.abs(x) < 330 && !kid, n = hi && near ? 9 : near ? 7 : 6, s = R() * 50, p = [], neck = 0.55 + R() * 0.3; for (let j = 0; j <= n; j++) { const t = j === n ? 1 : j / (n - 1) * 0.975; p.push([-60 + (h + 60) * t, rad * (1.55 - 0.75 * smooth(0, 0.5, t) + 0.10 * Math.sin(t * 17 + s) + 0.09 * (((t * 5.3 + s) % 1) - 0.5) + 0.05 * Math.sin(t * 39 + s * 3)) * (t > 0.99 ? 0.08 : 1 - neck * smooth(0.6, 1.02, t)), smooth(0.15, 0.8, t), 0]); } ring(x, z, p, hi && near ? 13 : near ? 9 : 8, 0.36, h * 0.09, s, g, [(R() - 0.5) * rad * 1.8, (R() - 0.5) * rad]); };
   // a family of pillars around one tall parent reads as eroded karst instead of a cone
-  const spire = (x, z, h, rad) => { const g = pick(); pillar(x, z, h, rad, g); const m = 2 + (R() * 3 | 0); for (let k = 0; k < m; k++) { const a = R() * TAU, q = rad * (1.0 + R() * 1.1); pillar(x + Math.cos(a) * q, z + Math.sin(a) * q, h * (0.35 + R() * 0.5), rad * (0.35 + R() * 0.4), g); } };
+  const spire = (x, z, h, rad) => { const g = pick(); pillar(x, z, h, rad, g); const m = 2 + (R() * 3 | 0); for (let k = 0; k < m; k++) { const a = R() * TAU, q = rad * (1.0 + R() * 1.1); pillar(x + Math.cos(a) * q, z + Math.sin(a) * q, h * (0.35 + R() * 0.5), rad * (0.35 + R() * 0.4), g, 1); } };
   const shroom = (x, z, h, rad, g) => { const s = R() * 50, sr = rad * 0.10, ln = [(R() - 0.5) * rad * 0.5, (R() - 0.5) * rad * 0.3]; ring(x, z, [[-50, sr * 2.4, 0.05], [h * 0.3, sr * 1.15, 0.12, 0.1], [h * 0.7, sr * 0.8, 0.35, 0.5], [h * 0.93, sr * 1.0, 1.0, 1], [h, sr * 2.2, 1.6, 1]], 9, 0.16, 0, s, g, ln);
     const X = x + ln[0], Zz = z + ln[1], cap = [[1.0, 0.16, 1.7, 1], [0.985, 0.45, 1.3, 1], [0.955, 0.74, 0.95, 1], [0.915, 0.95, 0.75, 1], [0.905, 1.0, 1.0, 0.9], [0.93, 1.02, 0.5, 0.3]].map(q => [h * q[0], rad * q[1], q[2], q[3]]); for (const [a, b, m] of [[0.07, 0.95, 0.35], [0.20, 0.78, 0.3], [0.32, 0.52, 0.3], [0.385, 0.25, 0.3], [0.40, 0.01, 0.3]]) cap.push([h * 0.94 + rad * a, rad * b, m, 0]); ring(X, Zz, cap, hi ? 40 : 28, 0.05, 0, s, g, [0, 0], rad); };
-  const isle = (x, y, z, rad) => { const s = R() * 50, g = pick(), d = rad * (0.9 + R() * 1.1); ring(x, z, [[y - d, rad * 0.03, 0.2], [y - d * 0.72, rad * 0.16, 0.3], [y - d * 0.46, rad * 0.36, 0.4], [y - d * 0.22, rad * 0.62, 0.4], [y - d * 0.07, rad * 0.90, 0.7], [y, rad, 1.1], [y + rad * 0.05, rad * 0.90, 1.2], [y + rad * (0.10 + R() * 0.12), rad * 0.55, 0.8], [y + rad * (0.16 + R() * 0.3), rad * 0.16, 0.6]], hi ? 14 : 9, 0.36, rad * 0.22, s, g);
-    if (rad > 9) for (let k = 0; k < 4; k++) { const a = R() * TAU, q = rad * (0.2 + R() * 0.45), hh = rad * (0.25 + R() * 0.55), X = x + Math.cos(a) * q, Zz = z + Math.sin(a) * q, w = hh * (0.35 + R() * 0.3); ring(X, Zz, [[y, w * 0.12, 0.4, 0.5], [y + hh, w * 0.10, 1.4, 1], [y + hh * 0.96, w, 1.7, 1], [y + hh * 1.05, w * 0.95, 0.5, 0.3], [y + hh * 1.22, w * 0.5, 0.3], [y + hh * 1.27, 0.02, 0.3]], 8, 0.06, 0, s + k, g); } };
+  const isle = (x, y, z, rad) => { const s = R() * 50, g = pick(), d = rad * (0.9 + R() * 1.1); ring(x, z, [[y - d, rad * 0.03, 0.2], [y - d * 0.72, rad * 0.16, 0.3], [y - d * 0.46, rad * 0.36, 0.4], [y - d * 0.22, rad * 0.62, 0.4], [y - d * 0.07, rad * 0.90, 0.7], [y, rad, 1.1], [y + rad * 0.05, rad * 0.90, 1.2], [y + rad * (0.10 + R() * 0.12), rad * 0.55, 0.8], [y + rad * (0.16 + R() * 0.3), rad * 0.16, 0.6]], hi && rad > 12 ? 13 : 9, 0.36, rad * 0.22, s, g);
+    if (rad > 9) for (let k = 0; k < 4; k++) { const a = R() * TAU, q = rad * (0.2 + R() * 0.45), hh = rad * (0.25 + R() * 0.55), X = x + Math.cos(a) * q, Zz = z + Math.sin(a) * q, w = hh * (0.35 + R() * 0.3); ring(X, Zz, [[y, w * 0.12, 0.4, 0.5], [y + hh, w * 0.10, 1.4, 1], [y + hh * 0.96, w, 1.7, 1], [y + hh * 1.08, w * 0.9, 0.4, 0.2], [y + hh * 1.27, 0.02, 0.3]], 7, 0.06, 0, s + k, g); } };
   // walls of spires left and right, leaving the moon and the gate axis readable
   for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, far = R(), x = side * (225 + far * 480 + R() * 60), z = 30 - (i + R()) / 26 * 1040; const az = Math.atan2(x, -(z + 270)) / Math.PI * 180, moonGap = az > -48 && az < -10 && z < -272 ? 0.45 : 1; spire(x, z, (70 + Math.pow(R(), 1.5) * 190 + far * 90) * moonGap, 10 + R() * 14 + far * 14); }
   for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 190 + (R() - 0.5) * 90; spire(x, -960 - R() * 160, 35 + Math.abs(x) * 0.22 + R() * 30, 15 + R() * 10); } // low teeth behind the gate
@@ -282,5 +282,6 @@ function farGeometry(hi) {
   for (let i = 0; i < 34; i++) { const side = i % 2 ? 1 : -1, z = -400 - R() * 520, x = side * (80 + R() * 330 + (z < -560 ? 50 : 0)); isle(x, R() * 170, z, 6 + R() * R() * 38); }
   for (let j = 0; j < I.length; j += 3) { const a = I[j] * 3, b = I[j + 1] * 3, c = I[j + 2] * 3; e1.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); e2.set(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]); v.crossVectors(e1, e2); for (const q of [a, b, c]) { N[q] += v.x; N[q + 1] += v.y; N[q + 2] += v.z; } }
   for (let j = 0; j < N.length; j += 3) { v.set(N[j], N[j + 1], N[j + 2]).normalize(); N[j] = v.x; N[j + 1] = v.y; N[j + 2] = v.z; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aCap', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g;
+  const cells = new Map(); for (let j = 0; j < I.length; j += 3) { const a = I[j] * 3, key = (P[a] < 0 ? 0 : 1) + 2 * (P[a + 2] > -330 ? 0 : 1); let c = cells.get(key); if (!c) cells.set(key, c = { m: new Map(), v: [], i: [] }); for (let k = 0; k < 3; k++) { const q = I[j + k]; let t = c.m.get(q); if (t === undefined) { c.m.set(q, t = c.v.length); c.v.push(q); } c.i.push(t); } }
+  return [...cells.values()].map(c => { const g = new THREE.BufferGeometry(); for (const [name, src, n] of [['position', P, 3], ['normal', N, 3], ['aCap', K, 3], ['aGlow', C, 4]]) { const o = new Float32Array(c.v.length * n); c.v.forEach((q, i) => { for (let k = 0; k < n; k++) o[i * n + k] = src[q * n + k]; }); g.setAttribute(name, new THREE.BufferAttribute(o, n)); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(c.i), 1)); g.computeBoundingSphere(); return g; });
 }

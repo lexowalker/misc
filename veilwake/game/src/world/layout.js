@@ -31,13 +31,13 @@ export const SHELVES = [
 export const MESAS = [{ x: -40, z: -334, y: 6, r: 8.5 }]; // rock mesa carrying stone 2, sheer sides
 export const LIFT = { x: 0, z: -352, r: 5, top: 17 };      // light column after all stones
 export const ISLES = [ // floating islands: x,z, top y, radius
-  { x: 0, z: -372, y: 14, r: 9 }, { x: 10, z: -387, y: 16.2, r: 5.2 }, { x: 3, z: -400.5, y: 18.8, r: 5.5 }, { x: -13, z: -411, y: 23, r: 6 },
+  { x: 0, z: -372, y: 14, r: 9 }, { x: 10, z: -387, y: 15.6, r: 5.2 }, { x: 3, z: -400.5, y: 18.4, r: 5.5 }, { x: -13, z: -411, y: 23, r: 6 },
   { x: -25.5, z: -422.5, y: 25.2, r: 5.4 }, { x: -20, z: -441, y: 33, r: 6.5 }, { x: 2, z: -450, y: 38, r: 6 }, { x: 20, z: -458, y: 44, r: 6 },
   { x: 14, z: -474, y: 52, r: 6.5 },
 ];
 export const UPDRAFTS = [ { x: -23.5, z: -432.5, r: 4, y0: 10, y1: 40 }, { x: -9, z: -446, r: 4, y0: 16, y1: 46 }, { x: 11, z: -454, r: 4, y0: 20, y1: 50 }, { x: 18, z: -466, r: 4, y0: 24, y1: 60 }, { x: 8, z: -486, r: 4.5, y0: 30, y1: 72 },
   { x: -4.5, z: -406, r: 3.6, y0: 4, y1: 29 } ]; // last one: isle 2 to isle 3, the first updraft the player meets
-export const FRAYS = [ { x: -20, z: -417, y: 27.5 }, { x: 2, z: -455, y: 40 }, { x: 14, z: -474, y: 54 }, { x: 30, z: -300, y: 1 }, { x: -20, z: -300, y: 0 } ];
+export const FRAYS = [ { x: -20, z: -417, y: 27.5 }, { x: 2, z: -455, y: 40 }, { x: 14.6, z: -479.2, y: 54 }, { x: 30, z: -300, y: 1 }, { x: -20, z: -300, y: 0 } ];
 export const SANCTUM = { x: 0, z: -520, y: 62, r: 28 };
 export const ORUN_SPOT = { x: 0, z: -522 };
 export const GATE = { x: 0, y: 40, z: -660, height: 110 };
@@ -46,7 +46,7 @@ export const CHECKPOINTS = [ // x,z,(y null = ground), yaw
   { x: 0, z: 8, yaw: Math.PI }, { x: 2, z: -74, yaw: Math.PI }, { x: 0, z: -130, yaw: Math.PI }, { x: 0, z: -178, yaw: Math.PI },
   { x: 0, z: -224, yaw: Math.PI }, { x: -50, z: -238, yaw: Math.PI }, { x: 28, z: -262, yaw: Math.PI }, { x: 62, z: -272, y: 13.5, yaw: Math.PI }, { x: -40, z: -330, y: 6, yaw: Math.PI },
   { x: 0, z: -340, yaw: Math.PI }, { x: 0, z: -372, y: 14, yaw: Math.PI }, { x: -13, z: -411, y: 23, yaw: Math.PI }, { x: -20, z: -441, y: 33, yaw: Math.PI },
-  { x: 14, z: -474, y: 52, yaw: Math.PI }, { x: 0, z: -500, y: 62, yaw: Math.PI },
+  { x: 15.2, z: -470.6, y: 52, yaw: Math.PI }, { x: 0, z: -500, y: 62, yaw: Math.PI },
 ];
 export const VOID_Y = -24;  // respawn below this in isles; in fen deep water is only wading depth
 export function zoneAt(z) { for (const s of ZONES) if (z <= s.z0 && z > s.z1) return s.name; return z > 0 ? 'gloam' : 'sanctum'; }

@@ -36,7 +36,7 @@ export function makeTouch(G, root, set) {
     if (T.mode === 'off') return; e.preventDefault(); try { layer.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
     const q = G.toStage(e.clientX, e.clientY), p = { x: q.x, y: q.y, x0: q.x, y0: q.y, t: e.timeStamp, role: 'look', b: null, turn: false, held: 0, far: 0, s: null }; T.last = q; I.any = true;
     const old = ptr.get(e.pointerId); if (old) end(old, true);
-    if (T.mode === 'cine') { p.role = 'cine'; p.skip = !!T.skipHit?.(p); p.dead = !p.skip && !!buttonAt(p); } // the small Skip control is the only thing that skips. Fingers landing where the buttons were are leftovers of play
+    if (T.mode === 'cine') { p.role = 'cine'; p.skip = !!T.skipHit?.(p); p.dead = !p.skip && !!buttonAt(p); if (!p.skip && leftSide(p) && e.pointerType !== 'mouse') base(p); } // the small Skip control is the only thing that skips. Fingers landing where the buttons were are leftovers of play
     else {
       const b = buttonAt(p), left = leftSide(p);
       if (b) { p.role = 'btn'; p.b = b; press(b, true); T.buzz(b.role === 'jump' ? 7 : 14); }

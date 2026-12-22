@@ -51,7 +51,7 @@ export async function init(G) {
   function startMantle(l, dx, dz) { man.on = true; man.t = 0; man.x0 = pos.x; man.y0 = pos.y; man.z0 = pos.z; man.x1 = l.x; man.y1 = l.y; man.z1 = l.z; man.dx = dx; man.dz = dz; man.T = 0.13 + 0.17 * clamp((l.y - pos.y) / 1.1); P.gliding = autoGlide = false; home.on = false; body?.mantle?.(man.T); }
 
   function slice(dt) {
-    P.airTime = P.grounded ? 0 : P.airTime + dt; if (P.grounded) { coyote = T.coyote; edgeY = pos.y; } else { if (coyote > 0 && P.airTime < dt * 1.5 && P.jumps === 0 && P.clearance > 3) coyote += T.coyoteDeep - T.coyote; coyote -= dt; } buffer -= dt; stun -= dt; tired -= dt;
+    P.airTime = P.grounded ? 0 : P.airTime + dt; if (P.grounded) { coyote = 1; edgeY = pos.y; } else if (P.airTime > (P.clearance > 3 ? T.coyoteDeep : T.coyote)) coyote = 0; buffer -= dt; stun -= dt; tired -= dt;
     if (man.on) { // ledge grab: rise first, then forward
       man.t = Math.min(1, man.t + dt / man.T); const u = 1 - (1 - man.t) ** 2.2, w = man.t * man.t * (3 - 2 * man.t); pos.set(man.x0 + (man.x1 - man.x0) * w, man.y0 + (man.y1 - man.y0) * u, man.z0 + (man.z1 - man.z0) * w); vel.set(0, 0, 0); P.state = 'mantle';
       if (man.t >= 1) { man.on = false; P.grounded = true; P.jumps = 0; const s = wish.m > 0.2 ? 4.4 : 0.6; vel.set(man.dx * s, 0, man.dz * s); P.airTime = 0; ev.emit('land', { speed: 2, surface: 'ledge', heavy: false }); } return;
@@ -137,9 +137,22 @@ export async function init(G) {
     P.wingK += ((P.gliding ? 1 : 0) - P.wingK) * damp(P.gliding ? 9 : 7, dt); if (P.wingK < 0.002) P.wingK = 0; P.visOff *= 1 - damp(13, dt);
     P.state = man.on ? 'mantle' : P.gliding ? 'glide' : P.inLift?.auto && !P.grounded ? 'lift' : !P.grounded ? (vel.y > 0 ? 'jump' : 'fall') : P.slope < ph.STEEP && !P.ground && P.depth <= 0 ? 'slide' : P.depth > 0.35 && sp > 0.4 ? 'wade' : sp > 3.4 ? 'run' : sp > 0.25 ? 'walk' : 'idle';
     if (P.depth > 0.15 && sp > 1.5) { if ((wadeT -= dt * sp) < 0) { wadeT = 2.4; ev.emit('wade', pos); } }
+    if (sinking(dt)) G.story?.respawn?.();
     // last resort if nobody respawned him: far below everything means go back to the last solid place
     if (pos.y < -75) { const y = P.safe.y; teleport(P.safe.x, y + 0.05, P.safe.z, P.safeYaw); ev.emit('respawn'); }
     G.U.uPlayer.value.copy(pos);
+  }
+  // Over the abyss: is there still anything he could reach from here? Wings trade 1 m of height for 5 m of distance, a rim can be caught mantleDeep below it and a
+  // jump still in hand is worth 1.3 m. When no isle, shore or rising wind is left within that cone the fall is over: fade at once instead of a long glide into nothing
+  function sinking(dt) {
+    if (P.grounded || man.on || P.inLift || P.lockInput || pos.z > -362 || P.clearance < 8 || !G.story?.respawn || G.story.inScene) { lostT = 0; return false; }
+    const slope = T.glideSink / T.glide, y = pos.y + T.mantleDeep + (P.jumps < 2 ? 1.3 : 0) + (vel.y > 0 ? vel.y * vel.y / (2 * T.up) : 0), hope = (x, z, r, top) => y - Math.max(0, Math.hypot(x - pos.x, z - pos.z) - r) * slope > top;
+    let ok = hope(L.SANCTUM.x, L.SANCTUM.z, L.SANCTUM.r, L.SANCTUM.y); for (let i = 0; i < L.ISLES.length && !ok; i++) ok = hope(L.ISLES[i].x, L.ISLES[i].z, L.ISLES[i].r, L.ISLES[i].y);
+    const sp = Math.hypot(vel.x, vel.z); if (!ok && sp > 3) { // a wind only counts while he is flying at it, the shore of the fen only while he heads home
+      for (let i = 0; i < ph.lifts.length && !ok; i++) { const l = ph.lifts[i]; if (l.enabled === false) continue; const dx = l.x - pos.x, dz = l.z - pos.z, d = Math.hypot(dx, dz) || 1; ok = d < 40 && (vel.x * dx + vel.z * dz) / (sp * d) > (d < l.r * 2 ? 0.3 : 0.85) && pos.y - Math.max(0, d - l.r) * slope > l.y0; }
+      if (!ok && G.terrain && pos.z > -400) for (let d = 4; d <= 32 && !ok; d += 7) { const h = G.terrain.height(pos.x + vel.x / sp * d, pos.z + vel.z / sp * d); ok = h > -20 && pos.y - d * slope > h; }
+    }
+    lostT = ok ? 0 : lostT + dt; if (lostT < 0.12) return false; lostT = 0; return true;
   }
   function attune() { P.attuneCooldown = 1; if (!P.grounded && vel.y < 0 && !P.gliding) vel.y = Math.max(vel.y, 1.5); ev.emit('pulse', pos.clone()); body?.attune?.(); }
   P.attune = attune;

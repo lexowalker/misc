@@ -212,12 +212,14 @@ function heroMat(G, m, H, fx) {
       totalEmissiveRadiance+=ir*uEye*vec3(.62,.19,.025)*(.25+1.*smoothstep(3.4e-5,4e-6,r2)); }`,
     frag: `{ vec3 V=normalize(cameraPosition-vWPos), N=vwN, A=diffuseColor.rgb*(1.-.9*metalnessFactor); float nv=clamp(dot(N,V),0.,1.), ao=vFx.x*vFx.x, sh=mix(.25,1.,ao); vec3 F0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
       float g1=vwV.r+vwV.g+vwV.b; vec3 near=vwV/(1.+.9*g1), key=uKeyCol+near*.55, rimc=uRimCol+near*3.4;
+      // a soft shoulder for moonlight on the face: a bowed forehead square to the moon went chalk white
+      float fc=skM*smoothstep(1.50,1.58,vBindP.y), fl=max(dot(outgoingLight,vec3(.3,.6,.1))-.16,0.); outgoingLight*=mix(vec3(1.),vec3(1.05,.97,.90)/(1.+fl*3.2),fc*smoothstep(0.,.12,fl));
       // key, wrapped on skin so the terminator stays warm
       float kl=dot(N,uKeyDir), k0=max(kl,0.); vec3 kd=vec3(k0); kd=mix(kd,vec3(max((kl+.45)/1.45,0.),max((kl+.16)/1.16,0.),max((kl+.08)/1.08,0.)),skM); kd=mix(kd,vec3(max((kl+.3)/1.3,0.)),hrM*.7); outgoingLight+=A*key*kd*sh;
       float e=mix(9.,120.,(1.-roughnessFactor)*(1.-roughnessFactor)); vec3 Hk=normalize(uKeyDir+V), Hr=normalize(uRimDir+V); float sw=(1.-hrM)*sh*(e+8.)*.04;
       outgoingLight+=sw*(key*pow(max(dot(N,Hk),0.),e)*k0+rimc*.8*pow(max(dot(N,Hr),0.),e)*max(dot(N,uRimDir),0.))*F0*2.2;
-      // rim: grazing light from behind, tinted a little by the surface so it belongs to him
-      float rf=pow(1.-nv,2.4)*smoothstep(-.25,.65,dot(N,uRimDir))*sh; outgoingLight+=rimc*rf*(mix(vec3(.18),A*4.+.03,.7)+F0*.4);
+      // rim: grazing light from behind, tinted a little by the surface so it belongs to him. Tight on the face: at the width that suits armour it floods the whole side of the forehead
+      float rf=pow(1.-nv,2.4+3.6*fc)*smoothstep(-.25,.65,dot(N,uRimDir))*sh*(1.-.6*fc); outgoingLight+=rimc*rf*(mix(vec3(.18),A*4.+.03,.7)+F0*.4);
       // light through the ears and the edge of the hair
       outgoingLight+=rimc*pow(max(dot(-V,uRimDir),0.),2.)*(skM*smoothstep(.085,.11,abs(vBindP.x))*step(1.6,vBindP.y)*vec3(.75,.16,.07)+hrM*pow(1.-nv,1.5)*vec3(.34,.24,.12));
       if(hrM>.01){ vec3 T=normalize(vec3(0.,1.,0.)-N*N.y+N*(dot(diffuseColor.rgb,vec3(1.1))-.42)*.9+vec3(1e-4)); outgoingLight+=hrM*sh*(hSpec(N,T,V,uKeyDir,46.)*key*vec3(.34,.28,.18)+hSpec(N,T,V,uRimDir,20.)*rimc*vec3(.30,.23,.13)); }

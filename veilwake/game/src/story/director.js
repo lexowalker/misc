@@ -3,7 +3,7 @@
 // Inside a beat: `yield 2` waits seconds, `yield () => cond` waits for a condition, `yield handle` waits for anything with .done, bare `yield` waits a frame.
 import * as THREE from 'three';
 import { makeShots } from './shots.js';
-import { makeBeacons, SHAFT, SOCKET, WIND } from './beacons.js';
+import { makeBeacons, SHAFT, SOCKET, WIND, STAR } from './beacons.js';
 const SAVE = 'veilwake.save';
 export const BEATS = ['title', 'intro', 'gloam', 'nim', 'pass', 'fen', 'lift', 'isles', 'sage', 'finale', 'end'];
 const RIFT = { title: 0.12, intro: 0, gloam: 0, nim: 0.15, pass: 0.15, fen: 0.3, lift: 0.36, isles: 0.5, sage: 0.7, finale: 0.75, end: 1, free: 1 }, MUSIC = { title: 'title', intro: 'title', gloam: 'gloam', nim: 'gloam', pass: 'gloam', fen: 'fen', lift: 'fen', isles: 'isles', sage: 'sanctum', finale: 'finale', end: 'finale', free: 'fen' };
@@ -124,6 +124,7 @@ export async function init(G) {
   Bc.wind = L.UPDRAFTS.map(u => { let y = 1e9; for (const q of L.ISLES) if (flat(q, u) < 17) y = Math.min(y, q.y); return BC.add({ type: WIND, x: u.x, y: y - 3, z: u.z, r: u.r * 1.05, h: u.y1 - y + 1, c: [2.1, 1.05, 0.5] }); });
   const MONO = [1, 5, 9], ringAt = i => { const m = G.structures?.sanctum?.monoliths?.[MONO[i]], a = (MONO[i] + 0.5) / 12 * 6.2832, x = m?.x ?? L.SANCTUM.x + Math.sin(a) * 25.6, z = m?.z ?? L.SANCTUM.z + Math.cos(a) * 25.6, d = Math.hypot(x - L.SANCTUM.x, z - L.SANCTUM.z); return { x: x - (x - L.SANCTUM.x) / d * 1.7, z: z - (z - L.SANCTUM.z) / d * 1.7 }; };
   Bc.ring = MONO.map((_, i) => { const q = ringAt(i); return BC.add({ type: SHAFT, x: q.x, y: L.SANCTUM.y, z: q.z, r: 1.3, h: 30, c: [1.2, 0.74, 0.28] }); });
+  Bc.star = BC.add({ type: STAR, x: 0, y: 0, z: 0, r: 1.25, h: 1, c: [1.7, 0.95, 0.34] });
   let stepK = -1;
   function lights() {
     const fen = S.beat === 'fen'; for (let i = 0; i < 3; i++) { BC.set(Bc.stone[i], fen && !awake[i] ? (i === stoneOf ? 1.25 : 0.8) : 0); BC.set(Bc.socket[i], fen || S.beat === 'lift' ? (awake[i] ? 1.3 : 0.42) : 0, awake[i] ? 1 : 0); }
@@ -171,7 +172,13 @@ export async function init(G) {
     if (bs < -1e8) { if (P.safe) { bx = P.safe.x; bz = P.safe.z; } else return respawn(); }
     P.teleport(bx, G.phys?.groundAt(bx, bz, p.y + 2.5).y + 0.05, bz, S.hasTarget ? Math.atan2(S.target.x - bx, S.target.z - bz) : P.facing); M.vfx?.burst?.('jump', P.pos); gaze(2, 0.8); ev.emit('freed');
   }
-  let nimMode = '', nimI = -1; const nimT = new V3();
+  // the nearest place on the ring round `c` from which the next three metres toward it hold no stump or stone: Nim must be able to come in low.
+  // Always on the side the path arrives from: beyond him the great roots stand in front of the lens
+  const og = new V3(), ou = new V3();
+  function openGround(c, r) {
+    const a0 = Math.max(-0.5, Math.min(1.1, Math.atan2(P.pos.x - c.x, P.pos.z - c.z))); for (let i = 0; i < 24; i++) { const a = a0 + (i & 1 ? 1 : -1) * ((i + 1) >> 1) * 0.26, sx = Math.sin(a), sz = Math.cos(a), x = c.x + sx * r, z = c.z + sz * r; let ok = true; for (let d = 0; ok && d < 2.9; d += 0.4) for (const q of G.phys?.near?.(x - sx * d, z - sz * d) || []) if (q.enabled && q.type === 'cyl' && q.y1 > P.pos.y + 0.1 && Math.hypot(x - sx * d - q.x, z - sz * d - q.z) < q.r + 0.62) { ok = false; break; } if (ok) { og.set(x - sx * 1.1, P.pos.y + 0.7, z - sz * 1.1); for (const [dx, dz, l] of [[-sx, -sz, 1.9], [sz * 0.97 - sx * 0.25, -sx * 0.97 - sz * 0.25, 3], [sz * 0.93 - sx * 0.6, -sx * 0.93 - sz * 0.6, 3]]) if (ok && (G.phys?.camClear?.(og, ou.set(dx, -0.02, dz).normalize(), l, 0) ?? l) < l - 0.15) ok = false; } if (ok) { P.teleport(x, gy(x, z) + 0.02, z, Math.atan2(-sx, -sz)); return; } }
+  }
+  let nimMode = '', nimI = -1, nimW = 0; const nimT = new V3();
   function guideNim(force) {
     const n = nim(); if (!n || !S.flags.nimMet || S.inScene || S.led) return;
     if (wind && P.grounded && flat(wind, P.pos) < 24) { // he shows how: into the column, up with it, and down to do it again
@@ -290,7 +297,7 @@ export async function init(G) {
         objective('Open your hand'); let t = 0;
         while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 45) break; } // walked on, or never found it: Nim gathers its own courage
         ui.hint(null); if (!was.met) nimState('follow'); S.flags.nimMet = true;
-        if (was.met) { yield 0.5; yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 3.6); const eyes = () => P.lookAt?.(nim()?.pos || null); P.playAnim?.('offer', { hold: true, fade: 0.5 }); let ch = false, tk = 0; const w = new V3(), lookH = new V3(), fx = Math.sin(P.facing), fz = Math.cos(P.facing);
+        if (was.met) { yield 0.5; yield* scene(function* () { mark(L.NIM_SPOT.x, L.NIM_SPOT.z, 3.6); openGround(L.NIM_SPOT, 3.6); const eyes = () => P.lookAt?.(nim()?.pos || null); P.playAnim?.('offer', { hold: true, fade: 0.5 }); let ch = false, tk = 0; const w = new V3(), lookH = new V3(), fx = Math.sin(P.facing), fz = Math.cos(P.facing);
           // he is already close when the shot opens, low, level with the palm. Then the last half metre, a hand's breadth at a time
           const palm = (gap, up) => { const h = P.bones?.handR; if (h) h.getWorldPosition(w); else w.set(P.pos.x + fx * 0.6, P.pos.y + 0.7, P.pos.z + fz * 0.6); w.x += fx * gap; w.z += fz * gap; w.y += up; return w; }, n = nim(); if (n) { n.goto?.(palm(1.5, 0.3)); n.pos.copy(w); n.vel?.set(0, 0, 0); n.look = lookH; }
           yield* rail(SH.nimHand, ['h03'], { lead: 0.9, tail: 1.6, during: t => { eyes(); palm(0, 0.05); lookH.copy(w); if ((tk -= G.dt) <= 0) { tk = 0.15; const k = Math.min(1, Math.max(0, (t - 0.7) / 2.6)); nim()?.goto?.(palm(1.5 - 1.06 * k * k * (3 - 2 * k), 0.3 - 0.14 * k)); } if (t > 3.7 && !ch) { ch = true; nim()?.chirp?.('happy'); } } });
@@ -312,10 +319,10 @@ export async function init(G) {
         S.flags.revealed = true;
         if (!(G.params.dev && o.first)) yield* scene(function* () {
           music('fen'); M.audio?.play?.('reveal', { vol: 0.9 }); let c = false, fly = false, set = false, card = false; P.playAnim?.('look', { hold: true, fade: 0.6 });
-          yield* rail(SH.reveal, ['h04'], { lead: 6.2, tail: 1.6, during: t => { if (t > 5 && !c) { c = true; M.vfx?.burst?.('reveal', P.pos); } if (!card && G.camera.position.z < -173.5) { card = true; ui.chapterCard('The Lumen Fen', '', 4); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 2.2) && !set) { set = true; P.teleport(0.5, undefined, -188, Math.PI); P.playAnim?.('look', { hold: true, fade: 0 }); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 1.7) && !fly) { fly = true; M.creatures?.flyover?.(P.pos); } } });
+          yield* rail(SH.reveal, ['h04'], { lead: 6.2, tail: 1.6, during: t => { if (t > 5 && !c) { c = true; M.vfx?.burst?.('reveal', P.pos); } if (!card && G.camera.position.z < -173.5) { card = true; ui.chapterCard('The Lumen Fen', '', 4); nim()?.goto?.(new V3(-15, 11, -226)); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 2.2) && !set) { set = true; P.teleport(0.5, undefined, -188, Math.PI); P.playAnim?.('look', { hold: true, fade: 0 }); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 1.7) && !fly) { fly = true; M.creatures?.flyover?.(P.pos); } } });
           yield* rail(SH.manta, ['f01'], { lead: 1.2, tail: 0.5 });
-          P.stopAnim?.(0.5); D.say('f02', { prio: 3 }); f2 = true; for (const i of [2, 1, 0]) { BC.kick(Bc.stone[i], 1.3); yield* rail(() => SH.stone(i), []); } // what he is looking for, once each
-        }, () => { P.stopAnim?.(0.2); if (P.pos.z > -180) P.teleport(0.5, undefined, -188, Math.PI); });
+          P.stopAnim?.(0.5); D.say('f02', { prio: 3 }); f2 = true; for (const i of [2, 1, 0]) { BC.kick(Bc.stone[i], 0.6); yield* rail(() => SH.stone(i), []); } // what he is looking for, once each
+        }, () => { P.stopAnim?.(0.2); nimState('follow'); nimMode = ''; if (P.pos.z > -180) P.teleport(0.5, undefined, -188, Math.PI); });
         if (!f2) D.say('f02', { prio: 2 }); save();
       }
       const n0 = () => awake.filter(Boolean).length; let shown = -1, si = -1;
@@ -357,8 +364,9 @@ export async function init(G) {
     },
     *sage(o) {
       setRift(0.7, 6); S.cp = 14; ev.emit('checkpoint', 14); save(); const O = () => orun()?.pos || L.ORUN_SPOT, Y = L.SANCTUM.y, home = pt(L.ORUN_SPOT.x, L.ORUN_SPOT.z, Y, 6.5); setRoute([home]);
-      // the place, then the man
-      if (!G.params.dev || !o.first) yield* scene(function* () { ui.chapterCard('The Turning Ground', '', 3.2); yield* rail(SH.circle, []); yield* rail(SH.whirl, ['s01'], { lead: 0.5, tail: 0.5 }); }); else D.say('s01', { prio: 2 });
+      // the place, then the man. The ribbons are thinned while the lens is close, so that he is the one it sees
+      const thin = () => { const u = G.vfx?.layers?.trails?.whirl?.material?.uniforms?.uO; if (u) u.value = Math.min(u.value, 0.3); };
+      if (!G.params.dev || !o.first) yield* scene(function* () { ui.chapterCard('The Turning Ground', '', 3.2); yield* rail(SH.circle, []); yield* rail(SH.whirl, ['s01'], { lead: 0.5, tail: 0.5, during: thin }); }); else D.say('s01', { prio: 2 });
       D.metOrun = true;
       // ---- the stones must carry the turning before he can rest. He talks while the player walks his circle
       const lit = [false, false, false], spots = lit.map((_, i) => ringAt(i)), n = () => lit.filter(Boolean).length; let cur = -1, wait = 0;
@@ -378,13 +386,13 @@ export async function init(G) {
       yield* scene(function* () {
         const q = O(); P.teleport(q.x + 0.9, Y + 0.02, q.z + 3.0, Math.atan2(-0.9, -3.0)); P.lookAt?.(orun()?.headPos || null); nim()?.goto?.(new V3(q.x + 2.5, Y + 1.9, q.z + 3.6)); // Nim waits at his far shoulder, out of the old man's face
         orun()?.setState?.('slowing'); yield* rail(() => ({ ...SH.orunStop(), dur: 3.6 }), [], { during: t => { if (t > 2.7 && !S.flags.still) { S.flags.still = true; M.vfx?.orunTrails?.(false); orun()?.setState?.('stand'); } } });
-        yield* rail(() => SH.sage(0), ['s02'], { lead: 0.4, tail: 0.3 }); yield* cover('s03b', [[() => SH.sage(1)], [() => SH.talk(1), '2.0s']], { lead: 0.1, tail: 0.5 });
-      }, () => { S.flags.still = true; orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); const q = O(); P.teleport(q.x + 0.9, Y + 0.02, q.z + 3.0, Math.atan2(-0.9, -3.0)); if (G.cam) { G.cam.yaw = P.facing - 0.2; G.cam.pitch = 0.02; } nimState('follow'); });
+        yield* rail(() => ({ ...SH.sage(0), dur: 5.6 }), ['s02'], { lead: 0.3, tail: 0.3 }); yield* cover('s03b', [[() => SH.sage(1)], [() => SH.talk(1), '2.0s']], { lead: 0.1, tail: 0.5 });
+      }, () => { S.flags.still = true; orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); const q = O(); P.teleport(q.x + 0.9, Y + 0.02, q.z + 3.0, Math.atan2(-0.9, -3.0)); if (G.cam) { G.cam.yaw = P.facing + 0.42; G.cam.pitch = 0.02; } nimState('follow'); });
       // ---- ask him by staying near, in your own time. Walking off toward the edge is an answer too
-      const Q = [['q1', 'What are they?', 'a1'], ['q2', 'Can the gate be closed?', 'a2'], ['q3', 'Why me?', 'a3']], asked = new Set(); let c = null, idle = 0; objective('Ask what you came to ask'); setRoute([home]); G.cam?.ease?.({ want: 3.7, height: 1.75, fov: 47, side: 0.8 }, 1.4);
+      const Q = [['q1', 'What are they?', 'a1'], ['q2', 'Can the gate be closed?', 'a2'], ['q3', 'Why me?', 'a3']], asked = new Set(); let c = null, idle = 0; objective('Ask what you came to ask'); setRoute([]); G.cam?.ease?.({ want: 3.7, height: 1.75, fov: 47, side: 0.8 }, 1.4);
       while (asked.size < 3) {
         const d = flat(P.pos, O()); P.lookAt?.(d < 7 ? orun()?.headPos || null : null); if (d > 12 || P.pos.z < L.FINALE_SPOT.z + 5) break; if (d > 8 && c) { ui.clearChoice(); c = null; }
-        if (!c && !D.busy && d < 7) { c = ui.choice([...Q.filter(q => !asked.has(q[0])).map(q => ({ id: q[0], label: q[1] })), ...(asked.size ? [{ id: 'go', label: 'I am ready', quiet: true }] : [])]); idle = 0; if (asked.size) orun()?.setState?.('stand'); }
+        if (!c && !D.busy && d < 7) { c = ui.choice([...Q.filter(q => !asked.has(q[0])).map(q => ({ id: q[0], label: q[1] })), ...(asked.size ? [{ id: 'go', label: 'I am ready', quiet: true }] : [])], true); idle = 0; if (asked.size) orun()?.setState?.('stand'); }
         idle += G.dt; if (idle > 45 && asked.size && !D.busy) break;
         if (c?.done) { if (c.value === 'go') break; const q = Q.find(k => k[0] === c.value); c = null; asked.add(q[0]); D.say(q[0], { prio: 3 }); D.say(q[2], { prio: 3 }); orun()?.setState?.('gesture'); gaze(3, 0.5, orun()?.headPos); if (asked.size === 3) yield* until(() => !D.busy || flat(P.pos, O()) > 12, 40); }
         yield;
@@ -403,7 +411,7 @@ export async function init(G) {
         P.walkTo?.(F.x, F.z, 1.5); nimState('follow'); music('finale');
         yield* rail(SH.edge, ['z01'], { lead: 1.6, tail: 1.6, during: t => { if (t > 3.6 && !f.rift) { f.rift = true; P.facing = Math.PI; tremor(1); setRift(1, 7); M.vfx?.riftSpill?.(1); M.post?.flash?.([0.8, 0.65, 1.25], 0.2, 2.2); M.audio?.play?.('rift_open', { vol: 1 }); stage('silhouette'); P.playAnim?.('look', { hold: true, fade: 0.8 }); } } });
         stage('emerge'); P.stopAnim?.(0.2); yield* rail(() => ({ ...SH.emerge(), dur: 6.5 }), [], { during: t => { if (t > 4 && !f.big) { f.big = true; tremor(0.9); } } });
-      }, () => { M.vfx?.riftSpill?.(1); setRift(1, 2); stage('emerge'); P.stopAnim?.(0.2); P.teleport(F.x, Y + 0.05, F.z + 1.2, Math.PI); if (G.cam) { Object.assign(G.cam.follow, { want: 5.6, height: 1.1, fov: 64, side: 0.9 }); G.cam.yaw = Math.PI + 0.12; G.cam.pitch = -0.3; } }, { quiet: true });
+      }, () => { M.vfx?.riftSpill?.(1); setRift(1, 2); stage('emerge'); P.stopAnim?.(0.2); P.teleport(F.x, Y + 0.05, F.z + 1.2, Math.PI); if (G.cam) { Object.assign(G.cam.follow, { want: 5.6, height: 1.1, fov: 64, side: 0.9 }); G.cam.yaw = Math.PI + 0.12; G.cam.pitch = -0.1; } }, { quiet: true });
       // ---- it rises over him while he stands there, free to run
       D.say('z02', { prio: 3 }); tremor(0.4); let t2 = 0, st2 = 0; while (t2 < 8.6) { t2 += G.dt; const h = col()?.headPos; if (h) { P.lookAt?.(h); gaze(1, 0.7, h); } if (t2 > 2.4 + st2 * 2.6) { st2++; if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 0.8); ui.touch?.buzz?.(50); } if (P.pos.y < Y - 2) P.teleport(F.x, Y + 0.05, F.z + 1.2, Math.PI); yield; }
       yield* scene(function* () {
@@ -418,8 +426,8 @@ export async function init(G) {
       yield* scene(function* () {
         nimState('reunite'); yield* rail(SH.awe, ['h08'], { lead: 0.9, tail: 0.5 }); yield* rail(SH.visage, [], { during: t => { if (t > 1 && !f.v) { f.v = true; M.audio?.play?.('colossus_voice_2', { vol: 1 }); } } }); P.stopAnim?.(0.8); P.lookAt?.(nim()?.pos || null);
         stage('kneel'); tremor(0.35); yield* rail(() => ({ ...SH.kneel(), dur: 6.2 }), []); P.lookAt?.(nim()?.pos || null);
-        yield* rail(SH.reunite, ['z03'], { lead: 0.6, tail: 0.8 }); P.lookAt?.(col()?.headPos || null); yield* rail(SH.hero, ['z04'], { lead: 0.8, tail: 1 }); orun()?.setState?.('farewell'); yield* rail(SH.last, ['z05'], { lead: 1.4, tail: 4 });
-      }, () => { stage('kneel'); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); }, { quiet: true });
+        yield* rail(SH.reunite, ['z03'], { lead: 0.6, tail: 0.8 }); P.lookAt?.(col()?.headPos || null); yield* rail(SH.hero, ['z04'], { lead: 0.8, tail: 1 }); orun()?.setState?.('farewell'); { const n = nim(), q = new V3(F.x - 1.15, Y + 1.7, F.z + 0.5); if (n) { n.goto?.(q); n.pos.copy(q); n.vel?.set(0, 0, 0); n.look = col()?.headPos || null; } } yield* rail(SH.last, ['z05'], { lead: 1.4, tail: 4, during: t => { const n = nim(); if (n) { BC.move(Bc.star, n.pos.x, n.pos.y, n.pos.z); BC.set(Bc.star, 0.35 + 0.65 * Math.min(1, t / 8)); } } }); BC.set(Bc.star, 0);
+      }, () => { stage('kneel'); BC.set(Bc.star, 0); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); }, { quiet: true });
     },
     *end() {
       clearSave(); P.lockInput = true; ui.controls(false); shotOn(SH.drift); yield 0.4; const e = ui.endCard({ time: elapsed(), motes: G.stats.motes || 0, total: G.stats.motesTotal || 0 }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1);

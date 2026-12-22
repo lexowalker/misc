@@ -5,7 +5,7 @@
 //   --still=S    does nothing for the first S seconds of every beat   --ignore  never opens the hand for Nim
 //   --eager     opens the hand at Nim before being asked
 //   --at=a,b,c  save a shot at these sim seconds   --end=T  stop at sim second T
-//   --every=N   also save a shot every N sim seconds   --skip  tap through every line and hold to skip scenes   --until  stop when this beat begins
+//   --every=N   also save a shot every N sim seconds   --skip  tap, then hold the Skip control in every scene   --until  stop when this beat begins
 // Exit code 0 only when the end card appears and no errors were logged. Modules that are missing are mocked in here, never in the game.
 import { open } from './lib.mjs'; import fs from 'node:fs';
 const o = {}, a = []; for (const s of process.argv.slice(2)) s.startsWith('--') ? (o[s.slice(2).split('=')[0]] = s.includes('=') ? s.slice(s.indexOf('=') + 1) : '1') : a.push(s);
@@ -31,16 +31,16 @@ await p.evaluate(({ mock, skip, eager, human, wrong, still: stand, ignore }) => 
   const fire = (type, id, x, y) => { const [cx, cy] = toClient(x, y); layer.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: cx, clientY: cy, bubbles: true, cancelable: true })); };
   const F = { put(id, x, y) { if (down.has(id)) { fire('pointermove', id, x, y); } else { down.set(id, 1); fire('pointerdown', id, x, y); } }, lift(id) { if (down.delete(id)) fire('pointerup', id, 0, 0); } };
   const btn = r => T.buttons.find(b => b.role === r), J = 3, A = 4, ST = 1, LK = 2;
-  const B = window.__bot = { mocked, log: [], beats: [], respawns: 0, nudges: 0, jumps: 0, glides: 0, scenes: 0, ended: false, t: 0, air: 0, blocked: 0, jump: 0, attuneCd: 0, lk: null, lines: [], picks: [], dist: 0, stones: [], maxWait: 0 };
+  const B = window.__bot = { mocked, log: [], beats: [], respawns: 0, nudges: 0, jumps: 0, glides: 0, scenes: 0, ended: false, t: 0, air: 0, blocked: 0, jump: 0, attuneCd: 0, lk: null, lines: [], picks: [], dist: 0, stones: [], maxWait: 0, control: {} };
   const P = G.player, last = P.pos.clone(); let idle = 0, jumpHold = 0, second = false, tapT = 0, holdUp = false, gAim = null, beatT = 0, busyT = 0; const quiet = B.quiet = []; let qs = 0; const mark = w => { if (B.t - qs > 14) quiet.push([Math.round(qs), Math.round(B.t), G.story.beat, w]); qs = B.t; }; for (const n of ['line', 'scene', 'stone', 'wonder', 'nudge', 'hint', 'beat', 'fray', 'mote', 'bounce']) G.ev.on(n, () => mark(n)); G.ev.on('wonder', w => B.log.push(`wonder ${w} ${B.t.toFixed(0)}s`));
   G.ev.on('beat', b => { B.beats.push({ beat: b, t: +B.t.toFixed(1) }); beatT = 0; }); G.ev.on('respawn', () => { B.respawns++; B.log.push(`respawn at ${B.t.toFixed(0)}s near ${P.pos.toArray().map(n => n.toFixed(0))} beat ${G.story.beat} route ${G.story.routeI}`); }); G.ev.on('nudge', () => { B.nudges++; B.log.push(`nudge ${B.t.toFixed(0)}s pos ${P.pos.toArray().map(n => n.toFixed(1))} -> ${G.story.target.toArray().map(n => n.toFixed(1))}`); }); G.ev.on('line', id => B.lines.push(id)); G.ev.on('glide', on => on && B.glides++); G.ev.on('jump', () => B.jumps++); G.ev.on('bounce', () => { B.bounces = (B.bounces || 0) + 1; }); G.ev.on('scene', on => on && B.scenes++); G.ev.on('stone', e => B.stones.push([e.i, Math.round(B.t)]));
   const support = (x, z, y) => G.phys.groundAt(x, z, y).y;
   function tick(dt) {
-    B.t += dt; const S = G.story; last.y = P.pos.y; B.dist += last.distanceTo(P.pos); last.copy(P.pos);
+    B.t += dt; const S = G.story; { const c = B.control[S.beat] ||= [0, 0]; c[S.inScene || S.answering || P.lockInput ? 1 : 0] += dt; } last.y = P.pos.y; B.dist += last.distanceTo(P.pos); last.copy(P.pos);
     if (B.t % 1 < dt) { const c = $('.choices.on button:not(.quiet)') || $('.choices.on button'); if (c && B.t - (B.pickT || -9) > 2.5) { B.pickT = B.t; B.picks.push(c.dataset.id); c.click(); return; } const t = $('.title.on:not(.open) .go button'); if (t && B.t > 3) { t.click(); return; } }
     if ($('.end.on')) { B.ended = true; for (const k of [...down.keys()]) F.lift(k); return; }
     if (S.answering) { const b = btn('attune'); F.put(A, b.x, b.y); return; }
-    if (S.inScene || T.mode !== 'play') { for (const k of [ST, LK, J, A]) F.lift(k); if (skip && T.mode === 'cine' && S.inScene) { tapT += dt; if (tapT > 1) { F.put(9, 400, 200); if (tapT > 2.6) { F.lift(9); tapT = 0; } } } return; } F.lift(9); tapT = 0;
+    if (S.inScene || T.mode !== 'play') { for (const k of [ST, LK, J, A]) F.lift(k); if (skip && T.mode === 'cine' && S.inScene) { tapT += dt; const e = $('.skip'); if (tapT > 1.7 && !e.classList.contains('on')) { F.put(8, 420, 150); F.lift(8); tapT = 1.5; } else if (e.classList.contains('on')) { const r = e.getBoundingClientRect(), q = G.toStage(r.left + r.width / 2, r.top + r.height / 2); F.put(9, q.x, q.y); } } else if (S.inScene) F.lift(9); return; } F.lift(9); tapT = 0;
     if (!S.hasTarget) { F.lift(ST); return; } beatT += dt; if (beatT < stand) { for (const k of [ST, LK, J, A]) F.lift(k); return; }
     if (human) { const q = B.t % 11; if (P.grounded && !P.inLift && q < 2.6) { F.lift(ST); F.lift(J); F.lift(A); if (q > 0.4) { const x = G.size.w * (0.62 + 0.12 * Math.sin((q - 0.4) * 2.8)); F.put(LK, x, G.size.h * 0.4); } return; } if (q < 2.7) { F.lift(LK); B.lk = null; } }
     // --- where to
@@ -49,7 +49,7 @@ await p.evaluate(({ mock, skip, eager, human, wrong, still: stand, ignore }) => 
     if (ty > p.y + 1 && !auto) { let best = null, bs = 1e9; for (const l of G.phys.lifts) { if (!l.enabled || l.auto || l.y1 < ty - 1) continue; const s = Math.hypot(l.x - p.x, l.z - p.z) + Math.hypot(l.x - tg.x, l.z - tg.z); if (s < bs) { bs = s; best = l; } } if (best && bs < dh + 14 && p.y > best.y0) gAim = best; }
     if (gAim && (p.y > ty + 3 || (p.y > gAim.y1 - 1.5) || (P.grounded && dh < 3))) gAim = null; if (P.grounded && gAim && ty < p.y + 1) gAim = null;
     if (gAim) { ax = gAim.x; az = gAim.z; }
-    let dx = ax - p.x, dz = az - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; if (beatT < stand + wrong) { ux = -ux; uz = -uz; } const still = !gAim && d < 0.7 && !R?.bounce;
+    let dx = ax - p.x, dz = az - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; if (beatT < stand + wrong) { ux = -ux; uz = -uz; } const still = !gAim && (d < 0.7 || S.beat === 'sage' && d < Math.min(3, (R?.r || 3) * 0.6)) && !R?.bounce;
     // --- sidestep when wedged
     if (P.speed < 1.2 && !still && !auto && !P.lockInput) B.blocked += dt; else B.blocked = Math.max(0, B.blocked - dt * 2);
     if (B.blocked > 1.6) { const s = Math.sin(B.t * 1.3) > 0 ? 1 : -1, nx = ux * 0.35 - uz * s, nz = uz * 0.35 + ux * s; ux = nx; uz = nz; }
@@ -66,7 +66,7 @@ await p.evaluate(({ mock, skip, eager, human, wrong, still: stand, ignore }) => 
       else if (jumpHold <= 0) { if (need && (P.vel.y < 0.5 || P.gliding) && (below > 2 || dh > 5)) { if (!down.has(J)) { F.put(J, jb.x, jb.y); } } else F.lift(J); }
     } else F.lift(J);
     // --- open the hand: Nim, stones, frays
-    B.attuneCd -= dt; F.lift(A); const st = G.structures.stones, nm = G.creatures?.nim; let call = false; if (S.beat === 'nim' && !ignore && (eager || S.objective === 'Open your hand')) call = Math.hypot((nm?.pos || L.NIM_SPOT).x - p.x, (nm?.pos || L.NIM_SPOT).z - p.z) < 7; for (const s of st) if (!s.awake && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < 9) call = true; for (const f of G.vfx?.frays || []) if (f.alive && f.pos.distanceTo(p) < 13) call = true;
+    B.attuneCd -= dt; F.lift(A); const st = G.structures.stones, nm = G.creatures?.nim; let call = false; if (S.beat === 'nim' && !ignore && (eager || S.objective === 'Open your hand')) call = Math.hypot((nm?.pos || L.NIM_SPOT).x - p.x, (nm?.pos || L.NIM_SPOT).z - p.z) < 7; for (const s of st) if (!s.awake && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < 9) call = true; for (const f of G.vfx?.frays || []) if (f.alive && f.pos.distanceTo(p) < 13) call = true; for (const c of S.calls || []) if (Math.hypot(c.x - p.x, c.z - p.z) < 9) call = true;
     if (call && B.attuneCd <= 0 && !(P.attuneCooldown > 0)) { const b = btn('attune'); F.put(A, b.x, b.y); B.attuneCd = 1.6; }
   }
   B.run = async (secs, stop) => { const dt = 1 / 30, n0 = B.beats.length, sc = G.story.inScene; const t0 = performance.now(); for (let k = 0; k < secs / dt; k++) { tick(dt); v.step(dt, 1); await 0; if (B.ended || B.beats.length !== n0 || G.story.inScene !== sc || performance.now() - t0 > 20000) break; } return { t: B.t, beat: G.story.beat, ended: B.ended, scene: G.story.inScene, line: G.dialog.speaking, pos: P.pos.toArray().map(q => +q.toFixed(1)), tgt: G.story.hasTarget ? G.story.target.toArray().map(q => +q.toFixed(1)) : null, ri: G.story.routeI, gr: P.grounded, on: P.ground?.type || null, bl: +B.blocked.toFixed(2), v: +P.speed.toFixed(1), vy: +P.vel.y.toFixed(1), jumps: P.jumps, gl: P.gliding, fresh: B.beats.length !== n0 }; };
@@ -76,7 +76,7 @@ const max = +(o.max || 1500), every = +(o.every || 0); let next = every, last = 
 for (;;) {
   r = await p.evaluate(s => __bot.run(s), o.trace && r && r.t > +o.trace ? 0.2 : owed ? 2.6 : cine && r?.scene ? cine : at.length && at[0] - r?.t < 5 ? Math.max(0.05, at[0] - r.t) : every ? Math.max(0.2, Math.min(5, next - r?.t || 5)) : 5);
   if (o.verbose) console.log(JSON.stringify(r));
-  if (r.beat !== last) { console.log(`${String(Math.floor(r.t / 60)).padStart(2)}:${String(Math.floor(r.t % 60)).padStart(2, '0')}  ${r.beat.padEnd(8)} ${r.pos}`); last = r.beat; owed = r.beat; if (o.until === r.beat) break; continue; }
+  if (r.beat !== last) { console.log(`${String(Math.floor(r.t / 60)).padStart(2)}:${String(Math.floor(r.t % 60)).padStart(2, '0')}  ${r.beat.padEnd(8)} ${r.pos}`); last = r.beat; owed = at.length ? null : r.beat; if (o.until === r.beat) break; continue; }
   if (cine) { if (r.scene && sceneT < 0) { sceneT = r.t; cineT = 0; } else if (!r.scene) sceneT = -1; if (r.scene && !owed && r.t >= cineT) { cineT = r.t + cine - 0.02; await shot(`c${r.t.toFixed(1).padStart(6, '0')}_${r.beat}_${(r.t - sceneT).toFixed(1)}_${r.line || ''}`, 380); } }
   if (at.length && r.t >= at[0] - 0.02) { at.shift(); await shot(`a${r.t.toFixed(1).padStart(6, '0')}_${r.beat}`, 380); }
   if (owed) { console.log('       shot', owed, await shot(`${String(n++).padStart(2, '0')}_${owed}`)); owed = null; }
@@ -84,6 +84,6 @@ for (;;) {
   if (r.ended || r.t > max || o.end && r.t >= +o.end) break;
 }
 if (r.ended) { await p.evaluate(async () => { for (let i = 0; i < 90; i++) { __vw.step(1 / 30, 1); await 0; } }); await shot('99_end', 2200); }
-const b = await p.evaluate(() => { const B = __bot, G = __vw.G; return { mocked: B.mocked, beats: B.beats, respawns: B.respawns, nudges: B.nudges, jumps: B.jumps, glides: B.glides, bounces: B.bounces || 0, scenes: B.scenes, stones: B.stones, picks: B.picks, lines: B.lines.length, uniqueLines: new Set(B.lines).size, motes: G.stats.motes, quiet: B.quiet, storyTime: +G.story.time.toFixed(0), log: B.log.slice(0, 60), errors: __vw.errors.slice(0, 12) }; });
+const b = await p.evaluate(() => { const B = __bot, G = __vw.G; return { mocked: B.mocked, beats: B.beats, respawns: B.respawns, nudges: B.nudges, jumps: B.jumps, glides: B.glides, bounces: B.bounces || 0, scenes: B.scenes, stones: B.stones, picks: B.picks, lines: B.lines.length, uniqueLines: new Set(B.lines).size, motes: G.stats.motes, control: Object.fromEntries(Object.entries(B.control).map(([k, c]) => [k, `${c[0].toFixed(0)} played, ${c[1].toFixed(0)} watched`])), quiet: B.quiet, storyTime: +G.story.time.toFixed(0), log: B.log.slice(0, 60), errors: __vw.errors.slice(0, 12) }; });
 console.log(JSON.stringify(b, null, 1).replace(/\n\s+(?=[\d"\]}[{])/g, ' ')); console.log(r.ended ? `COMPLETED in ${Math.floor(r.t / 60)}:${String(Math.floor(r.t % 60)).padStart(2, '0')} sim time, ${Math.round((Date.now() - wall) / 1000)} s wall` : `NOT COMPLETED: beat ${r.beat} at ${r.t.toFixed(0)} s, pos ${r.pos}, target ${r.tgt}`);
 await close(); process.exit(r.ended && !b.errors.length ? 0 : 1);

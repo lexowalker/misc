@@ -117,11 +117,17 @@ export async function init(G) {
       if (Math.abs(k) < 1e-6) { if (Math.abs(o) > H) return max; } else { let u = (-H - o) / k, w = (H - o) / k; if (u > w) { const q = u; u = w; w = q; } t0 = Math.max(t0, u); t1 = Math.min(t1, w); } }
     return t1 > t0 && t0 > 0.05 && t0 < max ? t0 : max;
   }
+  // Bounce caps are chest high and wide: they would trap the boom against his neck. The lens ignores them as walls and rides just over the top; the cap itself opens a window around him (BOUNCE in structures/ground.js). h is his head.
+  function lensFloor(h, x, z) {
+    let y = -1e9; const l = near(h.x, h.z), dx = x - h.x, dz = z - h.z, L = Math.hypot(dx, dz); if (L < 0.5) return y;
+    for (let i = 0; i < l.length; i++) { const c = l[i]; if (!c.bounce || !c.enabled || c.type !== 'cyl') continue; const top = c.y1 + (c.dome || 0); if (h.y > top + 3) continue; const r = c.r + 0.25, ex = c.x - h.x, ez = c.z - h.z, b = (ex * dx + ez * dz) / L, m2 = ex * ex + ez * ez - b * b; if (m2 >= r * r) continue;
+      const w = Math.sqrt(r * r - m2), t0 = Math.max(0.35, b - w), t1 = Math.min(L + 0.6, b + w); if (t1 <= t0 || b + w < 0.3) continue; const k = Math.min(1, (t1 - t0) / 1.6), need = top + 0.9; if (need > h.y + 0.1) y = Math.max(y, h.y + 0.1 + (need - h.y - 0.1) * k * k * (3 - 2 * k)); }
+    return y; }
   let stamp = 0;
-  function camClear(p, d, max, minR = 0) {
+  function camClear(p, d, max, minR = 0, skip = false) { // skip: ignore the slim ones altogether, lensSlip looks after them
     let best = max; stamp++;
     for (let s = 0; s <= 2; s++) { const l = near(p.x + d.x * max * s / 2, p.z + d.z * max * s / 2);
-      for (let i = 0; i < l.length; i++) { const c = l[i]; if (c._st === stamp || !c.enabled || c.noCam) continue; c._st = stamp; const slim = c.type === 'cyl' && c.r < minR; const t = rayC(c, p, d, max + (slim ? 0.5 : 0)); if (slim && t < max - 1 - c.r) continue; if (t < best) best = t; } }
+      for (let i = 0; i < l.length; i++) { const c = l[i]; if (c._st === stamp || !c.enabled || c.noCam || c.bounce) continue; c._st = stamp; const slim = c.type === 'cyl' && c.r < minR; if (slim && skip) continue; const t = rayC(c, p, d, max + (slim ? 0.5 : 0)); if (slim && t < max - 1 - c.r) continue; if (t < best) best = t; } }
     if (G.terrain) { let pt = 0; for (let t = 0.5; t < best; t += 0.5) { const y = p.y + d.y * t - 0.3 - G.terrain.height(p.x + d.x * t, p.z + d.z * t); if (y < 0) { let a = pt, b = t; for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (p.y + d.y * m - 0.3 < G.terrain.height(p.x + d.x * m, p.z + d.z * m)) b = m; else a = m; } best = Math.min(best, a); break; } pt = t; } }
     return Math.max(0.5, best - 0.12);
   }
@@ -132,6 +138,21 @@ export async function init(G) {
       const q = x * uz - z * ux, m = c.r + 0.55, w = 1 - Math.abs(q) / m; if (w > Math.abs(best)) best = q > 0 ? -w : w; }
     return best;
   }
-  G.phys = { add, dodge, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
+  // Things too slim to stop the boom (posts, pillars, stems, crystals) would sweep through the lens as it follows him. Returns the sideways step in metres, + = right of
+  // the view, that leaves `gap` of air between the lens at p and every one of them. It grows while they are still ahead, so the lens drifts past like a dolly.
+  // fx,fz: flat unit view direction. Which side a post is passed on is decided once and kept until it is gone.
+  let slipN = 0; const slipSide = new WeakMap();
+  const _r = new THREE.Vector3(); function lensSlip(p, fx, fz, gap) {
+    let lo = 0, hi = 0; slipN++; const l = near(p.x, p.z);
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i]; if (c.type !== 'cyl' || !c.enabled || c.thin || c.r >= 1 || c.y1 < p.y - 0.7 || c.y0 > p.y + 0.6) continue; const x = c.x - p.x, z = c.z - p.z, al = x * fx + z * fz; if (al < -c.r - 0.8 || al > 5.5) continue;
+      const lat = -x * fz + z * fx, m = Math.max(c.r * 1.25, c.camR || 0) + gap + c.r * 0.6, a = Math.abs(lat); if (a >= m + 0.5) { slipSide.delete(c); continue; } let q = slipSide.get(c); if (!q) slipSide.set(c, q = { s: 0, n: 0 }); if (!q.s || slipN - q.n > 20 || (lat * q.s > 0.35 && al > 1.8)) { // the near side, unless a wall or a trunk stands there and the other side is open
+        const s = lat > 0 ? -1 : 1, n1 = m - a + 0.3, n2 = m + a + 0.3; _r.set(-fz * s, 0, fx * s); q.s = s; if (camClear(p, _r, n1, 0) < n1 - 0.15) { _r.multiplyScalar(-1); if (camClear(p, _r, n2, 0) >= n2 - 0.15) q.s = -s; } } q.n = slipN;
+      let k = al > 0 ? Math.min(1, (5.5 - al) / 4) : Math.max(0, 1 + (al + Math.min(0.2, c.r)) / 0.8); k = Math.min(1, k); k = k * k * (3 - 2 * k); const need = (m + lat * q.s) * k; // lat * s < 0 when it already lies on the far side
+      if (need <= 0) continue; if (q.s > 0) hi = Math.max(hi, need); else lo = Math.max(lo, need);
+    }
+    return hi > 0 && lo > 0 ? (hi - lo) * 0.5 : hi - lo;
+  }
+  G.phys = { add, dodge, lensSlip, lensFloor, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
   return {};
 }
