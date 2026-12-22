@@ -106,6 +106,7 @@ def place(P, c, rig):
     if w == 'body': k = s / (P[np.hypot(P[:, 0] - mx, P[:, 2] - mz) < .10 * (hi[1] - lo[1])][:, 1].max() - lo[1]) # head height above the body axis, a staff may stick out
     elif w == 'height': k = s / (hi[1] - lo[1])
     elif w == 'span': k = s / (hi[0] - lo[0])
+    elif w == 'length': k = s / (hi[2] - lo[2])
     else: a = np.arctan2(P[:, 2] - cz, P[:, 0] - cx); r = np.hypot(P[:, 0] - cx, P[:, 2] - cz); b = ((a + np.pi) / (2 * np.pi) * 24).astype(int) % 24; k = s / np.mean([r[b == i].max() for i in range(24) if (b == i).any()]) # mean rim radius
     if c['origin'] == 'base':
         f = P[P[:, 1] < lo[1] + .06 * (hi[1] - lo[1])]; q = [(f[:, 0].min() + f[:, 0].max()) / 2, (f[:, 2].min() + f[:, 2].max()) / 2] if not rig else [cx, cz]; o = np.array([q[0], lo[1], q[1]])
@@ -113,6 +114,7 @@ def place(P, c, rig):
         if rig: h = rig.P[rig.ix['Hips']]; o = np.array([h[0], lo[1], h[2]])
     elif c['origin'] == 'top': # median of the height map seen from above, trees and crystals on top do not matter
         g = np.stack([(P[:, 0] - cx) * k * 8, (P[:, 2] - cz) * k * 8], 1); m = np.hypot(*g.T) < 5.6; q = np.floor(g[m]).astype(int); key = q[:, 0] * 100 + q[:, 1]; y = P[m][:, 1]; o = np.array([cx, np.median([y[key == u].max() for u in np.unique(key)]), cz])
+    elif c['origin'] == 'bell': b = P[np.hypot(P[:, 0] - cx, P[:, 2] - cz) > .42 * (hi[0] - lo[0])]; o = np.array([cx, (b[:, 1].min() + hi[1]) / 2, cz])
     else: o = (lo + hi) / 2
     return k, o
 
@@ -137,6 +139,8 @@ def grade(base, orm, m, c):
 
 # ---------- one model
 def run(name, raw, out, debug=None):
+    import far
+    if name in far.FAR: return far.run(name, raw, out, debug)
     c = config.get(name); path = f'{raw}/{name}.glb'
     if not os.path.exists(path): print(f'[{name}] no raw file, skipped'); return False
     r, path = plain(path); P, U, T, JW, M, mats = gather(r); n0 = len(T); rig = None; S, So = c['tex']; R = Q.from_euler('YXZ', [c['yaw'], c['pitch'], c['roll']], degrees=True)
@@ -159,7 +163,7 @@ def run(name, raw, out, debug=None):
     if c['rough'] is not None: orm[..., 1] = c['rough']
     if c['metal'] is not None: orm[..., 2] = c['metal']
     I = lambda a: Image.fromarray((a.clip(0, 1) * 255 + .5).astype(np.uint8)); os.makedirs(out, exist_ok=True); rep = []
-    for suf, tris, sz, so in [('', c['tris'], S, So)] + ([('_l', c['lod'][0], c['lod'][1], c['lod'][1])] if c['lod'] else []):
+    for suf, tris, sz, so in [('', c['tris'], S, So)] + [(s, c[l][0], c[l][1], c[l][1]) for s, l in (('_l', 'lod'), ('_s', 'lod2')) if c.get(l)]:
         p, t, uc, jw = reduce(P, T, UC, JW, tris, c['keep'], len(rig.names) if rig else 0); mesh = split(p, smooth_normals(p, t), t, uc, jw); tex = {'base': I(base).resize((sz, sz), Image.LANCZOS), 'nrm': I(nrm).resize((sz, sz), Image.LANCZOS), 'orm': I(orm).resize((so, so), Image.LANCZOS)}
         if e.max() > .05: tex['emi'] = I(e).resize((min(c['emi'], sz),) * 2, Image.LANCZOS)
         f = f'{out}/{name}{suf}.glb'; glb.write(f, mesh, tex, name=name + suf, quality=c['quality'], **({'skel': skeleton(rig)} if rig else {})); b = mesh['pos']; rep.append(f"{suf or 'main'} {len(t)} tris {os.path.getsize(f) / 1e6:.2f} MB box {b.min(0).round(2)} {b.max(0).round(2)}")

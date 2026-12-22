@@ -2,6 +2,8 @@
 // Fast path: pack/geo.glb holds the geometry of every model plus small preview textures (tools/pack.py), so the world can be built after one 2.5 MB download.
 // The full size textures stream in behind the loading screen and the title, one model at a time, and replace the previews in place.
 // Slow path: a model whose pack is missing or older than the file is loaded from models/<name>.glb.
+// Models of chapters two and three (listed in tools/pack.py) have a geometry pack per family, pack/far_<family>.glb, fetched when somebody asks for the model.
+// Stages (core/stages.js) come and go: need(names) says whose full textures belong on the GPU now, chill(textures) takes textures off it, warmth(textures) puts them back.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const url = p => './assets/' + p, ORDER = 'mushroom mushroom_l gate tree tree_l manta strider bulbs hero lantern arch boulder fan nim bouncer songstone isle sage_whirl sage_stand colossus'.split(' '); // order of appearance, the title looks over the fen
@@ -96,38 +98,70 @@ export async function init(G) {
     let b; try { b = await createImageBitmap(src, w > cap() ? { ...OPT, resizeWidth: cap(), resizeQuality: 'high' } : OPT); } catch { b = await createImageBitmap(src); } if (b.width <= cap()) return b;
     try { const c = await createImageBitmap(b, { resizeWidth: cap(), resizeQuality: 'high' }); b.close(); return c; } catch { return b; } }
   async function picture(u8, type, w) { const b = new Blob([u8], { type }); try { return await bitmap(b, w); } catch { const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return i; } }
+  const origin = new WeakMap(), flying = [], own = (q, list) => { list.push(q); q.clone = function () { return own(THREE.Texture.prototype.clone.call(this), list); }; return q; }; // own: remember every clone, they all have to see the full picture later. origin: see chill()
   gl.register(parser => {
-    const own = (q, list) => { list.push(q); q.clone = function () { return own(THREE.Texture.prototype.clone.call(this), list); }; return q; }; // remember every clone: they all have to see the full picture later
     parser.loadImageSource = i => { const c = parser.sourceCache; if (c[i]) return c[i].then(t => t.clone()); return c[i] = (async () => {
-      const s = parser.json.images[i], b = await parser.getDependency('bufferView', s.bufferView), t = new THREE.Texture(await picture(b, s.mimeType)), n = parser.options.path; t.needsUpdate = true; t.userData.mimeType = s.mimeType;
+      const s = parser.json.images[i], b = await parser.getDependency('bufferView', s.bufferView), t = new THREE.Texture(await picture(b, s.mimeType)), n = parser.options.path; t.needsUpdate = true; t.userData.mimeType = s.mimeType; const all = []; origin.set(t.source, { all, again: () => picture(b, s.mimeType), n: s.extras?.full === undefined ? undefined : n, k: s.extras?.full, name: s.name });
       if (/_nrm$/.test(s.name)) t.format = THREE.RGFormat; // three rebuilds z in the shader: half the memory, and the same shader for the compressed version
-      if (s.extras?.full !== undefined) { if (!live.has(n)) live.set(n, []); own(t, live.get(n)[s.extras.full] ||= []); } return t; })(); };
+      own(t, all); if (s.extras?.full !== undefined) { if (!live.has(n)) live.set(n, []); live.get(n)[s.extras.full] = all; } return t; })(); };
     return { name: 'VEIL_images' }; });
+  // workers for texture compression live while there is work, and are asked again for the next stage. The test of the GPU runs each time, it takes a few ms
+  let pressing = null, idle = 0, starting = false; const press = () => { if (G.params.manual && !G.params.squeeze) return Promise.resolve(); idle = 0; if (!pressing) starting = true; return pressing ||= makeSqueezer(G.renderer).catch(e => { console.warn('[assets] no texture compression', e); return null; }).then(q => { squeezer = q; starting = false; A.stats.squeeze = q ? q.error : null; if (!q) return; const end = setInterval(() => { if (busy || raw.length && !need || left) { idle = 0; return; } if (++idle < 5) return; clearInterval(end); squeezer = null; pressing = null; q.stop(); }, 1000); }); };
   const parse = (ab, name) => new Promise((r, j) => gl.parse(ab, name, r, j));
-  const packed = async (kind, n) => { const [g, m] = await Promise.all([f0.geo, man()]), e = g?.head[kind][n], b = m?.[kind === 'anim' ? 'anim' : 'models']?.[n]?.bytes; return e && (!b || b === e.src) ? [e, g.d] : null; };
+  const packed = async (kind, n) => { const [g, m] = await Promise.all([geoOf(kind, n), man()]), e = g?.head[kind][n], b = m?.[kind === 'anim' ? 'anim' : 'models']?.[n]?.bytes; return e && (!b || b === e.src) ? [e, g.d] : null; };
   async function load(kind, n) { const p = await packed(kind, n); if (p) return parse(unpack(p[0], p[1]), n); const m = await man(); if (m?.[kind] && !m[kind][n]) throw 0; return parse(await bytes(`${kind}/${n}.glb`), n); }
 
   // ---------- full size textures ----------
   // compressed files wait in raw, at most six decoded pictures wait in ready: sixty at once would be 300 MB
-  async function stream(n) { const ab = await bytes(`pack/${n}.glb`, 'low'), [j, at] = chunks(ab), m = (await packed('models', n))[0]; for (const e of m.img) if (e.full !== undefined) { const [o, z, type] = j.extras.img[e.full]; raw.push({ n, k: e.full, kind: /_nrm$/.test(m.json.images[m.img.indexOf(e)].name) ? 'xy' : 'rgb', srgb: /_(base|emi)$/.test(m.json.images[m.img.indexOf(e)].name), u: new Uint8Array(ab.slice(at + o, at + o + z)), type, w: e.w }); } decode(); }
-  async function decode() { while (raw.length && ready.length + busy < 6) { const e = raw.shift(); if (booted && !live.has(e.n)) continue; busy++; (squeezer ? squeezer((e.cap = G.quality.tex || 2048, e)).catch(() => picture(e.u, e.type, e.w)) : picture(e.u, e.type, e.w)).then(b => { e.b = b; e.u = null; ready.push(e); }, x => { A.stats.failed.push(e.n); console.warn('[assets] keeps its preview', e.n, x); }).finally(() => { busy--; decode(); }); } }
+  async function stream(n) { for (const e of await files(n)) if (!full.has(n + '#' + e.k)) { full.set(n + '#' + e.k, 1); raw.push({ ...e }); } decode(); }
+  async function decode() { if (starting) return; let i = 0; while (i < raw.length && ready.length + busy < 6) { const e = raw[i]; if (!wants(e.n) && !(squeezer && ahead?.has(e.n))) { i++; continue; } raw.splice(i, 1); if (booted && !live.has(e.n)) { full.delete(e.n + '#' + e.k); continue; } busy++; flying.push(e); (squeezer ? squeezer((e.cap = G.quality.tex || 2048, e)).catch(() => picture(e.u, e.type, e.w)) : picture(e.u, e.type, e.w)).then(b => { e.b = b; e.u = null; if (wants(e.n)) ready.push(e); else park(e); }, x => { A.stats.failed.push(e.n); console.warn('[assets] keeps its preview', e.n, x); }).finally(() => { busy--; flying.splice(flying.indexOf(e), 1); decode(); }); } }
   function apply(e) {
     const list = live.get(e.n)[e.k], src = list?.[0]?.source, c = e.b.lv; if (!src) return; for (const t of list) t.dispose(); src.data = c ? { width: c[0][0], height: c[0][1], retired: true } : e.b; src.needsUpdate = true;
     for (const t of list) { if (c) { t.isCompressedTexture = true; t.generateMipmaps = false; t.format = e.kind === 'xy' ? THREE.RG11_EAC_Format : THREE.RGBA_ASTC_4x4_Format; t.mipmaps = c.map(([w, h, o, z]) => ({ width: w, height: h, data: e.b.out.subarray(o, o + z) })); } t.needsUpdate = true; G.renderer.initTexture(t); if (c) t.mipmaps = []; }
-    retire(list[0]); e.b = null; A.stats.swapped++; }
+    for (const t of list) cold.delete(t); full.set(e.n + '#' + e.k, 2); retire(list[0]); e.b = null; A.stats.swapped++; }
   // the pixels live on the GPU now: free the decoded copy (4 MB for each 1024 texture), leave the size behind for anyone who asks
   function retire(t) { const b = t.source.data; if (typeof ImageBitmap === 'undefined' || !(b instanceof ImageBitmap) || !b.width) return; const p = G.renderer.properties.get(t); if (!p.__webglTexture || p.__version !== t.version) return; t.source.data = { width: b.width, height: b.height, retired: true }; b.close(); }
+  // ---------- far families ----------
+  const FAM = n => n.replace(/_(l|s|lods?)$/, ''), far = new Map();
+  async function geoOf(kind, n) { const g = await f0.geo; if (!g || kind !== 'models' || g.head.models[n]) return g; const f = FAM(n), m = await man(); if (!m?.pack?.far?.[f]) return g; let p = far.get(f); if (!p) far.set(f, p = bytes(`pack/far_${f}.glb`).then(unzip).catch(e => { console.warn('[assets] no pack', f, e); far.delete(f); return null; })); return (await p) || g; }
+  // ---------- textures on and off the GPU ----------
+  // origin: how to paint a texture again once its pixels were given away. Filled where pictures are made, read by warmth()
+  let need = null, ahead = null, track = null; // need: names whose full textures may be uploaded, null = everybody. ahead: names that may be unpacked in advance and wait in parked
+  const vault = new Map(), parked = [], cold = new Set(), wants = n => !need || need.has(n);
+  // the full textures of one model as compressed files. Kept (about 9 MB for all of chapter one), so that coming home needs no network
+  function files(n) { let p = vault.get(n); if (!p) vault.set(n, p = (async () => { const e = await packed('models', n); if (!e?.[0].tex) return []; const ab = await bytes(`pack/${n}.glb`, booted ? undefined : 'low'), [j, at] = chunks(ab), m = e[0]; return m.img.flatMap((q, i) => { if (q.full === undefined) return []; const [o, z, type] = j.extras.img[q.full], nm = m.json.images[i].name; return [{ n, k: q.full, kind: /_nrm$/.test(nm) ? 'xy' : 'rgb', srgb: /_(base|emi)$/.test(nm), u: new Uint8Array(ab.slice(at + o, at + o + z)), type, w: q.w }]; }); })().catch(e => { vault.delete(n); throw e; })); return p; }
+  function chill(list) { // GPU memory back, now. The textures must not be drawn again before warmth()
+    const done = new Set(); for (const t of list) { if (!origin.has(t.source)) { t.dispose(); continue; } const s = t.source; for (const q of new Set([t, ...origin.get(s).all])) { if (done.has(q)) continue; done.add(q); q.dispose(); cold.add(q); if (origin.get(s).k !== undefined) full.delete(origin.get(s).n + '#' + origin.get(s).k); if (q.isCompressedTexture) { q.isCompressedTexture = false; q.mipmaps = []; q.generateMipmaps = true; q.format = /_nrm$/.test(origin.get(s).name || '') ? THREE.RGFormat : THREE.RGBAFormat; } } s.data = null; }
+    for (let i = ready.length; i--;) if (!wants(ready[i].n)) park(ready.splice(i, 1)[0]); }
+  function park(e) { if (ahead?.has(e.n) && e.b?.lv) parked.push(e); else { e.b?.close?.(); full.delete(e.n + '#' + e.k); } } // only compressed ones are small enough to wait
+  const full = new Map(); // 'name' + image number -> 1 under way or waiting, 2 on the GPU
+  async function order(names) { await Promise.all([...names].map(async n => { try { for (const e of await files(n)) if (!full.has(e.n + '#' + e.k)) { full.set(e.n + '#' + e.k, 1); raw.push({ ...e }); } } catch (x) { A.stats.failed.push(n); console.warn('[assets] keeps its preview', n, x); } })); decode(); }
   const A = G.assets = {
+    /** names (Set) whose full textures belong on the GPU from now on, null = all. The others keep their previews */
+    async need(names) { need = names; for (let i = parked.length; i--;) if (wants(parked[i].n)) ready.push(parked.splice(i, 1)[0]); await press(); decode(); },
+    /** download, and where the GPU takes compressed textures unpack too, the full textures of a stage that is about to be entered */
+    async ahead(names) { ahead = new Set(names); await press(); await order(names); }, // resolves when the files are here
+    chill, order, fetch: names => Promise.all([...names].map(n => files(n).catch(() => null))), // compressed files into memory, nothing more
+    textures: n => (live.get(n) || []).flat(), // every texture with a full version that belongs to a model
+    get names() { return [...live.keys()]; },
+    /** paint chilled textures again: first the small previews (await this), then order() brings the full ones */
+    async warmth(list) { const src = new Map(), names = new Set(); for (const t of list) if (cold.has(t) && !src.has(t.source)) { const o = origin.get(t.source); src.set(t.source, [...new Set([t, ...o.all])]); if (o.k !== undefined) names.add(o.n); }
+      await Promise.all([...src].map(async ([s, ts]) => { try { const b = await origin.get(s).again(); if (s.data) return; s.data = b; for (const t of ts) { t.needsUpdate = true; cold.delete(t); } } catch (e) { console.warn('[assets] lost a picture', e); s.data = new ImageData(new Uint8ClampedArray([128, 128, 128, 255]), 1, 1); for (const t of ts) { t.needsUpdate = true; cold.delete(t); } } }));
+      return [...names]; },
+    /** resolves when nothing is under way any more for these names, or after ms */
+    async settle(names, ms = 6000) { const end = performance.now() + ms, busyOn = e => names.has(e.n); while (performance.now() < end) { A.pump(3); if (!raw.some(busyOn) && !ready.some(busyOn) && !flying.some(busyOn)) return true; await new Promise(r => setTimeout(r, 4)); } return false; },
+    /** while set, collects the names of all models asked for */
+    get track() { return track; }, set track(s) { track = s; },
     manifest: man, stats: { swapped: 0, failed: [] },
-    model: n => once('m:' + n, () => load('models', n)),   // gltf {scene, animations} or null
+    model: n => { track?.add(n); return once('m:' + n, () => load('models', n)); },   // gltf {scene, animations} or null
     anim: n => once('a:' + n, () => load('anim', n)),
-    tex: (n, { srgb = false, repeat = true, aniso = 4, flipY = false } = {}) => once('t:' + n, async () => { const f = await pic(n).b; let b, own = false; try { b = await createImageBitmap(f, { ...OPT, imageOrientation: flipY ? 'flipY' : 'none' }); if (b.width > cap()) b = await createImageBitmap(b, { resizeWidth: cap(), resizeQuality: 'high' }); } catch { b = await still(f); own = true; } const t = new THREE.Texture(b); t.name = n; t.flipY = own && flipY; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.needsUpdate = true; return t; }),
+    tex: (n, { srgb = false, repeat = true, aniso = 4, flipY = false } = {}) => once('t:' + n, async () => { const f = await pic(n).b; let b, own = false; try { b = await createImageBitmap(f, { ...OPT, imageOrientation: flipY ? 'flipY' : 'none' }); if (b.width > cap()) b = await createImageBitmap(b, { resizeWidth: cap(), resizeQuality: 'high' }); } catch { b = await still(f); own = true; } const t = new THREE.Texture(b); t.name = n; t.flipY = own && flipY; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.needsUpdate = true; const all = []; own(t, all); origin.set(t.source, { all, again: () => createImageBitmap(f, { ...OPT, imageOrientation: flipY && !own ? 'flipY' : 'none' }) }); return t; }),
     // the second wave starts by itself once the first is in. Three files at a time, order of appearance. all() resolves when every file has arrived
-    all() { return streaming ||= (async () => { const g = await f0.geo; await Promise.allSettled([net.code, ...[...pics.values()].map(e => e.p)]); const q = []; for (const n of new Set([...ORDER, ...Object.keys(g?.head.models || {})])) if (g?.head.models[n]?.tex && await packed('models', n)) q.push(n); left = q.length; A.stats.total = q.length; if (!G.params.manual || G.params.squeeze) try { squeezer = await makeSqueezer(G.renderer); A.stats.squeeze = squeezer ? squeezer.error : null; } catch (e) { console.warn('[assets] no texture compression', e); }
-      const work = async () => { while (q.length) { const n = q.shift(); for (let k = 0; k < 2; k++) try { await stream(n); break; } catch (e) { if (k) { A.stats.failed.push(n); console.warn('[assets] keeps its preview', n, e); } else await new Promise(r => setTimeout(r, 800 * (k + 1))); } left--; } }; await Promise.all([work(), work(), work()]); const end = setInterval(() => { if (A.pending) return; clearInterval(end); squeezer?.stop(); }, 1000); })(); },
+    all() { return streaming ||= (async () => { const g = await f0.geo; await Promise.allSettled([net.code, ...[...pics.values()].map(e => e.p)]); const q = []; for (const n of new Set([...(G.params.open === 'offer' || G.params.start === 'offer' ? ['gate', 'isle', 'colossus', 'sage_stand', 'hero', 'nim'] : []), ...ORDER, ...Object.keys(g?.head.models || {})])) if (g?.head.models[n]?.tex && await packed('models', n)) q.push(n); left = q.length; A.stats.total = q.length; await press();
+      const work = async () => { while (q.length) { const n = q.shift(); for (let k = 0; k < 2; k++) try { await stream(n); break; } catch (e) { if (k) { A.stats.failed.push(n); console.warn('[assets] keeps its preview', n, e); } else await new Promise(r => setTimeout(r, 800 * (k + 1))); } left--; } }; await Promise.all([work(), work(), work()]); })(); },
     pump(n = 1) { // puts waiting pictures on the GPU, called by the main loop. Pictures of a model nobody has asked for yet stay in the queue
-      for (let i = 0; i < ready.length && n > 0;) { const e = ready[i]; if (!live.has(e.n) && !booted) { i++; continue; } ready.splice(i, 1); if (live.has(e.n)) { apply(e); n--; } else e.b.close?.(); } decode(); return A.pending; },
-    get pending() { return ready.length + raw.length + busy + left; }, booted() { booted = true; for (const e of pics.values()) e.p.then(b => b.close?.(), () => {}); pics.clear(); }, retire,
+      for (let i = 0; i < ready.length && n > 0;) { const e = ready[i]; if (!live.has(e.n) && !booted) { i++; continue; } ready.splice(i, 1); if (!wants(e.n)) park(e); else if (live.has(e.n)) { apply(e); n--; } else { e.b.close?.(); full.delete(e.n + '#' + e.k); } } if (raw.length) decode(); return A.pending; },
+    get pending() { let r = 0; for (const e of raw) if (wants(e.n)) r++; return ready.length + r + busy + (need ? 0 : left); }, booted() { booted = true; for (const e of pics.values()) e.p.then(b => b.close?.(), () => {}); pics.clear(); }, retire,
   };
-  A.all(); return {};
+  if (!G.params.far) A.all(); else { need = new Set(['hero', 'nim']); press().then(() => order(need)); } return {}; // opened at a far shore: the wood and the fen keep their previews until he comes home
 }

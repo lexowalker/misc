@@ -157,7 +157,9 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=P-cameraPosition; float dist=length(
   }
   const mst = { calls: 0, tris: 0 }; let woodY = 0; 
   const inView = new THREE.Box3(new THREE.Vector3(-120, Y - .1, -372), new THREE.Vector3(120, Y + .1, -178));
+  let away = false; // chapter one sleeps
   function mirror() {
+    if (away) return;
     const cam = G.camera, c = cam.position; tick++; pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); fr.setFromProjectionMatrix(pm);
     const show = c.z < -138 || c.y > 24, seen = show && c.y > Y + .05 && fr.intersectsBox(inView); surface.visible = seen || (show && c.y <= Y + .05); if (mist) mist.visible = show && c.y < 60; falls.visible = c.z < -330 || c.y > 14; sea.visible = c.z < -322 || c.y > 12;
     let py = Y, list = cand; const pl = G.player?.pos; T.U.uMir.value.y = 0;
@@ -175,6 +177,7 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=P-cameraPosition; float dist=length(
   T.U.uRM.value = W.uRM.value;
   G.water = { y: Y, ripple, reflect(o, on = true) { on ? (cand.add(o), noMirror.delete(o)) : (cand.delete(o), wood.delete(o), noMirror.add(o), o.layers.disable(LAYER)); every = null; }, regather() { gather(); slimAll(); every = null; }, mirror: { get tex() { return rt?.texture; }, matrix: W.uRM.value, layer: LAYER, list: cand, stats: mst }, uniforms: W, surface, sea, falls, mist };
   return {
+    sleep() { away = true; rt?.dispose(); }, wake() { away = false; tick = 0; lastP.set(1e6, 0, 0); },
     update(dt) {
       const p = G.player?.pos; if (wading(p)) { const d = Math.hypot(p.x - lx, p.z - lz); if (d > .95) { lx = p.x; lz = p.z; if (d < 5) ripple(p.x, p.z, .9); } }
       nb.t -= dt; nb.a += dt; if (nb.t < 0) { nb.t = 3.5 + 5 * Math.abs(noise2(G.time * 1.7, 3)); nb.a = 0; const c = G.camera.position, a = noise2(G.time * 2.3, 9) * 3; near.value.set(c.x + Math.sin(a) * 95, c.z - 70 - Math.cos(a) * 70, 1 / (2 * 26 * 26), 0); }

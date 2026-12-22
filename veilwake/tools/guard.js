@@ -6,7 +6,7 @@
   function ask(t) { var m = q('#boot-msg'); if (!m) return; V.slow = true; m.textContent = t; if (asked) return; asked = true; q('#boot').addEventListener('click', function () { if (V.slow) { m.textContent = 'Trying again'; setTimeout(function () { go(1); }, 60); } }); }
   var V = window.__veil = { tries: n, slow: false, main: false, built: false, label: 'Gathering light',
     fail: function (what) { console.warn('[boot] could not load', what, 'try', n); if (V.dead || V.built) return; V.dead = true; if (n < 2) setTimeout(function () { go(n + 1); }, 500); else ask('Part of the way is missing. Touch to try again.'); },
-    done: function () { V.over = true; clearInterval(t); if (n) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* keep it */ } } };
+    done: function () { V.over = true; clearInterval(t); if (n) try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* keep it */ } } };
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') V.fail(e.target.src); }, true);
   var t = setInterval(function () {
     var b = q('#boot-bar i'), s = (b ? b.style.width : '') + performance.getEntriesByType('resource').length; if (V.built || V.dead || document.hidden) return;

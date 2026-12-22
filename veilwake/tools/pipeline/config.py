@@ -1,8 +1,8 @@
 """Per-model settings for process.py. Look at `node contact.mjs out.png <model>.glb` and edit here.
-size  = (what, metres): 'height' | 'body' (height of the head, ignoring a staff) | 'span' (x width) | 'radius' (mean horizontal rim radius)
+size  = (what, metres): 'height' | 'body' (height of the head, ignoring a staff) | 'span' (x width) | 'length' (z) | 'radius' (mean horizontal rim radius)
 yaw   = degrees about Y so that the model ends up facing +Z. pitch/roll likewise if a generator exported it lying down
-origin= 'base' (centre of the footprint at y 0) | 'centre' | 'top' (walkable top at y 0)
-tex   = (albedo and normal size, orm size), lod = (tris, texture size) for <name>_l
+origin= 'base' (centre of the footprint at y 0) | 'centre' | 'top' (walkable top at y 0) | 'bell' (jelly: axis, middle of the bell)
+tex   = (albedo and normal size, orm size), lod = (tris, texture size) for <name>_l, lod2 the same for <name>_s
 glow  = list of (hue centre in OKLCH degrees, half width, min chroma, min lightness, gain); hue None = any hue. Judge with --mode=emissive
         rough hue map: 20 red, 55 orange, 85 amber/gold, 110 yellow, 145 green, 175 mint, 200 cyan, 235 azure, 265 blue, 300 violet, 330 magenta, 0 pink
 glowLocal = how strongly a texel must also be brighter than its surroundings (0 off .. 1): separates spots and veins from a body of the same hue
@@ -31,5 +31,19 @@ C = {
     'bouncer': dict(glow=[(None, 0, .0, .2, 1.)], size=('radius', 1.), tris=7900, lod=(1400, 64), tex=(1024, 512), glowLocal=0., glowGain=.0),
     'fan': dict(yaw=-90, size=('height', 2.2), tris=3400, tex=(512, 512), glowLocal=.35),
     'lantern': dict(yaw=180, size=('height', 2.6), tris=5800, lod=(1100, 64), tex=(1024, 512), glow=[(72, 28, .06, .46, 1.)], glowLocal=0., grade=(1.08, 1., 1.05)),
+    # ---------- chapters two and three (docs/API2.md, section assets). attributes _MASK and _AUX: far.py
+    'coral': dict(yaw=-90, size=('height', 12.), tris=12000, lod=(3600, 128), lod2=(900, 64), tex=(1024, 512), glow=[(195, 40, .035, .42, 1.)], glowLocal=1., grade=(1.12, 1., 1.12)),
+    'nautilus': dict(size=('height', 60.), tris=29700, lod=(6000, 192), tex=(2048, 1024), glow=[(80, 22, .06, .45, 1.)], glowLocal=1., glowGain=0., grade=(1.08, 1., 1.12)),
+    'leviathan': dict(size=('length', 1.), origin='centre', tris=33000, lod=(7000, 192), tex=(2048, 1024), glow=[(195, 38, .035, .5, 1.)], glowLocal=.9, emi=1024, grade=(1.12, 1., 1.15)),
+    'elder': dict(yaw=-90, shift=(-.0425, 0, 0), size=('height', 1.), tris=40000, lod=(9000, 384), tex=(2048, 1024), glow=[(165, 40, .035, .4, 1.)], glowLocal=.7, emi=1024, grade=(1.25, 1., 1.12)),
+    'sun': dict(yaw=-90, size=('height', 1.), tris=34000, lod=(6000, 256), tex=(2048, 1024), glow=[(55, 25, .09, .42, 1.)], glowLocal=.3, emi=1024, grade=(1., 1., 1.05)),
+    'statue': dict(yaw=-90, size=('height', 3.), tris=11500, lod=(2600, 96), lod2=(800, 96), tex=(1536, 768), glow=[], glowGain=0., grade=(1., 1., 1.)),
+    'ribs': dict(yaw=-90, size=('height', 1.), tris=12000, lod=(2600, 128), tex=(1024, 512), glow=[], glowGain=0., grade=(1.05, 1., 1.05)),
+    'columns': dict(yaw=-90, size=('height', 6.), tris=8000, lod=(1800, 128), tex=(1024, 512), glow=[(195, 38, .035, .45, 1.)], glowLocal=1., grade=(1.08, 1., 1.15)),
+    'scallop': dict(yaw=-90, size=('span', 3.), tris=8800, lod=(2000, 128), tex=(1024, 512), glow=[], glowGain=0., grade=(1.1, 1., 1.15)),
+    'jelly': dict(yaw=0, size=('radius', 1.), origin='bell', tris=7000, lod=(1600, 128), tex=(1024, 512), glow=[(72, 28, .04, .6, 1.)], glowLocal=.3, grade=(1.1, 1., 1.3)),
+    'anemone': dict(size=('radius', 1.), tris=9600, lod=(2000, 128), tex=(1024, 512), glow=[]),
+    'heart': dict(size=('height', 4.), tris=15000, lod=(3000, 128), tex=(1024, 512), emi=1024, glow=[]),
+    'husk': dict(yaw=-137, tilt=19, size=('radius', 1.), origin='centre', tris=15400, lod=(3500, 256), tex=(2048, 1024), glow=[(50, 30, .05, .2, 1.)], glowLocal=.3, emi=1024, grade=(1., 1., 1.05)),
 }
 def get(n): return {**D, **C.get(n, {})}

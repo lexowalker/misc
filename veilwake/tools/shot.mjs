@@ -1,9 +1,10 @@
-// node tools/shot.mjs OUTDIR "name|x,z[,y]|yaw|pitch[|js to run first][|settle steps]" ...   options: --q=high --w=844 --h=390 --dsf=1 --query=extra --verbose
+// node tools/shot.mjs OUTDIR "name|x,z[,y]|yaw|pitch[|js to run first][|settle steps]" ...   options: --q=high --w=844 --h=390 --dsf=1 --query=extra --hash=far-shore --verbose
+// Chapters two and three: --query=start=shore (any beat of layout2.BEATS2) opens with that stage awake. In the js part: await G.stages.go('ash', {at: 'hearts'})
 // Teleports the player, settles the sim, renders one frame per shot. Free camera: name|cam:x,y,z|look:x,y,z[|js][|steps]
 import { open } from './lib.mjs'; import fs from 'node:fs';
 const o = {}, a = []; for (const s of process.argv.slice(2)) s.startsWith('--') ? (o[s.slice(2).split('=')[0]] = s.includes('=') ? s.slice(s.indexOf('=') + 1) : '1') : a.push(s);
 const dir = a.shift(); fs.mkdirSync(dir, { recursive: true });
-const { p, close } = await open({ query: `manual&dev&mute&q=${o.q || 'med'}${o.query ? '&' + o.query : ''}`, w: +(o.w || 844), h: +(o.h || 390), dsf: +(o.dsf || 1), verbose: !!o.verbose });
+const { p, close } = await open({ query: `manual&dev&mute&q=${o.q || 'med'}${o.query ? '&' + o.query : ''}`, w: +(o.w || 844), h: +(o.h || 390), dsf: +(o.dsf || 1), hash: o.hash || '', verbose: !!o.verbose });
 for (const s of a) {
   const [name, A, B, C, D, E] = s.split('|'); const t = Date.now();
   const st = await p.evaluate(async ({ A, B, C, D, E }) => { const v = window.__vw, G = v.G; let js, n;

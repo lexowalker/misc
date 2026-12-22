@@ -1,0 +1,38 @@
+// Audio tables of chapters two and three. Contract in docs/API2.md, section audio. Pure data, read by audio.js.
+export const ORDER = ['offer', 'passage', 'shore', 'shell', 'elder', 'flight', 'ash', 'hearts', 'husk', 'homeward', 'dawn']; // the way the player goes: decides what is fetched ahead and what is let go
+// cue -> reverb space. sun is the quiet half and loops, sun_full is the answer and plays once
+export const CUES = { offer: 'sanctum', passage: 'passage', shore: 'shore', elder: 'elder', flight: 'flight', ash: 'ash', hearts: 'hearts', sun: 'husk', sun_full: 'husk', dawn: 'sanctum' };
+// The dawn cue belongs to the moment he lets go (story calls music('dawn')), so the zone itself opens with the quiet offer music.
+export const ZONE_CUE = { offer: 'offer', passage: 'passage', shore: 'shore', shell: 'shore', elder: 'elder', flight: 'flight', ash: 'ash', hearts: 'hearts', husk: 'sun', sun: 'sun', homeward: 'flight', dawn: 'offer' };
+export const BEAT_ZONE = { offer: 'offer', passage: 'passage', shore: 'shore', shell: 'shell', elder: 'elder', flight: 'flight', ash: 'ash', hearts: 'hearts', sun: 'husk', homeward: 'homeward', dawn: 'dawn' };
+export const ZONE_AMB = { offer: 'sanctum', passage: 'husk', shore: 'shore', shell: 'shell', elder: 'shore', flight: 'isles', ash: 'ash', hearts: 'ash', husk: 'husk', homeward: 'isles', dawn: 'dawn' };
+export const AFTER = { dawn: 'offer', passage: 'shore', sun_full: null }; // what follows a cue that plays once
+export const HOMEBOUND = { offer: 1, homeward: 1, dawn: 1 }; // beats on chapter one ground: its zones must not call their old music
+export const NAME = { sun: 'husk' }; // zone names that mean the same place
+export const HOME_SPACE = { offer: 'sanctum', dawn: 'sanctum', homeward: 'flight' };
+// seconds, tone Hz, pre-delay, wet
+export const SPACES = { passage: [3.8, 5200, .03, 1], shore: [1.8, 5000, .05, .5], shell: [2.8, 5600, .02, .9], elder: [3.4, 3000, .06, .8], flight: [1.4, 3000, .08, .35], ash: [1.2, 1500, .09, .3], hearts: [2.0, 2000, .06, .5], husk: [3.8, 2300, .04, 1] };
+export const VARIANTS = { ash_step: 2 };
+export const ALIAS = { step_ash: 'ash_step', isura: 'isura_call_1', isura_call: 'isura_call_1', isura_sad: 'isura_call_2', wave: 'wave_far', bubble: 'wave_break', heart: 'heart_wake', husk: 'husk_open', bloom: 'life_bloom', woken: 'statue_wake', ooma: 'ooma_wake' };
+// surface name in the step event -> [sound, rate, volume]
+export const STEP = { ash: ['ash_step', 1, 1], sand: ['step_soft', 1.18, .8], pearl: ['step_soft', 1.18, .8], coral: ['step_stone', 1.22, .8], nacre: ['step_stone', 1.3, .85], shell: ['step_stone', 1.3, .85], glass: ['step_stone', 1.42, .8], palm: ['step_soft', .8, .9], hand: ['step_soft', .8, .9], bone: ['step_stone', .92, .85] };
+// id: [volume, hearing range m, reverb send, random pitch]. The echo corals never get a random pitch.
+export const DEF = { tether: [.6, 34, .25, .03], tether_release: [.6, 34, .3, .03], jelly_chime: [.5, 34, .35, .02], echo_a: [.85, 80, .4, 0], echo_b: [.85, 80, .4, 0], echo_c: [.85, 80, .4, 0], echo_d: [.85, 80, .4, 0], echo_ok: [.6, 90, .35, 0], echo_wrong: [.6, 90, .25, 0], shell_sing: [.7, 120, .4, 0],
+  ooma_wake: [.95, 400, .3, 0], ooma_move: [.85, 300, .3, .03], isura_call_1: [.75, 240, .4, .02], isura_call_2: [.7, 200, .35, .03], isura_wing: [.55, 90, .12, .06], breach: [1, 400, .3, 0], ash_step: [.42, 14, .04, .08], life_bloom: [.62, 60, .3, .04], statue_wake: [.7, 70, .35, .05],
+  wave_far: [.8, 220, .35, .04], wave_hit: [.9, 60, .2, .05], wave_break: [.85, 120, .35, 0], heart_beat: [.8, 60, .25, 0], heart_wake: [.9, 260, .4, 0], husk_open: [1, 400, .35, 0], sun_weep: [.75, 160, .45, .03], sun_ring: [.65, 60, .3, .05], tear_fall: [.6, 80, .35, .04], tear_catch: [.65, 60, .35, 0], sunrise: [.8, 900, .25, 0] };
+export const LDEF = { wind_ride: [.75, 60], ember_loop: [.6, 22], woken_loop: [.6, 130] };
+export const WARM = { offer: ['statue_wake', 'life_bloom', 'attune_hit', 'colossus_voice_2', 'colossus_step', 'portal_loop', 'whirl_loop'], passage: ['rift_open', 'echo_a', 'echo_b', 'echo_c', 'echo_d', 'wind_ride'], shore: ['step_water_1', 'step_water_2', 'tether', 'tether_release', 'jelly_chime', 'bounce', 'nim_happy', 'nim_call', 'nim_curious', 'manta_call', 'reveal'],
+  shell: ['echo_a', 'echo_b', 'echo_c', 'echo_d', 'echo_ok', 'echo_wrong', 'shell_sing', 'tether', 'tether_release', 'jelly_chime', 'step_water_1', 'step_water_2', 'ooma_wake'], elder: ['ooma_wake', 'ooma_move', 'step_water_1', 'step_water_2', 'isura_call_1', 'isura_wing'], flight: ['wind_ride', 'isura_wing', 'isura_call_1', 'isura_call_2', 'breach'],
+  ash: ['ash_step_1', 'ash_step_2', 'life_bloom', 'statue_wake', 'wave_far', 'wave_hit', 'wave_break', 'isura_call_2'], hearts: ['ash_step_1', 'ash_step_2', 'heart_beat', 'heart_wake', 'wave_far', 'wave_hit', 'wave_break', 'life_bloom', 'statue_wake', 'tether', 'tether_release', 'jelly_chime', 'column_loop', 'husk_open'],
+  husk: ['sun_weep', 'sun_ring', 'tear_fall', 'tear_catch', 'wave_far', 'wave_hit', 'wave_break', 'statue_wake', 'woken_loop', 'ember_loop'], homeward: ['wind_ride', 'isura_wing', 'isura_call_1', 'woken_loop', 'ember_loop'], dawn: ['ember_loop', 'sunrise', 'woken_loop', 'whirl_loop', 'colossus_voice_2'] };
+export const VOICES = { offer: 'p01 p02 o01 p03 p04 o02 p05 o03', passage: 't01 t02', shore: 'w01 w02 w03 w04 w05', shell: 'u01 u02 u03 u04 u05', elder: 'e01 e02 o04 e03 e04 o05 e05 q4 a4 q5 a5 q6 a6 e06 e07', flight: 'k01 k02 k03 k04 k05', ash: 'k06 d01 d02 d03 d04 d05 d06 d07 d08', hearts: 'r01 r02 r03 r04 r05',
+  husk: 'b01 b02 b03 b04 b05 b06 b07 q7 a7 q8 a8 q9 a9 b08 b09 b10', homeward: '', dawn: 'm01 m02 m03 m04 m05 m06 m07' };
+// Voices that stand in the room with the player get a little of the live reverb. Ooma, the Sun and Orun across the door carry their own space in the file.
+const BAKED = new Set('t01 d02 d04 d06 d08 b04 b10 b01 b02 b05 b07 b08 a4 a5 a6 a7 a8 a9 m04 k04 r02 r03 r04'.split(' '));
+export const LIVE = id => 'hqsaz'.includes(id[0]) ? !BAKED.has(id) : 'opwtkdrbm'.includes(id[0]) && !BAKED.has(id);
+// If a file is missing, the nearest relative from either chapter is played instead (music keys carry mus_, ambiences amb_). null means silence.
+export const STAND = { mus_offer: 'sanctum', mus_passage: 'gloam', mus_shore: 'fen', mus_elder: 'fen', mus_flight: 'isles', mus_ash: null, mus_hearts: 'gloam', mus_sun: 'sanctum', mus_sun_full: 'finale', mus_dawn: 'finale', amb_shore: 'fen', amb_shell: 'sanctum', amb_ash: 'isles', amb_husk: 'isles', amb_dawn: 'sanctum',
+  tether: 'double_jump', tether_release: 'double_jump', jelly_chime: 'mote', echo_a: 'attune_hit', echo_b: 'mote', echo_c: 'lantern', echo_d: 'ui_choice', echo_ok: 'stone_wake_1', echo_wrong: 'strider_low', shell_sing: 'colossus_voice_2', ooma_wake: 'tremor', ooma_move: 'strider_low', isura_call_1: 'manta_call', isura_call_2: 'strider_low', isura_wing: 'jump', wind_ride: 'glide_loop', breach: 'rift_open',
+  ash_step_1: 'step_soft_1', ash_step_2: 'step_soft_2', life_bloom: 'attune', statue_wake: 'attune', wave_far: 'tremor', wave_hit: 'fray', wave_break: 'stone_wake_2', heart_beat: 'colossus_step', heart_wake: 'stone_wake_3', husk_open: 'rift_open', sun_weep: 'strider_low', sun_ring: 'fray', tear_fall: 'lantern', tear_catch: 'attune_hit', ember_loop: 'column_loop', woken_loop: 'portal_loop', sunrise: 'reveal' };
+// Opened straight at a later beat: fetch that instead of chapter one.
+export function opening(G) { const h = (globalThis.location?.hash || '').slice(1), b = G.params?.start; return BEAT_ZONE[b] || { platform: 'offer', 'far-shore': 'offer', 'quiet-sun': 'ash' }[h] || null; }

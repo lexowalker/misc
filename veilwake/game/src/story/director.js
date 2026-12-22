@@ -255,8 +255,9 @@ export async function init(G) {
   // ============================================================ beats
   const B = {
     *title() {
-      P.hidden = true; P.lockInput = true; ui.controls(false); shotOn(SH.title); music('title'); ui.fade(1, 0); yield 0.2; ui.fade(0, 2.6); yield 0.7;
-      const s = readSave(), go = ui.title({ canContinue: !!s }); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false;
+      P.hidden = true; P.lockInput = true; ui.controls(false); const F = BEATS.includes(G.params.open) ? '' : G.params.open, c2 = F && G.layout2?.startOf(F); shotOn(c2 ? { path: [[c2.x + 7, (c2.y ?? 1) + 3.2, c2.z + 9], [c2.x - 7, (c2.y ?? 1) + 4.6, c2.z + 7]], look: [[c2.x, (c2.y ?? 1) + 5, c2.z - 40]], dur: 60, fov: 50 } : SH.title); music('title'); ui.fade(1, 0); yield 0.2; ui.fade(0, 2.6); yield 0.7;
+      const s = readSave(), go = ui.title({ canContinue: !!s }); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; if (c2 && !BEATS.includes(F)) { P.hidden = false; yield G.stages.startAt(F); G.cam?.cut?.(); G.cam?.snap?.(); ui.controls(true); ui.fade(0, 1); S.beat = 'dev'; yield; } // stand-in for the plain addresses until the story knows these beats
+     
       if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light }); yield 9; }
       clearSave();
     },
@@ -444,7 +445,8 @@ export async function init(G) {
   ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; save(); });
 
   // ---- start up: ?start= jumps to a beat, dev without start leaves the world alone
-  ev.once('ready', () => { const b = G.params.start; if (b && (BEATS.includes(b) || b === 'free')) start(b); else if (!G.params.dev) start('title'); else ui.controls(false); });
+  ev.once('ready', () => { const b = G.params.start; if (b && (BEATS.includes(b) || b === 'free')) start(b); else if (b && G.layout2?.BEATS2.includes(b)) { S.beat = 'dev'; if (!G.params.far) G.stages?.startAt(b); ui.fade(0, 0); ui.controls(true); } // stand-in until the story knows this beat: only the place, no scenes
+    else if (!G.params.dev) start('title'); else ui.controls(false); });
   if (!G.params.dev) ui.fade(1, 0);
   let zone = '', gateK = -1;
   return {
@@ -454,9 +456,9 @@ export async function init(G) {
       main?.tick(dt); for (let i = cos.length - 1; i >= 0; i--) { cos[i].tick(dt); if (cos[i]?.done) cos.splice(i, 1); }
       if (rift !== riftTo) { const d = riftTo - rift, s = riftRate * dt; rift = Math.abs(d) <= s ? riftTo : rift + Math.sign(d) * s; } G.U.uRift.value = rift; const g = gateFor(rift); if (Math.abs(g - gateK) > 0.002) { gateK = g; M.structures?.gate?.setOpen?.(g); }
       if (S.beat === 'title') return; if (!['intro', 'end', 'free'].includes(S.beat)) S.time += dt;
-      const z = P.pos.y > L.SANCTUM.y - 6 && P.pos.z < -488 ? 'sanctum' : L.zoneAt(P.pos.z); if (z !== zone) { zone = z; ev.emit('zone', z); M.audio?.amb?.(z); }
+      const z = G.zone?.() ?? L.zoneAt(P.pos.z); if (z !== zone) { zone = z; ev.emit('zone', z); M.audio?.amb?.(z); }
       stepRoute(); guideNim(); checkpoints(); watch(dt); wonders(dt); lamps(); lights(); glint();
-      const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
+      const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && P.pos.z > -950 && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
     },
   };
 }

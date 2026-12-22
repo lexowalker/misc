@@ -1,25 +1,26 @@
 // G.audio: WebAudio engine. Buses music, amb, sfx, voice -> compressor -> master. Music streams through two <audio> decks, everything else is AudioBuffers.
 // Emits nothing, throws nothing. Promises from voice() always resolve. See docs/API.md for the contract.
 import { LOOPS } from './tables.js';
-const DIR = './assets/audio/', CUES = { title: 'gloam', gloam: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum', finale: 'finale' }; // cue -> reverb space
-const ZONE_CUE = { gloam: 'gloam', pass: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum' }, BEAT_ZONE = { title: 'gloam', intro: 'gloam', gloam: 'gloam', nim: 'gloam', pass: 'pass', fen: 'fen', lift: 'fen', isles: 'isles', sage: 'sanctum', finale: 'finale', end: 'finale' };
-const ZONE_AMB = { gloam: 'gloam', pass: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum', finale: 'isles' };
+import * as FAR from './far.js'; // chapters two and three: cues, zones, spaces, levels, stand-ins
+const DIR = './assets/audio/', CUES = { title: 'gloam', gloam: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum', finale: 'finale', ...FAR.CUES }; // cue -> reverb space
+const ZONE_CUE = { gloam: 'gloam', pass: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum', ...FAR.ZONE_CUE }, BEAT_ZONE = { title: 'gloam', intro: 'gloam', gloam: 'gloam', nim: 'gloam', pass: 'pass', fen: 'fen', lift: 'fen', isles: 'isles', sage: 'sanctum', finale: 'finale', end: 'finale', ...FAR.BEAT_ZONE };
+const ZONE_AMB = { gloam: 'gloam', pass: 'gloam', fen: 'fen', isles: 'isles', sanctum: 'sanctum', finale: 'isles', ...FAR.ZONE_AMB };
 // names used elsewhere in the game -> file ids
 const ALIAS = { ui: 'ui_choice', tap: 'ui_tap', gate: 'rift_open', colossus: 'colossus_voice_1', colossus_answer: 'colossus_voice_2', answer: 'stone_wake_3', column: 'attune', fray_hit: 'attune_hit', frayhit: 'attune_hit', orun_still: 'respawn', stone: 'stone_wake_1',
-  nim_fear: 'nim_scared', nim_come: 'nim_call', nim_awe: 'nim_curious', step: 'step_soft', land: 'land_soft', stone_wake: 'stone_wake_1', colossus_voice: 'colossus_voice_1', splash: 'step_water' };
-const VARIANTS = { step_soft: 3, step_stone: 2, step_water: 2 };
+  nim_fear: 'nim_scared', nim_come: 'nim_call', nim_awe: 'nim_curious', step: 'step_soft', land: 'land_soft', stone_wake: 'stone_wake_1', colossus_voice: 'colossus_voice_1', splash: 'step_water', ...FAR.ALIAS };
+const VARIANTS = { step_soft: 3, step_stone: 2, step_water: 2, ...FAR.VARIANTS };
 // id: [volume, hearing range m, reverb send, random pitch]
 const DEF = { step_soft: [.34, 14, .05, .09], step_stone: [.4, 14, .16, .08], step_water: [.42, 16, .12, .09], jump: [.5, 14, .08, .05], double_jump: [.6, 16, .16, .05], land_soft: [.5, 14, .08, .07], land_heavy: [.7, 18, .14, .05], bounce: [.8, 24, .25, .03],
   attune: [.72, 40, .3, .02], attune_hit: [.55, 30, .3, .05], stone_wake_1: [.8, 160, .4, 0], stone_wake_2: [.8, 160, .4, 0], stone_wake_3: [.85, 160, .4, 0], lantern: [.55, 22, .2, .06], mote: [.45, 24, .25, 0], fray: [.7, 26, .3, .06], reveal: [.75, 90, .3, 0],
   nim_curious: [.6, 26, .22, .06], nim_happy: [.6, 26, .22, .06], nim_scared: [.5, 26, .22, .06], nim_call: [.7, 40, .3, .04], manta_call: [.6, 90, .4, .08], strider_low: [.5, 70, .3, .1], tremor: [.85, 400, .2, .04], rift_open: [.85, 400, .2, 0],
-  colossus_voice_1: [.75, 400, .25, 0], colossus_voice_2: [.6, 400, .25, 0], colossus_step: [1, 300, .3, .06], respawn: [.6, 30, .2, .02], ui_tap: [.5, 9, 0, .02], ui_choice: [.6, 9, .05, .02] };
-const LDEF = { glide_loop: [.5, 20], fray_loop: [.5, 14], whirl_loop: [.6, 22], portal_loop: [.75, 150], column_loop: [.7, 34] };
+  colossus_voice_1: [.75, 400, .25, 0], colossus_voice_2: [.6, 400, .25, 0], colossus_step: [1, 300, .3, .06], respawn: [.6, 30, .2, .02], ui_tap: [.5, 9, 0, .02], ui_choice: [.6, 9, .05, .02], ...FAR.DEF };
+const LDEF = { glide_loop: [.5, 20], fray_loop: [.5, 14], whirl_loop: [.6, 22], portal_loop: [.75, 150], column_loop: [.7, 34], ...FAR.LDEF };
 const FALL = [.6, 40, .15, .04], LIMIT = 16, DUCK = .447, BUS = { music: .6, amb: .55, sfx: .8, voice: 1 }, BUDGET = 46e6;
-const SPACES = { gloam: [1.1, 2600, .012, .5], pass: [2.0, 3200, .02, .8], fen: [2.4, 3600, .045, .6], isles: [3.4, 2400, .07, .7], sanctum: [2.9, 4200, .025, .9], finale: [3.8, 3000, .05, .85] }; // seconds, tone Hz, pre-delay, wet
+const SPACES = { gloam: [1.1, 2600, .012, .5], pass: [2.0, 3200, .02, .8], fen: [2.4, 3600, .045, .6], isles: [3.4, 2400, .07, .7], sanctum: [2.9, 4200, .025, .9], finale: [3.8, 3000, .05, .85], ...FAR.SPACES }; // seconds, tone Hz, pre-delay, wet
 const WARM = { any: ['step_soft_1', 'step_soft_2', 'step_soft_3', 'step_stone_1', 'step_stone_2', 'jump', 'double_jump', 'land_soft', 'land_heavy', 'attune', 'mote', 'respawn', 'ui_choice', 'glide_loop'],
   gloam: ['lantern', 'nim_scared', 'nim_curious', 'nim_happy', 'nim_call', 'tremor'], pass: ['reveal', 'nim_call'], fen: ['step_water_1', 'step_water_2', 'bounce', 'stone_wake_1', 'stone_wake_2', 'stone_wake_3', 'manta_call', 'strider_low', 'nim_call', 'fray', 'column_loop'],
-  isles: ['fray', 'fray_loop', 'tremor', 'attune_hit'], sanctum: ['whirl_loop', 'portal_loop', 'tremor'], finale: ['rift_open', 'colossus_voice_1', 'colossus_voice_2', 'colossus_step', 'portal_loop', 'stone_wake_3'] };
-const VOICES = { gloam: 'n01 n02 n03 n04 h01 g01 g02 h02 g03 g04 h03 g05', pass: 'g05 h04 f01 f02', fen: 'h04 f01 f02 f03 f04 f05 f06', isles: 'f06 i01 i02', sanctum: 's01 s02 s03 q1 a1 q2 a2 q3 a3 s04 s05', finale: 'z01 z02 h08 z03 z04 z05' };
+  isles: ['fray', 'fray_loop', 'tremor', 'attune_hit'], sanctum: ['whirl_loop', 'portal_loop', 'tremor'], finale: ['rift_open', 'colossus_voice_1', 'colossus_voice_2', 'colossus_step', 'portal_loop', 'stone_wake_3'], ...FAR.WARM };
+const VOICES = { gloam: 'n01 n02 n03 n04 h01 g01 g02 h02 g03 g04 h03 g05', pass: 'g05 h04 f01 f02', fen: 'h04 f01 f02 f03 f04 f05 f06', isles: 'f06 i01 i02', sanctum: 's01 s02 s03 q1 a1 q2 a2 q3 a3 s04 s05', finale: 'z01 z02 h08 z03 z04 z05', ...FAR.VOICES };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, now = () => performance.now() / 1000, est = 3;
 
 export async function init(G) {
@@ -28,7 +29,7 @@ export async function init(G) {
   if (!Object.keys(man).length) try { man = (await (await fetch('./assets/manifest.json')).json()).audio || {}; } catch { /* still none */ }
   const S = { ctx: null, unlocked: false, vol: 1, cue: null, zone: 'gloam', ambZone: null, ducked: false, speaking: null, held: false, cueAt: -99, ambAt: -99, failed: [], log: null };
   const safe = f => (...a) => { try { return f(...a); } catch (e) { if (S.failed.length < 40) S.failed.push(String(e?.message || e)); return undefined; } };
-  const dur = id => man[id]?.dur || 0, has = id => !!man[id];
+  const dur = id => man[id]?.dur || 0, has = id => !!man[id], stand = (id, pre = '') => { let k = id; for (let i = 0; i < 4 && k && !has(pre + k); i++) k = FAR.STAND[pre + k]; return k && has(pre + k) ? k : null; }; // a missing file borrows a relative
 
   // ---------- files: compressed bytes are kept (small), decoded buffers are a budgeted LRU ----------
   const bytes = new Map(), bufs = new Map(); let held = 0, jobs = 0, warmTok = 0; const waiting = [];
@@ -47,11 +48,21 @@ export async function init(G) {
   }
   function drop(id) { const e = bufs.get(id); if (e?.b && !e.playing) { held -= e.size; bufs.delete(id); } }
   function trim(keep) { while (held > BUDGET) { let o = null, k = null; for (const [id, e] of bufs) if (id !== keep && e.b && !e.playing && (!o || e.used < o.used)) { o = e; k = id; } if (!k) return; drop(k); } }
+  // Compressed bytes and decoded buffers of zones that lie behind are let go: only the current zone, its neighbours and the everyday sounds stay.
+  const zoneIds = z => [...(WARM[z] || []), ...(VOICES[z] || '').split(' '), 'amb_' + (ZONE_AMB[z] || z), 'mus_' + (ZONE_CUE[z] || z)];
+  function release(zone) {
+    const i = FAR.ORDER.indexOf(zone); if (i < 0) return; const keep = new Set(WARM.any); for (let k = Math.max(0, i - 1); k < Math.min(FAR.ORDER.length, i + 3); k++) for (const id of zoneIds(FAR.ORDER[k])) keep.add(id); if (S.cue) keep.add('mus_' + S.cue);
+    for (const id of [...bytes.keys()]) if (!keep.has(id)) bytes.delete(id); for (const id of [...bufs.keys()]) if (!keep.has(id)) drop(id);
+    for (const [z, r] of rooms) if (!r.on && !r.wired && !near(z, zone)) rooms.delete(z); for (const z of [...cooked.keys()]) if (!near(z, zone)) cooked.delete(z); setTimeout(cook, 300); setTimeout(furnish, 900);
+  }
+  const near = (z, zone) => { const i = FAR.ORDER.indexOf(zone), n = FAR.ORDER.map((o, k) => FAR.HOME_SPACE[o] || o); return i < 0 ? !FAR.SPACES[z] : n.slice(Math.max(0, i - 1), i + 2).includes(z); };
+  function prefetch(zone) { zone = FAR.NAME[zone] || zone; if (mute || !zone) return Promise.resolve(0); const ids = zoneIds(zone).filter(has); return Promise.all(ids.map(id => fetchBytes(id))).then(a => a.filter(Boolean).length); }
   function warm(zone) {
     if (mute) return; const ids = [...WARM.any, ...(WARM[zone] || [])], v = (VOICES[zone] || '').split(' ');
     for (const id of [...v, ...ids]) if (has(id)) fetchBytes(id);
     if (S.ctx) { const my = ++warmTok, list = [...v.slice(0, 3), ...ids].filter(has); (async () => { for (const id of list) { if (my !== warmTok) return; await buffer(id); } })(); } // one decode at a time leaves room for urgent ones
-    const cue = ZONE_CUE[zone] || zone; if (has('mus_' + cue)) fetchBytes('mus_' + cue);
+    const cue = ZONE_CUE[zone] || zone; if (has('mus_' + cue) && cue !== S.cue && !urls.has(cue)) fetchBytes('mus_' + cue);
+    const n = FAR.ORDER[FAR.ORDER.indexOf(zone) + 1]; if (FAR.ORDER.includes(zone)) { release(zone); if (n) setTimeout(safe(() => prefetch(n)), 6000); }
   }
 
   // ---------- graph ----------
@@ -71,16 +82,16 @@ export async function init(G) {
   }
   function cookNow(z) { const g = impulse(SPACES[z]); for (;;) { const r = g.next(); if (r.done) return r.value; } }
   function cook() { // about 2 ms at a time while the title is up
-    if (!cooking) { const z = Object.keys(SPACES).find(k => !cooked.has(k) && !rooms.has(k)); if (!z) return; cooking = { z, g: impulse(SPACES[z]) }; }
+    if (!cooking) { const z = Object.keys(SPACES).find(k => !cooked.has(k) && !rooms.has(k) && near(k, S.zone)); if (!z) return; cooking = { z, g: impulse(SPACES[z]) }; }
     const t = performance.now(); while (performance.now() - t < 1.6) { const r = cooking.g.next(); if (r.done) { if (!rooms.has(cooking.z)) cooked.set(cooking.z, r.value); cooking = null; break; } } setTimeout(cook, 12);
   }
   // Every space owns a convolver that is loaded once, during the title fade. Crossing a border afterwards only connects a node and moves two gains.
   function room(z) { let r = rooms.get(z); if (r) return r; const c = S.ctx, k = cooked.get(z) || cookNow(z), b = c.createBuffer(2, k[0].length, c.sampleRate); b.copyToChannel(k[0], 0); b.copyToChannel(k[1], 1); cooked.delete(z); const conv = c.createConvolver(); conv.normalize = true; conv.buffer = b; r = { conv, g: node(0, dry), on: false, wired: false, t: 0 }; conv.connect(r.g); rooms.set(z, r); return r; }
   function setSpace(z) {
-    if (!S.ctx || space === z || !SPACES[z]) return; space = z; const nu = room(z); clearTimeout(nu.t); if (!nu.wired) { sendIn.connect(nu.conv); nu.wired = true; } nu.on = true; ramp(nu.g.gain, SPACES[z][3], .5);
+    z = SPACES[z] ? z : FAR.HOME_SPACE[z] || z; if (!S.ctx || space === z || !SPACES[z]) return; space = z; const nu = room(z); clearTimeout(nu.t); if (!nu.wired) { sendIn.connect(nu.conv); nu.wired = true; } nu.on = true; ramp(nu.g.gain, SPACES[z][3], .5);
     for (const old of rooms.values()) if (old !== nu && old.on) { old.on = false; ramp(old.g.gain, 0, .5); old.t = setTimeout(safe(() => { if (!old.on && old.wired) { old.wired = false; sendIn.disconnect(old.conv); } }), 3500); }
   }
-  function furnish() { const z = Object.keys(SPACES).find(k => !rooms.has(k)); if (!z || !S.ctx) return; if (cooked.has(z)) safe(room)(z); setTimeout(furnish, cooked.has(z) || rooms.has(z) ? 260 : 60); } // one at a time, spread over the fade to black
+  function furnish() { const z = Object.keys(SPACES).find(k => !rooms.has(k) && near(k, S.zone)); if (!z || !S.ctx) return; if (cooked.has(z)) safe(room)(z); setTimeout(furnish, cooked.has(z) || rooms.has(z) ? 260 : 60); } // one at a time, spread over the fade to black
   const mixDuck = () => { if (!S.ctx) return; const on = S.ducked || S.speaking; ramp(duck.gain, on ? DUCK : 1, on ? .12 : .45); };
 
   // ---------- one shots ----------
@@ -93,7 +104,7 @@ export async function init(G) {
   function panner(v) { const c = S.ctx; if (!c.createStereoPanner) return null; const p = c.createStereoPanner(); p.pan.value = v; return p; }
   function resolve(id) { let k = ALIAS[id] || id; if (VARIANTS[k]) { const n = VARIANTS[k]; let i = 1 + Math.floor(Math.random() * n); if (i === last['v' + k]) i = i % n + 1; last['v' + k] = i; return [k, `${k}_${i}`]; } return [k.replace(/^(step_[a-z]+)_\d$/, '$1'), k]; }
   function play(id, { vol = 1, rate = 1, pos = null, delay = 0 } = {}) {
-    if (mute || !S.ctx || S.held || document.hidden || S.ctx.state !== 'running') return; const [k, file] = resolve(id), D = DEF[k] || FALL, t = now(); if (!has(file)) return;
+    if (mute || !S.ctx || S.held || document.hidden || S.ctx.state !== 'running') return; const [k, file] = resolve(id), D = DEF[k] || FALL, t = now(); if (!has(file)) { const o = stand(file); if (o && o !== id) play(o, { vol: vol * .8, rate, pos, delay }); return; }
     if (t - (last[k] ?? -9) < .11) return; last[k] = t; spatial(pos, D[1], sp); const g = vol * D[0] * sp.g, pan = sp.p; if (g < .004) return;
     buffer(file).then(safe(b => { if (!b || now() - t > .9) return; // too late to make sense
       if (live.length >= LIMIT) { let w = 0; for (let i = 1; i < live.length; i++) if (live[i].g < live[w].g) w = i; if (live[w].g > g) return; stop(live[w], .03); }
@@ -111,7 +122,7 @@ export async function init(G) {
   }
   function loopOff(L, f = .6) { if (!L.on) return; L.on = false; ramp(L.g.gain, 0, f / 4); try { L.s?.stop(S.ctx.currentTime + f * 1.2); } catch { /* not started */ } setTimeout(safe(() => { L.g.disconnect(); L.p?.disconnect(); }), f * 1300 + 200); }
   function loop(id, on = true, { vol = 1, pos = null, rate = 1 } = {}) {
-    if (mute || !S.ctx) return; const D = LDEF[id] || [.5, 30]; let L = loops.get(id); if (!on || vol <= 0) { if (L) { loops.delete(id); loopOff(L); } return; } if (!has(id)) return;
+    if (mute || !S.ctx) return; const D = LDEF[id] || [.5, 30]; let L = loops.get(id); if (!on || vol <= 0) { if (!has(id)) { const o = stand(id); if (o && o !== id) loop(o, false); } if (L) { loops.delete(id); loopOff(L); } return; } if (!has(id)) { const o = stand(id); if (o) loop(o, on, { vol, pos, rate }); return; }
     spatial(pos, D[1], sp); const g = vol * D[0] * sp.g; if (!L) { if (g < .004) return; loops.set(id, L = loopNode(id, bus.sfx)); L.want = -1; } if (g < .002) { loops.delete(id); loopOff(L); return; }
     if (Math.abs(g - L.want) > .01) { L.want = g; ramp(L.g.gain, g, .15); } if (L.p && Math.abs(sp.p - (L.pan || 0)) > .02) { L.pan = sp.p; ramp(L.p.pan, sp.p, .1); } if (L.s && Math.abs(rate - (L.rate || 1)) > .02) { L.rate = rate; ramp(L.s.playbackRate, rate, .2); }
   }
@@ -119,7 +130,7 @@ export async function init(G) {
   // ---------- ambience ----------
   let ambL = null;
   function amb(zone, { fade = 2.5 } = {}) { S.ambAt = now(); setAmb(zone, fade); }
-  function setAmb(zone, fade = 2.5) { if (zone && SPACES[zone]) S.zone = zone; S.ambZone = zone || null; if (!S.ctx) { warm(zone); return; } if (zone) { setSpace(zone); warm(zone); } const id = zone && 'amb_' + (ZONE_AMB[zone] || zone);
+  function setAmb(zone, fade = 2.5) { zone = FAR.NAME[zone] || zone; if (zone && (SPACES[zone] || FAR.HOME_SPACE[zone])) S.zone = zone; S.ambZone = zone || null; if (!S.ctx) { warm(zone); return; } if (zone) { setSpace(zone); warm(zone); } const id = zone && 'amb_' + (stand(ZONE_AMB[zone] || zone, 'amb_') || zone);
     if (ambL?.id === id) return; if (ambL) { const o = ambL; loopOff(o, fade); setTimeout(() => drop(o.id), fade * 1300 + 600); ambL = null; } if (!id || !has(id)) return; ambL = loopNode(id, bus.amb); ramp(ambL.g.gain, 1, fade / 3); }
 
   // ---------- music: two decks. mode 'graph' (element into WebAudio) -> 'plain' (element volume) -> 'buffer' (low rate decode) ----------
@@ -139,11 +150,11 @@ export async function init(G) {
     const cue = d.cue; if (d.mode === 'buffer' || !cue) return; d.mode = 'buffer'; d.el.pause(); try { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(2, 1, 24000), ab = await (await fetch(base('mus_' + cue + '.mp3'))).arrayBuffer(), b = await decode(o, ab); if (d.cue !== cue || d.buf) return;
       const s = d.buf = S.ctx.createBufferSource(), T = LOOPS[cue]; s.buffer = b; if (T) { s.loop = true; s.loopStart = .1; s.loopEnd = Math.min(b.duration, .1 + T[1]); } if (!d.g) d.g = node(d.v, bus.music); s.connect(d.g); s.start(); } catch (e) { S.failed.push('music ' + cue + ' ' + (e?.message || e)); }
   }
-  async function music(cue, { fade = 3, restart = false } = {}) { if (cue === undefined) return; S.cueAt = now(); return setMusic(cue, fade, restart); }
-  async function setMusic(cue, fade = 3, restart = false) {
-    if (cue === S.cue && !restart) return; S.cue = cue; const tok = ++mTok; if (mute) return; if (cue && has('mus_' + cue)) fetchBytes('mus_' + cue); if (!S.ctx) return; if (cue && SPACES[cue] && cue === 'finale') setSpace('finale');
+  async function music(cue, { fade = 3, restart = false, from = 0 } = {}) { if (cue === undefined) return; S.cueAt = now(); return setMusic(cue, fade, restart, from); }
+  async function setMusic(cue, fade = 3, restart = false, from = 0) {
+    if (cue === S.cue && !restart) return; S.cue = cue; const tok = ++mTok; if (mute) return; S.after = null; if (cue) { const asked = cue; cue = stand(cue, 'mus_'); S.after = FAR.AFTER[asked]; } if (cue && has('mus_' + cue)) fetchBytes('mus_' + cue); if (!S.ctx) return; if (cue === 'finale' && !FAR.ORDER.includes(S.zone)) setSpace('finale');
     if (cue && !has('mus_' + cue)) cue = null; const u = cue ? await urlFor(cue) : null; if (tok !== mTok) return; const old = cur; if (!cue) { cur = null; if (old) level(old, 0, fade); return; }
-    const d = decks.find(x => x !== old && x.v < .02) || decks.find(x => x !== old) || decks[0]; park(d); d.cue = cue; d.quiet = 0; d.blob = u.startsWith('blob:'); d.el.loop = false; d.el.src = u; cur = d; if (old && old !== d) level(old, 0, fade); d.v = 0; level(d, 1, old ? fade : Math.min(fade, 1.2)); if (!document.hidden) kick(d);
+    const d = decks.find(x => x !== old && x.v < .02) || decks.find(x => x !== old) || decks[0]; park(d); d.cue = cue; d.quiet = 0; d.blob = u.startsWith('blob:'); d.el.loop = false; d.el.src = u; if (from > 0) try { d.el.currentTime = from; } catch { /* starts at the top */ } cur = d; if (old && old !== d) level(old, 0, fade); d.v = 0; level(d, 1, old ? fade : Math.min(fade, 1.2)); if (!document.hidden) kick(d);
     for (const [k, v] of urls) if (k !== cue && k !== old?.cue) { URL.revokeObjectURL(v); urls.delete(k); }
   }
   const probe = new Float32Array(512); let wrap = null;
@@ -151,7 +162,7 @@ export async function init(G) {
     const t = now(); for (const d of decks) { const k = clamp((t - d.t0) / (d.len || 1)); d.v = d.from + (d.to - d.from) * k; if (!d.g) try { d.el.volume = clamp(d.v * BUS.music * S.vol * (S.ducked || S.speaking ? DUCK : 1)); } catch { /* read only on iPhone */ } if (d !== cur && d !== wrap?.n && d.cue && k >= 1 && d.to === 0) park(d); }
     const d = cur; if (!d || document.hidden || d.mode === 'buffer') return; const T = LOOPS[d.cue], ct = d.el.currentTime;
     if (d.an && !d.el.paused && ct > .4 && S.ctx.state === 'running') { d.an.getFloatTimeDomainData(probe); let m = 0; for (let i = 0; i < 512; i++) m = Math.max(m, Math.abs(probe[i])); d.quiet = m > 1e-6 ? -1e9 : d.quiet + 1; if (d.quiet > 25) { d.quiet = 0; toBuffer(d); return; } } // blocked media reads as pure zeros
-    if (!T) return; const L = T[1], n = decks[0] === d ? decks[1] : decks[0];
+    if (!T) { if (S.after && (d.el.ended || d.el.duration - ct < .4) && ct > 5) setMusic(S.after, 4); return; } const L = T[1], n = decks[0] === d ? decks[1] : decks[0];
     if (ct < L - 1 && wrap) wrap = null;
     if (!wrap && ct >= L && n && !n.buf && (n.v < .02 || !n.cue)) { park(n); n.cue = d.cue; n.quiet = 0; n.blob = d.blob; n.el.src = d.el.src; n.v = n.from = n.to = 0; if (n.g) { n.g.gain.cancelScheduledValues(0); n.g.gain.value = 0; } kick(n); wrap = { n, st: 0 }; }
     else if (wrap && wrap.n === n && n.cue === d.cue) { // B starts muted, catches up with A (same material one period later), then they swap
@@ -168,7 +179,7 @@ export async function init(G) {
       if (!d && !has(id)) { v.res(null); return; } const len = d || est; v.timer = setTimeout(() => v.res(d), len * 1000); if (mute || !S.ctx || S.ctx.state !== 'running') return;
       S.speaking = id; safe(mixDuck)(); buffer(id, true).then(safe(b => { if (done || vo !== v) return; if (!b) return; v.b = b; clearTimeout(v.timer); if (!S.held) speak(v); const next = [...Object.values(VOICES)].join(' ').split(' '), i = next.indexOf(id); if (next[i + 1]) buffer(next[i + 1]); S.lag = now() - t0; })); });
   }
-  function speak(v) { const c = S.ctx, s = v.s = c.createBufferSource(), a = v.a = node(1, bus.voice), near = 'hqsaz'.includes(v.id[0]); s.buffer = v.b; s.connect(a); if (near) { const w = node(.07, sendIn); a.connect(w); } v.at = c.currentTime; const id = v.id; s.onended = () => { if (v.s !== s) return; v.res(v.b.duration); setTimeout(() => drop(id), 1500); }; s.start(0, v.off); clearTimeout(v.lost); v.lost = setTimeout(() => { if (S.ctx.state !== 'running') v.res(v.b.duration); }, (v.b.duration - v.off + .4) * 1000); }
+  function speak(v) { const c = S.ctx, s = v.s = c.createBufferSource(), a = v.a = node(1, bus.voice), near = FAR.LIVE(v.id); s.buffer = v.b; s.connect(a); if (near) { const w = node(.07, sendIn); a.connect(w); } v.at = c.currentTime; const id = v.id; s.onended = () => { if (v.s !== s) return; v.res(v.b.duration); setTimeout(() => drop(id), 1500); }; s.start(0, v.off); clearTimeout(v.lost); v.lost = setTimeout(() => { if (S.ctx.state !== 'running') v.res(v.b.duration); }, (v.b.duration - v.off + .4) * 1000); }
   function hush(v, f) { if (!v.s) return; const s = v.s; v.s = null; ramp(v.a.gain, 0, f / 3); try { s.stop(S.ctx.currentTime + f); } catch { /* ended */ } }
   function stopVoice() { if (!vo) return; const v = vo; safe(() => hush(v, .08))(); v.res(0); }
 
@@ -198,7 +209,7 @@ export async function init(G) {
   // ---------- events ----------
   const on = (n, f) => G.ev?.on?.(n, safe(f)); let gliding = false, stoneN = 0, stridT = 9, moteT = 0, moteN = 0;
   const SCALE = [1, 1.1225, 1.2599, 1.4983, 1.6818, 2]; // D major pentatonic: quick motes climb
-  on('step', e => { const s = e?.surface, k = s === 'water' ? 'step_water' : s === 'stone' || s === 'ledge' ? 'step_stone' : 'step_soft', v = clamp((e?.speed ?? 3) / 5.5, .4, 1); play(k, { vol: .5 + .5 * v, rate: s === 'wood' ? 1.15 : s === 'shroom' ? .82 : 1 }); });
+  on('step', e => { const s = e?.surface, f = FAR.STEP[s], k = f ? f[0] : s === 'water' ? 'step_water' : s === 'stone' || s === 'ledge' ? 'step_stone' : 'step_soft', v = clamp((e?.speed ?? 3) / 5.5, .4, 1); play(k, { vol: (.5 + .5 * v) * (f ? f[2] : 1), rate: f ? f[1] : s === 'wood' ? 1.15 : s === 'shroom' ? .82 : 1 }); });
   on('jump', e => play((e?.n ?? e) >= 2 || e?.n === 'double' || e?.n === 'air' ? 'double_jump' : 'jump'));
   on('land', e => { const s = e?.speed ?? 4, w = e?.surface === 'water'; if (w) play('step_water', { vol: 1.5, rate: .8 }); play(e?.heavy || s > 13 ? 'land_heavy' : 'land_soft', { vol: clamp(.45 + s / 16, .4, 1.1) * (w ? .5 : 1) }); });
   on('glide', v => { gliding = !!v; if (v) play('jump', { vol: .5, rate: .7 }); }); on('bounce', p => play('bounce', { pos: p, vol: 1 })); on('pulse', () => play('attune')); on('answerpulse', () => play('attune'));
@@ -206,13 +217,13 @@ export async function init(G) {
   on('mote', () => { moteN = now() - moteT < 2.2 ? Math.min(moteN + 1, 5) : 0; moteT = now(); play('mote', { rate: SCALE[moteN] }); }); on('fray', e => play('fray', { pos: e?.pos })); on('frayhit', () => play('fray_hit')); on('tremor', k => play('tremor', { vol: .5 + .5 * (typeof k === 'number' ? k : 1) })); on('respawn', () => play('respawn'));
   on('colossus', e => { const s = e?.stage || e; if (s === 'emerge') for (let i = 0; i < 3; i++) setTimeout(() => play('colossus_step', { vol: .75 + .12 * i }), 900 + 2100 * i); else if (s === 'kneel') setTimeout(() => play('colossus_step', { rate: .85 }), 1600); });
   const auto = f => { const t = now(); setTimeout(safe(() => f(t)), 2000); }; // the director speaks first: only fill in when no explicit cue came within 2 s of the event
-  on('zone', z => { warm(z); auto(t => { if (S.ambAt < t - 2) setAmb(z); if (S.cueAt < t - 2 && !G.story?.inScene && S.cue !== 'title' && S.cue !== 'finale' && ZONE_CUE[z]) setMusic(ZONE_CUE[z], 4); }); });
-  on('beat', b => { const z = BEAT_ZONE[b]; if (!z) return; warm(z); auto(t => { if (S.cueAt < t - 2 && CUES[z]) setMusic(b === 'title' || b === 'intro' ? 'title' : z, 4); }); });
+  on('zone', z => { z = FAR.NAME[z] || z; if (FAR.HOMEBOUND[S.beat] && !FAR.ORDER.includes(z)) return; warm(z); auto(t => { if (S.ambAt < t - 2) setAmb(z); if (S.cueAt < t - 2 && !G.story?.inScene && S.cue !== 'title' && (S.cue !== 'finale' || FAR.CUES[z]) && ZONE_CUE[z]) setMusic(ZONE_CUE[z], 4); }); });
+  on('beat', b => { S.beat = b; const z = BEAT_ZONE[b]; if (!z) return; warm(z); auto(t => { if (S.ambAt < t - 2 && FAR.ORDER.includes(z)) setAmb(z); if (S.cueAt < t - 2 && (CUES[z] || ZONE_CUE[z])) setMusic(b === 'title' || b === 'intro' ? 'title' : FAR.ZONE_CUE[z] || z, 4); }); });
 
   const api = G.audio = { unlock: safe(unlock), play: safe(play), loop: safe(loop), voice: (id, o) => { try { return voice(id, o?.at || 0); } catch { return Promise.resolve(null); } }, stopVoice: safe(stopVoice), music: (c, o) => music(c, o).catch(e => { S.failed.push(String(e?.message || e)); }), amb: safe(amb),
-    duck: safe(v => { S.ducked = !!v; mixDuck(); }), pause: safe(pause), setVolume: safe(v => { S.vol = clamp(+v || 0); if (S.ctx) ramp(master.gain, S.vol, .04); }), space: safe(setSpace), duration: dur,
-    get state() { return { ctx: S.ctx?.state || 'none', cue: S.cue, zone: S.zone, amb: ambL?.id || null, deck: cur && { cue: cur.cue, mode: cur.mode, t: +cur.el.currentTime.toFixed(2), v: +cur.v.toFixed(2), paused: cur.el.paused }, live: live.length, loops: [...loops.keys()], speaking: S.speaking, bufferMB: +(held / 1e6).toFixed(1), buffers: bufs.size, lag: S.lag, failed: S.failed.slice() }; }, _: { decks, buffer, S, get master() { return master; } } };
-  if (!mute) { G.ev?.once?.('ready', () => { for (const c of ['title', 'gloam']) if (has('mus_' + c)) fetchBytes('mus_' + c); warm('gloam'); setTimeout(cook, 400); }); }
+    duck: safe(v => { S.ducked = !!v; mixDuck(); }), pause: safe(pause), setVolume: safe(v => { S.vol = clamp(+v || 0); if (S.ctx) ramp(master.gain, S.vol, .04); }), space: safe(setSpace), duration: dur, prefetch: z => prefetch(z).catch(() => 0), release: safe(release),
+    get state() { return { ctx: S.ctx?.state || 'none', cue: S.cue, zone: S.zone, amb: ambL?.id || null, deck: cur && { cue: cur.cue, mode: cur.mode, t: +cur.el.currentTime.toFixed(2), v: +cur.v.toFixed(2), paused: cur.el.paused }, live: live.length, loops: [...loops.keys()], speaking: S.speaking, bufferMB: +(held / 1e6).toFixed(1), roomMB: +([...rooms.values()].reduce((n, r) => n + r.conv.buffer.length * 8, 0) / 1e6).toFixed(1), kept: bytes.size, buffers: bufs.size, lag: S.lag, failed: S.failed.slice() }; }, _: { decks, buffer, S, get master() { return master; } } };
+  if (!mute) { G.ev?.once?.('ready', () => { const z = FAR.opening(G); for (const c of z ? ['title'] : ['title', 'gloam']) if (has('mus_' + c)) fetchBytes('mus_' + c); if (z) S.zone = z; warm(z || 'gloam'); setTimeout(cook, 400); }); }
 
   // world loops follow their sources, checked ten times a second
   let acc = 0; const lift = { x: G.layout?.LIFT?.x ?? 0, y: 4, z: G.layout?.LIFT?.z ?? 0 }; const O = { vol: 1, pos: null, rate: 1 };

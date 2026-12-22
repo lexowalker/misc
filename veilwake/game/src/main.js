@@ -1,6 +1,6 @@
 // Boot order, main loop, debug API. Loading, warm-up and quality live in core/assets.js, core/warm.js and core/quality.js.
 import * as THREE from 'three';
-import { G, ev, params } from './core/ctx.js';
+import { G, ev, params, stageOf } from './core/ctx.js';
 import * as layout from './world/layout.js';
 import { prefetch, net, patient } from './core/assets.js';
 import { pickTier, governor } from './core/quality.js';
@@ -16,7 +16,7 @@ addEventListener('error', e => errors.push(String(e.message))); addEventListener
 const LIST = [
   ['Gathering light', './render/materials.js'], ['', './core/assets.js'], ['', './core/input.js'], ['', './render/lightvolume.js'],
   ['Shaping the land', './world/terrain.js'], ['', './core/physics.js'], ['Lighting the sky', './render/sky.js'], ['Raising the water', './world/water.js'],
-  ['Waking the forest', './world/flora.js'], ['', './world/structures.js'], ['', './vfx/vfx.js'], ['', './actors/herobody.js'], ['Calling your name', './actors/player.js'], ['', './core/camera.js'], ['Stirring the creatures', './actors/creatures.js'],
+  ['Waking the forest', './world/flora.js'], ['', './world/structures.js'], ['', './vfx/vfx.js'], ['', './actors/herobody.js'], ['Calling your name', './actors/player.js'], ['', './core/camera.js'], ['Stirring the creatures', './actors/creatures.js'], ['', './core/stages.js'],
   ['', './render/post.js'], ['Tuning the stones', './audio/audio.js'], ['', './ui/ui.js'], ['', './story/dialog.js'], ['', './story/director.js'],
 ];
 const only = params.skip, OPTIONAL = /lightvolume|water|flora|vfx|creatures|audio|dialog/; // without one of these the game is poorer but can be played to the end
@@ -28,7 +28,7 @@ G.canvas = $('#gl'); let renderer;
 try { renderer = G.renderer = new THREE.WebGLRenderer({ canvas: G.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { msg.textContent = 'Veilwake needs WebGL 2, which this browser does not offer.'; throw e; }
 renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // post.js does the output transform
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = params.dev || params.manual; // the check forces every compile to finish on the spot
-G.quality = pickTier(renderer, params, back); G.lighter = !!back; B.tier = `${G.quality.name} (probe ${G.quality.probe})`; G.restore = back?.save || null; watch(G);
+G.quality = pickTier(renderer, params, back); G.lighter = !!back; B.tier = `${G.quality.name} (probe ${G.quality.probe})`; G.restore = back?.save || null; if (stageOf(G.restore?.beat) && !params.start) params.far = stageOf(G.restore.beat); watch(G);
 G.scene = new THREE.Scene(); G.camera = new THREE.PerspectiveCamera(58, 2.16, 0.12, 1400); G.camera.position.set(0, 3, 14); G.scene.add(G.camera);
 const mods = [], gov = G.governor = governor(G);
 function layoutStage(force) {
@@ -40,7 +40,7 @@ function layoutStage(force) {
 // client (screen) coords -> stage coords, handles the rotated stage
 G.toStage = (cx, cy) => G.size.rotated ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy };
 function fail(m, e) { m.errs = (m.errs || 0) + 1; if (m.errs < 4) log('update ' + m.name, e); }
-function sim(dt) { G.dt = dt; G.time += dt; G.U.uTime.value = G.time; for (const m of mods) if (m.update) try { m.update(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.lateUpdate) try { m.lateUpdate(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.endFrame) try { m.endFrame(); } catch (e) { fail(m, e); } }
+function sim(dt) { G.dt = dt; G.time += dt; G.U.uTime.value = G.time; for (const m of mods) if (m.update && !m.asleep) try { m.update(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.lateUpdate && !m.asleep) try { m.lateUpdate(dt, G.time); } catch (e) { fail(m, e); } for (const m of mods) if (m.endFrame && !m.asleep) try { m.endFrame(); } catch (e) { fail(m, e); } }
 function render() { if (G.lost) return; G.redraw = false; G.frame++; renderer.info.reset(); if (G.post) G.post.render(); else renderer.render(G.scene, G.camera); }
 let last = 0, lastRaf = 0, per = 16.7, beat = 16.7, hud = null;
 function loop(t) {
@@ -59,17 +59,18 @@ const mark = name => B.marks.push({ name, tex: new THREE.Texture().id, geo: new 
   const tick = setInterval(progress, 120); layoutStage(true);
   for (let i = 0; i < LIST.length; i++) {
     const [label, path] = LIST[i], name = path.slice(2); if (!code[i]) continue; progress(label); await breath(); if (V.dead) return; const { m } = await code[i]; if (!m?.init) continue;
-    mark(name); const t0 = performance.now(); try { const r = (await m.init(G)) || {}; r.name = path; mods.push(r); } catch (e) { log('init ' + path, e); }
+    mark(name); const t0 = performance.now(); try { const r = (await m.init(G)) || {}; r.name = path; mods.push(r); for (const o of G.scene.children) o.userData.mod ??= name; } catch (e) { log('init ' + path, e); }
     B.times[name] = Math.round(performance.now() - t0); built = (i + 1) / LIST.length; if (/sky|water|flora|structures|vfx|player|creatures/.test(path)) kick(G);
   }
-  V.built = true; mark('runtime'); step('built'); if (G.post?.setQuality) { const f = G.post.setQuality; G.post.setQuality = q => { f(q); G.redraw = true; }; } try { G.lightvol?.bake(); } catch (e) { log('bake', e); } step('baked');
+  V.built = true; mark('runtime'); step('built'); if (G.post?.setQuality) { const f = G.post.setQuality; G.post.setQuality = q => { f(q); G.redraw = true; }; } try { G.lightvol?.bake(); } catch (e) { log('bake', e); } step('baked'); if (G.stages) { G.stages.mods = mods; G.stages.render = render; }
+  if (params.far && G.stages) { progress('Crossing over'); try { await G.stages.startAt(params.start || params.open || G.restore?.beat, { boot: true }); } catch (e) { log('far start', e); } step('far'); }
   layoutStage(true); let rt; const relayout = () => { clearTimeout(rt); rt = setTimeout(layoutStage, 60); }; addEventListener('resize', relayout); visualViewport?.addEventListener('resize', relayout); addEventListener('orientationchange', () => { for (const ms of [120, 400, 900]) setTimeout(layoutStage, ms); }); // iOS reports the old size for a while after turning
   const seen = () => { G.paused = document.hidden || !!G.lost; ev.emit('visible', !document.hidden); last = performance.now(); gov.hold = Math.max(gov.hold, 1); G.redraw = true; }; document.addEventListener('visibilitychange', seen); addEventListener('pageshow', e => { if (e.persisted) seen(); });
   for (const n of ['pointerup', 'touchend', 'keydown']) addEventListener(n, gov.wake, { capture: true, passive: true });
   G.assets?.booted?.(); G.ready = true; ev.emit('ready'); sim(0.016); warm = 0.1; progress('Opening your eyes');
   if (params.manual) { await G.assets?.all?.(); while (G.assets?.pending) { G.assets.pump(8); await breath(); } } else { const end = performance.now() + 1200; while (G.assets?.pump?.(2) && performance.now() < end) await breath(); } // whatever has arrived goes in now, the rest follows behind the title
   step('textures'); await upload(G, k => { warm = 0.1 + 0.3 * k; }); warm = 0.4; step('uploaded'); try { await renderer.compileAsync?.(G.scene, G.camera); } catch (e) { log('compile', e); } warm = 0.8; step('compiled'); await breath();
-  try { rehearse(G, mods, [[0, 6, -206], [0, 6, 8], [0, 66, -500]]); } catch (e) { log('rehearsal', e); } step('rehearsed'); texturesOf(G, t => G.assets?.retire?.(t)); warm = 1; clearInterval(tick); progress(); render(); step('ready'); V.done?.();
+  try { rehearse(G, mods, G.stages?.spots[G.stages.now] || [[0, 6, -206], [0, 6, 8], [0, 66, -500]]); } catch (e) { log('rehearsal', e); } step('rehearsed'); texturesOf(G, t => G.assets?.retire?.(t)); warm = 1; clearInterval(tick); progress(); render(); step('ready'); V.done?.();
   const boot = $('#boot'); if (params.manual) boot.remove(); else { boot.style.opacity = 0; boot.style.pointerEvents = 'none'; /* an early tap belongs to the title */ setTimeout(() => boot.remove(), 1300); requestAnimationFrame(t => { last = lastRaf = t; loop(t); }); }
   if (navigator.wakeLock) { let lock = null; const hold = () => { if (lock || document.hidden) return; navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => {}); }; addEventListener('pointerup', hold); } // scenes run longer than the iPhone's auto-lock
   if (params.perf) { const e = document.createElement('pre'); e.style.cssText = 'position:fixed;left:50%;top:4px;z-index:60;font:11px/1.3 monospace;color:#9f9;background:#000a;padding:4px 8px;pointer-events:none'; document.body.append(e); let k = 0, a = 0, w = 0; hud = d => { k++; a += d; w = Math.max(w, d); if (a < 500) return; const i = renderer.info.render; e.textContent = `${(1000 * k / a).toFixed(0)} fps  worst ${w.toFixed(0)} ms  ${B.tier} step ${gov.level}  ${G.post?.width}x${G.post?.height}\n${i.calls} calls ${(i.triangles / 1000).toFixed(0)}k tris  ${renderer.info.programs.length} prog  boot ${(B.steps.ready / 1000).toFixed(1)} s  errors ${errors.length}`; k = a = w = 0; }; }

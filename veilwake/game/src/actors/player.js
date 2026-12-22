@@ -1,4 +1,6 @@
 // Caelith: movement controller. The visible body, animation and procedural layers live in ./herobody.js.
+// Hooks for other mechanics (docs/API2.md): P.drive(fn, {pose}) hands the body to someone else, P.release({vx, vy, vz}) gives it back in the air with both jumps, P.onAttune holds
+// functions that may use up a press of the attune button, P.recover() carries him back to the last safe place.
 // Every number a designer would touch is in TUNE. The controller runs in slices of at most 1/60 s, so jump arcs are the same at 30, 60 and 120 fps.
 import * as THREE from 'three';
 import { clamp } from '../core/noise.js';
@@ -17,15 +19,28 @@ export async function init(G) {
     pos, vel, facing: S.yaw, grounded: true, height: 1.8, state: 'idle', lockInput: false, hidden: false, gliding: false, ground: null, surface: 'ground', slope: 1, depth: 0,
     wingK: 0, attuneCooldown: 0, glowColor: new THREE.Color(1, 0.55, 0.2), bones: { head: null, handL: null, handR: null, spine: null, hips: null },
     speed: 0, lean: 0, bank: 0, pitch: 0, turnRate: 0, accelF: 0, clearance: 0, inLift: null, airTime: 0, visOff: 0, jumps: 0, safe: new THREE.Vector3().copy(pos), safeYaw: S.yaw, TUNE,
-    teleport, knock, walkTo, playAnim: (name, o) => body?.playAnim(name, o), stopAnim: f => body?.stopAnim(f), lookAt: v => { look = v ? lookV.copy(v) : null; }, get lookTarget() { return look; },
+    teleport, knock, walkTo, playAnim: (name, o) => body?.playAnim(name, o), stopAnim: f => body?.stopAnim(f), lookAt: v => { look = v ? lookV.copy(v) : null; }, get lookTarget() { return look; }, get driver() { return driver; },
+    mode: 'walk', pose: null, extra: 0, onAttune: [], recovering: 0, onFall: null, drive, release, recover, setPose, // see above. extra: air jumps he has on top of the usual one
   };
   const lookV = new THREE.Vector3(); let look = null, body = null;
   for (const u of L.UPDRAFTS || []) ph.lifts.push({ x: u.x, z: u.z, r: u.r, y0: u.y0, y1: u.y1, power: T.liftPower, auto: false, enabled: true, updraft: true });
 
-  let coyote = 0, buffer = 0, held = false, prevHeld = false, freshHold = false, cutOk = false, stun = 0, tired = 0, autoGlide = false, wallT = 0, slideT = 0, safeT = 0, spun = 0, walk = null, wadeT = 0, edgeY = 0, lostT = 0;
+  let coyote = 0, buffer = 0, held = false, prevHeld = false, freshHold = false, cutOk = false, stun = 0, tired = 0, autoGlide = false, wallT = 0, slideT = 0, safeT = 0, spun = 0, walk = null, wadeT = 0, edgeY = 0, lostT = 0, driver = null, recT = 0, recIn = 0, wetT = 0;
+  const edgeO = { d: 0, x: 0, z: 0 }, inp = { x: 0, z: 0, m: 0, sx: 0, sy: 0, jump: false, jumpHeld: false, attune: false };
   const wish = { x: 0, z: 0, m: 0 }, man = { on: false, t: 0, T: 0, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, dx: 0, dz: 0 }, home = { on: false, x: 0, y: 0, z: 0 };
 
+  // ---- someone else moves him: tether, ride, open hands. fn(dt, P, input) runs once per sim step instead of the controller and must write P.pos and P.vel; returning false gives him back.
+  // input: x, z wish direction in the world with length m, sx, sy the raw stick (x right, y up), jump and attune (pressed this step), jumpHeld. pose: hang | ride | stand | glide | null
+  function drive(fn, { pose = null, grounded = pose === 'stand' } = {}) { if (P.gliding) ev.emit('glide', false); driver = fn; P.mode = 'drive'; P.grounded = grounded; P.ground = null; P.gliding = autoGlide = man.on = home.on = false; P.inLift = null; stun = buffer = coyote = 0; setPose(pose); return () => { if (driver === fn) release(); }; }
+  function setPose(p) { if (P.pose === p) return; if (P.pose && P.pose !== 'stand' && P.pose !== 'glide') body?.stopAnim?.(0.3); P.pose = p; if (p === 'hang' || p === 'ride') body?.playAnim?.(p, { loop: true, fade: 0.18 }); }
+  function release({ vx = vel.x, vy = vel.y, vz = vel.z, jumps = true, grounded = false } = {}) { if (P.mode !== 'drive') return; driver = null; P.mode = 'walk'; setPose(null); vel.set(vx, vy, vz); P.grounded = grounded; P.ground = null; P.jumps = grounded ? 0 : 1; P.extra = jumps && !grounded ? 1 : 0; P.airTime = grounded ? 0 : 0.15; P.gliding = autoGlide = false; coyote = buffer = 0; cutOk = false; freshHold = false; }
+  // ---- fallen where nobody can stand: a breath of dark, and he is back on the last solid place. Under 1.2 s. P.onFall may take over (return true)
+  function recover() { if (recT > 0 || P.onFall?.()) return; recT = 1.05; recIn = 0; P.recovering = 1; ev.emit('fell', pos); if (P.mode === 'drive') release(); G.ui?.fade?.(1, 0.28); }
+  function recovering(dt) { recT -= dt; if (!recIn && recT < 0.72) { recIn = 1; const s = P.safe; teleport(s.x, s.y + 0.03, s.z, P.safeYaw); ev.emit('respawn'); G.ui?.fade?.(0, 0.5); } if (recIn) vel.x = vel.z = 0; if (recT <= 0) { recT = 0; P.recovering = 0; } }
+
   function teleport(x, y, z, yaw) {
+    if (P.mode === 'drive') { driver = null; P.mode = 'walk'; setPose(null); } P.extra = 0;
+    if (recT > 0 && !recIn) { recT = 0; P.recovering = 0; if (!G.stages?.busy) G.ui?.fade?.(0, 0.3); } // somebody else carries him: the fall is forgotten
     if (y == null) y = ph.groundAt(x, z).y, y = Math.max(y, ph.floorY(x, z)); pos.set(x, y, z); vel.set(0, 0, 0); P.grounded = true; P.ground = null; P.gliding = autoGlide = home.on = man.on = false; P.jumps = 0; P.airTime = 0; P.wingK = 0; P.visOff = 0; stun = tired = buffer = 0; P.inLift = null; P.state = 'idle'; P.lean = P.bank = P.pitch = 0;
     if (yaw != null) { P.facing = yaw; if (G.cam) { G.cam.yaw = yaw; G.cam.pitch = G.cam.restPitch ?? 0.12; } } P.safe.copy(pos); P.safeYaw = P.facing; endWalk(); G.U.uPlayer.value.copy(pos); body?.reset?.(); G.cam?.snap();
   }
@@ -38,15 +53,15 @@ export async function init(G) {
   function doJump(kind) { // 1 ground, 2 air
     if (kind === 2) { vel.y = vel.y > 0 ? Math.sqrt(T.jump2 ** 2 + vel.y ** 2) : T.jump2; P.jumps = 2; spun = 1; if (wish.m > 0.3) { const s = Math.max(Math.hypot(vel.x, vel.z), T.run * 0.85 * wish.m); vel.x += (wish.x * s - vel.x) * 0.65; vel.z += (wish.z * s - vel.z) * 0.65; } } // energy is conserved, so tapping early costs no height
     else { const d = P.grounded ? 0 : clamp(edgeY - pos.y, 0, 1.4); vel.y = Math.sqrt(T.jump * T.jump + 2 * T.up * d); P.jumps = 1; if (P.slope < ph.STEEP && !P.ground) { ph && G.terrain.normal(pos.x, pos.z, n); vel.x += n.x * 5; vel.z += n.z * 5; } }
-    P.grounded = false; P.gliding = false; coyote = buffer = 0; cutOk = true; home.on = false; P.airTime = 0.02; ev.emit('jump', { n: kind }); body?.jump?.(kind);
+    P.grounded = false; P.gliding = false; coyote = buffer = 0; cutOk = true; home.on = false; P.airTime = 0.02; if (kind === 2 && P.extra > 0) { P.extra--; P.jumps = 1; } ev.emit('jump', { n: kind }); body?.jump?.(kind);
   }
   function bounce(c) {
     const pw = Math.min(40, c.bounce === true ? 14 : c.bounce); vel.y = pw; pos.y += 0.04; P.grounded = false; P.jumps = 1; cutOk = false; coyote = buffer = 0; P.airTime = 0.02; P.gliding = autoGlide = false; home.on = false; spun = pw > 18 ? 1 : 0;
-    let b = null; for (const q of L.BOUNCERS) if (Math.hypot(q.x - c.x, q.z - c.z) < 1.5) b = q; if (b?.to) { home.x = b.to[0]; home.z = b.to[1]; home.y = b.to[2] ?? pos.y; home.on = true; }
+    let b = c.to ? c : null; for (const q of pos.z <= -950 ? G.layout2.BOUNCERS2 : L.BOUNCERS) if (Math.hypot(q.x - c.x, q.z - c.z) < 1.5) b = q; if (b?.to) { home.x = b.to[0]; home.z = b.to[1]; home.y = b.to[2] ?? pos.y; home.on = true; }
     ev.emit('bounce', pos.clone()); body?.bounce?.(pw); if (G.cam) G.cam.shake = Math.max(G.cam.shake, 0.25);
   }
   // running into a bounce cap from the side launches too: nobody should have to hop onto a trampoline
-  const caps = []; let capN = -1; function capAt() { if (capN !== ph.list.length) { caps.length = 0; for (const c of ph.list) if (c.bounce && c.type === 'cyl') caps.push(c); capN = ph.list.length; }
+  const caps = []; let capN = -1; function capAt() { if (capN !== ph.rev) { caps.length = 0; for (const c of ph.list) if (c.bounce && c.type === 'cyl') caps.push(c); capN = ph.rev; }
     for (let i = 0; i < caps.length; i++) { const c = caps[i], t = c.y1 + (c.dome || 0); if (c.enabled && vel.y <= 0.01 && pos.y < t + 0.02 && pos.y > t - 1.6 && (pos.x - c.x) ** 2 + (pos.z - c.z) ** 2 < (c.r - 0.25) ** 2) return c; } return null; }
   function startMantle(l, dx, dz) { man.on = true; man.t = 0; man.x0 = pos.x; man.y0 = pos.y; man.z0 = pos.z; man.x1 = l.x; man.y1 = l.y; man.z1 = l.z; man.dx = dx; man.dz = dz; man.T = 0.13 + 0.17 * clamp((l.y - pos.y) / 1.1); P.gliding = autoGlide = false; home.on = false; body?.mantle?.(man.T); }
 
@@ -92,6 +107,7 @@ export async function init(G) {
     else if (!P.grounded || vel.y > 0) { let g = vel.y > 0 ? (cutOk && !held ? T.cut : T.up) : T.down; if (Math.abs(vel.y) < T.hangV && (held || !cutOk)) g *= T.hang; vel.y = Math.max(-T.maxFall, vel.y - g * dt); }
     // world edge: a soft hand on the chest, never an invisible wall
     let ex = 0, ez = 0, edge = 0; if (pos.z > -138) { edge = Math.abs(pos.x) - 58; ex = Math.sign(pos.x); if (pos.z - 30 > edge) { edge = pos.z - 30; ex = 0; ez = 1; } } else if (pos.z > -345 && pos.z < -172) { const d = Math.hypot(pos.x, pos.z + 272); edge = d - 112; ex = pos.x / d; ez = (pos.z + 272) / d; }
+    else if (pos.z <= -950) { const o = G.layout2.edgeAt(G.realm.name(pos.z), pos.x, pos.z, edgeO); edge = o.d; ex = o.x; ez = o.z; }
     if (edge > 0 && pos.y < 90) { const vn = vel.x * ex + vel.z * ez, lim = Math.max(-2, 6 - edge * 1.5); if (vn > lim) { vel.x -= (vn - lim) * ex; vel.z -= (vn - lim) * ez; } }
     // --- integrate ---
     const wasG = P.grounded, y0 = pos.y, preV = vel.y, air = P.airTime; P.move = 1; ph.move(P, dt);
@@ -100,13 +116,13 @@ export async function init(G) {
       if (P.ground?.bounce && P.ground.enabled) { bounce(P.ground); return; }
       const dy = pos.y - y0, exp = Math.hypot(vel.x, vel.z) * dt * 1.15 + 0.01; if (wasG && Math.abs(dy) > exp) P.visOff = clamp(P.visOff - (dy - Math.sign(dy) * exp), -0.5, 0.5); // smooth small steps
       if (!wasG) {
-        const v = Math.max(P.impact, -preV), heavy = v > T.heavy && P.depth < 0.4; P.jumps = 0; autoGlide = false; home.on = false; if (P.gliding) { P.gliding = false; ev.emit('glide', false); }
+        P.extra = 0; const v = Math.max(P.impact, -preV), heavy = v > T.heavy && P.depth < 0.4; P.jumps = 0; autoGlide = false; home.on = false; if (P.gliding) { P.gliding = false; ev.emit('glide', false); }
         if (heavy) { tired = 0.3; if (G.cam) G.cam.shake = Math.max(G.cam.shake, 0.35 + (v - T.heavy) * 0.05); }
         if (air > 0.09 && v > 1.2) { ev.emit('land', { speed: v, surface: P.surface, heavy }); body?.land?.(v, heavy); }
       }
       // vault: running into something waist high climbs it
       if (P.hitWall && wish.m > 0.4 && wish.x * P.wallX + wish.z * P.wallZ < -0.5) { wallT += dt; if (wallT > 0.09) { const l = ph.ledge(pos.x, pos.y, pos.z, wish.x, wish.z, 0.4, T.vault, 0.35); if (l && !l.c.bounce) { startMantle(l, wish.x, wish.z); wallT = 0; } } } else wallT = 0;
-      if (P.slope > 0.8 && !P.ground?.thin && !(P.ground && P.ground.r < 2) && (safeT += dt) > 0.4) { P.safe.copy(pos); P.safeYaw = P.facing; safeT = 0; }
+      if (P.slope > 0.8 && recT <= 0 && !P.ground?.noSafe && (pos.z > -950 || P.depth < 0.5) && (!P.ground?.thin || P.ground.safe) && !(P.ground && P.ground.r < 2) && (safeT += dt) > 0.4) { P.safe.copy(pos); P.safeYaw = P.facing; safeT = 0; }
     } else {
       if (wasG && vel.y <= 0) P.jumps = 0; if (coyote <= 0 && P.jumps === 0) P.jumps = 1;
       // mantle: close to a rim and pushing towards it is enough
@@ -125,7 +141,9 @@ export async function init(G) {
     held = !locked && !!I.jumpHeld; if (!locked && I.jump) { buffer = T.buffer; freshHold = true; } if (!held) freshHold = false; if (locked) buffer = 0; prevHeld = held;
     P.clearance = pos.y - ph.support(pos.x, pos.z, pos.y + 0.3).y; if (P.clearance > 60) P.clearance = 60;
     P.attuneCooldown = Math.max(0, P.attuneCooldown - dt / T.attuneCd);
-    if (!locked && I.attune && P.attuneCooldown <= 0) attune();
+    if (recT > 0) { recovering(dt); wish.m = 0; held = false; buffer = 0; }
+    if (!locked && I.attune && recT <= 0) { let used = false; for (let i = 0; i < P.onAttune.length && !used; i++) used = P.onAttune[i](pos) === true; if (!used && P.attuneCooldown <= 0 && (P.mode !== 'drive' || P.pose !== 'ride')) attune(); }
+    if (driver) return driven(dt, locked, I); if (G.stages?.busy) { vel.set(0, 0, 0); return; } // between two lands there is no ground
     const k = Math.max(1, Math.ceil(dt * 60 - 0.05)), h = dt / k; for (let i = 0; i < k; i++) slice(h);
     // facing, lean, bank
     const sp = P.speed = Math.hypot(vel.x, vel.z); let want = P.facing; if (P.gliding ? sp > 1 : wish.m > 0.05 && !(stun > 0)) want = P.gliding ? Math.atan2(vel.x, vel.z) : Math.atan2(wish.x, wish.z); else if (P.grounded && P.slope < ph.STEEP && !P.ground && sp > 2) want = Math.atan2(vel.x, vel.z);
@@ -137,15 +155,23 @@ export async function init(G) {
     P.wingK += ((P.gliding ? 1 : 0) - P.wingK) * damp(P.gliding ? 9 : 7, dt); if (P.wingK < 0.002) P.wingK = 0; P.visOff *= 1 - damp(13, dt);
     P.state = man.on ? 'mantle' : P.gliding ? 'glide' : P.inLift?.auto && !P.grounded ? 'lift' : !P.grounded ? (vel.y > 0 ? 'jump' : 'fall') : P.slope < ph.STEEP && !P.ground && P.depth <= 0 ? 'slide' : P.depth > 0.35 && sp > 0.4 ? 'wade' : sp > 3.4 ? 'run' : sp > 0.25 ? 'walk' : 'idle';
     if (P.depth > 0.15 && sp > 1.5) { if ((wadeT -= dt * sp) < 0) { wadeT = 2.4; ev.emit('wade', pos); } }
+    if (pos.z <= -950) { const s = G.realm.at(pos.z), v = s.voidY; if (s.water != null && pos.y < s.water - 0.2 && !P.grounded && wetT <= 0 && vel.y < -2) { wetT = 0.8; ev.emit('splash', pos); } wetT -= dt; if (pos.y < v && recT <= 0) recover(); }
     if (sinking(dt)) G.story?.respawn?.();
     // last resort if nobody respawned him: far below everything means go back to the last solid place
-    if (pos.y < -75) { const y = P.safe.y; teleport(P.safe.x, y + 0.05, P.safe.z, P.safeYaw); ev.emit('respawn'); }
+    if (pos.y < -75 && pos.z > -950) { const y = P.safe.y; teleport(P.safe.x, y + 0.05, P.safe.z, P.safeYaw); ev.emit('respawn'); }
     G.U.uPlayer.value.copy(pos);
+  }
+  function driven(dt, locked, I) {
+    inp.x = wish.x; inp.z = wish.z; inp.m = wish.m; inp.sx = locked ? 0 : I.move?.x || 0; inp.sy = locked ? 0 : I.move?.y || 0; inp.jump = !locked && !!I.jump; inp.jumpHeld = held; inp.attune = !locked && !!I.attune; buffer = 0; P.airTime += dt; P.inLift = null;
+    const f = driver, x = pos.x, y = pos.y, z = pos.z, on = f(dt, P, inp); if (on === false && driver === f) release(); P.speed = Math.hypot(vel.x, vel.z); if (!Number.isFinite(pos.x + pos.y + pos.z)) { pos.set(x, y, z); vel.set(0, 0, 0); }
+    if (P.pose !== 'ride' && P.pose !== 'stand' && P.speed > 1) P.facing = wrap(P.facing + wrap(Math.atan2(vel.x, vel.z) - P.facing) * damp(9, dt)); const tr = clamp(wrap(P.facing - prevFace) / dt, -9, 9); prevFace = P.facing; P.turnRate += (tr - P.turnRate) * damp(10, dt); P.accelF *= 1 - damp(6, dt); prevSpF = 0; P.lean *= 1 - damp(9, dt);
+    const gl = P.pose === 'glide'; if (gl !== P.gliding && driver) { P.gliding = gl; ev.emit('glide', gl); } if (P.pose !== 'ride') { P.bank += ((gl ? clamp(-P.turnRate * 0.42 - inp.sx * 0.45, -0.8, 0.8) : 0) - P.bank) * damp(5, dt); P.pitch += ((gl ? 0.85 : 0) - P.pitch) * damp(4, dt); }
+    P.wingK += ((gl ? 1 : 0) - P.wingK) * damp(gl ? 9 : 7, dt); if (P.wingK < 0.002) P.wingK = 0; P.visOff *= 1 - damp(13, dt); P.state = gl ? 'glide' : P.pose || (P.grounded ? 'idle' : 'fall'); if (P.pose === 'stand') { P.grounded = true; P.state = 'idle'; P.speed = 0; } G.U.uPlayer.value.copy(pos);
   }
   // Over the abyss: is there still anything he could reach from here? Wings trade 1 m of height for 5 m of distance, a rim can be caught mantleDeep below it and a
   // jump still in hand is worth 1.3 m. When no isle, shore or rising wind is left within that cone the fall is over: fade at once instead of a long glide into nothing
   function sinking(dt) {
-    if (P.grounded || man.on || P.inLift || P.lockInput || pos.z > -362 || P.clearance < 8 || !G.story?.respawn || G.story.inScene) { lostT = 0; return false; }
+    if (P.grounded || man.on || P.inLift || P.lockInput || pos.z > -362 || pos.z <= -950 || P.clearance < 8 || !G.story?.respawn || G.story.inScene) { lostT = 0; return false; }
     const slope = T.glideSink / T.glide, y = pos.y + T.mantleDeep + (P.jumps < 2 ? 1.3 : 0) + (vel.y > 0 ? vel.y * vel.y / (2 * T.up) : 0), hope = (x, z, r, top) => y - Math.max(0, Math.hypot(x - pos.x, z - pos.z) - r) * slope > top;
     let ok = hope(L.SANCTUM.x, L.SANCTUM.z, L.SANCTUM.r, L.SANCTUM.y); for (let i = 0; i < L.ISLES.length && !ok; i++) ok = hope(L.ISLES[i].x, L.ISLES[i].z, L.ISLES[i].r, L.ISLES[i].y);
     const sp = Math.hypot(vel.x, vel.z); if (!ok && sp > 3) { // a wind only counts while he is flying at it, the shore of the fen only while he heads home

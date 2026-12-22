@@ -3,20 +3,30 @@
 //   cylinder, solid on its sides between y0..y1, walkable on top (dome adds h*(1-(d/r)^2)). thin:true => only the top is solid from above (one-way platform)
 // {type:'box', x,y,z, hx,hy,hz, yaw, surface}  oriented box (yaw only), walkable top
 // {type:'log', x,z,y, len,r,yaw, surface}      horizontal cylinder (walk over it), y = axis height
-// noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks: r times flare when flare is given, else 1.7 r).
+// stage:'shore' on any collider ties it to a stage of core/stages.js: it is switched off as a whole while that stage sleeps. noSafe:true: never a place to come back to.
+// place(c, x, y, z) moves a collider (y = its walkable top) and carries whoever stands on it. noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks: r times flare when flare is given, else 1.7 r).
 // Contract: a body never tunnels (sub-steps of 0.25 m), is never thrown further than it moved (overlaps relax at 5 m/s), bonks its head under
 // solids instead of being shoved out sideways, and pops on top if it ever ends up deep inside something wide.
 import * as THREE from 'three';
+import { wrapTerrain } from './realm.js';
 const RAD = 0.36, STEP = 0.55, TALL = 1.7, WADE = 1.1, STEEP = 0.64; // STEEP: normal.y below this cannot be walked up (about 50 degrees)
 export async function init(G) {
+  wrapTerrain(G); const far = z => z <= -950 ? G.realm.at(z) : null; // beyond the gate every stage brings its own ground and water
   const list = [], grid = new Map(), CELL = 16, WY = G.layout?.WATER_Y ?? -6;
   const key = (i, j) => i * 100003 + j;
   function add(c) {
-    c.enabled ??= true; list.push(c);
+    c.enabled ??= true; list.push(c); G.phys && G.phys.rev++;
     const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2; if (c.type === 'cyl' && c.surface === 'wood' && c.top === 'none') { c.camR ??= c.flare ? c.r * c.flare + 0.3 : c.r * 1.7 + 0.15; c.flare ??= 1.4; c.R = R * c.flare + 1.2; } // tree trunks: the drawn buttresses are wider than the trunk radius handed in
     if (c.type !== 'cyl') { c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); }
     for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     return c;
+  }
+  function drop(c) { const i = list.indexOf(c); if (i >= 0) list.splice(i, 1); unhook(c); G.phys.rev++; }
+  function unhook(c) { for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const l = grid.get(key(i, j)), k = l ? l.indexOf(c) : -1; if (k >= 0) l.splice(k, 1); } }
+  function place(c, x, y, z) { // lifts, sinking columns, open hands. Moving sideways re-files it in the grid, moving up and down costs nothing
+    const t = c.type === 'cyl' ? c.y1 : c.y + c.hy, dx = x - c.x, dz = z - c.z, dy = y - t, p = G.player; if (p && p.ground === c && p.grounded) { p.pos.x += dx; p.pos.y += dy; p.pos.z += dz; }
+    if (dx || dz) { const a = Math.floor(c.x / CELL), b = Math.floor(c.z / CELL); if (a !== Math.floor(x / CELL) || b !== Math.floor(z / CELL) || Math.hypot(dx, dz) > 0.5 || c._far > 0.8) { unhook(c); c.x = x; c.z = z; c._far = 0; for (let i = Math.floor((x - c.R) / CELL); i <= Math.floor((x + c.R) / CELL); i++) for (let j = Math.floor((z - c.R) / CELL); j <= Math.floor((z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); } } else { c._far = (c._far || 0) + Math.hypot(dx, dz); c.x = x; c.z = z; } } // R has 1.2 m to spare, so small steps need no filing
+    if (c.type === 'cyl') { c.y0 += dy; c.y1 += dy; } else c.y += dy; return c;
   }
   const EMPTY = [];
   const near = (x, z) => grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || EMPTY;
@@ -37,7 +47,7 @@ export async function init(G) {
     hit.y = y; hit.c = c0; return hit;
   }
   // Terrain as the player feels it: the fen bottom is never deeper than WADE under the water, so he can wade anywhere and never drown.
-  const floorY = (x, z) => { const t = G.terrain ? G.terrain.height(x, z) : -1e3; return t < WY - WADE && t > WY - 7 && z < -165 && z > -368 ? WY - WADE : t; };
+  const floorY = (x, z) => { const t = G.terrain ? G.terrain.height(x, z) : -1e3; if (z <= -950) { const s = far(z); return s.water != null && t < s.water - s.wade && !s.deep?.(x, z) ? s.water - s.wade : t; } return t < WY - WADE && t > WY - 7 && z < -165 && z > -368 ? WY - WADE : t; };
   function support(x, z, maxY) { const g = groundAt(x, z, maxY), f = floorY(x, z); if (f > g.y) { g.y = f; g.c = null; } return g; }
 
   // --- side contact: writes nx,nz (outward) and pen, returns true when the capsule at x,y,z overlaps the solid flank of c ---
@@ -60,7 +70,7 @@ export async function init(G) {
   }
   const bottomOf = c => c.type === 'cyl' ? c.y0 : c.type === 'box' ? c.y - c.hy : c.y - c.r;
   const topY = c => c.type === 'cyl' ? c.y1 : c.type === 'box' ? c.y + c.hy : c.y + c.r;
-  const _n = new THREE.Vector3();
+  const _n = new THREE.Vector3(), skin = (z, y) => { const s = far(z); return s ? s.water != null && y < s.water - 0.06 ? 'water' : s.surface || 'ground' : y < WY - 0.06 ? 'water' : 'ground'; };
   // body: {pos (feet), vel, grounded, ground, surface, slope:0..1, hitWall, wallX, wallZ, impact, depth (water over the feet)}
   function move(b, dt) {
     const steps = Math.min(24, Math.max(1, Math.ceil(b.vel.length() * dt / 0.25))), h = dt / steps; b.hitWall = false; b.impact = 0; b.bonk = false; const p = b.pos, v = b.vel;
@@ -83,12 +93,12 @@ export async function init(G) {
           if (vn < 0) { p.x -= nx * vn * h; p.z -= nz * vn * h; v.x -= vn * nx; v.z -= vn * nz; b.hitWall = true; b.wallX = nx; b.wallZ = nz; } }
       }
       const g = support(p.x, p.z, Math.max(oy, p.y) + STEP), snap = glued ? 0.45 : 0.02;
-      if (v.y <= 0.01 && p.y <= g.y + snap) { if (!glued) b.impact = Math.max(b.impact, -v.y); p.y = g.y; v.y = 0; b.grounded = glued = true; b.ground = g.c; b.surface = g.c ? g.c.surface || 'stone' : g.y < WY - 0.06 ? 'water' : 'ground'; }
+      if (v.y <= 0.01 && p.y <= g.y + snap) { if (!glued) b.impact = Math.max(b.impact, -v.y); p.y = g.y; v.y = 0; b.grounded = glued = true; b.ground = g.c; b.surface = g.c ? g.c.surface || 'stone' : skin(p.z, g.y); }
       else { b.grounded = glued = false; b.ground = null; }
-      const f2 = floorY(p.x, p.z); if (p.y < f2 && f2 > -60) { p.y = f2; if (v.y < 0) { b.impact = Math.max(b.impact, -v.y); v.y = 0; b.grounded = true; b.surface = f2 < WY - 0.06 ? 'water' : 'ground'; } }
+      const f2 = floorY(p.x, p.z); if (p.y < f2 && f2 > -60) { p.y = f2; if (v.y < 0) { b.impact = Math.max(b.impact, -v.y); v.y = 0; b.grounded = true; b.surface = skin(p.z, f2); } }
     }
     b.slope = 1; if (b.grounded && !b.ground && G.terrain) b.slope = G.terrain.normal(p.x, p.z, _n).y;
-    b.depth = p.z < -165 && p.z > -380 && p.y < WY ? WY - p.y : 0;
+    const fs = far(p.z); if (fs) b.depth = fs.water != null && p.y < fs.water ? fs.water - p.y : 0; else b.depth = p.z < -165 && p.z > -380 && p.y < WY ? WY - p.y : 0;
   }
   // Ledge search for the mantle assist. Feet at x,y,z moving along unit (dx,dz). Finds a rim whose top is within (y+lo, y+hi) and within reach, returns shared {x,y,z,c} or null.
   const ledgeHit = { x: 0, y: 0, z: 0, c: null };
@@ -153,6 +163,6 @@ export async function init(G) {
     }
     return hi > 0 && lo > 0 ? (hi - lo) * 0.5 : hi - lo;
   }
-  G.phys = { add, dodge, lensSlip, lensFloor, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, lifts: [] };
+  G.phys = { add, drop, place, dodge, lensSlip, lensFloor, list, near, groundAt, support, floorY, move, ledge, camClear, topOf, RAD, STEP, STEEP, WADE, rev: 0, lifts: [] };
   return {};
 }

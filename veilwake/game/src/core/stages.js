@@ -1,0 +1,118 @@
+// The four lands beyond the gate, and home. One is awake at a time; the next is fetched and built in slices while he still plays in the last one.
+//   await G.stages.prepare('shore')         fetch, build, compile. Safe during play, repeated calls share one promise. prepare('home') fetches what the wood needs to come back
+//   await G.stages.go('shore', {at, yaw})   the change itself: old one sleeps (GPU memory back), new one wakes and is warmed. HIDE THE PICTURE FIRST (white or black), it takes 0.5 to 3 s.
+//                                           at: checkpoint id of layout2 or [x, y, z]: he is put there in the same breath
+//   G.stages.now, .busy, .state(name) ('none' | 'building' | 'ready' | 'awake'), .get(name) the stage object, .core
+//   events: 'stage' {now, was} right after the change, 'stage-ready' name when prepare is done
+// What a module gets as `stage`: see docs/API2.md
+import * as THREE from 'three';
+import * as L2 from '../world/layout2.js';
+import { CORE, WORLD } from '../far/modules.js';
+import { texturesOf, rehearse } from './warm.js';
+const HOME_MODS = /terrain|water|flora|structures|vfx\/vfx|creatures/;
+// what stays in the scene while chapter one sleeps: by the module that made it (userData.mod, written by main.js, vfx.js and creatures.js)
+const STAY = /^(render\/|core\/|actors\/(herobody|player)|creatures\/nim|vfx\/(core|pulse|wings|trails)|ui\/|audio\/|story\/dialog)/;
+const NEAR_HOME = ['gate', 'gate_l', 'isle', 'isle_l', 'sage_stand', 'sage_whirl', 'colossus', 'arch', 'manta', 'manta_l']; // what the Turning Ground shows
+const SPOTS = { home: [[0, 6, -206], [0, 6, 8], [0, 66, -500]], passage: [[0, 0, -1010], [0, 0, -1500]], shore: [[0, 4, -2012], [0, 9, -2200], [0, 30, -2380]], flight: [[0, 40, -2560], [0, 60, -3400]], ash: [[0, 4, -4410], [0, 8, -4640], [0, 6, -4735]] };
+const breath = () => new Promise(r => setTimeout(r));
+export async function init(G) {
+  const ev = G.ev, R = G.renderer, all = new Map(), warmed = new Set(['home']); let core = null, coreP = null, chain = Promise.resolve(), away = null, dummy = null; const stats = {};
+  const err = (w, e) => { console.error('[stages] ' + w, e); };
+  const list = async () => { const m = await G.assets?.manifest?.(); return G.params.dev || G.params.manual || !m?.far ? null : m.far; };
+  async function load(f) { const l = await list(); if (l && !l.includes(f + '.js') || G.params.skip.some(s => ('far/' + f).includes(s))) return null; const p = `../far/${f}.js`; try { return await import(p); } catch (e) { if (!l) { console.warn('[stages] no', f, String(e).slice(0, 300)); return null; } try { return await import(p + '?r=1'); } catch (e2) { err('load ' + f, e2); return null; } } }
+  function make(name) {
+    let last = performance.now(); const root = new THREE.Group(); root.name = 'stage:' + name; root.userData.mod = 'core/stage';
+    const s = { name, root, L: L2, spec: L2.STAGES2[name] || null, clock: 0, awake: false, state: 'building', mods: [], solids: null, items: {}, names: new Set(), owned: [], stand: new Map(),
+      add(...o) { root.add(...o); return o[0]; },
+      own(d) { s.owned.push(d); return d; },                                       // render targets and textures that no material shows: disposed at sleep
+      solid: id => s.solids?.by.get(id) ?? null,
+      collider(c) { c.stage = name; G.phys.add(c); s.solids?.all.push(c); return c; },
+      lift(l) { l.stage = name; G.phys.lifts.push(l); s.solids?.lifts.push(l); return l; },
+      item(id, handle = true) { s.items[id] = handle; const g = s.stand.get(id); if (g) { s.stand.delete(id); g.removeFromParent(); g.traverse?.(o => o.geometry?.dispose()); } return handle; }, // "I draw this": the stand-in of far/graybox.js goes away
+      has: id => id in s.items,
+      setHeight(f) { L2.STAGES2[name].height = f; },
+      model: n => G.assets?.model?.(n) ?? Promise.resolve(null),
+      slice: (ms = 8) => { if (performance.now() - last < ms) return Promise.resolve(); return breath().then(() => { last = performance.now(); }); }, // await it inside long loops
+    }; return s;
+  }
+  const add = (s, name, r) => { if (r) { r.name = name; s.mods.push(r); } };
+  const run = (s, f, a, b) => { for (const m of s.mods) if (m[f]) try { m[f](a, b); } catch (e) { if ((m.errs = (m.errs || 0) + 1) < 4) err(`${f} ${m.name}`, e); } };
+  // files that work in every stage
+  function loadCore() { return coreP ||= (async () => { const c = make('core'); G.scene.add(c.root); core = S.core = c; c.files = []; const ms = await Promise.all(CORE.map(load)); for (let i = 0; i < CORE.length; i++) if (ms[i]) { c.files.push([CORE[i], ms[i]]); if (ms[i].init) try { add(c, CORE[i], await ms[i].init(G, c)); } catch (e) { err('init ' + CORE[i], e); } await c.slice(); } c.awake = true; c.state = 'awake'; })(); }
+
+  // ---------- building ----------
+  function prepare(name) {
+    if (name === 'home') return home.fetch ||= Promise.resolve(G.assets?.fetch?.(away ? away.names : [])).catch(e => { home.fetch = null; console.warn('[stages]', e); });
+    if (!L2.STAGES2[name]) return Promise.reject(new Error('no stage ' + name));
+    const o = all.get(name); if (o) return o.ready; const s = make(name), t0 = performance.now(); all.set(name, s); s.names = new Set(L2.STAGES2[name].models);
+    return s.ready = (async () => {
+      const files = Promise.all((WORLD[name] || []).map(load)), sol = import('../far/solids.js'), gray = import('../far/graybox.js').catch(() => null); await loadCore(); const A = G.assets, was = A?.track;
+      s.solids = (await sol).buildSolids(G, name); s.solids.awake(false); // built first, so that modules can ask for them
+      if (A) A.track = s.names; try {
+        const ms = await files; for (let i = 0; i < ms.length; i++) if (ms[i]?.init) { const n = WORLD[name][i], t = performance.now(); try { add(s, n, await ms[i].init(G, s)); } catch (e) { err('init ' + n, e); } stats[`${name}/${n}`] = Math.round(performance.now() - t); await breath(); }
+        for (const [n, m] of core.files) if (m.stage) { const t = performance.now(); try { add(s, n + ':' + name, await m.stage(G, s)); } catch (e) { err(`stage ${n} ${name}`, e); } stats[`${name}/${n}`] = Math.round(performance.now() - t); await breath(); }
+        const g = await gray; if (g && !G.params.skip.includes('graybox')) try { add(s, 'graybox', await g.init(G, s)); } catch (e) { err('graybox ' + name, e); }
+      } finally { if (A) A.track = was ?? null; }
+      const real = new Set(); for (const n of s.names) if (await A?.model?.(n)) real.add(n); s.names = real; await A?.ahead?.(real); await breath();
+      try { G.sky?.preRender?.(); if (G.scene.environment) await R.compileAsync(s.root, G.camera, G.scene); } catch (e) { console.warn('[stages] compile', e); }
+      s.state = 'ready'; stats[name] = Math.round(performance.now() - t0); ev.emit('stage-ready', name); return s;
+    })();
+  }
+
+  // ---------- GPU memory ----------
+  const homeObjs = () => G.scene.children.filter(o => !o.isCamera && !o.isLight && !o.userData.keep && !STAY.test(o.userData.mod || '') && !(o.userData.mod === 'render/sky.js'));
+  function release(roots, names) { // everything these objects have on the GPU and nobody else in the scene uses. They are out of the scene already
+    const geo = new Set(), keepG = new Set(), keepS = new Set(), tex = []; G.scene.traverse(o => { if (o.geometry) keepG.add(o.geometry); }); texturesOf(G, t => keepS.add(t.source));
+    for (const r of roots) r.traverse(o => { if (o.geometry && !keepG.has(o.geometry)) geo.add(o.geometry); if (o.isInstancedMesh || o.isBatchedMesh) { if (o.isInstancedMesh) o.dispose(); } if (o.isSkinnedMesh) o.skeleton?.dispose(); if (o.shadow?.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); for (const g of geo) g.dispose();
+    texturesOf(G, t => { if (!keepS.has(t.source)) tex.push(t); }, roots); if (G.assets?.chill) { for (const n of names) for (const t of G.assets.textures(n)) if (!keepS.has(t.source)) tex.push(t); G.assets.chill(new Set(tex)); } else for (const t of tex) t.dispose(); return tex;
+  }
+  const home = { fetch: null };
+  function sleepHome() {
+    const objs = homeObjs(); for (const o of objs) G.scene.remove(o); const mods = S.mods.filter(m => HOME_MODS.test(m.name)), was = new Map(); for (const m of mods) { try { m.sleep?.(); } catch (e) { err('sleep ' + m.name, e); } if (!/vfx|creatures/.test(m.name)) m.asleep = true; }
+    const cols = G.phys?.list.filter(c => !c.stage) || [], lifts = G.phys?.lifts.filter(l => !l.stage) || []; for (const c of [...cols, ...lifts]) { was.set(c, c.enabled); c.enabled = false; } if (G.phys) G.phys.rev++;
+    const names = new Set((G.assets?.names || []).filter(n => !['hero', 'nim'].includes(n) && ![...all.values()].some(s => s.names.has(n)))); G.assets?.need?.(new Set(['hero', 'nim']));
+    const U = G.U, vol = [U.uVol.value, U.uVolDir.value, U.uVolOn.value]; if (vol[0]) { dummy ||= Object.assign(new THREE.Data3DTexture(new Uint16Array(4), 1, 1, 1), { type: THREE.HalfFloatType, format: THREE.RGBAFormat, needsUpdate: true }); U.uVol.value = U.uVolDir.value = dummy; U.uVolOn.value = 0; vol[0].dispose(); vol[1]?.dispose(); }
+    away = { objs, mods, was, vol, names, tex: release(objs, names) }; home.fetch = null;
+  }
+  async function wakeHome() {
+    const a = away, U = G.U, A = G.assets; away = null; if (!a) return; if (a.vol[0]) [U.uVol.value, U.uVolDir.value, U.uVolOn.value] = a.vol; for (const m of a.mods) m.asleep = false;
+    for (const [c, on] of a.was) c.enabled = on; if (G.phys) G.phys.rev++;
+    await Promise.all([...a.mods.map(async m => { try { await m.wake?.(); } catch (e) { err('wake ' + m.name, e); } }), A?.warmth?.([...a.tex, ...[...a.names].flatMap(n => A.textures(n))])]); for (const o of a.objs) G.scene.add(o); // the pictures first: a thing without its texture is never drawn
+    const near = new Set(NEAR_HOME.filter(n => a.names.has(n))); await A?.need?.(null); await A?.order?.(near); await A?.settle?.(near, 5000); A?.order?.(new Set([...a.names, 'hero', 'nim'])); // the rest follows while he looks around
+  }
+  function rest(s) { if (!s.awake) return; s.awake = false; run(s, 'sleep'); s.solids?.awake(false); s.state = 'ready'; G.scene.remove(s.root); release([s.root], s.names); for (const d of s.owned) d.dispose?.(); }
+  async function rise(s) {
+    const A = G.assets, names = new Set([...s.names, 'hero', 'nim']); { const l = []; texturesOf(G, t => l.push(t), [s.root]); for (const n of s.names) l.push(...(A?.textures?.(n) || [])); await A?.warmth?.(l); } // another stage may have used, and put away, the same pictures
+    await A?.need?.(names); await A?.order?.(names); await A?.settle?.(names, 8000);
+    s.solids?.awake(true); s.clock = 0; s.awake = true; s.state = 'awake'; for (const m of s.mods) if (m.wake) try { await m.wake(); } catch (e) { err('wake ' + m.name, e); } G.scene.add(s.root);
+  }
+  async function upload(roots) { const l = []; texturesOf(G, t => { if (t.version > 0 && t.image) l.push(t); }, roots); let t0 = performance.now(); for (const t of l) { try { R.initTexture(t); } catch (e) { console.warn('[stages] texture', t.name, e); } if (performance.now() - t0 > 12) { await breath(); t0 = performance.now(); } } texturesOf(G, t => G.assets?.retire?.(t), roots); }
+  const now = () => S.now === 'home' ? null : all.get(S.now);
+
+  // ---------- the change ----------
+  function go(name, o = {}) { const p = chain.then(() => change(name, o)); chain = p.catch(() => {}); return p; }
+  async function change(name, { at = null, yaw, boot = false } = {}) {
+    const t0 = performance.now(), was = S.now; if (was !== name) {
+      await prepare(name); S.busy = true; const t1 = performance.now(); try {
+        if (was === 'home') sleepHome(); else rest(now()); R.renderLists?.dispose?.(); S.now = name; await breath(); if (name === 'home') await wakeHome(); else await rise(all.get(name));
+        const roots = name === 'home' ? homeObjs() : [all.get(name).root]; await upload(roots); place(at, yaw);
+        if (!boot) { try { if (!warmed.has(name)) await R.compileAsync(G.scene, G.camera); rehearse(G, S.mods, SPOTS[name], roots); } catch (e) { err('rehearsal ' + name, e); } } if (!boot || name !== 'home') warmed.add(name); if (boot) warmed.delete('home');
+        G.sky?.shadowDirty?.(); if (R.shadowMap) R.shadowMap.needsUpdate = true; if (!boot) S.render?.(); // vertex data goes in now, not in the first visible frame
+      } finally { S.busy = false; } S.last = { name, prepare: Math.round(t1 - t0), change: Math.round(performance.now() - t1) }; if (G.governor) G.governor.hold = Math.max(G.governor.hold || 0, 1.5); ev.emit('stage', { now: name, was });
+    } else place(at, yaw); return all.get(name) || null;
+  }
+  function place(at, yaw) { if (!at || !G.player?.teleport) return; const c = typeof at === 'string' ? L2.checkpoint(at) || L2.startOf(at) : null, [x, y, z] = c ? [c.x, c.y ?? undefined, c.z] : at; G.player.teleport(x, y ?? undefined, z, yaw ?? c?.yaw ?? Math.PI); G.player.recovering = 0; G.cam?.snap?.(); }
+
+  const S = G.stages = { now: 'home', busy: false, core: null, last: null, stats, mods: [], render: null, spots: SPOTS, prepare, go,
+    get: n => all.get(n) || null, get stage() { return now(); }, get clock() { return now()?.clock || 0; }, state: n => n === 'home' ? (S.now === 'home' ? 'awake' : 'ready') : all.get(n)?.state || 'none',
+    /** any far beat of layout2.BEATS2: the right stage, and him at its first checkpoint. For tests and as a fallback for the story */
+    async startAt(beat, o) { const c = L2.checkpoint(beat) || L2.startOf(beat); if (!c) return false; const fl = beat === 'flight', q = fl && L2.RAIL.at(L2.FLIGHT.curtain, { x: 0, y: 0, z: 0 }); await go(fl ? 'flight' : c.stage, { at: fl ? [q.x, q.y, q.z] : c.id, ...o }); return true; },
+    async wake(n) { await go(n); }, async sleep(n) { if (S.now === n && n !== 'home') await go('home'); },
+    rehearsed(n) { warmed.add(n); } };
+  const each = (f, a, b) => { if (core) run(core, f, a, b); const s = now(); if (s?.awake) run(s, f, a, b); };
+  return {
+    update(dt, t) { const s = now(); if (s?.awake) { s.clock += dt; s.solids?.tick(s.clock); } if (core) core.clock += dt; each('update', dt, t); },
+    lateUpdate(dt, t) { each('lateUpdate', dt, t); }, endFrame() { each('endFrame'); },
+    resize(w, h) { if (core) run(core, 'resize', w, h); for (const s of all.values()) run(s, 'resize', w, h); },
+  };
+}

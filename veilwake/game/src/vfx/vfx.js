@@ -11,7 +11,8 @@ import { createTrails } from './trails.js';
 import { createWoodAir } from './woodair.js';
 export async function init(G) {
   const P = createParticles(G), B = createBursts(G, P), layers = []; B.setDensity(G.quality?.name === 'low' ? .6 : 1);
-  const make = (name, f) => { try { const r = f(); layers.push(r); return r; } catch (e) { console.error('[vfx] ' + name, e); return null; } };
+  for (const o of G.scene.children) o.userData.mod ??= 'vfx/core'; // particles. core/stages.js needs to know what may sleep
+  const make = (name, f) => { try { const r = f(); layers.push(r); for (const o of G.scene.children) o.userData.mod ??= 'vfx/' + name; return r; } catch (e) { console.error('[vfx] ' + name, e); return null; } };
   const pulse = make('pulse', () => createPulse(G, P, B)), ambient = make('ambient', () => createAmbient(G)), wings = make('wings', () => createWings(G, B)),
     frays = make('frays', () => createFrays(G, B)), motes = make('motes', () => createMotes(G, B)), columns = make('columns', () => createColumns(G, B)), trails = make('trails', () => createTrails(G, B, wings)), woodair = make('woodair', () => createWoodAir(G));
   const ev = G.ev, tmp = { x: 0, y: 0, z: 0 };
@@ -32,5 +33,6 @@ export async function init(G) {
   ev.on('step', () => { if (G.U.uWake.value > .2 && G.player.pos.z < -165 && G.player.pos.z > -372) B.burst('step', G.player.pos); });
   ev.on('beat', b => { const n = b?.name ?? b; if (n === 'intro' || n === 'title') G.vfx.reset(); }); // a new journey starts whole
   const run = (name, dt, t) => { for (const l of layers) if (l[name]) try { l[name](dt, t); } catch (e) { if ((l.errs = (l.errs || 0) + 1) < 3) console.error('[vfx ' + name + ']', e); } };
-  return { update(dt, t) { run('update', dt, t); }, lateUpdate(dt, t) { run('lateUpdate', dt, t); P.flush(); } };
+  const HOME = [ambient, motes, frays, columns, woodair]; // bound to chapter one: they rest while it sleeps (core/stages.js)
+  return { sleep() { for (const l of HOME) { const i = layers.indexOf(l); if (i >= 0) layers.splice(i, 1); } }, wake() { for (const l of HOME) if (l && !layers.includes(l)) layers.push(l); }, update(dt, t) { run('update', dt, t); }, lateUpdate(dt, t) { run('lateUpdate', dt, t); P.flush(); } };
 }

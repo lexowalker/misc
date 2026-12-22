@@ -26,9 +26,9 @@ def _webp(img, q, lossless=False):
     f = io.BytesIO(); img.save(f, 'WEBP', quality=q, method=6, lossless=lossless); return f.getvalue()
 
 
-def write(path, mesh=None, tex=None, skel=None, anims=None, name='model', quality=85, factors=None, double=False):
+def write(path, mesh=None, tex=None, skel=None, anims=None, name='model', quality=85, factors=None, double=False, info=None):
     """mesh: pos nrm uv idx [joints weights]. tex: base/nrm/orm/emi PIL images (any may be missing).
-    skel: names, parents, t (n,3), r (n,4 xyzw), ibm (n,4,4 row-major). anims: [{name, times, rot:{bone:(k,4)}, pos:{bone:(k,3)}}]"""
+    info: plain data for node.extras, three.js puts it in object.userData. skel: names, parents, t (n,3), r (n,4 xyzw), ibm (n,4,4 row-major). anims: [{name, times, rot:{bone:(k,4)}, pos:{bone:(k,3)}}]"""
     bin_, views, accs = bytearray(), [], []
     def view(data, target=None):
         while len(bin_) % 4: bin_.append(0)
@@ -44,7 +44,8 @@ def write(path, mesh=None, tex=None, skel=None, anims=None, name='model', qualit
     j = {'asset': {'version': '2.0', 'generator': 'veilwake pipeline'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': []}
     if mesh:
         at = {'POSITION': acc(mesh['pos'].astype(np.float32), 'VEC3', 34962, True), 'NORMAL': acc(mesh['nrm'].astype(np.float32), 'VEC3', 34962), 'TEXCOORD_0': acc(mesh['uv'].astype(np.float32), 'VEC2', 34962)}
-        if 'joints' in mesh:
+        for k, v in mesh.get('attrs', {}).items(): at[k] = acc(np.round(np.clip(v, 0, 1) * 255).astype(np.uint8), 'VEC4', 34962, norm=True) # extra shader inputs, 0..1
+        if 'joints' in mesh: # without skel the weights are only passed on, the mesh stays static
             at['JOINTS_0'] = acc(mesh['joints'].astype(np.uint8), 'VEC4', 34962)
             w = mesh['weights'] / np.maximum(mesh['weights'].sum(1, keepdims=True), 1e-9); q = np.floor(w * 255 + .5).astype(np.int32)
             q[np.arange(len(q)), q.argmax(1)] += 255 - q.sum(1); at['WEIGHTS_0'] = acc(q.astype(np.uint8), 'VEC4', 34962, norm=True)
@@ -76,7 +77,7 @@ def write(path, mesh=None, tex=None, skel=None, anims=None, name='model', qualit
         if mesh and 'joints' in mesh:
             j['skins'] = [{'joints': list(range(n)), 'skeleton': roots[0], 'inverseBindMatrices': acc(np.asarray(skel['ibm'], np.float32).transpose(0, 2, 1).reshape(n, 16), 'MAT4')}]
             j['nodes'].append({'name': name, 'mesh': 0, 'skin': 0}); j['nodes'][arm]['children'].append(arm + 1)
-    elif mesh: j['nodes'].append({'name': name, 'mesh': 0}); j['scenes'][0]['nodes'].append(0)
+    elif mesh: j['nodes'].append({'name': name, 'mesh': 0, **({'extras': info} if info else {})}); j['scenes'][0]['nodes'].append(0)
     if anims:
         ix = {b: i for i, b in enumerate(skel['names'])}; j['animations'] = []
         for A in anims:

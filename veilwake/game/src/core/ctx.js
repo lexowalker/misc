@@ -6,11 +6,15 @@ export const ev = {
   once(n, f) { const off = ev.on(n, a => { off(); f(a); }); return off; },
   emit(n, a) { const l = listeners[n]; if (l) for (const f of l.slice()) { try { f(a); } catch (e) { console.error('[ev ' + n + ']', e); } } },
 };
-const q = new URLSearchParams(location.search);
+const q = new URLSearchParams(location.search), HASH = { platform: 'offer', 'far-shore': 'shore', 'quiet-sun': 'ash' }, FAR = { passage: 'passage', shore: 'shore', shell: 'shore', elder: 'shore', flight: 'flight', ash: 'ash', hearts: 'ash', sun: 'ash', homeward: 'ash' };
+const plain = (() => { try { return HASH[location.hash.replace(/^#/, '').split('&').find(s => HASH[s])] || ''; } catch { return ''; } })();
+export const stageOf = beat => FAR[beat] || ''; // the stage a beat of chapters two and three needs, '' = home
 export const params = {
   dev: q.has('dev'),            // dev tools, no title, keyboard
   manual: q.has('manual'),      // sim only advances through __vw.step()
-  start: q.get('start') || '',  // gloam | nim | fen | isles | sage | finale : jump to beat
+  start: q.get('start') || '',  // gloam | nim | fen | isles | sage | finale : jump to beat (chapter two and three: BEATS2 of world/layout2.js)
+  open: plain,                  // beat behind the title: #platform offer, #far-shore shore, #quiet-sun ash. One tap on the title starts it
+  far: FAR[q.get('start') || plain] || '', // stage that is built and awake before the first picture, '' = home
   quality: q.get('q') || '',    // low | med | high
   mute: q.has('mute'),
   perf: q.has('perf'),          // small frame rate and draw call readout, for testing on a real phone

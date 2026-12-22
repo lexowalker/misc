@@ -7,8 +7,9 @@ import { createSkyLife, createSmallLife } from './creatures/ambient.js';
 export async function init(G) {
   const glow = glowBatch(G, 384), parts = {}, C = G.creatures = { glow, parts };
   // each creature stands alone: one failing never takes the others down
-  for (const [k, f] of [['nim', createNim], ['orun', createOrun], ['colossus', createColossus], ['sky', createSkyLife], ['small', createSmallLife]]) try { const p = await f(G, glow); parts[k] = p; C[k] = p.api; } catch (e) { console.error('[creatures] ' + k, e); }
+  for (const [k, f] of [['nim', createNim], ['orun', createOrun], ['colossus', createColossus], ['sky', createSkyLife], ['small', createSmallLife]]) try { const p = await f(G, glow); parts[k] = p; C[k] = p.api; for (const o of G.scene.children) o.userData.mod ??= 'creatures/' + (o.name === 'creature-glow' ? 'nim' : k); } catch (e) { console.error('[creatures] ' + k, e); }
   C.flyover = p => C.sky?.flyover(p); C.dive = (p, s) => C.sky?.dive(p, s); C.mantas = C.sky?.mantas; C.striders = C.sky?.striders;
-  const list = Object.entries(parts);
-  return { update(dt, t) { for (const [k, p] of list) try { p.update(dt, t); } catch (e) { if (!(p.err = (p.err || 0) + 1) || p.err < 3) console.error('[creatures] update ' + k, e); } glow.flush(); } };
+  let list = Object.entries(parts);
+  return { sleep() { list = list.filter(([k]) => k === 'nim'); }, wake() { list = Object.entries(parts); }, // only Nim travels on (core/stages.js)
+    update(dt, t) { for (const [k, p] of list) try { p.update(dt, t); } catch (e) { if (!(p.err = (p.err || 0) + 1) || p.err < 3) console.error('[creatures] update ' + k, e); } glow.flush(); } };
 }

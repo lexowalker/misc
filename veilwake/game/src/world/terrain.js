@@ -120,7 +120,7 @@ const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,
  else if(twPud>.01){ vec3 vv=normalize(cameraPosition-vWPos),R=reflect(-vv,twN); float F=.10+.90*pow(1.-max(dot(vv,twN),0.),3.); highp vec3 q=vWPos+R*6.+vec3(0.,1.,0.); outgoingLight+=(vwFogColor(R)*.55+vwVol(q).rgb*.34)*F*twPud; }`; // no mirror on this tier: the puddle still holds the colour of the air and of the lights around it
 // ---------------------------------------------------------------- textures
 const loadImg = n => pic(n + '.webp').p.catch(() => { console.warn('[terrain] missing texture', n); return null; }); // core/assets.js: already on its way since the page opened, asked again when a connection hangs
-async function buildArrays(G) {
+async function buildArrays(G, again) { // again: the two textures of the first time, filled once more
   const T = G.quality.name === 'low' ? 512 : 1024, px = T * T * 4, cv = document.createElement('canvas'); cv.width = cv.height = T; const cx = cv.getContext('2d', { willReadFrequently: true });
   const names = ['moss', 'soil', 'rock', 'sand'], flat = [[74, 84, 52], [58, 48, 40], [62, 66, 70], [66, 64, 60]];
   const files = await Promise.all([...names.flatMap(n => [loadImg(n + '_albedo'), loadImg(n + '_normal'), loadImg(n + '_orm')]), loadImg('fx')]);
@@ -134,7 +134,7 @@ async function buildArrays(G) {
   }
   const fx = files[12]; for (let k = 0; k < 8; k++) { const o = (4 + (k >> 2)) * px + (k & 3); if (fx) { const s = fx.width / 4, d = read(fx, (k & 3) * s, (k >> 2) * s, s, s); for (let i = 0; i < px; i += 4) B[o + i] = d[i]; } else for (let i = 0; i < px; i += 4) B[o + i] = k < 2 || k === 6 ? 0 : 128; }
   cv.width = cv.height = 1;
-  const mk = (data, n, srgb) => { const t = new THREE.DataArrayTexture(data, T, T, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = G.quality.name === 'low' ? 2 : 4; t.needsUpdate = true;
+  const mk = (data, n, srgb) => { const t = again?.[srgb ? 0 : 1] || new THREE.DataArrayTexture(data, T, T, n); t.image.data = data; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = G.quality.name === 'low' ? 2 : 4; t.needsUpdate = true;
     G.renderer.initTexture(t); t.image.data = null; return t; }; // pixels live on the GPU now, give the 40 MB back
   return [mk(A, 4, true), mk(B, 6, false)];
 }
@@ -194,6 +194,8 @@ export async function init(G) {
   TR.touch = (x, z, power = 1, radius = 1, y = height(x, z)) => { step[head].set(x, z, G.U.uTime.value, power); stepB[head].set(radius, y, 0, 0); head = (head + 1) % NST; };
   G.ev.on('land', e => { const p = G.player?.pos; if (p && Math.abs(p.y - height(p.x, p.z)) < 0.5) TR.touch(p.x, p.z, clamp((e?.speed || 6) / 7, 0.7, 2), 1.9); });
   return {
+    sleep() { tA.dispose(); tB.dispose(); }, // core/stages.js: 53 MB back while he is far away
+    wake: () => buildArrays(G, [tA, tB]),
     update() {
       const p = G.player?.pos; if (!p) return; const d = Math.hypot(p.x - lx, p.z - lz);
       if (d > 6) { lx = p.x; lz = p.z; } else if (d > 1.05 && G.player.grounded !== false && p.y - height(p.x, p.z) < 0.35) { const k = side * 0.16 / d; TR.touch(p.x - (p.z - lz) * k, p.z + (p.x - lx) * k, 1.1, 1.05); side = -side; lx = p.x; lz = p.z; }

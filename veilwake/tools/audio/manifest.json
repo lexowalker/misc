@@ -164,7 +164,323 @@
    "q3": {
     "who": "caelith",
     "prompt": "[small, uncertain, breathy] Why me?"
+   },
+   "p01": {
+    "who": "orun",
+    "prompt": "[slowly] [warm, wondering, close] It has put its hand down. [pause] Do you see? [softly, wry] That is not how a conqueror sits."
+   },
+   "p02": {
+    "who": "orun",
+    "prompt": "[quiet, concerned] Look at its wrist. [pause] The grey. That is ash, Caelith. [grave, hushed] Something is wrong on the other side."
+   },
+   "o01": {
+    "who": "caelith",
+    "prompt": "[softly, tender, clearly] You're hurt."
+   },
+   "p03": {
+    "who": "orun",
+    "prompt": "[slowly] [quiet, realising] So that is why it knocked so gently. [pause] The one who is ill was never here. [softly, moved] It was them."
+   },
+   "p04": {
+    "who": "orun",
+    "prompt": "[tired, gentle] I cannot come with you. If I leave the circle, the door falls shut with you behind it. [exhales] So I will turn. [softly] As long as I can."
+   },
+   "o02": {
+    "who": "caelith",
+    "prompt": "[quiet, resolved, warm] Then I'll be quick."
+   },
+   "p05": {
+    "who": "orun",
+    "prompt": "[softly] Do not be quick. [pause] [warmly] Be kind. [slowly, a quiet smile] It is slower, and it arrives first."
+   },
+   "o03": {
+    "who": "caelith",
+    "prompt": "[softly, soothing, a small smile] Easy. [pause] I'm only small."
+   },
+   "t01": {
+    "who": "orun",
+    "prompt": "[urgent, uneasy, distant] Caelith. There is a thing I should have told you... before you..."
+   },
+   "t02": {
+    "who": "caelith",
+    "prompt": "[calling out, worried] Orun? [pause] [quieter, uneasy] Orun."
+   },
+   "w01": {
+    "who": "caelith",
+    "prompt": "[awed whisper] There's no sky here. [pause] [breathless, wondering] Or it's all sky."
+   },
+   "w02": {
+    "who": "caelith",
+    "prompt": "[tender, a quiet smile] Is this home, little one?"
+   },
+   "w03": {
+    "who": "caelith",
+    "prompt": "[curious, pleased] The lanterns pull when I reach for them."
+   },
+   "w04": {
+    "who": "caelith",
+    "prompt": "[quiet, curious] Someone left a statue here."
+   },
+   "w05": {
+    "who": "caelith",
+    "prompt": "[slowly] [hushed, shaken] No. [pause] That isn't a statue."
+   },
+   "u01": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [waking, amused, low and close] Small warm one. [pause] You knock so loudly."
+   },
+   "u02": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [warm, drowsy] Three shells remember my name. [pause] Say it back to them, and I will wake."
+   },
+   "u03": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [pleased, low] Yes. [pause] That is how it begins."
+   },
+   "u04": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [amused, dry, kind] Nearly everyone says it too fast."
+   },
+   "u05": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [deeply content] There. [pause] That is my name. [warmly] Come down to me. I will hold out my hands."
+   },
+   "e01": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [gentle, low] Do not be afraid of my size. [pause] [amused] I have been sitting here since before sitting."
+   },
+   "e02": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [warm, curious] The little one says you opened your hand. So I have borrowed your words from it. [pause] [amused] Are they good words?"
+   },
+   "o04": {
+    "who": "caelith",
+    "prompt": "[softly, a small amazed laugh] They'll do."
+   },
+   "e03": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [grave, tender] Something fell into us, ninety of your years ago. It was weeping. [pause] And it was warm. [softly, wondering] We had never met warm. [pause] So we held it."
+   },
+   "e04": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [sorrowful, quiet] It went cold in our arms. And those who held it went grey, and stopped. [pause] We do not have a word for that."
+   },
+   "o05": {
+    "who": "caelith",
+    "prompt": "[quiet, sad, gentle] We do. [pause] We call it dying."
+   },
+   "e05": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [softly, tasting the word] Dying. [pause] What a small sound. [warmly] Thank you for bringing it. [sad] It is worse, not to know what a thing is called."
+   },
+   "q4": {
+    "who": "caelith",
+    "prompt": "[hushed, sincere] Are they gone?"
+   },
+   "a4": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [honest, sad] I do not know. They do not answer me. [pause] [hopeful, tender] But you are of the warm kind. Perhaps they would answer you."
+   },
+   "q5": {
+    "who": "caelith",
+    "prompt": "[quiet, intent] What was it that fell?"
+   },
+   "a5": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [hushed, remembering] It had a crown of light, and it said one word, over and over. We kept the word for you. [pause] It was: [very softly] children."
+   },
+   "q6": {
+    "who": "caelith",
+    "prompt": "[softly, curious] Why did you come to us?"
+   },
+   "a6": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [simple, kind] We followed its tears back to your door. [pause] [tender] We thought someone must be missing it."
+   },
+   "e06": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [low, serious] It is in the grey place now, where no one sings. [pause] [warmly] /ɪˈsuːrə/ will carry you as far as she dares."
+   },
+   "e07": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [tender, close] Go kindly, small warm one. [pause] [gently, grave] And if it weeps, do not hold it too long."
+   },
+   "k01": {
+    "who": "caelith",
+    "prompt": "[softly, delighted] /ɪˈsuːrə/. [pause] That's you, isn't it?"
+   },
+   "k02": {
+    "who": "caelith",
+    "prompt": "[laughing, exhilarated] All right. [excited, shouting over wind] All right! Higher!"
+   },
+   "k03": {
+    "who": "caelith",
+    "prompt": "[hushed, uneasy] What is that?"
+   },
+   "k04": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [quiet, heavy] That is where it fell."
+   },
+   "k05": {
+    "who": "caelith",
+    "prompt": "[quiet, dismayed] The light's going out of everything."
+   },
+   "k06": {
+    "who": "caelith",
+    "prompt": "[softly, tender, grateful] You've come far enough. [pause] I'll walk from here."
+   },
+   "d01": {
+    "who": "caelith",
+    "prompt": "[whispers] It's so quiet. [pause] Nothing here is breathing."
+   },
+   "d02": {
+    "who": "orun",
+    "prompt": "[strained, faint, relieved] Caelith. [pause] Can you hear me? [tired] I am still turning."
+   },
+   "d03": {
+    "who": "caelith",
+    "prompt": "[relieved, urgent] Orun! [quieter] There's a grey land here. Something from our side did this."
+   },
+   "d04": {
+    "who": "orun",
+    "prompt": "[long pause] [quiet, ashamed] Yes. [pause] I know."
+   },
+   "d05": {
+    "who": "caelith",
+    "prompt": "[breathless, amazed] You're warm. [joyful, hushed] Look, Nim. It's breathing!"
+   },
+   "d06": {
+    "who": "orun",
+    "prompt": "[slowly] [confessing, heavy] Ninety years ago our sun was dying. It was in such pain, and it would not stop burning the ones it loved. [pause] [trembling voice] I opened a door beneath it. [long pause] And I held that door shut."
+   },
+   "d07": {
+    "who": "caelith",
+    "prompt": "[quiet, hurt] You told me you were holding two worlds apart."
+   },
+   "d08": {
+    "who": "orun",
+    "prompt": "[slowly] [broken, very quiet] I was holding one grief... on the wrong side."
+   },
+   "r01": {
+    "who": "caelith",
+    "prompt": "[quiet, focused, tender] Three hearts, around the husk. [pause] They're still a little warm."
+   },
+   "r02": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [surprised, moved] I feel that one. That is my brother. [pause] [trembling voice] He is breathing."
+   },
+   "r03": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [joyful, tender] And there. [pause] All the little ones of the eastern reef."
+   },
+   "r04": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [hushed, warm] The way in is open. [pause] Small warm one, it knows you are here."
+   },
+   "r05": {
+    "who": "caelith",
+    "prompt": "[whispers] [steady, protective] Stay behind me, Nim."
+   },
+   "b01": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [cracked, exhausted, whispering] Who... is warm?"
+   },
+   "b02": {
+    "who": "sun",
+    "prompt": "[deep voice] [trembling voice] [pleading, afraid] Do not come close. [pause] I burn what I love. [breaking, almost crying] I burn what I love."
+   },
+   "b03": {
+    "who": "caelith",
+    "prompt": "[softly, steady, tender] I know what you are. [pause] We still sing about you."
+   },
+   "b04": {
+    "who": "orun",
+    "prompt": "[faint, tender, ashamed] Do not fight it, child. [pause] I tried to fight it. [softly] That is how all of this began."
+   },
+   "b05": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [cracked, grieving, tender] They held me. They were so kind. [long pause] [barely holding back tears] And they went quiet."
+   },
+   "b06": {
+    "who": "caelith",
+    "prompt": "[breathless, amazed] They're waking up. [softly, urgent] Listen. [joyful, near tears] They're waking up."
+   },
+   "b07": {
+    "who": "sun",
+    "prompt": "[deep voice] [whispers] [trembling voice, hope] Children?"
+   },
+   "q7": {
+    "who": "caelith",
+    "prompt": "[tender, clear] We're still here."
+   },
+   "a7": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [overwhelmed, near tears] You lived. [exhales] Oh. [trembling voice] You lived."
+   },
+   "q8": {
+    "who": "caelith",
+    "prompt": "[softly, moved] We missed you."
+   },
+   "a8": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [cracked, aching] I looked for you. [pause] In all that dark, [breaking] I looked for you."
+   },
+   "q9": {
+    "who": "caelith",
+    "prompt": "[very gently] You can rest now."
+   },
+   "a9": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [softly, wondering, exhausted] I did not know... that was allowed."
+   },
+   "b08": {
+    "who": "sun",
+    "prompt": "[deep voice] [slowly] [peaceful, fading, tender] I have only a little left."
+   },
+   "b09": {
+    "who": "caelith",
+    "prompt": "[warmly, a quiet smile] A little is how every morning starts."
+   },
+   "b10": {
+    "who": "orun",
+    "prompt": "[moved, resolved] Bring it home, Caelith. I will open the door as wide as it goes. [pause] [quiet, regretful] I should have done it ninety years ago."
+   },
+   "m01": {
+    "who": "orun",
+    "prompt": "[slowly] [awed whisper] Oh. [long pause] [trembling, tender] I had forgotten. [softly] It comes from the side."
+   },
+   "m02": {
+    "who": "caelith",
+    "prompt": "[gently, warm] You can stop turning now."
+   },
+   "m03": {
+    "who": "orun",
+    "prompt": "[slowly] [exhales] Yes. [pause] [softly, at peace] I believe I can."
+   },
+   "m04": {
+    "who": "ooma",
+    "prompt": "[elderly voice] [slowly] [fascinated, amused] So this is your sky. [pause] It is very loud. [delighted, warm] I like it."
+   },
+   "m05": {
+    "who": "orun",
+    "prompt": "[warm, thoughtful] They will be afraid of each other for a while. [pause] [wry, kind] Someone will have to stand in the middle."
+   },
+   "m06": {
+    "who": "caelith",
+    "prompt": "[softly, smiling] I know a good spot."
+   },
+   "m07": {
+    "who": "orun",
+    "prompt": "[slowly] [hushed, full of wonder] There was a door at the end of the world. [long pause] [warmly] Now there is a morning there."
    }
+  },
+  "ooma": {
+   "voice_id": "kjru4e3T9JvEN2MRfe3n",
+   "name": "older warm British woman"
+  },
+  "sun": {
+   "voice_id": "Rpo5yqwevu9mpmLTOzyY",
+   "name": "deep man"
   }
  },
  "music": {
@@ -226,6 +542,87 @@
    "finale": {
     "prompt": "Immense orchestral and choral piece in D minor resolving to D major. It opens with deep sub-bass rumble, low brass swells and dissonant wordless choir clusters, awe-struck and overwhelming, slow and massive. Around the one-minute mark the full choir, brass and soaring strings open into radiant major harmony, vast and full of grace. In the last twenty-five seconds it thins to soft strings, a single breathy flute and one glass bowl, ending in quiet, peaceful resolution and silence.",
     "duration_seconds": 110.0,
+    "lufs": -17,
+    "kbps": 112
+   },
+   "offer": {
+    "prompt": "Hushed, tender ambient orchestral underscore in D major, very slow, no pulse. A single breathy ney flute plays a slow rising three-note motif, D up to A up to high F sharp, with long silences, over warm low strings, a soft wordless choir hum and occasional glassy singing bowls. Intimate, grateful, holding its breath, long natural reverb. Energy stays low and even, no build, no intro, no ending.",
+    "duration_seconds": 62,
+    "lufs": -21,
+    "loop": {
+     "end": 56,
+     "xf": 5,
+     "hi": 10
+    }
+   },
+   "passage": {
+    "prompt": "Otherworldly cinematic ambient piece in D. It opens with a deep sub drone and rushing airy string glissandi, layers of wordless choir rising in slow overlapping waves with ringing glass harmonica and bowls, weightless, no drums. At forty seconds everything swells to one huge bright shimmering D major chord, then it cuts to near silence with one soft glass tone fading away.",
+    "duration_seconds": 60,
+    "lufs": -18
+   },
+   "shore": {
+    "prompt": "Luminous, pearly orchestral ambient in D major with a lydian colour, around 66 bpm, warm and tender like first daylight. Rippling harp and celesta, glass harmonica, soft marimba droplets, rounded woodwinds, a breathy ney flute singing a slow rising three-note motif, D up to A up to high F sharp, lush warm strings and a gentle wordless choir. Joyful curiosity, buoyant and wet, rich hall reverb. Energy medium-low and even, no drums, no intro, no ending.",
+    "duration_seconds": 88,
+    "lufs": -19.5,
+    "loop": {
+     "end": 82,
+     "xf": 5,
+     "hi": 10
+    }
+   },
+   "elder": {
+    "prompt": "Vast, very slow, ancient and kind orchestral ambient in D major. Extremely low warm wordless men's voices and contrabasses hum a held chord like slow breathing, above it soft high strings, single bowed vibraphone and glass notes, and a low alto flute playing a slow rising three-note motif, D up to A up to high F sharp. Deep, patient, amused, immense space, cathedral reverb. No drums, even energy, no intro, no ending.",
+    "duration_seconds": 70,
+    "lufs": -21,
+    "loop": {
+     "end": 64,
+     "xf": 6,
+     "hi": 10
+    }
+   },
+   "flight": {
+    "prompt": "Soaring, exhilarating cinematic orchestral adventure in D major at 100 bpm. Galloping hand frame drums and driving string ostinato, wide french horns and full violins singing a slow rising three-note motif, D up to A up to high F sharp into a sweeping long melody, wordless choir lifting above, sparkling harp and glass. Windswept, free, tearful joy, enormous open sound. Full energy almost from the first second, with one breathtaking high peak around one minute, groove keeps going to the end with no ending.",
+    "duration_seconds": 94,
+    "lufs": -17,
+    "kbps": 112,
+    "steady": 0.3,
+    "loop": {
+     "end": 89,
+     "xf": 4,
+     "hi": 12
+    }
+   },
+   "ash": {
+    "prompt": "Almost nothing: extremely sparse, desolate ambient in D minor. A faint cold breath of air, a very distant low bowed string that fades in and out, one lonely soft felt piano note every several seconds with long decay, once a fragile far away ney flute note. Mostly silence, bare, grieving, huge empty space. No drums, no build, no intro, no ending.",
+    "duration_seconds": 62,
+    "lufs": -26,
+    "loop": {
+     "end": 56,
+     "xf": 6,
+     "hi": 9
+    }
+   },
+   "hearts": {
+    "prompt": "Quietly hopeful cinematic underscore in D minor leaning toward D major at 80 bpm. A soft slow heartbeat-like low drum, muted plucked strings in a patient ostinato, warm cellos, felt piano, a fragile wordless solo woman's voice and a breathy ney flute sharing a slow rising three-note motif, D up to A up to high F sharp, light slowly entering. Determined, tender, aching, never heavy, wide reverb. Steady medium-low energy, no intro, no ending.",
+    "duration_seconds": 82,
+    "lufs": -20,
+    "steady": 0.4,
+    "loop": {
+     "end": 76,
+     "xf": 4,
+     "hi": 12
+    }
+   },
+   "sun": {
+    "prompt": "Intimate then overwhelming orchestral piece in D minor resolving to D major. For the first fifty-five seconds a single fragile cello, soft low humming voices and a faint felt piano, grieving, warm, very quiet and close, no drums. Then a slow swell begins, strings and full wordless choir open into radiant D major, and by one minute fifteen the whole orchestra, brass and choir sing a slow rising three-note motif, D up to A up to high F sharp at full heart, tearful, forgiving, immense, held to the end and dying away gently in the last ten seconds.",
+    "duration_seconds": 108,
+    "lufs": -18,
+    "kbps": 112,
+    "split": 55
+   },
+   "dawn": {
+    "prompt": "A true sunrise for orchestra in D major, one single long crescendo. It begins with near silence, a breathy ney flute alone playing a slow rising three-note motif, D up to A up to high F sharp, then low strings hold a quiet chord, harp and glass begin to glitter, violins and horns climb patiently higher and higher, wordless choir joins, and around one minute five the full orchestra blazes in a vast golden D major arrival. Then a long unhurried release for the last thirty seconds: warm strings, solo ney flute, one singing bowl, peace, silence.",
+    "duration_seconds": 102,
     "lufs": -17,
     "kbps": 112
    }
@@ -407,6 +804,149 @@
     "duration_seconds": 30.0,
     "prompt_influence": 0.4,
     "loop": true
+   },
+   "amb_shore": {
+    "prompt": "Dreamlike shallow lagoon ambience, very gentle clear water lapping on fine sand, soft underwater-like bubbling and glassy droplets, distant muffled whale songs high above, warm calm air",
+    "duration_seconds": 22.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_shell": {
+    "prompt": "Inside a giant seashell, soft hollow resonant ocean murmur, slow breathing air tone, tiny water drips with long pearly echo, serene",
+    "duration_seconds": 18.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_ash": {
+    "prompt": "Desolate silent plain, very faint dry wind carrying soft falling ash, muffled like snow, tiny brittle crackles, empty and lonely, quiet",
+    "duration_seconds": 14.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_husk": {
+    "prompt": "Inside a vast hollow dying star, deep slow ember rumble, faint crackling coals, cooling glass ticking, warm low breathing air, huge dark reverb",
+    "duration_seconds": 18.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "amb_dawn": {
+    "prompt": "First light at dawn over a high misty land, soft fresh breeze, a few shy gentle birds waking one by one, tiny water trickle, peaceful open air",
+    "duration_seconds": 24.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "shell_sing": {
+    "prompt": "Giant seashell singing one warm hollow note like a breathy horn and a glass harmonica together, gentle swell, pearly echo",
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.5
+   },
+   "ooma_wake": {
+    "prompt": "Colossal ancient gentle creature waking, ground humming, very deep warm exhale and slow rising sub hum, stone and coral creaking softly, water pouring off, vast reverb",
+    "duration_seconds": 9.0,
+    "prompt_influence": 0.5
+   },
+   "ooma_move": {
+    "prompt": "Enormous slow arm rising out of a still lagoon, heavy water cascading, deep soft coral creak, low rumble",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.5
+   },
+   "isura_call_1": {
+    "prompt": "Joyful long song of a gigantic flying whale-like creature, rising resonant glide with shimmering harmonics, open sky echo",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.5
+   },
+   "isura_call_2": {
+    "prompt": "Short low affectionate rumble and soft falling moan from a gigantic gentle whale-like creature, worried, close",
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.5
+   },
+   "isura_wing": {
+    "prompt": "Single slow beat of gigantic soft leathery wings, deep whoosh of displaced air",
+    "duration_seconds": 2.2,
+    "prompt_influence": 0.5
+   },
+   "wind_ride": {
+    "prompt": "Fast strong wind rushing past while riding a flying creature at high speed, full, exhilarating, smooth and steady, airy flutter",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "breach": {
+    "prompt": "Huge creature bursting upward through the surface of an ocean, massive water explosion, spray falling, then sudden vast quiet with a glittering shimmer tail",
+    "duration_seconds": 7.0,
+    "prompt_influence": 0.5
+   },
+   "walk_ash": {
+    "prompt": "Slow walking footsteps in deep dry powdery ash, soft muffled crunch, close-mic, separate steps with silence between them",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.6
+   },
+   "life_bloom": {
+    "prompt": "Magical fast growth of plants, moss and coral unfurling with soft wet rustles, tiny pops and a warm rising glassy shimmer",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.5
+   },
+   "statue_wake": {
+    "prompt": "Stone statue cracking softly, ash crumbling and sliding off, then a deep first breath gasped in by a large gentle being, warm glow tone",
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.5
+   },
+   "wave_far": {
+    "prompt": "Low distant grieving moan rolling over a wide plain, huge dark wind approaching slowly, sorrowful, sub bass swell",
+    "duration_seconds": 7.0,
+    "prompt_influence": 0.5
+   },
+   "wave_hit": {
+    "prompt": "Dark wall of ash and wind slamming past, heavy muffled whoosh, hollow breath, grains hissing",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5
+   },
+   "wave_break": {
+    "prompt": "Dark wind wave shattering against a golden energy bubble, warm deep bell burst, wind splitting apart, sparkling embers falling",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.5
+   },
+   "heart_beat": {
+    "prompt": "One single deep warm slow giant heartbeat, soft double thump, resonant, close, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.6
+   },
+   "husk_open": {
+    "prompt": "Gigantic cracked black star shell slowly splitting open, deep glass and stone grinding, plates sliding, ember roar released, huge reverb",
+    "duration_seconds": 8.0,
+    "prompt_influence": 0.5
+   },
+   "sun_weep": {
+    "prompt": "Immense tender being weeping quietly, deep trembling breath and low humming sob like a cello, ember crackle, cathedral reverb",
+    "duration_seconds": 7.0,
+    "prompt_influence": 0.5
+   },
+   "sun_ring": {
+    "prompt": "Ring of glowing embers rolling outward across a glass floor, low fiery whoosh with crackle, passing by",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.5
+   },
+   "tear_fall": {
+    "prompt": "Single burning drop falling from great height, descending soft fiery whistle, sizzling landing on glass",
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.5
+   },
+   "ember_loop": {
+    "prompt": "Small living ember held in the hands, soft warm crackle, gentle glowing hum, intimate, steady",
+    "duration_seconds": 7.0,
+    "prompt_influence": 0.4,
+    "loop": true
+   },
+   "sunrise": {
+    "prompt": "Immense warm swell of light, slow rising airy roar with golden shimmering harmonics opening wide, awe, long soft tail",
+    "duration_seconds": 10.0,
+    "prompt_influence": 0.5
+   },
+   "woken_loop": {
+    "prompt": "Large gentle beings humming together softly, wordless warm harmonic drone in D major with slow shimmering overtones, cathedral space, steady",
+    "duration_seconds": 10.0,
+    "prompt_influence": 0.5,
+    "loop": true
    }
   }
  },
@@ -423,5 +963,131 @@
   "step_soft_1..3": "walk_soft",
   "step_stone_1..2": "walk_stone",
   "step_water_1..2": "walk_water"
+ },
+ "pending": {
+  "note": "Written but NOT generated yet: the service refused every generation on 2026-12-22 (nothing was charged). Until RAW_DIR holds these files the game uses the synthesised score (score.py) and effects (far.py), and these voice lines are silent with subtitles. Remove a name here once its file exists.",
+  "voice": [
+   "p01",
+   "p02",
+   "o01",
+   "p03",
+   "p04",
+   "o02",
+   "p05",
+   "o03",
+   "t01",
+   "t02",
+   "w01",
+   "w02",
+   "w03",
+   "w04",
+   "w05",
+   "u01",
+   "u02",
+   "u03",
+   "u04",
+   "u05",
+   "e01",
+   "e02",
+   "o04",
+   "e03",
+   "e04",
+   "o05",
+   "e05",
+   "q4",
+   "a4",
+   "q5",
+   "a5",
+   "q6",
+   "a6",
+   "e06",
+   "e07",
+   "k01",
+   "k02",
+   "k03",
+   "k04",
+   "k05",
+   "k06",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "d05",
+   "d06",
+   "d07",
+   "d08",
+   "r01",
+   "r02",
+   "r03",
+   "r04",
+   "r05",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "b05",
+   "b06",
+   "b07",
+   "q7",
+   "a7",
+   "q8",
+   "a8",
+   "q9",
+   "a9",
+   "b08",
+   "b09",
+   "b10",
+   "m01",
+   "m02",
+   "m03",
+   "m04",
+   "m05",
+   "m06",
+   "m07"
+  ],
+  "music": [
+   "offer",
+   "passage",
+   "shore",
+   "elder",
+   "flight",
+   "ash",
+   "hearts",
+   "sun",
+   "dawn"
+  ],
+  "sfx": [
+   "amb_shore",
+   "amb_shell",
+   "amb_ash",
+   "amb_husk",
+   "amb_dawn",
+   "shell_sing",
+   "ooma_wake",
+   "ooma_move",
+   "isura_call_1",
+   "isura_call_2",
+   "isura_wing",
+   "wind_ride",
+   "breach",
+   "walk_ash",
+   "life_bloom",
+   "statue_wake",
+   "wave_far",
+   "wave_hit",
+   "wave_break",
+   "heart_beat",
+   "husk_open",
+   "sun_weep",
+   "sun_ring",
+   "tear_fall",
+   "ember_loop",
+   "sunrise",
+   "woken_loop"
+  ]
+ },
+ "synth_far": {
+  "score.py": "all ten music cues of chapters two and three, used where no generated cue exists",
+  "far.py": "every effect and ambience of chapters two and three, a generated take is layered in or replaces the loop when present"
  }
 }

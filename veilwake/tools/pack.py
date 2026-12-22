@@ -2,7 +2,8 @@
 
 pack/geo.glb       every model's geometry, skin, material, small preview textures, and the animation clips, quantised + delta coded + gzip. Loaded first.
 pack/<model>.glb   the full size textures of one model. Streamed behind the loading screen and the title, nearest places first.
-Both are legal GLB files (JSON chunk + one binary chunk) so any host serves them. core/assets.js reads them and falls back to models/<name>.glb when a pack is missing or stale.
+pack/far_<f>.glb   geometry and previews of one model family of chapters two and three (FAR below: model, _l and _s together), fetched when its stage is prepared.
+All are legal GLB files (JSON chunk + one binary chunk) so any host serves them. core/assets.js reads them and falls back to models/<name>.glb when a pack is missing or stale.
 Vertices are predicted from the triangle next door. Positions and uvs keep 14 bits per axis (gate: 7 mm steps), 15 on skinned models (hero: 0.06 mm), normals 10 bit octahedral, animation values 16 bit.
 """
 import gzip, io, json, struct, sys, hashlib
@@ -12,6 +13,7 @@ from PIL import Image
 A = Path(__file__).resolve().parent.parent / 'game/assets'; OUT = A / 'pack'
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+FAR = 'coral anemone nautilus leviathan elder heart sun statue ribs columns jelly husk scallop'.split()  # everything else is chapter one and loads at once
 SMALL = 9000   # textures under this many bytes (and 512 pixels) travel whole with the geometry
 PREVIEW = {'emi': 128, 'base': 96, 'nrm': 64, 'orm': 32}
 
@@ -107,13 +109,21 @@ def model(P, f, anim=False):
         out['tex'] = sum(len(d) for d, _ in big); (OUT / f.name).write_bytes(glb({'img': meta, 'src': out['src']}, b''.join(d for d, _ in big)))
     return out
 
-def main():
-    OUT.mkdir(exist_ok=True); src = sorted((A / 'models').glob('*.glb')); an = [A / 'anim/hero.glb']; an = [f for f in an if f.exists()]
-    h = hashlib.sha1(Path(__file__).read_bytes()); [h.update(f.name.encode() + f.read_bytes()) for f in src + an]; key = h.hexdigest()[:16]; geo = OUT / 'geo.glb'
-    if '--force' not in sys.argv and geo.exists() and read(geo)[0]['extras'].get('key') == key: print('pack: up to date'); return
-    for f in OUT.glob('*.glb'): f.unlink() if f != geo else None
+def fam(f): n = f.stem; return n[:-2] if n[-2:] in ('_l', '_s') else n
+def write(dst, src, an, force):  # one geometry pack and the texture packs of its models, only when something in it changed
+    h = hashlib.sha1(b''.join(code())); [h.update(f.name.encode() + f.read_bytes()) for f in src + an]; key = h.hexdigest()[:16]
+    if not force and dst.exists() and read(dst)[0]['extras'].get('key') == key: return False
+    for f in src: (OUT / f.name).unlink(missing_ok=True)
     P = Pack(); head = {'models': {f.stem: model(P, f) for f in src}, 'anim': {f.stem: model(P, f, True) for f in an}}
     hj = json.dumps(head, separators=(',', ':')).encode(); hj += b' ' * (-len(hj) % 4); raw = struct.pack('<I', len(hj)) + hj + b''.join(P.parts); z = gzip.compress(raw, 9, mtime=0)
-    tmp = OUT / 'geo.tmp'; tmp.write_bytes(glb({'veil': 1, 'key': key, 'raw': len(raw), 'z': len(z)}, z)); tmp.rename(geo)
-    print(f"pack: geometry {len(raw) / 1e6:.1f} MB to {geo.stat().st_size / 1e6:.2f} MB, textures {sum(m.get('tex', 0) for m in head['models'].values()) / 1e6:.1f} MB in {sum('tex' in m for m in head['models'].values())} files, from {sum(f.stat().st_size for f in src + an) / 1e6:.1f} MB")
+    tmp = dst.with_suffix('.tmp'); tmp.write_bytes(glb({'veil': 1, 'key': key, 'raw': len(raw), 'z': len(z)}, z)); tmp.rename(dst)
+    print(f"pack: {dst.stem} {len(raw) / 1e6:.1f} MB to {dst.stat().st_size / 1e6:.2f} MB, textures {sum(m.get('tex', 0) for m in head['models'].values()) / 1e6:.1f} MB, from {sum(f.stat().st_size for f in src + an) / 1e6:.1f} MB"); return True
+def code():  # the part of this file that decides what the bytes look like
+    t = Path(__file__).read_text(); return [t[t.index('SMALL ='):t.index('def fam')].encode()]
+def main():
+    OUT.mkdir(exist_ok=True); src = sorted((A / 'models').glob('*.glb')); an = [f for f in [A / 'anim/hero.glb'] if f.exists()]; force = '--force' in sys.argv
+    far = {}; [far.setdefault(fam(f), []).append(f) for f in src if fam(f) in FAR]; home = [f for f in src if fam(f) not in FAR]
+    n = write(OUT / 'geo.glb', home, an, force) + sum(write(OUT / f'far_{k}.glb', v, [], force) for k, v in far.items())
+    keep = {'geo.glb', *(f'far_{k}.glb' for k in far), *(f.name for f in src)}; [f.unlink() for f in OUT.glob('*.*') if f.name not in keep and f.suffix in ('.glb', '.tmp')]
+    if not n: print('pack: up to date')
 if __name__ == '__main__': main()
