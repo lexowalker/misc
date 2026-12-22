@@ -5,12 +5,14 @@ import * as ground from './structures/ground.js';
 import * as isles from './structures/isles.js';
 import * as sanctum from './structures/sanctum.js';
 import * as gate from './structures/gate.js';
+import * as dawn from './structures/dawn.js'; // additive: the open palm, the ash on the floor, the seat and the calm of the first morning
 export async function init(G) {
   // out: shared scratch between parts. lods: Lods sets. swap: [near mesh, far mesh, x, z, radius, zMax, cull distance]. near: [object, x, z, radius, zMax, shadow radius, zMin] hidden when the camera is farther away than radius, or outside zMin..zMax (the pass hides everything beyond it)
-  const out = { near: [], lods: [], swap: [], tris: 0, info: {}, falls: [], uGateOpen: { value: 0 } }, S = G.structures = { info: out.info }, live = [];
+  const out = { near: [], lods: [], swap: [], tris: 0, info: {}, falls: [], uGateOpen: { value: 0 }, uCalmT: { value: 0 }, uDawnF: { value: 0 }, calm: 0 }, S = G.structures = { info: out.info }, live = [];
   const before = new Set(G.scene.children), tex = await textures(G);
   for (const [n, m] of [['ground', ground], ['isles', isles], ['sanctum', sanctum], ['gate', gate]]) { try { live.push(await m.build(G, tex, out)); } catch (e) { console.error('[structures] ' + n, e); } }
   try { if (out.shards) isles.buildShards(G, tex, out, out.shards); if (out.falls.length) isles.buildFalls(G, out, out.falls); } catch (e) { console.error('[structures] shards', e); }
+  try { live.push(await dawn.build(G, tex, out, S)); } catch (e) { console.error('[structures] dawn', e); }
   // light column: phys lift is only registered and enabled once the stones sing
   const L = G.layout.LIFT, column = { x: L.x, z: L.z, r: L.r, y0: (out.liftBase ?? -5) - 1, y1: L.top, power: 9, auto: true, enabled: false }; let added = false;
   Object.assign(S, { stones: out.stones || [], lanterns: out.lanterns || [], bouncers: out.bouncers || [], sanctum: out.sanctum || { ringSpin: 1 }, gate: out.gate || { open: 0, setOpen() {}, pos: new THREE.Vector3(0, 40, -660), portalCenter: new THREE.Vector3(0, 84, -660) }, arch: out.arch,

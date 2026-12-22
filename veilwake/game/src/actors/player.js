@@ -19,7 +19,7 @@ export async function init(G) {
     pos, vel, facing: S.yaw, grounded: true, height: 1.8, state: 'idle', lockInput: false, hidden: false, gliding: false, ground: null, surface: 'ground', slope: 1, depth: 0,
     wingK: 0, attuneCooldown: 0, glowColor: new THREE.Color(1, 0.55, 0.2), bones: { head: null, handL: null, handR: null, spine: null, hips: null },
     speed: 0, lean: 0, bank: 0, pitch: 0, turnRate: 0, accelF: 0, clearance: 0, inLift: null, airTime: 0, visOff: 0, jumps: 0, safe: new THREE.Vector3().copy(pos), safeYaw: S.yaw, TUNE,
-    teleport, knock, walkTo, playAnim: (name, o) => body?.playAnim(name, o), stopAnim: f => body?.stopAnim(f), lookAt: v => { look = v ? lookV.copy(v) : null; }, get lookTarget() { return look; }, get driver() { return driver; },
+    teleport, knock, walkTo, playAnim: (name, o) => body?.playAnim(name, o), stopAnim: f => body?.stopAnim(f), act: (name, o) => body?.act?.(name, o), gesture: () => body?.attune?.(), swing, up: new THREE.Vector3(0, 1, 0), swingK: 0, light: null, lookAt: v => { look = v ? lookV.copy(v) : null; }, get lookTarget() { return look; }, get driver() { return driver; },
     mode: 'walk', pose: null, extra: 0, onAttune: [], recovering: 0, onFall: null, drive, release, recover, setPose, // see above. extra: air jumps he has on top of the usual one
   };
   const lookV = new THREE.Vector3(); let look = null, body = null;
@@ -32,7 +32,8 @@ export async function init(G) {
   // ---- someone else moves him: tether, ride, open hands. fn(dt, P, input) runs once per sim step instead of the controller and must write P.pos and P.vel; returning false gives him back.
   // input: x, z wish direction in the world with length m, sx, sy the raw stick (x right, y up), jump and attune (pressed this step), jumpHeld. pose: hang | ride | stand | glide | null
   function drive(fn, { pose = null, grounded = pose === 'stand' } = {}) { if (P.gliding) ev.emit('glide', false); driver = fn; P.mode = 'drive'; P.grounded = grounded; P.ground = null; P.gliding = autoGlide = man.on = home.on = false; P.inLift = null; stun = buffer = coyote = 0; setPose(pose); return () => { if (driver === fn) release(); }; }
-  function setPose(p) { if (P.pose === p) return; if (P.pose && P.pose !== 'stand' && P.pose !== 'glide') body?.stopAnim?.(0.3); P.pose = p; if (p === 'hang' || p === 'ride') body?.playAnim?.(p, { loop: true, fade: 0.18 }); }
+  function swing() { P.swingK = 1; } // thrown off a lantern: the legs come through, the body opens (herobody reads it)
+  function setPose(p) { if (P.pose === p) return; if (P.pose && P.pose !== 'stand' && P.pose !== 'glide') body?.stopAnim?.(0.3); P.pose = p; if (p === 'hang' || p === 'ride') body?.playAnim?.(p, { loop: true, fade: p === 'hang' ? 0.09 : 0.35 }); }
   function release({ vx = vel.x, vy = vel.y, vz = vel.z, jumps = true, grounded = false } = {}) { if (P.mode !== 'drive') return; driver = null; P.mode = 'walk'; setPose(null); vel.set(vx, vy, vz); P.grounded = grounded; P.ground = null; P.jumps = grounded ? 0 : 1; P.extra = jumps && !grounded ? 1 : 0; P.airTime = grounded ? 0 : 0.15; P.gliding = autoGlide = false; coyote = buffer = 0; cutOk = false; freshHold = false; }
   // ---- fallen where nobody can stand: a breath of dark, and he is back on the last solid place. Under 1.2 s. P.onFall may take over (return true)
   function recover() { if (recT > 0 || P.onFall?.()) return; recT = 1.05; recIn = 0; P.recovering = 1; ev.emit('fell', pos); if (P.mode === 'drive') release(); G.ui?.fade?.(1, 0.28); }

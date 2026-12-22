@@ -1,0 +1,81 @@
+// Camera rails of chapters two and three. Same rules as shots.js: functions that return {path, look, dur, fov, ease}. Portraits are measured from his real head bone.
+import * as THREE from 'three';
+export function makeShots2(G, SH, K) {
+  const L2 = G.layout2, P = G.player, V = () => new THREE.Vector3(), Y = G.layout.SANCTUM.y, O = L2.OOMA, SU = L2.SUN, sm = t => t * t * (3 - 2 * t), PI = Math.PI;
+  const live = f => { const v = V(); return t => f(v, t) || v; }, sway = (v, k = 0.06) => { const w = G.time; v.x += Math.sin(w * 0.31) * k; v.y += Math.sin(w * 0.43 + 1) * k * 0.7; return v; }, mix = (a, b, t) => a + (b - a) * t;
+  const col = () => G.creatures?.colossus, orun = () => G.creatures?.orun, ooma = () => G.ooma || G.fauna?.ooma, isura = () => G.isura || G.fauna?.isura, sun = () => G.quiet || G.fauna?.sun, portrait = SH.portrait;
+  // ---- places of faces, live when the creature tells us, else from the layout
+  const fV = V(), ofV = V(), sfV = V(), iV = V();
+  const giant = () => { const h = col()?.headPos; return h && h.y > Y + 6 ? fV.copy(h) : fV.set(0, Y + 30, -632); };
+  const face = () => { const h = ooma()?.headPos; return h ? ofV.copy(h) : ofV.set(O.face.x, O.face.y, O.face.z); };
+  const sunFace = () => { const h = sun()?.headPos; return h ? sfV.copy(h) : sfV.set(SU.x, SU.y + SU.h * 0.814, SU.z + 2.4); };
+  const she = () => { const h = G.ride?.mount?.on ? G.ride.mount.pos : isura()?.pos; return h ? iV.copy(h) : iV.set(L2.ISURA_MOUNT.x, L2.ISURA_MOUNT.y, L2.ISURA_MOUNT.z); };
+  // over his shoulder toward something large. side: +1 lens to his right. The point moves softly
+  const over = ({ to, back = 4.4, side = 1.4, up = 1.7, dur = 5, fov = [52, 48], aim = 1, drift = 0.8 }) => { const l = V(); let on = false; return { path: live((v, t) => { const q = to(), a = Math.atan2(q.x - P.pos.x, q.z - P.pos.z), b = back - t * drift; return sway(v.set(P.pos.x - Math.sin(a) * b - Math.cos(a) * side, P.pos.y + up, P.pos.z - Math.cos(a) * b + Math.sin(a) * side), 0.04); }), look: live((v, t) => { v.copy(to()); v.y = mix(P.pos.y + 1.6, v.y, aim); if (!on) { on = true; l.copy(v); } else l.lerp(v, 0.06); return v.copy(l); }), dur, fov }; };
+  return {
+    face, sunFace, giant, over,
+    // behind the title: he waits on the platform, the great head bowed over him
+    title_offer: () => ({ path: live(v => { const a = G.time * 0.05; return v.set(5.2 + Math.sin(a) * 2.2, Y + 1.5 + Math.sin(a * 1.3) * 0.4, -529.5 + Math.cos(a) * 1.2); }), look: live(v => { const a = G.time * 0.05; return v.set(-2 + Math.sin(a) * 2, Y + 15, -600); }), dur: 1e7, fov: 50 }),
+    title_shore: () => ({ path: live(v => { const a = G.time * 0.04; return v.set(6 + Math.sin(a) * 7, 2.6 + Math.sin(a * 1.4) * 0.7, -1998 + Math.cos(a) * 4); }), look: live(v => { const a = G.time * 0.04; return v.set(-6 + Math.sin(a) * -8, 17, -2090); }), dur: 1e7, fov: 52 }),
+    title_ash: () => ({ path: live(v => { const a = G.time * 0.035; return v.set(-5 + Math.sin(a) * 6, 3.4 + Math.sin(a * 1.6), -4399 + Math.cos(a) * 3); }), look: live(v => v.set(4, 9, -4560)), dur: 1e7, fov: 50 }),
+
+    // --- offer
+    // along the great fingers to the small figure they were laid down for
+    hand: () => ({ path: [[1.8, Y + 6.4, -561], [2.4, Y + 4.4, -554], [2.6, Y + 2.7, -546.5]], look: [[-3.5, Y + 1.4, -548], [-1.6, Y + 1.6, -541], [-0.2, Y + 1.5, -535]], dur: 6, fov: [48, 40], ease: 'inout' }),
+    hurt: () => portrait({ az: [0.62, 0.48], d: [1.9, 1.6], up: [-0.1, -0.14], fov: [34, 30], low: 0.14, dur: 3.2 }),
+    small: () => portrait({ yaw: () => PI, az: [-0.55, -0.4], d: [2.1, 1.7], up: [-0.3, -0.26], fov: [38, 33], low: 0.1, dur: 3.6 }),
+    // the palm rises: from under his shoulder up to the bowed light, then far off, a spark in a hand before the open gate
+    lift1: () => ({ path: live((v, t) => sway(v.set(P.pos.x + 3.4 - t * 0.8, P.pos.y + 0.9 + t * 0.7, P.pos.z + 5.4 + t * 1.6), 0.03)), look: live((v, t) => { const h = giant(); return v.set(mix(P.pos.x, h.x, 0.3 + t * 0.25), mix(P.pos.y + 1.8, h.y, 0.42 + t * 0.2), mix(P.pos.z, h.z, 0.5)); }), dur: 4, fov: [54, 60] }),
+    lift2: () => ({ path: [[25, Y + 13, -536], [34, Y + 25, -530]], look: live((v, t) => v.set(P.pos.x * 0.6, P.pos.y + 4 + t * 4, P.pos.z - 14)), dur: 4.5, fov: [58, 64], ease: 'lin' }),
+
+    // --- shore
+    wake: () => portrait({ az: [0.75, 0.5], d: [1.9, 1.5], up: [-0.42, -0.34], fov: [36, 31], low: 0.12, dur: 4.4 }),
+    // the head goes back and back, and there is no sky
+    ocean: () => { const { x, y, z } = P.pos; return { path: [[x + 1.5, y + 0.75, z + 4.4], [x + 1.1, y + 0.65, z + 4], [x + 0.9, y + 0.5, z + 3.4]], look: [[x - 0.5, y + 1.6, z - 18], [x, y + 12, z - 30], [x, y + 48, z - 32], [x + 1, y + 70, z - 24]], dur: 7.5, fov: [52, 72], ease: 'soft' }; },
+    statue: () => { const s = L2.FIRST_STATUE, a = Math.atan2(P.pos.x - s.x, P.pos.z - s.z), y = K.ground(s.x, s.z), b = a + 0.95; return { path: [[s.x + Math.sin(b) * 4.3, y + 1.5, s.z + Math.cos(b) * 4.3], [s.x + Math.sin(b - 0.25) * 3.3, y + 2, s.z + Math.cos(b - 0.25) * 3.3]], look: [[s.x, y + 1.7, s.z], [s.x, y + 2.2, s.z]], dur: 4, fov: [42, 34] }; },
+    grief: () => portrait({ az: [0.5, 0.36], d: [1.7, 1.42], up: [-0.04, -0.08], fov: [32, 28], low: 0.14, dur: 3.6 }),
+
+    // --- shell and Ooma
+    nautilus: () => ({ path: [[4, 2.4, -2206], [2, 4.6, -2211], [-3, 9.5, -2217]], look: [[4, 14, -2275], [0, 24, -2275], [0, 30, -2275]], dur: 6, fov: [50, 58] }),
+    // the ground hums, the mist opens: she has been the mountain behind the shell all the time
+    rise1: () => ({ path: [[19, 7, -2356], [13, 9, -2349]], look: [[0, 10, -2436], [0, 30, -2440], [0, 48, -2434]], dur: 7.5, fov: [54, 60], ease: 'inout' }),
+    rise2: () => { const l = V().copy(face()); return { path: live((v, t) => { l.lerp(face(), 0.05); return sway(v.set(l.x + 15 - t * 6, l.y - 9 + t * 4, l.z + 38 - t * 13), 0.1); }), look: live(v => v.set(l.x, l.y - 1, l.z)), dur: 5, fov: [40, 34], ease: 'soft' }; },
+    hands: () => ({ path: [[P.pos.x + 3.2, 1.7, P.pos.z + 6.5], [P.pos.x + 4.4, 3.1, P.pos.z + 7.6]], look: [[-2, 0.8, -2388], [0, 10, -2406]], dur: 6.4, fov: [52, 62] }),
+    // carried up her: he looks at the face that comes nearer
+    carry: () => ({ path: live((v, t) => sway(v.set(P.pos.x + mix(-5.5, -3.4, t), P.pos.y + mix(9, 6.2, t), P.pos.z + mix(14, 10.5, t)), 0.05)), look: live((v, t) => { const f = face(); return v.set(mix(P.pos.x, f.x, 0.45), mix(P.pos.y + 1.6, f.y, 0.3 + 0.25 * t), mix(P.pos.z, f.z, 0.5)); }), dur: 9, fov: [58, 54], ease: 'inout' }),
+    ooma: (k = 0) => { const l = V().copy(face()); return { path: live((v, t) => { l.lerp(face(), 0.05); return sway(v.set(l.x + mix(k ? -13 : 15, k ? -10.5 : 12, t), l.y + mix(0.5, 1.6, t), l.z + mix(13.5, 10.5, t)), 0.05); }), look: live(v => v.set(l.x, l.y - 0.7, l.z)), dur: 9, fov: k ? [36, 32] : [42, 36], ease: 'lin' }; },
+    pair: () => ({ path: live((v, t) => { const f = face(); return sway(v.set(f.x + 34 - t * 5, f.y - 3 + t, (f.z + P.pos.z) / 2 + 4), 0.08); }), look: live(v => { const f = face(); return v.set((f.x + P.pos.x) / 2, (f.y + P.pos.y) / 2 + 1.5, (f.z + P.pos.z) / 2); }), dur: 9, fov: [40, 37], ease: 'lin' }), // the two of them in profile, one hand high
+    up: () => portrait({ yaw: () => PI, az: [0.55, 0.42], d: [1.75, 1.5], up: [-0.22, -0.24], fov: [32, 28], low: 0.12, dur: 4 }),
+    sad: () => portrait({ yaw: () => PI, az: [-0.62, -0.5], d: [1.7, 1.42], up: [-0.02, -0.06], fov: [31, 27], low: 0.15, dur: 4 }),
+    come: () => over({ to: she, back: 4.8, side: -1.6, up: 1.5, dur: 5, fov: [56, 50] }),
+
+    // --- ash
+    landing: () => { const { x, y, z } = P.pos; return { path: [[x + 5.5, y + 1.3, z - 6.5], [x + 3.6, y + 1.5, z - 5]], look: live(v => { const h = she(); return Math.hypot(h.x - x, h.z - z) < 60 ? v.set(mix(x, h.x, 0.16), y + 1.5, mix(z, h.z, 0.16)) : v.set(x, y + 1.5, z + 3); }), dur: 4.5, fov: [48, 42] }; },
+    grey: () => { const { x, y, z } = P.pos; return { path: [[x + 0.5, y + 2.4, z + 6], [x + 1, y + 9, z + 13], [x + 1, y + 21, z + 22]], look: [[x, y + 2, z - 12], [x, y + 3, z - 40], [x, y + 2, z - 60]], dur: 7.5, fov: [46, 58], ease: 'inout' }; }, // one red coat in all of it
+    breath: () => { const s = L2.STATUES[0], a = Math.atan2(P.pos.x - s.x, P.pos.z - s.z), y = K.ground(s.x, s.z), b = a + 1.0; return { path: [[s.x + Math.sin(b) * 5, y + 1.2, s.z + Math.cos(b) * 5], [s.x + Math.sin(b - 0.25) * 4.1, y + 1.7, s.z + Math.cos(b - 0.25) * 4.1]], look: [[mix(s.x, P.pos.x, 0.3), y + 1.6, mix(s.z, P.pos.z, 0.3)], [mix(s.x, P.pos.x, 0.2), y + 2, mix(s.z, P.pos.z, 0.2)]], dur: 5, fov: [46, 40] }; },
+    glad: () => portrait({ az: [-0.5, -0.38], d: [1.8, 1.55], up: [-0.1, -0.12], fov: [33, 29], low: 0.13, dur: 3.6 }),
+    // --- hearts: the ring of colour rolls over the land. From beyond the heart, back toward the husk
+    ring: i => { const h = L2.HEARTS[i], a = Math.atan2(h.x - L2.HUSK.x, h.z - L2.HUSK.z), s = Math.sin(a), c = Math.cos(a), q = 0.5; return { path: [[h.x + (s + c * q) * 13, h.y + 5, h.z + (c - s * q) * 13], [h.x + (s + c * q) * 31, h.y + 20, h.z + (c - s * q) * 31]], look: [[h.x, h.y + 1.5, h.z], [h.x - s * 24, h.y - 6, h.z - c * 24]], dur: 5.4, fov: [50, 64], ease: 'out' }; },
+    husk: () => ({ path: [[-9, 2.2, -4668], [-3, 4, -4680]], look: [[0, 11, -4730], [0, 14, -4740]], dur: 6, fov: [54, 60] }),
+    // --- sun
+    sun1: () => ({ path: [[7, 1.3, -4731], [3.5, 1.2, -4735]], look: [[0, 3, -4760], [0, 13, -4768], [0, 20, -4768]], dur: 6.5, fov: [56, 66], ease: 'inout' }),
+    sun2: (k = 0) => { const l = V().copy(sunFace()); return { path: live((v, t) => { l.lerp(sunFace(), 0.05); return sway(v.set(l.x + mix(k ? -6 : 7, k ? -4 : 4.5, t), l.y - mix(5, 3, t), l.z + mix(17, k ? 11 : 13, t)), 0.05); }), look: live(v => v.set(l.x, l.y - 0.8, l.z)), dur: 6, fov: [44, 36], ease: 'lin' }; },
+    // he stands before it, small, the ring of light over him
+    answer: () => over({ to: sunFace, back: 5, side: 1.5, up: 0.9, dur: 8, aim: 0.62, fov: [58, 54], drift: 0.6 }),
+    bow: () => { const l = V().copy(sunFace()); return { path: live((v, t) => sway(v.set(P.pos.x + 12 - t * 1.5, P.pos.y + 1.7 + t * 1.2, P.pos.z + 9 - t), 0.05)), look: live((v, t) => { l.lerp(sunFace(), 0.05); return v.set(mix(P.pos.x, l.x, 0.6), mix(P.pos.y + 1.6, l.y, 0.62), mix(P.pos.z, l.z, 0.6)); }), dur: 6, fov: [62, 56] }; },
+    ember: () => portrait({ yaw: () => P.facing, az: [0.62, 0.5], d: [2.9, 2.4], up: [-0.3, -0.26], fov: [36, 32], low: 0.2, dur: 5 }),
+    bloom: () => ({ path: [[10, 5, -4708], [16, 22, -4694], [26, 40, -4672]], look: [[0, 6, -4740], [-20, 8, -4760], [-60, 6, -4790]], dur: 6, fov: [54, 64] }),
+
+    // --- dawn
+    carryHome: () => ({ path: [[3.4, Y + 1.1, -542], [2.2, Y + 1.5, -541]], look: [[0, Y + 1.3, -536], [0, Y + 1.4, -535.6]], dur: 5, fov: [46, 40] }),
+    letgo: () => ({ path: live(v => sway(v.set(P.pos.x + 1.5, P.pos.y + 1.45, P.pos.z + 3.9), 0.04)), look: live(v => v.set(P.pos.x + 0.5, P.pos.y + 1.9, P.pos.z - 14)), dur: 1e6, fov: 52 }),
+    release: () => portrait({ yaw: () => PI, az: [-0.62, -0.5], d: [3, 2.6], up: [-0.16, -0.24], fov: [36, 34], low: 0.12, dur: 5 }),
+    follow: () => { const p = V(); return { path: live((v, t) => sway(v.set(P.pos.x + 2.4 - t, P.pos.y + 1.1 + t * 0.9, P.pos.z + 5.4 + t * 2.4), 0.04)), look: live((v, t) => { const e = G.ember?.pos; if (e && t < 0.55) p.lerp(v.copy(e), 0.06); else p.lerp(v.set(60, Y + 18, -760), 0.012); if (p.lengthSq() < 1) p.set(P.pos.x, P.pos.y + 2, P.pos.z - 10); return v.copy(p); }), dur: 9, fov: [48, 60] }; },
+    warm: () => portrait({ yaw: () => PI, az: [0.72, 0.5], d: [1.8, 1.5], up: [-0.1, -0.12], fov: [32, 28], low: 0.14, dur: 7 }), // the first sunlight that ever reached that face
+    long: () => ({ path: [[-13, Y + 1.2, -525], [-10, Y + 2.4, -522]], look: [[14, Y + 8, -600], [22, Y + 13, -640]], dur: 9, fov: [54, 60], ease: 'lin' }), // over the mirror floor, between the stones, into the light
+    sage: (k = 0) => { const o = orun(), h = live(v => o?.headPos ? v.copy(o.headPos) : v.set(0, Y + 1.6, -522)); return { path: live((v, t) => { const q = h(0); return sway(v.set(q.x + mix(k ? -1.6 : 2.6, k ? -1.3 : 2, t), q.y + 0.12, q.z - mix(k ? 1.9 : 2.8, k ? 1.6 : 2.3, t)), 0.02); }), look: live(v => { const q = h(0); return v.set(q.x + (k ? 0 : 0.2), q.y - 0.18, q.z); }), dur: 7, fov: k ? [32, 28] : [38, 33], ease: 'lin' }; },
+    gate: () => ({ path: [[5, Y + 1.4, -533], [3.5, Y + 2, -536]], look: [[0, Y + 14, -650], [0, Y + 20, -655]], dur: 6, fov: [50, 42] }),
+    middle: () => ({ path: [[1.2, Y + 1.5, -535], [1, Y + 2.6, -528], [0.6, Y + 6, -515]], look: [[0, Y + 9, -640], [0, Y + 12, -640], [6, Y + 12, -640]], dur: 11, fov: [50, 58], ease: 'inout' }),
+    drift: () => { const t0 = G.time; return { path: live(v => { const a = (G.time - t0) * 0.05; return v.set(1 + Math.sin(a) * 2, Y + 6 + Math.sin(a * 1.3) * 0.5, -514); }), look: live(v => { const k = Math.min(1, (G.time - t0) / 8); return v.set(6 - 48 * sm(k), Y + 13, -640); }), dur: 1e7, fov: 58 }; },
+  };
+}

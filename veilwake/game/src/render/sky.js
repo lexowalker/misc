@@ -1,4 +1,5 @@
 // Sky, moon, atmosphere. Owns: background dome, stars, aurora, far silhouettes, moon light + shadow map, environment maps, and every fog/ambient uniform per zone.
+// Chapters two and three: far/env.js brings its own looks and its own sky (api.realm), render/dawn.js the morning at home (api.dawn). The blending, the light, the shadow and the lamps are here for all of them.
 // Heavy shapes (nebula, ringed moon, tiling noise) are painted once into textures at load; per frame the dome only does a handful of fetches.
 import * as THREE from 'three';
 import { rng, noise2, smooth, clamp } from '../core/noise.js';
@@ -86,7 +87,7 @@ uniform sampler2D tNeb,tNoise,tMoon; uniform vec3 uN1,uN2,uN3,uZen,uHalo,uCloudC
 vec3 vwNebulaL(vec3 d,float lod){ vec4 n=textureLod(tNeb,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5),lod); n.rgb*=n.rgb*2.; float sw=.92+.08*sin(uTime*.13+d.x*5.); return (n.r*uN1*sw+n.g*uN2+n.b*uN3)*(1.-.82*n.a)*uSkyP.x; }
 vec3 vwNebula(vec3 d){ return vwNebulaL(d,0.); }
 // the air at the horizon: whatever the sky is doing above that bearing, blurred and dimmed. Sky, cloud sea and far land all sink into this one colour, so no edge can show
-vec3 vwHaze(vec3 d){ vec3 b=normalize(vec3(d.x,.17,d.z)); float m=max(dot(b,uMoonPos),0.); return uZen*1.7+vwNebulaL(b,5.)*.36+uCloudC*.35+uHalo*(pow(m,5.)*.10+.012)*uSkyP.y; }
+vec3 vwHaze(vec3 d){ vec3 b=normalize(vec3(d.x,.17,d.z)); float m=max(dot(b,uMoonPos),0.); return uZen*1.7+vwNebulaL(b,5.)*.36+uCloudC*.35+uHalo*(pow(m,5.)*.10+.012)*uSkyP.y+(uDay.x>0.?vwDay(b)*uDay.x*.85:vec3(0.)); }
 vec3 vwMoonDisc(vec3 c,vec3 d){ float m=dot(d,uMoonPos); if(m>.6){ vec2 p=vec2(dot(d,uMoonR),dot(d,uMoonU))/(m*uMoonExt); if(max(abs(p.x),abs(p.y))<1.){ vec4 t=textureLod(tMoon,p*.5+.5,0.); c=c*(1.-t.a)+t.rgb*2.*uSkyP.y*vec3(.66,.72,.80); } } return c; }
 // the crack in the sky. x,y are angular offsets from the gate axis. It grows in stages the player can read: .15 a thread, .3 a lit seam, .5 side branches, .7 a wound that bleeds light, 1 the sky is open.
 // vwRiftDark gives how much of the ordinary sky it swallows, so the light always sits in a darker bruise
@@ -153,7 +154,7 @@ export async function init(G) {
   const tNoise = bake(TILE_FS, 512, 512, {}, { mips: true, wrap: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), tNeb = bake(NEB_FS, hi ? 2048 : 1024, hi ? 1024 : 512, { uBand: u(bandN) }, { wrap: THREE.RepeatWrapping, mips: true }), ms = hi ? 1024 : 512, tMoon = bake(MOON_FS, ms, ms, { uPix: u(2.6 / ms * 2) });
   tNoise.anisotropy = 4;
   // ---- directions
-  const MOON_AZ = -27, MOON_EL = 23, MOON_R = 7.6 * DEG, moonPos = dirOf(MOON_AZ, MOON_EL), M2 = dirOf(24, 37), up = new V3(0, 1, 0);
+  const MOON_AZ = -27, MOON_EL = 23, MOON_R = 7.6 * DEG, moonPos = dirOf(MOON_AZ, MOON_EL), sunPos = moonPos.clone(), M2 = dirOf(24, 37), up = new V3(0, 1, 0);
   U.uMoonPos.value.copy(moonPos); dirOf(MOON_AZ - 6, 41, U.uMoonDir.value);
   const basis = (d, roll = 0) => { const R = new V3().crossVectors(d, up).normalize(), Up = new V3().crossVectors(R, d); const c = Math.cos(roll), s = Math.sin(roll); return [R.clone().multiplyScalar(c).addScaledVector(Up, s), Up.clone().multiplyScalar(c).addScaledVector(R, -s)]; };
   const [mR, mU] = basis(moonPos, 0), [m2R, m2U] = basis(M2), riftD = new V3(0, 0.3, -1).normalize(), riftR = new V3(1, 0, 0), riftU = new V3(0, 1, 0), riftGlowDir = new V3();
@@ -162,7 +163,7 @@ export async function init(G) {
   const A1 = u(new C3()), A2 = u(new C3()), uSil = u(1), uPx = u(1), common = G.mat.GLSL_COMMON, CU = G.mat.commonUniforms();
   // ---- dome. Drawn after everything opaque so covered pixels cost nothing
   const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: DOME_FS(common), uniforms: { ...CU, ...S }, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
-  dome.frustumCulled = false; dome.renderOrder = 1000; G.scene.add(dome); G.scene.background = null;
+  dome.frustumCulled = false; dome.renderOrder = 1000; dome.name = 'sky'; G.scene.add(dome); G.scene.background = null; let pts;
   // ---- stars: real points, so they stay needle sharp at any internal resolution
   {
     const n = hi ? 5600 : 3400, p = new Float32Array(n * 3), a = new Float32Array(n * 4), R = rng(77), v = new V3(), w = new V3(); let i = 0;
@@ -174,7 +175,7 @@ export async function init(G) {
        float tw=1.+.55*sin(uTime*(1.2+a.z*4.5)+a.z*40.)*smoothstep(.9,.1,d.y)*step(.25,a.y); vec3 t=mix(vec3(1.,.66,.42),mix(vec3(1.,.95,.9),vec3(.55,.74,1.25),smoothstep(.35,.9,a.y)),smoothstep(.0,.35,a.y));
        float ex=exp(-min(vwFogOD(cameraPosition+d*1300.,cameraPosition),20.)); vC=t*a.w*tw*ex*uSkyP.w*smoothstep(.02,.20,d.y)*step(dot(d,uMoonPos),uCosM)*(1.-.6*pow(max(dot(d,uMoonPos),0.),30.)); gl_PointSize=a.x*uPx*(1.+.12*(tw-1.)); }`,
       fragmentShader: 'varying vec3 vC; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); gl_FragColor=vec4(vC*(max(0.,1.-r)*.35+2.*max(0.,1.-r*3.2)),0.); }' });
-    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = -1000; G.scene.add(pts);
+    pts = new THREE.Points(g, m); pts.name = 'stars'; pts.frustumCulled = false; pts.renderOrder = -1000; G.scene.add(pts);
   }
   // ---- aurora: two real curtains with folds, additive
   let aurora; {
@@ -206,7 +207,7 @@ export async function init(G) {
   const moonMap = n => { const m = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, generateMipmaps: false }), d = m.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.name = 'moon.shadowMap'; d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return m; }; // as three builds it for PCF, but the colour nobody reads takes one byte instead of four: 7 MB less, and a lighter tile on the phone
   const sun = new THREE.DirectionalLight(0xffffff, 3); const SR = G.quality.name === 'low' ? 24 : 30; { const s = sun.shadow; sun.castShadow = true; s.mapSize.set(G.quality.shadow, G.quality.shadow); const c = s.camera; c.left = c.bottom = -SR; c.right = c.top = SR; c.near = 1; c.far = 190; s.bias = -0.0006; s.normalBias = 0.045; s.radius = 2.2; s.map = moonMap(G.quality.shadow); }
   G.scene.add(sun, sun.target); U.uShadow.value.w = SR;
-  const lx = new V3(), ly = new V3(), ctr = new V3(), fw = new V3(); lx.crossVectors(up, U.uMoonDir.value).normalize(); ly.crossVectors(U.uMoonDir.value, lx).normalize();
+  const lx = new V3(), ly = new V3(), ctr = new V3(), fw = new V3(); const homeDir = U.uMoonDir.value.clone(), lastDir = new V3(), turn = () => { const d = U.uMoonDir.value; if (lastDir.distanceToSquared(d) < 1e-9) return; lastDir.copy(d); lx.crossVectors(up, d).normalize(); ly.crossVectors(d, lx).normalize(); }; turn();
   // The map is redrawn every frame only while the hero is really moving. Otherwise every other frame, on the frames the water mirror rests (water.js), which keeps frame times even.
   r.shadowMap.autoUpdate = false; const shHero = new V3(1e6, 0, 0), shCam = new V3(1e6, 0, 0), shStat = { drawn: 0, skipped: 0 };
   function placeSun() {
@@ -215,6 +216,13 @@ export async function init(G) {
     const P = G.player?.pos, cam = G.camera; cam.getWorldDirection(fw); const near = P && P.distanceToSquared(cam.position) < 1600; ctr.copy(near ? P : cam.position); fw.y = 0; fw.normalize(); ctr.addScaledVector(fw, near ? 13 : 20);
     const tx = 2 * SR / sun.shadow.mapSize.x, a = ctr.dot(lx), b = ctr.dot(ly); ctr.addScaledVector(lx, Math.round(a / tx) * tx - a).addScaledVector(ly, Math.round(b / tx) * tx - b); // whole texels only, so edges never swim
     sun.target.position.copy(ctr); sun.position.copy(ctr).addScaledVector(U.uMoonDir.value, 110); U.uShadow.value.set(ctr.x, ctr.y, ctr.z, SR);
+  }
+  // ---- lamps: the four that matter most to the eye go to the shaders
+  const lamps = new Map(), best = [null, null, null, null], rank = [0, 0, 0, 0];
+  function lamp(id, o) { if (!o) { lamps.delete(id); return; } let l = lamps.get(id); if (!l) lamps.set(id, l = { x: 0, y: 0, z: 0, r: 12, k: 1, color: [1, 0.8, 0.5] }); Object.assign(l, o); return l; }
+  function placeLamps(c) {
+    best.fill(null); rank.fill(0); for (const l of lamps.values()) { if (!(l.k > 0.002)) continue; const d = Math.hypot(l.x - c.x, l.y - c.y, l.z - c.z), v = l.k * l.r / (l.r * 0.6 + Math.max(0, d - l.r)); if (d > l.r + 260) continue; for (let i = 0; i < 4; i++) if (v > rank[i]) { for (let j = 3; j > i; j--) { rank[j] = rank[j - 1]; best[j] = best[j - 1]; } rank[i] = v; best[i] = l; break; } }
+    let n = 0; for (; n < 4 && best[n]; n++) { const l = best[n]; U.uLampP.value[n].set(l.x, l.y, l.z, 1 / (l.r * l.r)); U.uLampC.value[n].setRGB(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); } U.uLampN.value = n;
   }
   // ---- zone blending
   const keys = Object.keys(Z.fen), cur = {}, w = [1, 0, 0, 0, 0]; for (const k of keys) cur[k] = Z.fen[k].slice();
@@ -225,38 +233,63 @@ export async function init(G) {
     if (o) { const i = ORDER.indexOf(o.name), k = clamp(o.k ?? 1); if (i >= 0) for (let j = 0; j < 5; j++) w[j] = w[j] * (1 - k) + (j === i ? k : 0); }
   }
   const col = (c, a) => c.setRGB(a[0], a[1], a[2]), v4 = (v, a) => v.set(a[0], a[1], a[2], a[3] ?? 0);
+  const eachKey = (zones, order, ks, W) => { for (const k of ks) { const t = cur[k]; for (let i = 0; i < t.length; i++) { let s = 0; for (let j = 0; j < order.length; j++) if (W[j] > 0) s += W[j] * zones[order[j]][k][i]; t[i] = s; } } };
+  let away = false, dawn = 0; // away: the eye is beyond the gate
   function apply() {
-    for (const k of keys) { const t = cur[k]; for (let i = 0; i < t.length; i++) { let s = 0; for (let j = 0; j < 5; j++) if (w[j] > 0) s += w[j] * Z[ORDER[j]][k][i]; t[i] = s; } }
+    if (away) { eachKey(api.realm.looks, api.realm.order, api.realm.keys, api.realm.w); api.realm.tune?.(cur); } else { eachKey(Z, ORDER, keys, w); if (dawn > 0) api.day?.tune(cur, dawn, w); }
     v4(U.uFog.value, cur.fog); v4(U.uMist.value, cur.mist); v4(U.uGobo.value, cur.gobo); col(U.uFogCol.value, cur.fogA); col(U.uFogCol2.value, cur.fogB); col(U.uSkyAmb.value, cur.ambS); col(U.uGndAmb.value, cur.ambG); col(U.uMoonCol.value, cur.moon);
     col(S.uN1.value, cur.n1); col(S.uN2.value, cur.n2); col(S.uN3.value, cur.n3); col(S.uZen.value, cur.zen); col(S.uHalo.value, cur.halo); col(S.uCloudC.value, cur.cloud); col(S.uSeaA.value, cur.seaA); col(S.uSeaB.value, cur.seaB); v4(S.uSkyP.value, cur.sky); col(A1.value, cur.aur1); col(A2.value, cur.aur2); col(U.uFillCol.value, cur.fill); uSil.value = cur.sil[0]; S.uSeaP.value.y = cur.crack[0];
-    col(sun.color, cur.moon); sun.intensity = cur.moonI[0]; for (const k of ['con', 'exposure', 'bloom', 'sat', 'vig', 'rays']) look[k] = cur[k][0]; aurora.visible = cur.aur1[1] + cur.aur2[0] > 0.02; far.visible = w[0] < 0.995; // the wood's own fog hides the far land completely
-    const R = clamp(U.uRift.value); if (R > 0) { look.exposure *= 1 - 0.10 * R; look.bloom *= 1 - 0.48 * R; look.sat *= 1 + 0.06 * R; look.con = Math.min(0.62, look.con + 0.08 * R); }
+    col(sun.color, cur.moon); sun.intensity = cur.moonI[0]; for (const k of ['con', 'exposure', 'bloom', 'sat', 'vig', 'rays']) look[k] = cur[k][0];
+    dome.visible = !away && !(dawn > 0.002 && api.day?.dome); aurora.visible = !away && cur.aur1[1] + cur.aur2[0] > 0.02; far.visible = !away && w[0] < 0.995; pts.visible = cur.sky[3] > 0.01; // the wood's own fog hides the far land completely
+    if (away || dawn > 0) { U.uMoonPos.value.set(cur.pos[0], cur.pos[1], cur.pos[2]).normalize(); U.uMoonDir.value.set(cur.dir[0], cur.dir[1], cur.dir[2]).normalize(); moved = true; } else if (moved) { moved = false; U.uMoonPos.value.copy(moonPos); U.uMoonDir.value.copy(homeDir); U.uDay.value.set(0, 0, 0, 0); } if (api.day?.dome) api.day.dome.visible = !away && dawn > 0.002; sunPos.copy(U.uMoonPos.value); turn();
+    const R = clamp(U.uRift.value); if (R > 0 && !away) { look.exposure *= 1 - 0.10 * R; look.bloom *= 1 - 0.48 * R; look.sat *= 1 + 0.06 * R; look.con = Math.min(0.62, look.con + 0.08 * R); }
   }
+  let moved = false; cur.pos = moonPos.toArray(); cur.dir = homeDir.toArray();
   // ---- environment map per zone, painted from this very sky, swapped at the zone boundary while its strength dips
-  const envs = {}; try {
-    const pm = new THREE.PMREMGenerator(r), es = new THREE.Scene(), ed = new THREE.Mesh(dome.geometry, dome.material); ed.frustumCulled = false; es.add(ed); const at = { gloam: [0, 2, 0], fen: [0, 0, -270], isles: [0, 34, -430], sanctum: [0, 64, -520] }, vo = U.uVolOn.value; U.uVolOn.value = 0;
-    for (const k of Object.keys(at)) { w.fill(0); w[ORDER.indexOf(k)] = 1; apply(); envs[k] = pm.fromScene(es, 0, 0.1, 10, { size: 256, position: new V3(...at[k]) }).texture; } envs.pass = envs.gloam; U.uVolOn.value = vo; pm.dispose(); r.setRenderTarget(null);
-  } catch (e) { console.warn('[sky] environment skipped', e); }
+  const envs = {}, at = { gloam: [0, 2, 0], fen: [0, 0, -270], isles: [0, 34, -430], sanctum: [0, 64, -520] }; let pm = null; const es = new THREE.Scene(), ed = new THREE.Mesh(dome.geometry, dome.material), ep = new V3(); ed.frustumCulled = false; es.add(ed);
+  const api = G.sky = { realm: null, day: null, override: null };
+  /** paint a reflection map from a sky. All of them are the same size, another size would recompile every program */
+  function paintEnv(name, material, pos) {
+    const vo = U.uVolOn.value, n = U.uLampN.value; U.uVolOn.value = 0; try { pm ||= new THREE.PMREMGenerator(r); ed.material = material; const old = envs[name]; const rt = r.getRenderTarget(), t = pm.fromScene(es, 0, 0.1, 10, { size: 256, position: ep.set(...pos) }); envs[name] = t.texture; t.texture.userData.rt = t; old?.userData.rt?.dispose(); r.setRenderTarget(rt); } catch (e) { envs[name] = null; console.warn('[sky] environment skipped', name, e); } U.uVolOn.value = vo; U.uLampN.value = n; return envs[name];
+  }
+  function dropEnv(name) { const t = envs[name]; if (!t) return; delete envs[name]; if (G.scene.environment === t) { G.scene.environment = null; envName = ''; } t.userData.rt?.dispose(); }
+  const homeEnv = k => { w.fill(0); w[ORDER.indexOf(k)] = 1; const d = dawn, a = away; dawn = 0; away = false; apply(); paintEnv(k, dome.material, at[k]); dawn = d; away = a; };
+  for (const k of Object.keys(at)) homeEnv(k); pm?.dispose(); pm = null; r.setRenderTarget(null);
   let envName = '';
-  function placeEnv() { let b = 0; for (let j = 1; j < 5; j++) if (w[j] > w[b]) b = j; const n = ORDER[b]; if (envs[n] && n !== envName) { envName = n; G.scene.environment = envs[n]; api.env = envs[n]; } G.scene.environmentIntensity = cur.env[0] * Math.min(1, 0.25 + 2.2 * Math.max(0, w[b] - 0.42)); }
+  function placeEnv() {
+    if (away) { const n = api.realm.env(envs, paintEnv, apply); if (n && envs[n] && n !== envName) { envName = n; G.scene.environment = envs[n]; api.env = envs[n]; } G.scene.environmentIntensity = cur.env[0]; return; }
+    if (dawn > 0.002 && api.day?.dome) { api.day.env(envs, paintEnv, dawn); if (envs.day && envName !== 'day' + api.day.count) { envName = 'day' + api.day.count; G.scene.environment = envs.day; api.env = envs.day; } G.scene.environmentIntensity = cur.env[0]; return; }
+    let b = 0; for (let j = 1; j < 5; j++) if (w[j] > w[b]) b = j; const n = ORDER[b] === 'pass' ? 'gloam' : ORDER[b]; if (!envs[n] && at[n]) { homeEnv(n); weights(G.camera.position, api.override); apply(); } if (envs[n] && n !== envName) { envName = n; G.scene.environment = envs[n]; api.env = envs[n]; } G.scene.environmentIntensity = cur.env[0] * Math.min(1, 0.25 + 2.2 * Math.max(0, w[b] - 0.42)); }
   // ---- slow lightning inside the cloud sea
   const bolts = [{ t: 2, k: 0 }, { t: 5, k: 0 }], R = rng(5);
   function lightning(dt) { for (let i = 0; i < 2; i++) { const b = bolts[i], q = S.uBolt.value[i]; b.t -= dt; if (b.t < 0) { b.t = 2.2 + R() * 5; b.k = 1; b.a = 0; const an = (R() - 0.5) * 2.6, ds = 160 + R() * 620; q.x = G.camera.position.x + Math.sin(an) * ds; q.y = G.camera.position.z - Math.cos(an) * ds; q.z = 1 / (2 * (60 + R() * 90) ** 2); } if (b.k > 0) { b.a += dt; const a = b.a; b.k = a < 1.5 ? 1 : 0; q.w = cur.bolt[0] * 2.6 * (Math.exp(-(((a - 0.08) * 16) ** 2)) * 0.7 + Math.exp(-(((a - 0.34) * 9) ** 2)) + Math.exp(-Math.max(0, a - 0.34) * 4) * 0.35 * (a > 0.34 ? 1 : 0)); } else q.w = 0; } }
   const gate = new V3(L.GATE.x, L.GATE.y + 62, L.GATE.z);
-  const api = G.sky = {
-    sun, moonMap, dome, far, shadowStats: shStat, env: null, override: null, look, weights: w, moonDir: moonPos, riftDir: riftGlowDir, get riftAmount() { return U.uRift.value; }, set riftAmount(v) { U.uRift.value = v; }, zones: Z,
+  let dayP = null; Object.defineProperties(api, Object.getOwnPropertyDescriptors({
+    sun, moonMap, dome, far, stars: pts, shadowStats: shStat, env: null, look, cur, weights: w, moonDir: sunPos, homeKeys: keys, uniforms: S, lamp, lamps, envs, paintEnv, dropEnv, dirOf, bake, common, homeDir,
+    get away() { return away; },
+    /** 0..1, the first morning. See docs/API2.md, section env */
+    get dawn() { return dawn; }, set dawn(v) { v = clamp(+v || 0); if (v > 0 && !api.day) api.prepareDawn(); if (v > 0 && dawn === 0) sweep = 1; dawn = v; if (v === 0) { dropEnv('day'); envName = ''; } },
+    /** fetches the morning, and at home also compiles its sky and paints its first reflection, so that nothing stops when it begins. Call it behind white or black */
+    prepareDawn: () => (dayP ||= import('./dawn.js').then(m => m.createDawn(G, api, S)).then(d => { api.day = d; }).catch(e => { dayP = null; console.warn('[sky] no dawn', e); })).then(async () => {
+      const d = api.day; if (!d || d.warm || away) return; d.warm = true; const v = d.dome.visible; try { d.dome.visible = true; await r.compileAsync(d.dome, G.camera, G.scene); d.env(envs, paintEnv, Math.max(dawn, 0.01)); } catch (e) { console.warn('[sky] dawn not warmed', e); } d.dome.visible = v; }),
+    dawnCurve: t => { const K = [[0, 0], [8, 0.02], [34, 0.15], [62, 0.35], [80, 0.55], [103, 1]]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = Math.max(0, (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * u; } return 1; },
+    sunPos: (k, out = new V3()) => dirOf(18 + 16 * smooth(0.35, 1, k), -3 + 3.4 * smooth(0.1, 0.36, k) + 15 * Math.max(0, (k - 0.36) / 0.64) ** 1.25, out),
+    /** set by far/env.js: { looks, order, keys, w, weights(p, w), env(), tune(cur) } */
+    setRealm(f) { for (const k of f.keys) if (!cur[k]) cur[k] = f.looks[f.order[0]][k].slice(); api.realm = f; },
+    get riftAmount() { return U.uRift.value; }, set riftAmount(v) { U.uRift.value = v; }, zones: Z, riftDir: riftGlowDir,
     setZone(name, k = 1) { api.override = name ? { name, k } : null; },
     // For reflective materials: spread uniforms next to G.mat.commonUniforms() and put GLSL after G.mat.GLSL_COMMON, then call vwNebula(dir), vwMoonDisc(col, dir), vwRiftSky(dir)
-    GLSL: SKY_U, uniforms: S,
-  };
+    GLSL: SKY_U,
+  })); let sweep = 0;
   // called by post.js right before the scene is drawn, after the camera has moved, so a cinematic cut never shows one frame of the old zone
   api.preRender = () => {
-    const c = G.camera.position; G.camera.updateMatrixWorld(); weights(c, api.override); apply(); placeSun(); placeEnv(); uPx.value = Math.max(1, (G.post?.height || G.size.h) / 390);
+    const c = G.camera.position; G.camera.updateMatrixWorld(); away = !!api.realm && (G.stages ? G.stages.now !== 'home' : c.z < -950); if (away) api.realm.weights(c, api.realm.w); else weights(c, api.override); if (sweep) { sweep = 0; for (const k in at) dropEnv(k); } apply(); placeSun(); placeEnv(); placeLamps(c); uPx.value = Math.max(1, (G.post?.height || G.size.h) / 390);
     riftD.subVectors(gate, c); riftD.y += 0; riftD.normalize(); riftR.crossVectors(riftD, up).normalize(); riftU.crossVectors(riftR, riftD); riftGlowDir.copy(riftD).addScaledVector(riftU, 0.3).normalize();
     G.camera.getWorldDirection(fw); U.uFillPos.value.copy(c).addScaledVector(fw, -1.5); U.uFillPos.value.y += 2.2;
   };
   weights(G.camera.position); apply(); placeSun(); placeEnv();
-  return { lateUpdate(dt) { lightning(dt); if (!G.post) api.preRender(); } };
+  G.ev?.on('stage', e => { if (e.was === 'home') for (const k in at) dropEnv(k); });
+  return { lateUpdate(dt) { if (!away) lightning(dt); if (!G.post) api.preRender(); } };
 }
 
 // ---------------------------------------------------------------- far geometry

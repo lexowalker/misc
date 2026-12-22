@@ -75,6 +75,40 @@ export function createBursts(G, P) {
       const s = o?.scale ?? 1;
       for (let i = 0, m = n(230); i < m; i++) { const a = R(0, TAU), r = R(.5, 9) * s; shape(i % 4 ? T.GLOW : T.PETAL, i % 4 ? R(.04, .10) : R(.08, .16), R(3, 6), .35, .3, 1.3, .1, .5, R(-.25, .25), .3); at(p, Math.cos(a) * r, R(-.5, 2.5) * s, Math.sin(a) * r); S.delay = r * .09; vel(Math.cos(a) * R(.5, 3), R(.5, 3.4), Math.sin(a) * R(.5, 3)); i % 3 === 0 ? col(5, 3.4, 1.1, 1.6, .4, .1) : i % 3 === 1 ? teal(.8) : col(2.6, 1.4, 4.6, .4, .1, 1.1); P.emit(); }
     },
+    // ---- chapters two and three
+    lantern(p, o) { // the bell gives a push of light: a ring that opens round it, pearl drops shaken off, a few long sparks down the thread
+      const w = o?.wake; shape(T.FLARE, w ? 2.6 : 1.7, .55, 1, 0, 0, 0, 1.4); at(p); vel(0, 0, 0); col(2.6, 3.4, 3.2, .3, 1.1, 1.2); P.emit();
+      for (let i = 0; i < 2; i++) { shape(T.GROUND, .9, .8 + .25 * i, 1, 0, 0, 0, 3.4); at(p, 0, -.5 - .3 * i, 0); vel(0, -1.6, 0); S.delay = i * .08; i ? col(1.5, .7, .8, .2, .06, .1) : col(.5, 1.9, 1.9, .04, .3, .4); P.emit(); }
+      for (let i = 0, m = n(w ? 90 : 46); i < m; i++) { const a = R(0, TAU), q = R(.3, 1.1); shape(i % 5 ? T.GLOW : T.PETAL, i % 5 ? R(.02, .06) : R(.05, .09), R(.8, 2), 1.4, -.9, .9, .2, .5, R(-1, 1), .3); at(p, Math.cos(a) * q, R(-.6, .3), Math.sin(a) * q); vel(Math.cos(a) * R(.8, 3.4), R(-1.5, 1.8), Math.sin(a) * R(.8, 3.4)); i % 3 === 0 ? gold(.8) : i % 3 === 1 ? teal(.8) : col(4.4, 2.2, 2.8, .7, .2, .5); P.emit(); }
+    },
+    ripple(p, o) { const c = o?.color || [1, .7, .3];
+      shape(T.FLARE, 1.0, .5, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(c[0] * 5, c[1] * 5, c[2] * 5, c[0], c[1] * .7, c[2] * .6); P.emit();
+      for (let i = 0, m = n(26); i < m; i++) { const a = R(0, TAU); shape(i % 3 ? T.GLOW : T.SPARK, i % 3 ? R(.02, .05) : R(.008, .016), R(.6, 1.6), 1.8, .7, .8, .3, .5, R(-2, 2), .2); at(p, Math.cos(a) * .3, R(-.8, .5), Math.sin(a) * .3); vel(Math.cos(a) * R(.4, 2.2), R(.4, 2.6), Math.sin(a) * R(.4, 2.2)); col(c[0] * 5, c[1] * 5, c[2] * 5, c[0] * 1.2, c[1] * .5, c[2] * .5); P.emit(); }
+    },
+    bloom(p, o) { // something great opens: petals of light in three wreaths, a fountain of seeds
+      const c = o?.color || [1, .7, .35], s = o?.r ?? 1; shape(T.FLARE, 5.5 * s, 1.5, 1, 0, 0, 0, 1.5); at(p, 0, 1.6 * s, 0); vel(0, 0, 0); col(6 * c[0], 6 * c[1], 6 * c[2], c[0], c[1] * .5, c[2] * .4); P.emit();
+      for (let k = 0; k < 3; k++) for (let i = 0, m = n(56 * (s < 1 ? .7 : 1)); i < m; i++) { const a = i / m * TAU + k * .4 + R(-.05, .05), v = (3.5 + k * 3.4) * s; shape(T.PETAL, R(.10, .22) * (s < 1 ? .7 : 1), R(2.2, 4), .8, .12, .7, .1, .5, .5, .1); at(p, Math.cos(a) * .7 * s, (.6 + k * .5) * s, Math.sin(a) * .7 * s); S.delay = k * .16; vel(Math.cos(a) * v, R(1.4, 3.6) * (1.3 - k * .3), Math.sin(a) * v); col(5.5 * c[0], 5.5 * c[1], 5.5 * c[2], 2.4 * c[0], 1.1 * c[1], .8 * c[2]); P.emit(); }
+      for (let i = 0, m = n(90); i < m; i++) { const a = R(0, TAU), q = R(.1, 1.1) * s; shape(i % 3 ? T.GLOW : T.SPARK, i % 3 ? R(.03, .08) : R(.012, .024), R(1.6, 3.6), .6, -.5, 1.1, .3, .5, R(-1, 1), .3); at(p, Math.cos(a) * q, .8, Math.sin(a) * q); vel(Math.cos(a) * R(.3, 2), R(4, 11) * s, Math.sin(a) * R(.3, 2)); i & 1 ? gold(1) : col(5 * c[0], 5 * c[1], 5 * c[2], c[0], c[1], c[2]); P.emit(); }
+    },
+    ashlift(p, o) { // ash lets go of what it covered and leaves as light
+      const s = o?.r ?? 1.6; for (let i = 0, m = n(o?.n ?? 90); i < m; i++) { const a = R(0, TAU), q = s * Math.sqrt(Math.random()), hot = i % 3 === 0; shape(hot ? T.GLOW : T.PETAL, hot ? R(.02, .05) : R(.03, .08), R(1.4, 3.2), .8, .7, 1.4, .1, .5, R(-.8, .8), .2); at(p, Math.cos(a) * q, R(0, .5), Math.sin(a) * q); S.delay = q / s * .7; vel(Math.cos(a) * R(0, .6), R(.5, 2.2), Math.sin(a) * R(0, .6)); hot ? gold(.8) : col(.5, .46, .48, 2.6, 1.3, .5); P.emit(); }
+    },
+    statue(p) { // a figure breathes again: the crust flies off in flakes that turn to gold on the way up
+      shape(T.GLOW, 2.6, 1.6, 1, 0, 0, 0, 1.4); at(p, 0, 1.6, 0); vel(0, 0, 0); col(1.5, .75, .28, .4, .12, .04); P.emit(); shape(T.GROUND, 1.1, 1.6, 1, 0, 0, 0, 4.2); at(p, 0, .12, 0); col(1.9, 1.1, .4, .3, .1, .03); P.emit();
+      for (let i = 0, m = n(130); i < m; i++) { const a = R(0, TAU), h = R(.1, 3), q = .75 * (1 - h * .16), hot = i % 4 === 0; shape(hot ? T.GLOW : T.PETAL, hot ? R(.025, .055) : R(.04, .11), R(1.6, 3.6), 1, .45, 1.3, .1, .5, R(-1.2, 1.2), .15); at(p, Math.cos(a) * q, h, Math.sin(a) * q); S.delay = (3 - h) * .22 + R(0, .2); vel(Math.cos(a) * R(.4, 2.4), R(.1, 1.8), Math.sin(a) * R(.4, 2.4)); hot ? gold(1) : col(.42, .39, .41, 3.2, 1.6, .55); P.emit(); }
+    },
+    tear(p) { shape(T.FLARE, 1.5, .7, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(6.5, 3.8, 1.2, 1.6, .4, .06); P.emit(); for (let i = 0, m = n(60); i < m; i++) { shape(i % 3 ? T.SPARK : T.GLOW, i % 3 ? R(.008, .018) : R(.02, .05), R(.5, 1.6), 2, i % 2 ? .8 : -3, .8, .4, .5, 0, .3); at(p); ballVel(1, 5.5, 1); gold(1.1); P.emit(); } },
+    parry(p) { // the wave breaks on him
+      shape(T.FLARE, 2.2, .45, 1, 0, 0, 0, 1.5); at(p); vel(0, 0, 0); col(3.2, 2, .7, .8, .2, .03); P.emit(); for (let i = 0; i < 2; i++) { shape(T.GROUND, 1.5, .8 + i * .3, 1, 0, 0, 0, 4.5 + i); at(p, 0, -.8, 0); S.delay = i * .1; col(3, 1.6, .5, .5, .1, .02); P.emit(); }
+      for (let i = 0, m = n(170); i < m; i++) { const u = R(-.35, 1), a = R(0, TAU), c = Math.sqrt(1 - u * u), v = R(3, 13), h = i % 3; shape(h ? T.SPARK : T.PETAL, h ? R(.010, .024) : R(.06, .13), R(.6, 1.9), 1.6, h ? -2.5 : .3, 1, .35, .5, 0, .2); at(p, Math.cos(a) * c * 2.2, u * 2.2, Math.sin(a) * c * 2.2); vel(Math.cos(a) * c * v, u * v + 1, Math.sin(a) * c * v); gold(R(.8, 1.3)); P.emit(); }
+    },
+    ashhit(p, o) { // caught in the open: grey flies past him, the way the front goes
+      const l = Math.hypot(o?.x || 0, o?.z || 1) || 1, x = (o?.x || 0) / l, z = (o?.z ?? 1) / l, hot = o?.hot; for (let i = 0, m = n(hot ? 70 : 100); i < m; i++) { const v = R(4, 13), k = i % 4; shape(k ? T.PETAL : T.SPARK, k ? R(.04, .12) : R(.01, .02), R(.6, 1.7), 1.7, -.8, 1.7, .3, .6, 0, .1); at(p, R(-.7, .7), R(-.8, .9), R(-.7, .7)); vel(x * v + R(-2, 2), R(-.5, 3), z * v + R(-2, 2)); k && !hot ? col(.34, .31, .33, .10, .09, .10) : gold(.9); P.emit(); }
+    },
+    ring(p, o) { // the hoop opens and lets go of its leaves. They fly on with him
+      const y = o?.yaw ?? Math.PI, nx = Math.sin(y), nz = Math.cos(y), r = o?.r ?? 3.6; shape(T.FLARE, 2.4, .4, 1, 0, 0, 0, 1.6); at(p); vel(nx * 14, 0, nz * 14); col(3, 2.2, 1.1, .5, .3, .1); P.emit();
+      for (let i = 0, m = n(84); i < m; i++) { const a = i / m * TAU, c = Math.cos(a), s = Math.sin(a), ux = nz * c, uz = -nx * c, v = R(1, 6), f = R(6, 20); shape(i % 3 ? T.SPARK : T.PETAL, i % 3 ? R(.018, .035) : R(.10, .20), R(.6, 1.5), 1, 0, .9, .3, .5, 0, .2); at(p, ux * r, s * r, uz * r); vel(ux * v + nx * f, s * v, uz * v + nz * f); i % 2 ? gold(1) : i % 4 ? teal(.8) : col(5, 2, 2.8, .8, .2, .5); P.emit(); }
+    },
     feather(p, o) { // one ember shed by a wing (called by wings.js)
       shape(Math.random() < .16 ? T.PETAL : T.SPARK, S.size, R(.6, 1.5), 1.5, -.5, .9, .22, .4, 0, .35); if (S.type === T.PETAL) S.size = R(.04, .075); else S.size = R(.008, .017); at(p); vel(o.x + R(-.5, .5), o.y + R(-.6, .5), o.z + R(-.5, .5)); gold(R(.6, 1.1)); P.emit();
     },

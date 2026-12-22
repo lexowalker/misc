@@ -16,7 +16,7 @@ const NEAR_HOME = ['gate', 'gate_l', 'isle', 'isle_l', 'sage_stand', 'sage_whirl
 const SPOTS = { home: [[0, 6, -206], [0, 6, 8], [0, 66, -500]], passage: [[0, 0, -1010], [0, 0, -1500]], shore: [[0, 4, -2012], [0, 9, -2200], [0, 30, -2380]], flight: [[0, 40, -2560], [0, 60, -3400]], ash: [[0, 4, -4410], [0, 8, -4640], [0, 6, -4735]] };
 const breath = () => new Promise(r => setTimeout(r));
 export async function init(G) {
-  const ev = G.ev, R = G.renderer, all = new Map(), warmed = new Set(['home']); let core = null, coreP = null, chain = Promise.resolve(), away = null, dummy = null; const stats = {};
+  const ev = G.ev, R = G.renderer, all = new Map(), warmed = new Set(['home']); let core = null, coreP = null, chain = Promise.resolve(), away = null, dummy = null, zone = ''; const stats = {};
   const err = (w, e) => { console.error('[stages] ' + w, e); };
   const list = async () => { const m = await G.assets?.manifest?.(); return G.params.dev || G.params.manual || !m?.far ? null : m.far; };
   async function load(f) { const l = await list(); if (l && !l.includes(f + '.js') || G.params.skip.some(s => ('far/' + f).includes(s))) return null; const p = `../far/${f}.js`; try { return await import(p); } catch (e) { if (!l) { console.warn('[stages] no', f, String(e).slice(0, 300)); return null; } try { return await import(p + '?r=1'); } catch (e2) { err('load ' + f, e2); return null; } } }
@@ -48,11 +48,11 @@ export async function init(G) {
     return s.ready = (async () => {
       const files = Promise.all((WORLD[name] || []).map(load)), sol = import('../far/solids.js'), gray = import('../far/graybox.js').catch(() => null); await loadCore(); const A = G.assets, was = A?.track;
       s.solids = (await sol).buildSolids(G, name); s.solids.awake(false); // built first, so that modules can ask for them
-      if (A) A.track = s.names; try {
+      if (A) A.track = s.names; if (G.mat) G.mat.stage = name; try { /* G.mat.stage: materials made from here on get the look of that land (env) */
         const ms = await files; for (let i = 0; i < ms.length; i++) if (ms[i]?.init) { const n = WORLD[name][i], t = performance.now(); try { add(s, n, await ms[i].init(G, s)); } catch (e) { err('init ' + n, e); } stats[`${name}/${n}`] = Math.round(performance.now() - t); await breath(); }
         for (const [n, m] of core.files) if (m.stage) { const t = performance.now(); try { add(s, n + ':' + name, await m.stage(G, s)); } catch (e) { err(`stage ${n} ${name}`, e); } stats[`${name}/${n}`] = Math.round(performance.now() - t); await breath(); }
         const g = await gray; if (g && !G.params.skip.includes('graybox')) try { add(s, 'graybox', await g.init(G, s)); } catch (e) { err('graybox ' + name, e); }
-      } finally { if (A) A.track = was ?? null; }
+      } finally { if (A) A.track = was ?? null; if (G.mat) G.mat.stage = ''; }
       const real = new Set(); for (const n of s.names) if (await A?.model?.(n)) real.add(n); s.names = real; await A?.ahead?.(real); await breath();
       try { G.sky?.preRender?.(); if (G.scene.environment) await R.compileAsync(s.root, G.camera, G.scene); } catch (e) { console.warn('[stages] compile', e); }
       s.state = 'ready'; stats[name] = Math.round(performance.now() - t0); ev.emit('stage-ready', name); return s;
@@ -108,10 +108,11 @@ export async function init(G) {
     /** any far beat of layout2.BEATS2: the right stage, and him at its first checkpoint. For tests and as a fallback for the story */
     async startAt(beat, o) { const c = L2.checkpoint(beat) || L2.startOf(beat); if (!c) return false; const fl = beat === 'flight', q = fl && L2.RAIL.at(L2.FLIGHT.curtain, { x: 0, y: 0, z: 0 }); await go(fl ? 'flight' : c.stage, { at: fl ? [q.x, q.y, q.z] : c.id, ...o }); return true; },
     async wake(n) { await go(n); }, async sleep(n) { if (S.now === n && n !== 'home') await go('home'); },
+    loadCore, // additive (mechanics): env, mechanics and fauna without a far stage, for a journey that is taken up again at dawn
     rehearsed(n) { warmed.add(n); } };
   const each = (f, a, b) => { if (core) run(core, f, a, b); const s = now(); if (s?.awake) run(s, f, a, b); };
   return {
-    update(dt, t) { const s = now(); if (s?.awake) { s.clock += dt; s.solids?.tick(s.clock); } if (core) core.clock += dt; each('update', dt, t); },
+    update(dt, t) { const s = now(); if (s?.awake) { s.clock += dt; s.solids?.tick(s.clock); } if (core) core.clock += dt; each('update', dt, t); if (G.story?.beat === 'dev' && s && G.zone) { const z = G.zone(); if (z !== zone) { zone = z; ev.emit('zone', z); } } }, // tests without a story still hear where he is
     lateUpdate(dt, t) { each('lateUpdate', dt, t); }, endFrame() { each('endFrame'); },
     resize(w, h) { if (core) run(core, 'resize', w, h); for (const s of all.values()) run(s, 'resize', w, h); },
   };

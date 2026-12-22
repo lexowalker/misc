@@ -64,3 +64,35 @@ export function createAmbient(G) {
     },
   };
 }
+
+// ---------------------------------------------------------------- beyond the gate
+// One layer of points for all far lands: the look is a blend of four kinds. x pearl motes and rising bubbles (shore, canyon) | y spores of the lagoon | z ash that falls, embers among it | w golden dust (living land, answered sun)
+// and one of broad beams of light that stand in the shallows of the shore. Lives with far/env.js.
+export function createFarAir(G, core) {
+  const D = G.quality?.density ?? 1, n = Math.round(1500 * (.45 + .55 * D)), a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aS', new THREE.BufferAttribute(a, 4));
+  const Z = new THREE.Vector4(), u = base({ uZ: { value: Z }, uBox: { value: new THREE.Vector3(34, 18, 34) }, uDrift: { value: new THREE.Vector3() }, uGain: { value: 1 }, uMoonCol: G.U.uMoonCol, uSkyAmb: G.U.uSkyAmb, uLow: { value: -1e3 }, uHeat: { value: 0 } });
+  const m = fxMesh(g, fxMaterial({ uniforms: u, vert: 'uniform vec3 uMoonCol,uSkyAmb; uniform float uLow,uHeat;' + HEAD + /* glsl */`
+    void main(){ float s=aS.w,s2=hh(s+1.),s3=hh(s+2.),s4=hh(s+3.),edge; float kind=hh(s+5.); vec3 dr=uDrift*(.55+.9*s2); if(uZ.z>.01&&s4<.13*uHeat) dr.y=-dr.y*.8; vec3 p=wrapBox(aS.xyz,dr,edge); float t=uTime;
+      p+=vec3(sin(t*(.4+.5*s)+s2*40.)+.4*sin(t*1.9*s3+s*70.),.4*sin(t*(.6+.4*s3)+s*50.),cos(t*(.35+.5*s2)+s3*40.))*(.35+.35*uZ.z);
+      float A=0.,size=.03,shape=0.,spin=s*6.28+t*(s-.5)*2.; vec3 c=vec3(0.); float tw=.4+.6*pow(.5+.5*sin(t*(.8+1.6*s)+s2*60.),2.);
+      { float on=step(s4,.62)*uZ.x; float bub=step(.80,kind); vec3 q=mix(uMoonCol*(.30+.5*tw)+uSkyAmb*2.,vec3(.9,1.25,1.2)*1.3,bub); c+=q*on; A+=on; size=mix(size,mix(mix(.018,.045,s*s),mix(.05,.12,s3),bub),uZ.x); shape=max(shape,3.*bub*step(.5,uZ.x)); }
+      { float on=step(s4,.55)*uZ.y; vec3 q=s3<.55?vec3(.5,2.6,2.3):s3<.85?vec3(2.6,1.9,1.):vec3(2.4,.9,1.5); c+=q*on*tw*.75; A+=on*tw; size=mix(size,mix(.05,.15,s*s*s),uZ.y); }
+      { float em=step(s4,.13*uHeat); vec3 q=mix((uMoonCol*.35+uSkyAmb*3.6)*(.55+.45*s),vec3(5.2,1.5,.28)*(.5+.5*sin(t*(5.+6.*s)+s2*50.)*tw+.4),em); c+=q*uZ.z; A+=uZ.z; size=mix(size,mix(mix(.028,.085,s*s),mix(.035,.08,s3),em),uZ.z); shape=max(shape,(1.-em)*step(.5,uZ.z)); }
+      { float on=step(s4,.6)*uZ.w; c+=mix(vec3(3.4,2.3,.9),vec3(1.4,2.4,1.1),step(.8,s3))*on*tw*.8; A+=on*tw; size=mix(size,mix(.035,.11,s*s),uZ.w); }
+      float r=vxRing(p); c*=1.+2.*r; float a=step(.001,A)*edge*smoothstep(uLow,uLow+.4,p.y); ${TAIL} }`, frag: /* glsl */`varying vec4 vC; varying vec2 vK; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q),m,al=0.; if(r>1.) discard; float f=1.-r;
+      if(vC.a<.5) m=mix(f*1.3,f*f*.5+pow(f,6.)*2.4,smoothstep(2.5,9.,vK.y));
+      else if(vC.a<1.5){ float cs=cos(vK.x),sn=sin(vK.x); vec2 p=vec2(q.x*cs-q.y*sn,(q.x*sn+q.y*cs)*(1.4+.9*sin(vK.x*1.7))); m=smoothstep(.95,.35,length(p)+.22*sin(atan(p.y,p.x)*5.+vK.x))*.8; al=m*.55; } // a flake of ash, it hides a little of what is behind it
+      else { m=smoothstep(.70,.86,r)*smoothstep(1.,.90,r)*.8+pow(max(0.,1.-length(q-vec2(-.35,-.38))*3.2),2.)*2.2+.05; }
+      gl_FragColor=vec4(vC.rgb*m,al*smoothstep(1.5,3.,vK.y)); }` }), 28, THREE.Points); m.name = 'far-air'; core.add(m);
+  // beams: each a tall quad that turns to the eye, foot on the water, leaning toward the light
+  const NB = 14, bg = new THREE.InstancedBufferGeometry(), pl = new THREE.PlaneGeometry(1, 1, 1, 6); bg.index = pl.index; bg.setAttribute('position', pl.attributes.position); const bs = new Float32Array(NB * 4); for (let i = 0; i < NB * 4; i++) bs[i] = (Math.sin(i * 91.7 + 3) * 4375.5) % 1; for (let i = 0; i < NB * 4; i++) bs[i] = Math.abs(bs[i]); bg.setAttribute('aS', new THREE.InstancedBufferAttribute(bs, 4)); bg.instanceCount = NB;
+  const bu = base({ uDir: G.U.uMoonPos, uMoonCol: G.U.uMoonCol, uAmt: { value: 0 }, uB: { value: new THREE.Vector4(70, 95, 0, 0) } });
+  const beams = fxMesh(bg, fxMaterial({ uniforms: bu, vert: /* glsl */`attribute vec4 aS; uniform highp float uTime; uniform highp vec3 uDir; uniform highp vec4 uB; varying vec2 vQ; varying float vF; void main(){ highp vec2 W=vec2(uB.x*2.,uB.y*2.); highp vec2 h=(fract(aS.xy-cameraPosition.xz/W)-.5)*W; float r=length(h); vec3 ax=normalize(vec3(uDir.x*.55,1.,uDir.z*.55)); highp vec3 b=vec3(cameraPosition.x+h.x,0.,cameraPosition.z+h.y); float H=(position.y+.5)*95.; highp vec3 p=b+ax*H; vec3 v=normalize(cameraPosition-p), sd=normalize(cross(ax,v)); float wd=(2.2+7.*aS.z*aS.z)*(1.-.35*(position.y+.5)); p+=sd*position.x*wd; vQ=vec2(position.x*2.,position.y+.5);
+      vec2 e=smoothstep(vec2(.5),vec2(.36),abs(h/W)); vF=e.x*e.y*smoothstep(12.,34.,r)*(.30+.70*pow(.5+.5*sin(uTime*(.10+.12*aS.w)+aS.z*40.),2.))*(.45+.55*aS.w); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, frag: 'varying vec2 vQ; varying float vF; uniform vec3 uMoonCol; uniform float uAmt; uniform highp float uTime; void main(){ float x=1.-vQ.x*vQ.x; float st=.65+.35*sin(vQ.x*7.+uTime*.3+vF*9.)*sin(vQ.x*13.-uTime*.21); float a=x*x*st*smoothstep(0.,.10,vQ.y)*(.35+.65*vQ.y)*smoothstep(1.,.75,vQ.y); gl_FragColor=vec4(uMoonCol*vec3(.72,1.,.96)*a*vF*uAmt,0.); }' }), 20); beams.name = 'light-shafts'; core.add(beams);
+  const DR = [[.10, .16, .05], [.05, .22, .03], [.42, -.62, .12], [.16, .10, .08]]; let first = true;
+  return { mesh: m, beams, zone: Z, update(dt) {
+    const E = G.env, W = E?.weights; if (!W) return; const k = E.index ||= Object.keys(E.looks), w = q => W[k.indexOf(q)] || 0, y = G.camera.position.y; const X = w('shore') + w('shell') + w('flight'), Y = w('elder'), A = w('ash') + w('husk') * .45, B = w('living') + w('gold') + w('husk') * .25; const e = first ? 1 : 1 - Math.exp(-dt * 1.6); first = false;
+    Z.x += (X - Z.x) * e; Z.y += (Y - Z.y) * e; Z.z += (A - Z.z) * e; Z.w += (B - Z.w) * e; const v = u.uDrift.value, wd = .5 + .5 * G.U.uWind.value.z; for (let i = 0; i < 4; i++) { const q = i === 0 ? Z.x : i === 1 ? Z.y : i === 2 ? Z.z : Z.w; v.x += DR[i][0] * q * dt * wd; v.y += DR[i][1] * q * dt; v.z += DR[i][2] * q * dt * wd; }
+    u.uLow.value = Z.x + Z.y > .5 ? 0 : -1e3; u.uHeat.value = sstep(-4480, -4700, G.camera.position.z); m.visible = Z.x + Z.y + Z.z + Z.w > .01; bu.uAmt.value = (w('shore') + w('shell') * .9 + w('flight') * .7) * .040 + w('elder') * .045; beams.visible = bu.uAmt.value > .002 && y < 90;
+  } };
+}

@@ -4,8 +4,12 @@
 import * as THREE from 'three';
 import { makeShots } from './shots.js';
 import { makeBeacons, SHAFT, SOCKET, WIND, STAR } from './beacons.js';
-const SAVE = 'veilwake.save';
-export const BEATS = ['title', 'intro', 'gloam', 'nim', 'pass', 'fen', 'lift', 'isles', 'sage', 'finale', 'end'];
+// Chapters two and three live in ch2.js and ch3.js on top of ch2kit.js. They are fetched after the first screen, see far() below.
+const SAVE = 'veilwake.save', DONE = 'veilwake.done'; // one save per chapter: SAVE, SAVE + 2, SAVE + 3. DONE: {c: finished chapters, last: the one played last}
+const ONE = ['title', 'intro', 'gloam', 'nim', 'pass', 'fen', 'lift', 'isles', 'sage', 'finale'], FAR2 = ['offer', 'passage', 'shore', 'shell', 'elder', 'flight'], FAR3 = ['ash', 'hearts', 'sun', 'homeward', 'dawn'];
+export const BEATS = [...ONE, ...FAR2, ...FAR3, 'end'];
+export const CHAPTERS = [{ over: 'Chapter One', name: 'The Waking Gate', first: 'gloam' }, { over: 'Chapter Two', name: 'The Far Shore', first: 'offer' }, { over: 'Chapter Three', name: 'The Quiet Sun', first: 'ash' }];
+const isFar = b => FAR2.includes(b) || FAR3.includes(b) || b === 'end' || b === 'day', chapterOf = b => FAR2.includes(b) ? 2 : FAR3.includes(b) || b === 'end' || b === 'day' ? 3 : 1;
 const RIFT = { title: 0.12, intro: 0, gloam: 0, nim: 0.15, pass: 0.15, fen: 0.3, lift: 0.36, isles: 0.5, sage: 0.7, finale: 0.75, end: 1, free: 1 }, MUSIC = { title: 'title', intro: 'title', gloam: 'gloam', nim: 'gloam', pass: 'gloam', fen: 'fen', lift: 'fen', isles: 'isles', sage: 'sanctum', finale: 'finale', end: 'finale', free: 'fen' };
 const START_CP = { title: 0, intro: 0, gloam: 0, nim: 1, pass: 2, fen: 3, lift: 9, isles: 10, sage: 14, finale: 14, end: 14, free: 4 };
 
@@ -28,8 +32,8 @@ export async function init(G) {
   const L = G.layout, P = G.player, ui = G.ui, ev = G.ev, D = G.dialog, SH = makeShots(G), BC = makeBeacons(G), V3 = THREE.Vector3;
   if (!P || !ui || !D) { console.error('[story] needs player, ui and dialog'); return {}; }
   const S = G.story = {
-    beat: params(), cp: 0, objective: null, inScene: false, target: new V3(), hasTarget: false, guide: new V3(), calls: [], light: null, route: [], routeI: 0, flags: {}, time: 0, shots: SH, order: BEATS,
-    start, skipIntro() { if (S.beat === 'title' || S.beat === 'intro') start('gloam'); }, respawn, tremor, clearSave, snapshot: () => snapshot(), get stonesAwake() { return awake.filter(Boolean).length; },
+    beat: params(), cp: 0, cp2: '', far: null, waiting: false, hung: null, chapterOf, isFar, objective: null, inScene: false, target: new V3(), hasTarget: false, guide: new V3(), calls: [], light: null, route: [], routeI: 0, flags: {}, time: 0, shots: SH, order: BEATS,
+    start, skipIntro() { if (S.beat === 'title' || S.beat === 'intro') start('gloam'); }, respawn, tremor, clearSave: () => clearSave(), snapshot: () => snapshot(), get stonesAwake() { return awake.filter(Boolean).length; },
   };
   function params() { return G.params.dev ? 'dev' : 'title'; }
   // other modules may be missing, half built or throw: every call goes through a guard so the story always goes on
@@ -45,20 +49,20 @@ export async function init(G) {
   function tremor(k = 1) { if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.1 + k * 1.9); ui.touch?.buzz?.(60 + 120 * k); M.post?.flash?.([0.5, 0.36, 0.95], 0.018 + 0.036 * k, 1.1); ev.emit('tremor', k); }
   const music = c => M.audio?.music?.(c), nim = () => M.creatures?.nim, orun = () => M.creatures?.orun, col = () => M.creatures?.colossus;
   const nimState = s => { try { nim()?.setState?.(s); } catch (e) { console.warn('[story] nim', e); } };
-  const setBeat = b => { if (S.beat === b) return; S.beat = b; ev.emit('beat', b); music(MUSIC[b]); if (rift < RIFT[b]) setRift(RIFT[b], 5); };
+  const setBeat = b => { if (S.beat === b) return; S.beat = b; ev.emit('beat', b); if (isFar(b)) return; music(MUSIC[b]); if (rift < RIFT[b]) setRift(RIFT[b], 5); };
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const stoneY = i => { const s = M.structures?.stones?.[i]; return s?.pos?.y ?? L.STONES[i].y ?? G.terrain?.height(L.STONES[i].x, L.STONES[i].z) ?? 0; };
 
   // ---- waiting helpers (use with yield*)
   function* until(f, timeout = 1e9) { let t = 0; while (!f()) { yield; t += G.dt; if (t > timeout) return false; } return true; }
-  function objective(text, o = {}) { S.objective = text; if (text && !S.inScene) ui.objective(text, o.secs); prog.t = 0; }
+  function objective(text, o = {}) { S.objective = text; if (text && !S.inScene) ui.objective(text, o.secs); else if (!text && isFar(S.beat)) ui.objective(null); prog.t = 0; }
 
   // ---- scenes: letterbox, locked input. A tap turns the subtitle page (never during `quiet` scenes, never in the first second and a half, never on words that have just appeared). Holding the Skip control drops `body`; `fin` always runs.
   const shotOn = s => { const v = { ...(typeof s === 'function' ? s() : s), hold: 1e6 }; G.cam?.shot?.(v); return v; }; // the end pose holds until the next rail or the end of the scene
   function* scene(body, fin, { bars = true, lock = true, wait = 2, quiet = false } = {}) {
     yield* until(() => !D.busy, wait); // let the last line finish, then drop leftovers
-    yield* until(() => P.grounded || G.beatForce, 2.2); // let a jump finish so the hero is not frozen mid air
-    D.trim?.(); S.inScene = true; skipFlag = false; hurry = 0; ui.glint(false); if (lock) P.lockInput = true; P.vel?.set(0, Math.min(0, P.vel.y), 0); ui.letterbox(bars); ui.cinematic(true, { onTap: () => { if (!quiet && D.speaking && D.pageTime > 0.6 && D.skip()) hurry++; }, onSkip: () => { skipFlag = true; } }); ev.emit('scene', true);
+    yield* until(() => P.grounded || P.mode === 'drive' || G.beatForce, 2.2); // let a jump finish so the hero is not frozen mid air
+    D.trim?.(); S.inScene = true; skipFlag = false; hurry = 0; ui.glint(false); if (lock) P.lockInput = true; if (P.mode !== 'drive') P.vel?.set(0, Math.min(0, P.vel.y), 0); ui.letterbox(bars); ui.cinematic(true, { onTap: () => { if (!quiet && D.speaking && D.pageTime > 0.6 && D.skip()) hurry++; }, onSkip: () => { skipFlag = true; } }); ev.emit('scene', true);
     const c = new Co(body()); live = c;
     while (!c.done) { c.tick(G.dt); if (c.done) break; if (skipFlag) { c.kill(); D.stop(); ev.emit('sceneskip'); break; } yield; }
     live = null; endScene(skipFlag); fin?.(); if (S.objective) ui.objective(S.objective);
@@ -102,15 +106,16 @@ export async function init(G) {
   function setRoute(r) { S.route = r; S.routeI = 0; S.calls.length = 0; stepRoute(true); prog.t = 0; prog.best = 1e9; }
   function stepRoute(fresh) {
     const R = S.route, p = P.pos; if (!R.length) { S.hasTarget = false; return; }
-    if (fresh) { let b = 0, bd = 1e9; R.forEach((q, i) => { const d = Math.hypot(q.x - p.x, (q.y - p.y) * 2.2, q.z - p.z); if (d < bd) { bd = d; b = i; } }); S.routeI = b; }
-    for (let i = R.length - 1; i >= S.routeI; i--) { const q = R[i]; if (flat(q, p) < q.r + 0.4 && p.y > q.y - 1.6 && p.y < q.y + 7 && (q.bounce ? S.time - bounced < 0.6 : P.grounded || !q.air || q.any) || (!q.air && !q.bounce && i < R.length - 1 && i <= S.routeI + 1 && flat(R[i + 1], p) < flat(R[i + 1], q) && p.y > q.y - 3)) { if (i < R.length - 1) S.routeI = i + 1; else S.routeI = i; break; } }
+    if (fresh) { let b = 0, bd = 1e9; R.forEach((q, i) => { const d = Math.hypot(q.x - p.x, (q.y - p.y) * 2.2, q.z - p.z); if (d < bd) { bd = d; b = i; } }); if (isFar(S.beat) && bd > 16) while (b > 0 && (R[b].air || R[b].bounce)) b--; S.routeI = b; }
+    for (let i = R.length - 1; i >= S.routeI; i--) { const q = R[i]; if (flat(q, p) < q.r + 0.4 && p.y > q.y - 1.6 && p.y < q.y + 7 && (q.bounce ? S.time - bounced < 0.6 : q.hang ? S.hung === q.hang : P.grounded || !q.air || q.any) || (!q.air && !q.bounce && i < R.length - 1 && i <= S.routeI + 1 && flat(R[i + 1], p) < flat(R[i + 1], q) && p.y > q.y - 3)) { if (i < R.length - 1) S.routeI = i + 1; else S.routeI = i; break; } }
     // fell off the high road: go back to where it can be climbed again
-    if (P.grounded) while (S.routeI > 0 && (R[S.routeI].air || R[S.routeI].stone >= 0 && R[S.routeI - 1].air && R[S.routeI].y - p.y > 3.4) && !R[S.routeI].isle && (R[S.routeI - 1].bounce ? R[S.routeI].y - p.y > 3.4 && flat(R[S.routeI - 1], p) > 1 : p.y < R[S.routeI - 1].y - 2.4)) S.routeI--;
+    if (P.grounded) while (S.routeI > 0 && (R[S.routeI].air || R[S.routeI].bounce && isFar(S.beat) && R[S.routeI].y - p.y > 3.4 || R[S.routeI].stone >= 0 && R[S.routeI - 1].air && R[S.routeI].y - p.y > 3.4) && !R[S.routeI].isle && (R[S.routeI - 1].bounce ? R[S.routeI].y - p.y > 3.4 && flat(R[S.routeI - 1], p) > 1 : p.y < R[S.routeI - 1].y - 2.4)) S.routeI--;
+    if (P.grounded && S.routeI > 0 && R[S.routeI].wind && R[S.routeI].y - p.y > 3.4 && flat(R[S.routeI - 1], p) > 13) S.routeI--; // missed the foot of the wind
     const q = R[S.routeI]; S.target.set(q.x, q.y + 1.3, q.z); S.hasTarget = true; const w = wind = rising(q); if (w) S.guide.set(w.x, Math.min(w.y1 - 2, q.y + 2.5), w.z); else S.guide.copy(S.target);
   }
   // the next isle is higher than he can jump: the way there is the rising wind between the two
   let wind = null; const WINDS = [...L.ISLES, L.SANCTUM].map((q, i, a) => { const p = a[i - 1]; if (!p || q.y - p.y < 2.2) return null; let b = null, bs = flat(p, q) + 14; for (const u of L.UPDRAFTS) { const s = flat(u, p) + flat(u, q); if (s < bs) { bs = s; b = u; } } return b; });
-  const rising = q => { if (S.beat !== 'isles' || S.isle < 0) return null; const n = S.isle + 1, w = WINDS[n], to = L.ISLES[n] || L.SANCTUM; return w && P.pos.y < to.y + 0.6 && flat(to, P.pos) > (q.r || 3) ? w : null; };
+  const rising = q => { if (q.wind) return P.pos.y < q.y + 0.6 && flat(q, P.pos) > (q.r || 3) ? q.wind : null; if (S.beat !== 'isles' || S.isle < 0) return null; const n = S.isle + 1, w = WINDS[n], to = L.ISLES[n] || L.SANCTUM; return w && P.pos.y < to.y + 0.6 && flat(to, P.pos) > (q.r || 3) ? w : null; };
   const gaze = (secs = 2.6, k = 0.8, v = S.guide) => { if (S.hasTarget && !S.inScene) G.cam?.gaze?.(v, secs, k); }, FAR = new V3(0, 90, -660); // turn the eye toward what matters, the thumb always wins
   // the goal stays chosen until it wakes, or until another stone has been clearly nearer for three seconds
   let stoneOf = -1, stoneSw = 0; const stoneD = i => flat(L.STONES[i], P.pos) + (i === 2 && P.pos.y < 6 ? 45 : 0) + Math.max(0, stoneY(i) - P.pos.y - 9) * 2;
@@ -140,7 +145,7 @@ export async function init(G) {
     if (back) { gv.copy(S.guide).sub(G.camera.position); const c = G.cam.yaw, s = -Math.cos(c) * gv.x + Math.sin(c) * gv.z; x = s < 0 ? -1 : 1; y = 0; } if ((glT += G.dt) < 0.5) return;
     const px = x < 0 ? 30 : W - 30, py = Math.max(H * 0.24, Math.min(H * 0.5, H * (0.42 - y * 0.18))); ui.glint(true, px, py, x < 0 ? Math.PI : 0, S.beat === 'fen' && stoneOf >= 0 ? CSS[stoneOf] : '#ffdca0');
   }
-  const GLINT = ['pass', 'fen', 'lift', 'isles', 'sage', 'finale'];
+  const GLINT = ['pass', 'fen', 'lift', 'isles', 'sage', 'finale', 'offer', 'shore', 'shell', 'elder', 'ash', 'hearts', 'sun', 'dawn'];
 
   // ---- lanterns that sleep until a hand is opened near them
   const DARK = [6, 7], dark = new Set();
@@ -154,15 +159,20 @@ export async function init(G) {
   // ---- progress watch: 40 s without getting nearer and Nim calls, the objective returns
   const prog = { away: 0, idle: 0, best: 1e9, t: 0, i: -1, stuck: 0, sx: 0, sz: 0, sy: 0 };
   function watch(dt) {
-    if (S.inScene || !S.hasTarget || S.beat === 'free') return; const d = P.pos.distanceTo(S.target);
+    if (S.inScene || !S.hasTarget || S.beat === 'free' || P.mode === 'drive') return; const d = P.pos.distanceTo(S.target);
     if (S.routeI !== prog.i) { prog.i = S.routeI; prog.best = d; prog.t = 0; } if (d < prog.best - 1.5) { prog.best = d; prog.t = 0; } else prog.t += dt;
     // running the wrong way, or standing and wondering: sooner than the forty seconds
     const mv = Math.hypot(G.input.move.x, G.input.move.y) > 0.15; prog.idle = mv || !P.grounded || D.speaking ? 0 : prog.idle + dt; prog.away -= dt;
     if ((d > prog.best + 13 && mv || prog.idle > 16) && prog.away <= 0) { prog.away = 18; prog.idle = 0; if (d > prog.best + 13) prog.best = d - 6; gaze(3, 0.9); nim()?.chirp?.('come'); if (S.objective) ui.objective(S.objective); if (S.flags.nimMet) guideNim(true); else { ahead(9, 0.3); M.vfx?.wave?.(tmpW, { radius: 24, grow: 4, life: 3.5, amp: 0.6 }); M.audio?.play?.('lantern', { vol: 0.8, pos: tmpW }); } if (S.beat === 'gloam' && !ui.did.has('move')) ui.hint('move'); ev.emit('nudge'); }
+    if (isFar(S.beat)) { kit?.watch?.(dt); slow(d); wedge(dt); return; }
     // the way on is over open air and he has never held the button: say it plainly, at the edge
     const q = S.route[S.routeI]; if (q?.air && P.grounded && P.pos.y > 3 && ['fen', 'isles'].includes(S.beat) && !ui.prompt) { const g = flat(q, P.pos) - (q.r + 1); if (wind && !ui.did.has('wind') && (ui.did.has('glide') || (S.falls[S.isle] || 0) > 1) && flat(wind, P.pos) < 17) { ui.hint('wind'); gaze(3, 0.8); } else if (!ui.did.has('glide') && (g > 4.5 || S.beat === 'isles') && ui.did.has('jump')) { ui.hint('glide'); gaze(2.4, 0.6); } else if (!ui.did.has('jump2') && q.y - P.pos.y > 2.4 && g < 8) ui.hint('jump2'); }
+    slow(d); wedge(dt);
+  }
+  function slow(d) {
     if (prog.t > 40) { prog.t = 0; prog.best = d; nim()?.chirp?.('come'); guideNim(true); if (S.objective) ui.objective(S.objective); if (S.beat === 'gloam' && !ui.did.has('move')) ui.hint('move'); ev.emit('nudge'); }
-    // truly wedged: pushing for eight seconds and going nowhere
+  }
+  function wedge(dt) { // truly wedged: pushing for eight seconds and going nowhere
     const I = G.input, m = Math.hypot(I.move.x, I.move.y); if (m > 0.5 && !P.lockInput) { prog.stuck += dt; if (Math.hypot(P.pos.x - prog.sx, P.pos.z - prog.sz) + Math.abs(P.pos.y - prog.sy) > 1.6) { prog.stuck = 0; prog.sx = P.pos.x; prog.sz = P.pos.z; prog.sy = P.pos.y; } if (prog.stuck > 8) { prog.stuck = 0; free(); } } else if (m < 0.1) prog.stuck = 0;
   }
   // wedged: no black screen, no walk back. He steps out onto open ground a few metres away, toward the way on
@@ -184,7 +194,7 @@ export async function init(G) {
     const n = nim(); if (!n || !S.flags.nimMet || S.inScene || S.led) return;
     if (wind && P.grounded && flat(wind, P.pos) < 24) { // he shows how: into the column, up with it, and down to do it again
       if ((nimW -= G.dt) <= 0) { nimW = 0.2; const y0 = P.pos.y + 0.8, k = (G.time * 0.42) % 1, w = 1.4; nimT.set(wind.x + Math.cos(G.time * 2.2) * w, y0 + (S.guide.y + 1.5 - y0) * (k < 0.8 ? k / 0.8 : (1 - k) / 0.2), wind.z + Math.sin(G.time * 2.2) * w); n.goto?.(nimT); } nimMode = 'wind'; return; }
-    const want = S.hasTarget && ['fen', 'lift', 'isles', 'pass'].includes(S.beat) ? 'guide' : 'follow';
+    const want = S.hasTarget && ['fen', 'lift', 'isles', 'pass', 'shore', 'shell', 'elder', 'ash', 'hearts'].includes(S.beat) ? 'guide' : 'follow';
     if (!force && want === nimMode && nimI === S.routeI) return; nimMode = want; nimI = S.routeI; nimState(want); n.guide?.(want === 'guide' ? nimT.copy(S.guide) : null);
   }
 
@@ -192,45 +202,65 @@ export async function init(G) {
   const LAMP = L.LANTERNS.map(([x, z]) => { let b = null, bd = 1e9; for (let i = 0; i < L.PATH.length - 1; i++) for (let k = 0; k <= 10; k++) { const px = L.PATH[i][0] + (L.PATH[i + 1][0] - L.PATH[i][0]) * k / 10, pz = L.PATH[i][1] + (L.PATH[i + 1][1] - L.PATH[i][1]) * k / 10, d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; b = [px, pz]; } } return b; }); // where the path passes each lantern: the last one is where a lost walker returns to
   function checkpoints() {
     if (['gloam', 'nim', 'pass'].includes(S.beat) && P.grounded && !S.inScene) for (const q of LAMP) if (q !== S.light && Math.hypot(q[0] - P.pos.x, q[1] - P.pos.z) < 5 && (!S.light || q[1] < S.light[1])) { S.light = q; save(); }
-    if (S.inScene || !P.grounded || S.beat === 'free') return; const p = P.pos;
+    if (S.inScene || !P.grounded || S.beat === 'free') return; const p = P.pos; if (isFar(S.beat)) return kit?.checkpoints();
     for (let i = 0; i < L.CHECKPOINTS.length; i++) { if (i === S.cp) continue; const c = L.CHECKPOINTS[i], y = c.y ?? gy(c.x, c.z), fen = i >= 3 && i <= 9; if (i < S.cp && !(fen && S.cp >= 3 && S.cp <= 9)) continue; if (flat(c, p) < (i < 4 ? 9 : 6) && Math.abs(p.y - y) < 3) { S.cp = i; ev.emit('checkpoint', i); save(); break; } }
     if (S.beat === 'isles') for (let i = 0; i < L.ISLES.length; i++) { const q = L.ISLES[i]; if (Math.abs(p.y - q.y) < 1.6 && flat(q, p) < q.r * 0.8) { if (S.isle !== i) { S.isle = i; ev.emit('isle', i); } break; } }
   }
   function respawn() {
-    if (busyRespawn || S.inScene) return; busyRespawn = true; P.lockInput = true; const f = ui.fade(1, 0.38);
+    if (busyRespawn || S.inScene || isFar(S.beat) && !(kit && kit.mayReturn())) return; busyRespawn = true; P.lockInput = true; const f = ui.fade(1, 0.38);
     spawn((function* () {
-      yield f; const c = L.CHECKPOINTS[S.cp]; let x = c.x, z = c.z, y = c.y, yaw = c.yaw;
+      yield f; if (isFar(S.beat)) { kit.putBack(); G.cam?.snap?.(); M.vfx?.burst?.('respawn', P.pos); ev.emit('respawn'); ui.recall(); yield 0.1; P.lockInput = false; busyRespawn = false; yield ui.fade(0, 0.5); return; } const c = L.CHECKPOINTS[S.cp]; let x = c.x, z = c.z, y = c.y, yaw = c.yaw;
       if (S.beat === 'isles' && S.isle >= 0) { const q = L.ISLES[S.isle], n = L.ISLES[S.isle + 1] || L.SANCTUM; x = q.x; z = q.z; y = q.y; yaw = Math.atan2(n.x - q.x, n.z - q.z); S.falls[S.isle] = (S.falls[S.isle] || 0) + 1; }
       else if (S.light && ['gloam', 'nim', 'pass'].includes(S.beat)) { [x, z] = S.light; y = null; yaw = Math.atan2(S.target.x - x, S.target.z - z); }
       else if (S.beat === 'free') { x = 0; z = -224; y = null; yaw = Math.PI; }
       P.teleport(x, y == null ? undefined : y + 0.05, z, yaw); G.cam?.snap?.(); M.vfx?.burst?.('respawn', P.pos); ev.emit('respawn'); stepRoute(true); if (S.beat === 'isles') { const f = S.falls[S.isle]; ui.did.delete(wind && (f > 1 || ui.did.has('glide')) ? 'wind' : 'glide'); if (wind && f === 2) D.say('f06b', { prio: 1, stale: 6 }); } ui.recall(); if (wind) gaze(3, 0.8); yield 0.1; P.lockInput = false; busyRespawn = false; yield ui.fade(0, 0.5);
     })());
   }
-  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, got: (G.vfx?.motes?.items || []).flatMap((m, i) => m.taken ? [i] : []), light: S.light, flags: { ...S.flags } });
-  function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; try { localStorage.setItem(SAVE, s); } catch { /* storage may be blocked */ } }
-  function clearSave() { lastSave = ''; try { localStorage.removeItem(SAVE); } catch { /* fine */ } }
-  function readSave() { let s = null; try { s = G.restore || window.claude?.hot?.data?.veilwake || JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { /* fine */ } return s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null; }
+  const taken = () => (G.vfx?.motes?.items || []).flatMap((m, i) => m.taken ? [i] : []);
+  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, got: taken(), light: S.light, flags: { ...S.flags }, ...(isFar(S.beat) ? { cp2: S.cp2, far: kit?.snapshot() } : {}) });
+  const keyOf = c => SAVE + (c > 1 ? c : ''), read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* storage may be blocked */ } };
+  const book = () => { const d = read(DONE); return d && Array.isArray(d.c) ? d : { c: [], last: 0 }; };
+  function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; const c = chapterOf(S.beat); write(keyOf(c), s); const d = book(); if (d.last !== c) write(DONE, { ...d, last: c }); }
+  function clearSave(c = 1) { lastSave = ''; try { localStorage.removeItem(keyOf(c)); } catch { /* fine */ } }
+  function finished(c) { const d = book(); if (!d.c.includes(c)) d.c.push(c); clearSave(c); write(DONE, d); } // a finished chapter stays selectable and starts from its beginning
+  const good = s => s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null;
+  function readSave() { let s = null; try { s = good(G.restore || window.claude?.hot?.data?.veilwake); } catch { /* fine */ } if (s) return s; const d = book(); for (const c of [d.last, 3, 2, 1]) if (c && (s = good(read(keyOf(c))))) return s; return null; }
   try { window.claude?.hot?.snapshot?.(() => ({ veilwake: snapshot() })); } catch { /* not hosted */ }
 
   // ---- put the world into the state a beat expects
   const FOLLOW = { want: 5.2, height: 2.1, fov: 56, side: 0.55 };
   function setWorld(b, o = {}) {
-    S.light = o.light || null; S.falls = {}; S.led = false; stoneOf = -1; restoreFrays(); BC.set(Bc.wisp, 0); BC.set(Bc.star, 0); for (const i of Bc.ring) BC.set(i, 0); const k = b === 'free' ? 99 : BEATS.indexOf(b), at = n => k >= BEATS.indexOf(n); S.cp = o.cp ?? START_CP[b] ?? 0; S.isle = -1; S.flags = { nimMet: at('pass'), revealed: false, ...(o.flags || {}) }; for (const k of ['lift', 'still', 'up']) delete S.flags[k]; if (at('pass')) S.flags.nimMet = true; if (b === 'isles') S.isle = { 11: 3, 12: 5, 13: 8 }[S.cp] ?? 0;
+    if (G.zone) G.zone.force = null; if (G.stages?.mods?.length && S.far && !isFar(b)) S.far = null;
+    S.light = o.light || null; S.falls = {}; S.led = false; stoneOf = -1; restoreFrays(); BC.set(Bc.wisp, 0); BC.set(Bc.star, 0); for (const i of Bc.ring) BC.set(i, 0); const k = b === 'free' ? 99 : BEATS.indexOf(b), at = n => k >= BEATS.indexOf(n); S.cp = o.cp ?? START_CP[b] ?? 0; S.isle = -1; S.flags = { nimMet: at('pass'), revealed: false, ...(o.flags || {}) }; S.hung = null; for (const k of ['lift', 'still', 'up']) delete S.flags[k]; if (at('pass')) S.flags.nimMet = true; if (b === 'isles') S.isle = { 11: 3, 12: 5, 13: 8 }[S.cp] ?? 0;
     const st = o.stones || (at('lift') ? [1, 1, 1] : [0, 0, 0]); for (let i = 0; i < 3; i++) if (st[i] && !awake[i]) { awake[i] = true; guard(M.structures?.stones?.[i])?.wake?.(true); }
     M.structures?.lift?.setActive?.(at('lift')); if (at('lift')) M.vfx?.beam?.(true); setRift(o.rift ?? RIFT[b], 0); D.metOrun = at('sage') && b !== 'free' ? !!o.metOrun : at('sage'); D.metOrun = at('finale');
-    nimMode = ''; nimState(at('pass') ? 'follow' : at('gloam') ? 'scared' : 'hidden'); try { orun()?.setState?.(at('end') ? 'farewell' : at('finale') ? 'stand' : 'whirl'); col()?.setStage?.(at('end') ? 'kneel' : 'hidden'); } catch (e) { console.warn('[story] cast', e); }
+    nimMode = ''; nimState(at('pass') ? 'follow' : at('gloam') ? 'scared' : 'hidden'); try { orun()?.setState?.(at('offer') && b !== 'free' ? 'farewell' : at('finale') ? 'stand' : 'whirl'); col()?.setStage?.(at('offer') && b !== 'free' ? 'kneel' : 'hidden', true); } catch (e) { console.warn('[story] cast', e); }
     M.vfx?.orunTrails?.(!at('finale')); const c = L.CHECKPOINTS[S.cp]; P.hidden = b === 'title'; P.teleport(c.x, c.y == null ? undefined : c.y + 0.05, c.z, c.yaw); if (S.light && ['gloam', 'nim', 'pass'].includes(b)) P.teleport(S.light[0], undefined, S.light[1], Math.PI);
     dark.clear(); if (!at('fen')) for (const i of DARK) dark.add(i); ui.stones(b === 'fen' ? awake.slice() : null); if (G.cam) { Object.assign(G.cam.follow, FOLLOW); }
-    if (b === 'finale' || b === 'end') P.teleport(L.FINALE_SPOT.x, L.SANCTUM.y + 0.05, L.FINALE_SPOT.z + (b === 'end' ? 0 : 14), Math.PI);
+    if (b === 'finale') P.teleport(L.FINALE_SPOT.x, L.SANCTUM.y + 0.05, L.FINALE_SPOT.z + 14, Math.PI);
     if (b === 'nim') P.teleport(4, undefined, -84, Math.PI * 0.9); if (b === 'fen' && !o.cont) P.teleport(0, undefined, -170, Math.PI);
   }
   function giveMotes(o) { const m = G.vfx?.motes; if (o.motes == null) return; if (m?.items && Array.isArray(o.got)) { for (const i of o.got) if (m.items[i]) m.items[i].taken = true; m.count = o.motes; try { m.settle?.(); } catch { /* cosmetic */ } } G.stats.motes = o.motes; }
   function start(b, o = {}) { pending = { b, o }; }
+  // ---- chapters two and three: their files are fetched behind the title, or when somebody needs them
+  let kit = null, farP = null; const pull = p => import(p).catch(() => import(p + '?r=1'));
+  function far() { return farP ||= Promise.all(['./ch2kit.js', './shots2.js', './ch2.js', './ch3.js'].map(pull)).then(([k, sh, a, b]) => { kit = S.kit = k.makeKit(X); kit.shots = sh.makeShots2(G, SH, kit); Object.assign(B, a.makeCh2(X, kit), b.makeCh3(X, kit)); return true; }).catch(e => { console.error('[story] chapters two and three', e); farP = null; return false; }); }
   function begin(b, o) {
-    for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0;
+    for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); if (P.mode === 'drive') P.release?.(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.answering = false; S.waiting = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0; kit?.stop();
+    const run = function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; if (isFar(n) && !kit) { S.waiting = true; const ok = yield far(); S.waiting = false; if (!ok) { yield* oldEnd(); return; } } setBeat(n); const first = i === BEATS.indexOf(b); if (first && isFar(n)) yield* kit.enter(n, o); if (isFar(n)) yield* held(n, B[n](first ? { ...o, first } : {})); else yield* B[n](first ? { ...o, first } : {}); if (n === 'finale') finished(1); else if (n === 'flight') finished(2); else if (n === 'dawn') finished(3); } };
+    if (isFar(b) || G.stages && G.stages.now !== 'home') { // another land has to wake first: behind black, with the name of the chapter
+      S.beat = ''; bounced = -9; S.time = o.time || 0; ui.fade(1, 0); P.lockInput = true; main = new Co((function* () { if (!isFar(b)) { S.waiting = true; ui.wait(true); yield G.stages.go('home'); ui.wait(false); S.waiting = false; P.lockInput = false; setWorld(b, o); giveMotes(o); if (b === 'free') { setBeat('free'); ui.controls(true); ui.fade(0, 1); return; } if (b !== 'title' && b !== 'intro') { ui.controls(true); ui.fade(0, 0.9); } } else { S.waiting = true; const ok = yield far(); S.waiting = false; if (!ok) { start('title'); return; } if (b === 'day') { setBeat('day'); yield* kit.enter('day', o); yield* B.day(o); return; } giveMotes(o); } yield* run(); })()); return; }
     if (b === 'free') { setWorld(b, o); S.beat = ''; setBeat('free'); ui.controls(true); ui.fade(0, 1); return; }
-    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } giveMotes(o); S.time = o.time || 0; bounced = -9; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
+    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(true); } giveMotes(o); S.time = o.time || 0; bounced = -9; S.beat = ''; main = new Co(run());
   }
+  // a fault inside a far beat must not end the evening: it is written down, the picture is given back, and the beat (once) or the next one starts
+  const faults = {};
+  function* held(n, g) {
+    let r, val; for (;;) { try { r = g.next(val); } catch (e) { console.error(`[story] beat ${n}`, e); faults[n] = (faults[n] || 0) + 1; S.waiting = false; ui.wait(false); if (P.mode === 'drive') P.release?.(); live?.kill(); live = null; P.lockInput = false; S.inScene = false; ui.letterbox(false); if (faults[n] > 1 && BEATS[BEATS.indexOf(n) + 1]) { yield 0.2; start(n === 'end' ? 'day' : BEATS[BEATS.indexOf(n) + 1], { far: S.far, time: S.time, motes: G.stats.motes }); } else { yield 0.2; start(n, { cont: true, cp2: S.cp2, far: S.far, time: S.time, motes: G.stats.motes }); } yield 9; return; } if (r.done) return r.value; val = yield r.value; }
+  }
+  // only when chapters two and three cannot be had: chapter one ends the way it always did
+  function* oldEnd() { finished(1); P.lockInput = true; ui.controls(false); shotOn(SH.drift); yield 0.4; const e = ui.endCard({ time: elapsed(), motes: G.stats.motes || 0, total: G.stats.motesTotal || 0 }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1); if (e.value === 'again') again(); else start('free'); yield 9; }
+  const again = () => { try { location.reload(); } catch { start('gloam'); } };
 
   // ---- wonders: whenever nothing has been said or seen for a while, the world does something. Lists run in order, then around again
   let carded = false; const WD = { t: 0, n: {}, last: null }, tmpW = new V3(), dirW = new V3();
@@ -255,11 +285,11 @@ export async function init(G) {
   // ============================================================ beats
   const B = {
     *title() {
-      P.hidden = true; P.lockInput = true; ui.controls(false); const F = BEATS.includes(G.params.open) ? '' : G.params.open, c2 = F && G.layout2?.startOf(F); shotOn(c2 ? { path: [[c2.x + 7, (c2.y ?? 1) + 3.2, c2.z + 9], [c2.x - 7, (c2.y ?? 1) + 4.6, c2.z + 7]], look: [[c2.x, (c2.y ?? 1) + 5, c2.z - 40]], dur: 60, fov: 50 } : SH.title); music('title'); ui.fade(1, 0); yield 0.2; ui.fade(0, 2.6); yield 0.7;
-      const s = readSave(), go = ui.title({ canContinue: !!s }); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; if (c2 && !BEATS.includes(F)) { P.hidden = false; yield G.stages.startAt(F); G.cam?.cut?.(); G.cam?.snap?.(); ui.controls(true); ui.fade(0, 1); S.beat = 'dev'; yield; } // stand-in for the plain addresses until the story knows these beats
-     
-      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light }); yield 9; }
-      clearSave();
+      const F = isFar(G.params.open) ? G.params.open : '', open = F ? chapterOf(F) : 0; P.hidden = true; P.lockInput = true; ui.controls(false); ui.fade(1, 0); if (F) { S.waiting = true; const ok = yield far(); S.waiting = false; if (ok) kit.behindTitle(F); else shotOn(SH.title); } else shotOn(SH.title); if (!F) music('title'); yield 0.2; ui.fade(0, 2.6); yield 0.7;
+      const s = readSave(), d = book(), now = s ? chapterOf(s.beat) : 0; let list = CHAPTERS.map((c, i) => ({ ...c, done: d.c.includes(i + 1), now: i + 1 === now })), go = ui.title({ canContinue: !!s, open, saved: s && now ? CHAPTERS[now - 1].over : '', chapters: list }); if (!F) far(); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; ui.controls(false);
+      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, cp2: s.cp2, far: s.far, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light }); yield 9; }
+      const c = go.value === 'c2' ? 2 : go.value === 'c3' ? 3 : 1; if (c > 1) { clearSave(c); start(c === open ? F : CHAPTERS[c - 1].first); yield 9; }
+      clearSave(1); if (G.stages && G.stages.now !== 'home' || F) { start('intro'); yield 9; }
     },
     *intro(o) {
       P.hidden = false; const lan = M.structures?.lanterns?.[1]; let lit = false; P.playAnim?.('kneel', { hold: true, fade: 0 });
@@ -432,11 +462,9 @@ export async function init(G) {
         yield* rail(SH.reunite, ['z03'], { lead: 0.6, tail: 0.8 }); P.lookAt?.(col()?.headPos || null); yield* rail(SH.hero, ['z04'], { lead: 0.8, tail: 1 }); orun()?.setState?.('farewell'); { const n = nim(), q = new V3(F.x - 1.15, Y + 1.7, F.z + 0.5); if (n) { n.goto?.(q); n.pos.copy(q); n.vel?.set(0, 0, 0); n.look = col()?.headPos || null; } } yield* rail(SH.last, ['z05'], { lead: 1.4, tail: 4, during: t => { const n = nim(); if (n) { BC.move(Bc.star, n.pos.x, n.pos.y, n.pos.z); BC.set(Bc.star, 0.35 + 0.65 * Math.min(1, t / 8)); } } }); BC.set(Bc.star, 0);
       }, () => { stage('kneel'); BC.set(Bc.star, 0); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); }, { quiet: true });
     },
-    *end() {
-      clearSave(); P.lockInput = true; ui.controls(false); shotOn(SH.drift); yield 0.4; const e = ui.endCard({ time: elapsed(), motes: G.stats.motes || 0, total: G.stats.motesTotal || 0 }); ev.emit('ended'); yield e; yield ui.fade(1, 1.1);
-      if (e.value === 'again') { try { location.reload(); } catch { start('gloam'); } yield 30; start('gloam'); } else start('free'); yield 9;
-    },
   };
+  // what chapters two and three may use of all this
+  const X = { isFar, G, S, P, D, L, SH, BC, Bc, ui, ev, M, V3, FOLLOW, FAR, spawn, until, objective, scene, rail, cover, shotOn, setRoute, stepRoute, gaze, setRift, tremor, music, nim, nimState, guideNim, orun, col, flat, save, finished, start, again, clearSave, setWorld, elapsed, book };
   let stoneIdle = 0; const near = (a, r) => flat(a, P.pos) < r, pendingStones = [];
   function openLift() { if (S.flags.lift) return; S.flags.lift = true; M.structures?.lift?.setActive?.(true); M.vfx?.beam?.(true); M.audio?.play?.('column', { vol: 0.9 }); }
   ev.on('bounce', () => { bounced = S.time; });
@@ -445,7 +473,8 @@ export async function init(G) {
   ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; save(); });
 
   // ---- start up: ?start= jumps to a beat, dev without start leaves the world alone
-  ev.once('ready', () => { const b = G.params.start; if (b && (BEATS.includes(b) || b === 'free')) start(b); else if (b && G.layout2?.BEATS2.includes(b)) { S.beat = 'dev'; if (!G.params.far) G.stages?.startAt(b); ui.fade(0, 0); ui.controls(true); } // stand-in until the story knows this beat: only the place, no scenes
+  ev.once('ready', () => { const b = G.params.start; if (b && G.params.dev && isFar(b)) { S.beat = 'dev'; if (!G.params.far) G.stages?.startAt(b); ui.fade(0, 0); ui.controls(true); } // pictures and tests of a place: no scenes
+    else if (b && (BEATS.includes(b) || b === 'free' || b === 'day')) start(b);
     else if (!G.params.dev) start('title'); else ui.controls(false); });
   if (!G.params.dev) ui.fade(1, 0);
   let zone = '', gateK = -1;
@@ -455,10 +484,10 @@ export async function init(G) {
       BC.update(dt); if (S.beat === 'dev') return;
       main?.tick(dt); for (let i = cos.length - 1; i >= 0; i--) { cos[i].tick(dt); if (cos[i]?.done) cos.splice(i, 1); }
       if (rift !== riftTo) { const d = riftTo - rift, s = riftRate * dt; rift = Math.abs(d) <= s ? riftTo : rift + Math.sign(d) * s; } G.U.uRift.value = rift; const g = gateFor(rift); if (Math.abs(g - gateK) > 0.002) { gateK = g; M.structures?.gate?.setOpen?.(g); }
-      if (S.beat === 'title') return; if (!['intro', 'end', 'free'].includes(S.beat)) S.time += dt;
+      if (S.beat === 'title' || !S.beat) return; if (!['intro', 'end', 'free', 'day'].includes(S.beat) && !S.waiting) S.time += dt;
       const z = G.zone?.() ?? L.zoneAt(P.pos.z); if (z !== zone) { zone = z; ev.emit('zone', z); M.audio?.amb?.(z); }
-      stepRoute(); guideNim(); checkpoints(); watch(dt); wonders(dt); lamps(); lights(); glint();
-      const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && P.pos.z > -950 && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
+      stepRoute(); guideNim(); checkpoints(); watch(dt); kit?.update(dt); if (!isFar(S.beat)) { wonders(dt); lamps(); } lights(); glint();
+      const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : isFar(S.beat) ? L.SANCTUM.y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && P.mode !== 'drive' && P.pos.z > -950 && !S.waiting && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
     },
   };
 }

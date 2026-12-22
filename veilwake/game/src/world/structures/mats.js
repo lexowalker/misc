@@ -57,15 +57,15 @@ export function stone(G, tex, o = {}) {
     const V = o.inst ? 'mat3(modelViewMatrix)*mat3(instanceMatrix)' : 'mat3(modelViewMatrix)';
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aCol,aGlow,aSurf; attribute vec2 aSuv; attribute vec3 aTp; varying vec3 vCol,vGl,vTp,vTN; varying vec4 vSf; varying vec2 vSu; ${o.inst ? 'varying mat3 vO2V;' : ''}
-      ${o.spin ? 'attribute vec4 aAxis; attribute vec2 aBob; attribute vec3 aTint;' : ''} ${o.ring ? 'attribute float aRing; uniform vec4 uRing; uniform vec4 uTilt;' : ''}
+      ${o.spin ? 'attribute vec4 aAxis; attribute vec2 aBob; attribute vec3 aTint; uniform highp float uCalmT;' : ''} ${o.ring ? 'attribute float aRing; uniform vec4 uRing; uniform vec4 uTilt;' : ''}
       mat3 vwRot(vec3 a,float t){ float c=cos(t),s=sin(t),k=1.-c; return mat3(c+a.x*a.x*k,a.y*a.x*k+a.z*s,a.z*a.x*k-a.y*s, a.x*a.y*k-a.z*s,c+a.y*a.y*k,a.z*a.y*k+a.x*s, a.x*a.z*k+a.y*s,a.y*a.z*k-a.x*s,c+a.z*a.z*k); }`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       vCol=aCol.rgb*aCol.rgb; vGl=aGlow.rgb*aGlow.rgb*10.; vSf=aSurf-vec4(0.,.5,0.,0.); vSu=aSuv; vTp=aTp; vTN=objectNormal;
-      ${o.spin ? 'mat3 rM=vwRot(aAxis.xyz,uTime*aAxis.w+aBob.x*6.); objectNormal=rM*objectNormal; vCol*=aTint; vGl*=aTint; vTp=position*length(instanceMatrix[0].xyz)+aBob.x*17.;' : ''}
+      ${o.spin ? 'mat3 rM=vwRot(aAxis.xyz,(uTime-uCalmT)*aAxis.w+aBob.x*6.); objectNormal=rM*objectNormal; vCol*=aTint; vGl*=aTint; vTp=position*length(instanceMatrix[0].xyz)+aBob.x*17.;' : ''}
       ${o.ring ? `int rI=int(aRing+.5); mat3 rM=mat3(1.); if(rI>0){ float ra=rI==1?uRing.x:rI==2?uRing.y:rI==3?uRing.z:uRing.w; float ti=rI==1?uTilt.x:rI==2?uTilt.y:rI==3?uTilt.z:uTilt.w; rM=vwRot(vec3(1.,0.,0.),ti)*vwRot(vec3(0.,1.,0.),ra); } objectNormal=rM*objectNormal;` : ''}
       ${o.inst ? `vO2V=mat3(normalize((${V})[0]),normalize((${V})[1]),normalize((${V})[2]));` : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      ${o.spin ? 'transformed=rM*transformed; transformed.y+=sin(uTime*.35+aBob.x*6.28)*aBob.y/length(instanceMatrix[1].xyz);' : ''}${o.ring ? 'transformed=rM*(transformed-uRingC)+uRingC;' : ''}`);
+      ${o.spin ? 'transformed=rM*transformed; transformed.y+=sin((uTime-uCalmT)*.35+aBob.x*6.28)*aBob.y/length(instanceMatrix[1].xyz);' : ''}${o.ring ? 'transformed=rM*(transformed-uRingC)+uRingC;' : ''}`);
     if (o.ring) s.vertexShader = s.vertexShader.replace('uniform vec4 uTilt;', 'uniform vec4 uTilt; uniform vec3 uRingC;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${TILES} uniform vec3 sRockM,sMossM; varying vec3 vCol,vGl,vTp,vTN; varying vec4 vSf; varying vec2 vSu; ${o.inst ? 'varying mat3 vO2V;' : ''} ${o.seq ? 'uniform float uSeq,uSeqAll;' : ''} ${o.clip ? 'uniform vec4 uClip;' : ''}

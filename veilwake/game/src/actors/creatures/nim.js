@@ -32,11 +32,12 @@ function rigNim(g) { // measured on nim.glb: nose at +Z, only front legs, the bo
 }
 export async function createNim(G, glow) {
   const src = bakeGLTF(await G.assets?.model?.('nim')), real = !!src, geo = real ? src.geo : standIn(), rig = real ? rigNim(geo) : null;
-  const U = { uTail: { value: new THREE.Vector4(0, .06, 0, 0) }, uMood: { value: new THREE.Vector4(.3, .9, 1, 1) }, uBlink: { value: 0 }, uShiver: { value: 0 }, uHead: { value: new THREE.Vector3() }, uSp: { value: null }, uEyeA: { value: rig?.eyes[0] || new THREE.Vector3(9, 9, 9) }, uEyeB: { value: rig?.eyes[1] || new THREE.Vector3(9, 9, 9) }, uNoi: { value: noiseVolume() } };
+  const U = { uTail: { value: new THREE.Vector4(0, .06, 0, 0) }, uMood: { value: new THREE.Vector4(.3, .9, 1, 1) }, uBlink: { value: 0 }, uShiver: { value: 0 }, uHead: { value: new THREE.Vector3() }, uSp: { value: null }, uEyeA: { value: rig?.eyes[0] || new THREE.Vector3(9, 9, 9) }, uEyeB: { value: rig?.eyes[1] || new THREE.Vector3(9, 9, 9) }, uNoi: { value: noiseVolume() }, uHue: { value: new THREE.Vector3(1, 1, 1) } };
   const chain = rig && tailChain(NODES, rig.sp.len, rig.sp.start, rig.sp.dir); if (chain) U.uSp.value = chain.nodes;
   const mat = real ? src.mat.clone() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 });
+  let dress = null; // the look of this kind, also worn by the kin of the far shore (far/fauna/kin.js)
   if (real) { mat.emissiveMap = null; mat.emissive.setRGB(0, 0, 0); mat.envMapIntensity = 1.4;
-    G.mat.lit(mat, { uniforms: U, wet: 1.1, rim: .9, trans: .5,
+    dress = U => ({ uniforms: U, wet: 1.1, rim: .9, trans: .5,
       vhead: `${GLSL_SPINE(NODES)} attribute vec2 aFr; uniform vec4 uTail; uniform vec3 uHead; uniform float uShiver; varying vec3 vOb; varying vec4 vB;
         vec3 vwTurn(vec3 v,vec3 a){ vec3 c=cos(a),s=sin(a); v=vec3(v.x*c.z-v.y*s.z,v.x*s.z+v.y*c.z,v.z); v=vec3(v.x,v.y*c.x-v.z*s.x,v.y*s.x+v.z*c.x); return vec3(v.x*c.y+v.z*s.y,v.y,v.z*c.y-v.x*s.y); }`,
       vert: `{ vOb=position; float s=max(aSp.x,0.); vB=vec4(s,aFr.x,smoothstep(.0,.03,aSp.z-mix(.056,.012,s))*smoothstep(-.5,0.,aSp.x),aFr.y); vec3 nr=normal; vwSpine(transformed,nr);
@@ -44,7 +45,7 @@ export async function createNim(G, glow) {
         float f2=aFr.x*aFr.x; transformed+=vec3(sin(uTail.x*.55+position.y*17.+position.x*5.),0.,cos(uTail.x*.43+position.y*14.))*.011*f2; transformed.xz+=uTail.zw*f2*.5;
         if(position.y<-.05&&aSp.x<0.){ float l=smoothstep(-.05,-.17,position.y); transformed.z+=(sin(uTail.x*.6+(position.x>-.035?0.:2.2))*.022-.03*uTail.y*8.)*l; transformed.y+=.012*sin(uTail.x*.6+1.+(position.x>-.035?0.:2.2))*l; }
         transformed+=nr*uShiver*sin(uTime*71.+position.y*40.)*.0025; vNormal=normalize(normalMatrix*nr); }`,
-      head: `uniform vec4 uMood; uniform float uBlink; uniform vec3 uEyeA,uEyeB; uniform mediump sampler3D uNoi; varying vec3 vOb; varying vec4 vB; float vwEy=0.,vwLid=0.;
+      head: `uniform vec4 uMood; uniform float uBlink; uniform vec3 uEyeA,uEyeB,uHue; uniform mediump sampler3D uNoi; varying vec3 vOb; varying vec4 vB; float vwEy=0.,vwLid=0.;
         float eyeD(vec3 e){ return length((vOb-e)*vec3(1.,1.05,1.)); }
         vec3 fleck(highp vec3 p,float f){ highp vec3 c=floor(p*f),q=fract(p*f); highp vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); float d=length(q-.25-.5*h); return vec3(step(.62,h.x)*smoothstep(.13,.02,d)*(.35+.65*pow(.5+.5*sin(uTime*(1.+h.y*3.)+h.z*40.),3.)),h.yz); }`,
       surf: `{ float e=min(eyeD(uEyeA),eyeD(uEyeB)); float lit=dot(diffuseColor.rgb,vec3(.33)); vwEy=smoothstep(.0145,.0105,e)*smoothstep(.45,.75,lit); float ey=vOb.y-uEyeA.y; vwLid=smoothstep(-.003,.003,ey-mix(.017,-.016,uBlink)); 
@@ -58,7 +59,7 @@ export async function createNim(G, glow) {
         float warm=smoothstep(1.2,1.5,uMood.r); outgoingLight+=warm*(vec3(2.6,1.25,.42)*pow(fr,2.4)*.85); // home: lit from behind by his own gold
         float run=pow(.5+.5*sin(fd*5.5-uTime*2.6+vOb.x*9.),4.); vec3 fc=mix(vec3(.55,.32,1.15),mix(vec3(.45,.95,1.15),vec3(1.25,.72,1.05),.5+.5*sin(vOb.y*31.+vOb.x*23.)),smoothstep(.15,.9,fd)); outgoingLight+=fc*A*fd*(.35+2.1*fd*fd+1.5*run*fd)*(.6+.8*fr); // fronds: light runs out to the tips
         float tf=smoothstep(.74,.93,s),cr=vB.z*(1.-tf*.5); vec3 tc=mix(vec3(.42,.40,1.25),vec3(1.2,.62,1.05),smoothstep(.6,1.,s+.1*sin(uTime*.7))); outgoingLight+=tc*A*((.10+.2*fr)*smoothstep(.15,.75,s)+cr*(.8+1.2*pow(.5+.5*sin(s*22.-uTime*3.4),3.))+tf*(1.0+.9*fr+1.1*pow(.5+.5*sin(s*60.-uTime*3.),6.)));
-        outgoingLight=mix(outgoingLight,vec3(3.4,2.75,1.75)*(.75+.35*A),vwEy*(1.-vwLid)*(.55+.45*nd)); outgoingLight+=vec3(.9,.62,.3)*A*.5*(1.-uBlink)*exp(-pow(min(eyeD(uEyeA),eyeD(uEyeB))*55.,2.))*(1.-vwEy); }` });
+        outgoingLight*=uHue; outgoingLight=mix(outgoingLight,vec3(3.4,2.75,1.75)*(.75+.35*A),vwEy*(1.-vwLid)*(.55+.45*nd)); outgoingLight+=vec3(.9,.62,.3)*A*.5*(1.-uBlink)*exp(-pow(min(eyeD(uEyeA),eyeD(uEyeB))*55.,2.))*(1.-vwEy); }` }); G.mat.lit(mat, dress(U));
   } else G.mat.lit(mat, { uniforms: U, wet: .9, trans: .25, head: 'uniform vec4 uMood; uniform float uBlink; varying vec3 vNo;', vhead: 'uniform vec4 uTail; uniform float uShiver; varying vec3 vNo;',
     vert: 'vNo=position; { float t=max(smoothstep(.03,-.27,transformed.y),smoothstep(-.08,-.34,transformed.z)),s=t*t; transformed.x+=sin(uTail.x+transformed.y*12.-transformed.z*7.)*uTail.y*s; transformed.xz+=uTail.zw*s; }',
     frag: '{ vec3 v2=normalize(cameraPosition-vWPos); float fr=pow(1.-abs(dot(v2,vwN)),2.4); outgoingLight+=uMood.rgb*uMood.a*(fr*1.5+.16); vec2 q=vec2(abs(vNo.x)-.05,vNo.y-.092); q.y/=max(.08,1.-uBlink); if(vNo.z>.05) outgoingLight=mix(outgoingLight,vec3(4.,3.2,2.),smoothstep(.03,.022,length(q))); }' });
@@ -74,7 +75,8 @@ export async function createNim(G, glow) {
       if (s === 'scared') { S.fear = .85; S.slot = 0; } if (s === 'curious') chirp('curious'); if (s === 'reunite') chirp('awe'); },
     guide(v) { guiding = !!v; if (v) { guideTo.set(v.x, v.y ?? G.phys.groundAt(v.x, v.z).y, v.z); S.hold = 0; if (N.state === 'hidden' || N.state === 'follow' || N.state === 'curious') N.setState('guide'); } else if (N.state === 'guide') N.setState('follow'); },
     goto(v) { gotoRes?.(); if (N.state !== 'goto') { N.setState('goto'); } way.copy(v); gotoT = 0; return new Promise(r => { gotoRes = r; }); },
-    chirp, look: null };
+    chirp, look: null, kit: real ? { geo, mat: src.mat, dress, rig, NODES, chainEase: i => 26 - 17 * i / (NODES - 1) } : null,
+    act(a = null) { if (a === N.acting) return; N.acting = a; S.at = 0; if (a === 'joy') chirp('happy'); if (a === 'fear' || a === 'hide') S.sqV -= 3; if (a === 'brave') chirp('come'); }, acting: null, get size() { return S.size; } }; let auto = null;
   function chirp(kind = 'happy') { S.pulse = 1; S.sqV += kind === 'fear' ? -3 : 4; if (kind === 'happy' || kind === 'come') vel.y += 1.6; G.audio?.play?.('nim_' + kind, { pos, vol: .7, rate: .95 + R() * .12 }); for (let i = 0; i < 9; i++) { const a = R() * TAU, u = R() * 1.4 - .4; sparks.spawn(pos.x, pos.y, pos.z, Math.cos(a) * 1.3, u + .5, Math.sin(a) * 1.3, .6 + R() * .5, .05 + R() * .04, mood.r * 5, mood.g * 5, mood.b * 5); } }
   const ground = (x, z, y) => Math.max(G.terrain?.height(x, z) ?? 0, G.phys?.groundAt(x, z, y).y ?? 0);
   function frame(o, x, y, z) { const P = G.player, f = P.facing, s = Math.sin(f), c = Math.cos(f); return o.set(P.pos.x - c * x + s * z, P.pos.y + y, P.pos.z + s * x + c * z); } // x right, z forward
@@ -122,8 +124,18 @@ export async function createNim(G, glow) {
       default: { M = MOOD.glad; if (air || P.gliding) { shoulder(tgt); tgt.x += Math.sin(t * 2.3) * .08; k = 60; z = .85; max = 40; bob = .03; S.hold = 0; } else if (S.idle > 3.5) { S.orbit += dt * (1.5 + Math.sin(t * .6) * .6); const r = 1.55 + .25 * Math.sin(t * .9); frame(tgt, Math.sin(S.orbit) * r, 1.55 + .45 * Math.sin(S.orbit * .5 + 1), Math.cos(S.orbit) * r); k = 14; }
         else { if (S.hold <= 0) { S.hold = .7 + R() * 1.7; const side = R() < .7 ? 1 : -1; S.ox = side * (.95 + R() * .8); S.oy = 1.45 + R() * .8; S.oz = (pv > 2 ? 1.2 : -.1) + R() * 1.6; S.sqV += 1.5; } frame(tgt, S.ox, S.oy, S.oz); k = 24; max = 9 + pv * 1.4; } }
     }
+    // far lands: how he feels about where they are (N.act, else by zone). Never against guide with a goal or goto
+    let act = N.acting, big = 1.25, spin = 0; if (!act && G.stages && G.stages.now !== 'home') { const z = P.pos.z; auto = z < -4390 ? (G.life?.total ?? 0) > .45 || G.story?.beat === 'homeward' ? null : z < -4722 ? 'hide' : 'fear' : null; act = auto; } S.at = (S.at || 0) + dt; const mayAct = act && (N.state === 'follow' || N.state === 'guide' && (!guiding || act === 'hide' || act === 'fear'));
+    if (mayAct) switch (act) {
+      case 'joy': { M = MOOD.glad; big = 1.4; const w = S.at % 7.4, a = S.at * 4.4, up = sm(0, 1.5, w) * sm(4.6, 3.4, w); // three loops before his face, then round him, then up again
+        frame(tgt, Math.sin(t * .9) * 1.5 * (1 - up * .4), 1.95 + up * (.9 - .85 * Math.cos(a)), 1.7 * (1 - up) * Math.cos(t * .9) + up * (1.9 + .85 * Math.sin(a))); k = lerp(18, 60, up); z = .8; max = 16; spin = up; if (S.chirpIn < 0) { chirp('happy'); S.chirpIn = 3.5 + R() * 3; } S.hold = 0; break; }
+      case 'play': { M = MOOD.glad; const c = G.fauna?.kin?.centre, w = S.at % 9; if (c && w > 2.2) { const a = t * 1.9; tgt.set(c.x + Math.sin(a) * 2.2, c.y + .6 * Math.sin(a * 1.6), c.z + Math.cos(a) * 2.2); k = 22; max = 13; big = 1.35; } break; }
+      case 'fear': case 'hide': { const hid = act === 'hide'; M = MOOD.fear; tmp.set(P.pos.x, 0, P.pos.z + 4770); const l = Math.hypot(tmp.x, tmp.z) || 1, ax = l > 60 ? tmp.x / l : Math.sin(P.facing + Math.PI), az = l > 60 ? tmp.z / l : Math.cos(P.facing + Math.PI), peek = Math.max(0, Math.sin(t * .43)) ** 6 * (hid ? .22 : .5); // on the side away from the black star, and now and then a look past the shoulder
+        const rr = hid ? .34 : .62, sx = az * (.26 + peek), sz = -ax * (.26 + peek); tgt.set(P.pos.x + ax * rr + sx, P.pos.y + (hid ? 1.42 : 1.62) + peek * .25, P.pos.z + az * rr + sz); k = air ? 70 : 42; z = .9; max = 14 + pv * 2; bob = .02; tremble = hid ? .55 : .4; big = hid ? .8 : 1.02; S.hold = 0; S.glance *= .5; if (S.chirpIn < 0) { chirp('fear'); S.chirpIn = 13 + R() * 9; } break; }
+      case 'brave': { M = MOOD.lead; big = 1.45; frame(tgt, .75 * Math.sin(t * .6), 2.0 + .15 * Math.sin(t * 1.1), 1.9); k = 20; max = 10 + pv * 1.4; S.hold = 0; look.copy(G.fauna?.sun?.headPos && P.pos.z < -4640 ? G.fauna.sun.headPos : head); if (S.at > 6 && S.at % 5 < 1.5) look.copy(head); break; }
+      case 'home': { M = MOOD.awe; big = 1.5; const a = t * .55; frame(tgt, Math.sin(a) * 1.7, 2.1 + .35 * Math.sin(t * .4), Math.cos(a) * 1.7); k = 9; break; } }
     if (dP > 55 && N.state !== 'goto' && N.state !== 'reunite' && N.state !== 'scared') { shoulder(pos); pos.y += 2; vel.set(0, 0, 0); S.hold = 0; } // lifted or respawned: rejoin quietly
-    const free = N.state !== 'goto' && N.state !== 'reunite' && N.state !== 'scared'; if (free) clearHead(tgt, head, 1);
+    const free = N.state !== 'goto' && N.state !== 'reunite' && N.state !== 'scared' && !(mayAct && (act === 'hide' || act === 'fear')); if (free) clearHead(tgt, head, 1);
     avoid(tgt, .55); tgt.y += Math.sin(t * 2.2) * bob + Math.sin(t * 3.7 + 1) * bob * .4;
     // flight: spring with hesitation, semi-implicit, two substeps for stability
     for (let q = 0; q < 2; q++) { const h = dt * .5, c = 2 * Math.sqrt(k) * z; vel.x += ((tgt.x - pos.x) * k - vel.x * c) * h; vel.y += ((tgt.y - pos.y) * k - vel.y * c) * h; vel.z += ((tgt.z - pos.z) * k - vel.z * c) * h; const s = vel.length(); if (s > max) vel.multiplyScalar(max / s); pos.addScaledVector(vel, h); }
@@ -134,8 +146,8 @@ export async function createNim(G, glow) {
     if (N.look) look.copy(N.look); let yw = Math.atan2(look.x - pos.x, look.z - pos.z) + (N.state === 'scared' || N.look ? S.glance * .25 : S.glance); if (hs > 2.6) yw = Math.atan2(vel.x, vel.z);
     const ky = 90, dy = wrap(yw - S.yaw); S.yawV += (dy * ky - S.yawV * 13) * dt; S.yaw += S.yawV * dt; const lp = Math.atan2(look.y - pos.y, Math.hypot(look.x - pos.x, look.z - pos.z) + .3); S.pitch = damp(S.pitch, hs > 2.6 ? clamp(hs * .05, 0, .6) - clamp(vel.y * .06, -.5, .5) : -lp * .7, 7, dt);
     if (S.tiltIn < 0) { S.tiltIn = .9 + R() * 2.4; S.rollT = R() < .35 ? 0 : (R() < .5 ? -1 : 1) * (.18 + R() * .42); } const rt = hs > 2.6 ? clamp(-S.yawV * .08, -.6, .6) : S.rollT; S.rollV += ((rt - S.roll) * 120 - S.rollV * 12) * dt; S.roll += S.rollV * dt;
-    S.sqV += (-S.sq * 160 - S.sqV * 11) * dt; S.sq += S.sqV * dt; const st = clamp(sp * .018 + S.sq * .35, -.3, .35); S.size = damp(S.size, N.state === 'reunite' ? 2 + 4 * (G.creatures?.colossus?.reach || 0) : 1.25, 1.1, dt); const s = (.35 + .65 * S.vis) * S.size;
-    root.position.copy(pos); if (tremble) { root.position.x += Math.sin(t * 83) * .006 * tremble; root.position.y += Math.sin(t * 67) * .005 * tremble; } root.rotation.set(S.pitch, S.yaw, S.roll); root.scale.set(s * (1 - st * .45), s * (1 - st * .45), s * (1 + st)); if (hs < 2) root.scale.set(s * (1 - st * .5), s * (1 + st), s * (1 - st * .5)); U.uShiver.value = tremble;
+    S.sqV += (-S.sq * 160 - S.sqV * 11) * dt; S.sq += S.sqV * dt; const st = clamp(sp * .018 + S.sq * .35, -.3, .35); S.size = damp(S.size, N.state === 'reunite' ? 2 + 4 * (G.creatures?.colossus?.reach || 0) : mayAct ? big : 1.25, 1.1, dt); const s = (.35 + .65 * S.vis) * S.size;
+    root.position.copy(pos); if (tremble) { root.position.x += Math.sin(t * 83) * .006 * tremble; root.position.y += Math.sin(t * 67) * .005 * tremble; } S.somer = spin > .02 ? (S.somer || 0) + dt * 4.4 * spin : damp(wrap(S.somer || 0), 0, 5, dt); root.rotation.set(S.pitch + S.somer, S.yaw, S.roll); root.scale.set(s * (1 - st * .45), s * (1 - st * .45), s * (1 + st)); if (hs < 2) root.scale.set(s * (1 - st * .5), s * (1 + st), s * (1 - st * .5)); U.uShiver.value = tremble;
     S.phase += dt * (4 + Math.min(sp, 10) * 1.1); const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), lx = vel.x * cy - vel.z * sy, lz = vel.x * sy + vel.z * cy, bk = clamp(sp / 5) * .22 / (sp + .5); const T = U.uTail.value; T.x = S.phase; T.y = damp(T.y, .035 + Math.min(sp, 8) * .006, 6, dt); T.z = damp(T.z, -lx * bk, 6, dt); T.w = damp(T.w, -lz * bk, 6, dt);
     if (S.blinkIn < 0) { S.blink = 1; S.blinkIn = R() < .25 ? .22 : 1.6 + R() * 3.6; } S.blink = Math.max(0, S.blink - dt * 7); U.uBlink.value = Math.max(S.blink > .5 ? 1 : S.blink * 2, tremble > .9 ? .35 : 0);
     root.updateMatrixWorld(true);

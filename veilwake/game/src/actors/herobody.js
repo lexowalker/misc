@@ -22,7 +22,17 @@ const POSES = {
   twirl: { LeftArm: [.9, .42, .05], LeftForeArm: [.72, .7, .1], RightArm: [-.95, -.05, .1], RightForeArm: [-.95, -.2, .25], LeftUpLeg: [.05, -1, .1], LeftLeg: [.02, -1, -.18], RightUpLeg: [-.06, -.7, .72], RightLeg: [.25, -.95, -.35], bend: -.05, head: -.15 },
   slide: { LeftArm: [.8, .2, -.4], LeftForeArm: [.7, .6, -.1], RightArm: [-.7, -.3, -.6], RightForeArm: [-.7, -.4, -.3], LeftUpLeg: [.14, -.4, .9], LeftLeg: [.04, -.75, .62], RightUpLeg: [-.14, -.6, .75], RightLeg: [-.04, -.85, -.5], bend: -.22, head: .1, plant: 1 },
   hang: { LeftArm: [.2, .97, .12], LeftForeArm: [.02, 1, .04], RightArm: [-.24, .96, .14], RightForeArm: [-.02, 1, .02], LeftUpLeg: [.1, -1, -.16], LeftLeg: [.05, -.86, -.5], RightUpLeg: [-.08, -.92, .3], RightLeg: [-.05, -.9, -.42], bend: -.1, head: -.32, dur: 9 },
-  ride: { LeftArm: [.78, -.3, .42], LeftForeArm: [.45, -.42, .8], RightArm: [-.86, -.12, -.2], RightForeArm: [-.8, .22, .3], LeftUpLeg: [.3, -.5, .82], LeftLeg: [.08, -.92, -.38], RightUpLeg: [-.34, -.72, .3], RightLeg: [-.12, -.72, -.7], bend: .34, head: -.3, dur: 9 },
+  ride: { LeftArm: [.34, -.78, .52], LeftForeArm: [-.10, -.62, .78], RightArm: [-.80, -.20, .10], RightForeArm: [-.72, .30, .50], LeftUpLeg: [.42, -.34, .84], LeftLeg: [.02, -.92, -.39], RightUpLeg: [-.72, -.42, .55], RightLeg: [-.12, -.84, -.53], bend: .66, head: -.70, dur: 9, plant: 1 }, // low on both feet like on a board (each leg drops 1.26 thighs, so both soles stand), left hand by her crest, right arm free for the turns
+  // chapters two and three. A pose may carry `b`: a second set of limb directions it sways to and fro with (sw: speed), so that nothing held for long stands still
+  tend: { LeftArm: [.40, -.62, .55], LeftForeArm: [-.28, -.62, .62], RightArm: [-.22, -.18, .95], RightForeArm: [.02, .16, .98], LeftUpLeg: [.22, -.10, 1], LeftLeg: [.03, -1, -.06], RightUpLeg: [-.16, -1, .10], RightLeg: [-.05, -.16, -1], bend: .24, head: -.16, dur: 9, plant: 1 },
+  give: { LeftArm: [.30, -.22, .92], LeftForeArm: [-.18, .20, .95], RightArm: [-.30, -.22, .92], RightForeArm: [.18, .20, .95], bend: .10, head: -.22, dur: 1.5, up: 1 },
+  carry: { LeftArm: [.36, -.84, .40], LeftForeArm: [-.52, .22, .82], RightArm: [-.36, -.84, .40], RightForeArm: [.52, .22, .82], bend: .05, head: .20, dur: 9, up: 1 },
+  shelter: { LeftArm: [.18, .34, .92], LeftForeArm: [-.93, .30, .18], RightArm: [-.52, -.82, .22], RightForeArm: [.55, -.18, .80], bend: .34, head: .26, dur: 9, up: 1 },
+  reach: { LeftArm: [.36, .38, .86], LeftForeArm: [.02, .62, .78], RightArm: [-.36, .38, .86], RightForeArm: [-.02, .62, .78], bend: -.10, head: -.40, dur: 9, up: 1 },
+  catch: { LeftArm: [.30, .62, .72], LeftForeArm: [-.22, .80, .55], RightArm: [-.30, .62, .72], RightForeArm: [.22, .80, .55], bend: -.16, head: -.55, dur: .5, up: 1 },
+  swing: { LeftArm: [.78, .52, -.30], LeftForeArm: [.62, .74, -.10], RightArm: [-.82, .40, -.34], RightForeArm: [-.66, .70, -.05], LeftUpLeg: [.10, -.30, .95], LeftLeg: [.05, -.72, .55], RightUpLeg: [-.12, -.66, .74], RightLeg: [-.06, -.96, -.15], bend: -.26, head: -.10 },
+  crouch: { LeftArm: [.44, -.80, .30], LeftForeArm: [.05, -.60, .80], RightArm: [-.44, -.80, .30], RightForeArm: [-.05, -.60, .80], LeftUpLeg: [.26, -.45, .86], LeftLeg: [.06, -.88, -.46], RightUpLeg: [-.26, -.60, .72], RightLeg: [-.06, -.80, -.60], bend: .42, head: -.30, dur: 9, plant: 1 },
+  float: { LeftArm: [.88, .30, .20], LeftForeArm: [.78, .48, .38], RightArm: [-.86, .12, .28], RightForeArm: [-.80, .40, .42], LeftUpLeg: [.12, -.94, .22], LeftLeg: [.04, -.86, -.50], RightUpLeg: [-.12, -1, -.06], RightLeg: [-.05, -.92, -.36], bend: -.14, head: -.24, dur: 9 },
   wake: { dur: 2.8 },
 };
 export async function createBody(G, P) {
@@ -78,12 +88,14 @@ export async function createBody(G, P) {
   // --- state ---
   const W = { idle: 1, walk: 0, run: 0, jump: 0, fall: 0, glide: 0, land: 0, mantle: 0, slide: 0 }, TM = { idle: 0, jump: 0, fall: 0, glide: 0, land: 0 }, tgt = { ...W }; let phase = 0, landK = 0, landT = 9, landHard = 0, twirl = 1, squat = 0, attT = 9, attK = 0, mantleT = 0, hitK = 0, lookY = 0, lookP = 0, lookW = 0, ikL = 0, ikR = 0, hipOff = 0, blink = 0, idleT = 0, tm = 0, lastFoot = 0;
   let over = null; const dying = []; // full body override (cinematics), plus the ones fading out
-  const ups = { idle: 'idle', walk: 'walk', run: 'run' };
+  let ua = null, ub = null, swingW = 0, rideB = 0; const ACTS = new Set(['carry', 'shelter', 'reach', 'catch', 'give']); // upper body while the legs go on
+  const upQ = new THREE.Quaternion(), upV = new THREE.Vector3(), upW = new THREE.Quaternion();
   const api = {
     root, meshes, tris, clips, gait, has: n => !!clips[n],
     playAnim(name, o = {}) { if (over?.name === name && !over.out) { over.o.hold = o.hold ?? over.o.hold; return; } if (over) { over.out = o.fade ?? 0.3; dying.push(over); } if (!clips[name] && !POSES[name]) { over = null; return; } over = { name, o: { ...o }, t: 0, w: (o.fade ?? 0.3) <= 0 ? 1 : 0, fade: Math.max(0.001, o.fade ?? 0.3), dur: clips[name]?.duration || POSES[name].dur || 1.5, out: 0 }; },
+    act(name, { fade = 0.3, secs = 0, then = null } = {}) { if (!name) { if (ua) { ub = ua; ua = null; ub.fade = fade; } return; } if (!ACTS.has(name)) return; if (ua?.name === name) { ua.secs = secs; ua.t = 0; ua.then = then; return; } ub = ua || ub; if (ub) ub.fade = fade; ua = { name, w: 0, t: 0, fade: Math.max(0.05, fade), secs, then }; }, get acting() { return ua?.name || null; },
     stopAnim(f = 0.35) { if (over) { over.out = Math.max(0.01, f); dying.push(over); over = null; } },
-    reset() { over = null; dying.length = 0; for (const k in W) W[k] = k === 'idle' ? 1 : 0; landK = squat = attK = hitK = 0; attT = landT = 9; twirl = 1; ikL = ikR = hipOff = 0; hairS.on = tailS.on = false; },
+    reset() { over = null; ua = ub = null; swingW = 0; dying.length = 0; for (const k in W) W[k] = k === 'idle' ? 1 : 0; landK = squat = attK = hitK = 0; attT = landT = 9; twirl = 1; ikL = ikR = hipOff = 0; hairS.on = tailS.on = false; },
     jump(n) { TM.jump = 0; landK = 0; if (n === 2) twirl = 0; }, bounce(p) { TM.jump = 0; squat = 1; if (p > 18) twirl = 0; }, land(v, heavy) { TM.land = 0; landT = 0; landHard = heavy ? 1 : clamp((v - 4) / 12, 0.12, 0.8); landK = 1; }, attune() { attT = 0; }, mantle() { mantleT = 0; TM.jump = 0; }, hit() { hitK = 1; },
     update,
   };
@@ -94,7 +106,7 @@ export async function createBody(G, P) {
     // whole body: lean into turns from the feet, pitch and bank around the hips when gliding, one turn on the double jump
     twirl = Math.min(1, twirl + dt / 0.52); const tw = 1 - (1 - twirl) ** 2.6, twK = Math.sin(Math.PI * Math.min(1, twirl * 1.02)) ** 0.6 * (twirl < 1 ? 1 : 0);
     root.rotation.z = P.grounded ? P.lean : P.lean * 0.5; root.rotation.x = P.grounded ? clamp(P.accelF * 0.0042, -0.12, 0.14) : 0; root.rotation.order = 'YXZ';
-    tilt.rotation.order = 'YXZ'; tilt.rotation.y = tw < 1 ? tw * Math.PI * 2 : 0; tilt.rotation.x = P.pitch * (glideUpright ? 0.98 : 0.12) + twK * 0.12 - hitK * 0.35; tilt.rotation.z = -P.bank; hitK *= 1 - damp(4, dt);
+    tilt.rotation.order = 'YXZ'; tilt.rotation.y = tw < 1 ? tw * Math.PI * 2 : 0; tilt.rotation.x = P.pitch * (glideUpright || P.pose === 'ride' ? 0.98 : 0.12) + twK * 0.12 - hitK * 0.35 - swingW * 0.32; tilt.rotation.z = -P.bank; swingW = Math.max(0, swingW - dt * 2.6); if (P.swingK) { swingW = 1; P.swingK = 0; } hang(dt); hitK *= 1 - damp(4, dt);
     if (!rigged) return;
     for (let i = 0; i < touched.length; i++) touched[i].quaternion.copy(clean[i]); B.Hips.position.copy(cleanHip);
     // --- weights ---
@@ -123,6 +135,7 @@ export async function createBody(G, P) {
     if (over && !A[over.name]) over.name === 'wake' ? wake(over, ovW(over)) : add(over.name, ovW(over)); for (const d of dying) if (!A[d.name]) d.name === 'wake' ? wake(d, ovW(d)) : add(d.name, ovW(d)); function wake(o, w) { if (!A.kneel) add('kneel', (1 - sm((o.t - 0.5) / 1.7)) * w); rot('Head', Y, Math.sin(clamp((o.t - 1.5) / 1.3) * Math.PI * 2) * 0.45 * w); }
     if (squat > 0.01) { squat -= dt * 4.5; add('land', clamp(squat) * 0.6); }
     if (!attuneUp) add('attune', attK * (1 - ow), true); if (twK > 0) add('twirl', twK * 0.9);
+    if (swingW > 0.01) add('swing', sm(swingW) * (1 - ow)); layers(dt, ow, add);
     // arms trail a little when falling fast, wing beat when gliding
     if (W.fall > 0.1) { const f = Math.sin(tm * 11) * 0.06 * W.fall * clamp(-P.vel.y / 12); rot('LeftArm', Z, 0.1 * W.fall + f); rot('RightArm', Z, -0.1 * W.fall + f); } if (W.glide > 0.1) { const f = Math.sin(tm * 2.1) * 0.05 * W.glide; rot('LeftArm', Z, f - P.bank * 0.25); rot('RightArm', Z, -f - P.bank * 0.25); rot('Spine1', Z, P.bank * 0.18 * W.glide); }
     // --- living layers: breath, spine follows the turn, chest leads the acceleration ---
@@ -134,6 +147,14 @@ export async function createBody(G, P) {
     ground(dt, plant * (1 - 0));
     head(dt, ow);
     H.uEye.value = 1 + 0.18 * Math.sin(tm * 1.3) + attK * 2.2; loose(dt); light(dt);
+  }
+  // on the thread he hangs along its line, whatever way it pulls. Riding, the free arm answers every turn
+  function hang(dt) { const on = P.pose === 'hang'; if (on || upW.w < 0.9999) { upV.copy(P.up).applyAxisAngle(Y, -P.facing); upQ.setFromUnitVectors(Y, upV.normalize()); if (!on) upQ.identity(); upW.slerp(upQ, damp(on ? 18 : 7, dt)); if (!on && upW.w > 0.9999) upW.identity(); } else upW.identity(); inner.quaternion.copy(upW); inner.position.set(0, 0.95 - 0.95, 0).sub(upV.set(0, 0.95, 0).applyQuaternion(upW)); }
+  function layers(dt, ow, add) {
+    if (ua) { ua.t += dt; ua.w = Math.min(1, ua.w + dt / ua.fade); if (ua.secs && ua.t > ua.secs) { const n = ua.then; api.act(n, { fade: 0.35 }); } } if (ub) { ub.w -= dt / Math.max(0.05, ub.fade); if (ub.w <= 0) ub = null; }
+    const o = 1 - ow * 0.75; if (ub) add(ub.name, sm(ub.w) * o, true); if (ua) { const w = sm(ua.w) * o; add(ua.name, w, true); const b = Math.sin(tm * 1.7) * 0.03 * w; rot('LeftArm', X, b); rot('RightArm', X, b); if (ua.name === 'shelter') { const f = Math.sin(tm * 13) * 0.02 * w; rot('LeftForeArm', Y, f); rot('Spine1', X, f); } if (ua.name === 'carry' && P.speed > 3) { rot('Spine2', Y, Math.sin(phase * 6.283) * -0.05 * w); } }
+    const rk = over?.name === 'ride' ? ovW(over) : 0; if (rk > 0.01) { const B0 = clamp(-P.bank, -1, 1), s = Math.sin(tm * 1.9) * 0.05; rideB += (B0 - rideB) * damp(5, dt); rot('Spine', Z, -rideB * 0.22 * rk); rot('Spine2', Z, -rideB * 0.20 * rk); rot('RightArm', Z, (-rideB * 0.75 + s) * rk); rot('RightForeArm', Z, (-rideB * 0.35 + s) * rk); rot('Spine1', X, (P.vel.y * 0.006 + s * 0.6) * rk); rot('Head', Z, rideB * 0.22 * rk); }
+    if (P.pose === 'hang' && P.vel.lengthSq() > 9) { const k = clamp(P.speed / 20), w = Math.sin(tm * 9) * 0.06; rot('LeftUpLeg', X, 0.35 * k + w); rot('RightUpLeg', X, 0.20 * k - w); }
   }
   // ---------- hair and coat: one damped spring each, pulled along by the head and the hips in world space, pushed by the air he moves through.
   // The shader bends every strand and panel by its own looseness, so nothing can tear. Hair and tail may only swing away from the body, never into it ----------
@@ -161,7 +182,7 @@ export async function createBody(G, P) {
     const s = cr.dot(mp); if (Math.abs(s) > 0.12 && Math.sign(s) !== Math.sign(sideK)) sideT = Math.sign(s); sideK += (sideT - sideK) * damp(2.2, dt); // the rim comes from the moon's side, and crosses over slowly when the view turns past it
     const k = sideK; H.uRimDir.value.copy(cf).multiplyScalar(0.72).addScaledVector(cr, 0.72 * k); H.uRimDir.value.y += 0.5; H.uRimDir.value.normalize(); H.uKeyDir.value.copy(cf).multiplyScalar(-0.42).addScaledVector(cr, -0.78 * k); H.uKeyDir.value.y += 0.62; H.uKeyDir.value.normalize();
     H.uRimCol.value.set(mc.r, mc.g, mc.b).multiplyScalar(LOOK.rim * Math.max(1, 1.15 / Math.max(0.05, mc.r, mc.g, mc.b))); H.uKeyCol.value.set(mc.r * 0.62 + 0.2, mc.g * 0.62 + 0.13, mc.b * 0.62 + 0.04).multiplyScalar(LOOK.key);
-    const L = G.structures?.lanterns; let b = null, bd = 90; if (L) for (let i = 0; i < L.length; i++) { const q = L[i].pos, d = (q.x - P.pos.x) ** 2 + (q.z - P.pos.z) ** 2; if (d < bd) { bd = d; b = L[i]; } } lanK += ((b ? b.lit ?? 1 : 0) - lanK) * damp(4, dt); if (b) H.uLanPos.value.set(b.pos.x, b.pos.y + (b.pos.y - P.pos.y > 1.2 ? 0 : 2.05), b.pos.z); H.uLanCol.value.set(2.7, 1.12, 0.36).multiplyScalar(lanK * LOOK.lantern);
+    const L = G.structures?.lanterns; let b = null, bd = 90; if (L) for (let i = 0; i < L.length; i++) { const q = L[i].pos, d = (q.x - P.pos.x) ** 2 + (q.z - P.pos.z) ** 2; if (d < bd) { bd = d; b = L[i]; } } lanK += ((b ? b.lit ?? 1 : 0) - lanK) * damp(4, dt); if (b) H.uLanPos.value.set(b.pos.x, b.pos.y + (b.pos.y - P.pos.y > 1.2 ? 0 : 2.05), b.pos.z); H.uLanCol.value.set(2.7, 1.12, 0.36).multiplyScalar(lanK * LOOK.lantern); if (P.light) { H.uLanPos.value.copy(P.light.pos); H.uLanCol.value.set(3.4, 1.7, 0.55).multiplyScalar(P.light.k * LOOK.lantern); }
     const w = Math.max(P.wingK, G.vfx?.wings?.open || 0); H.uWingCol.value.set(1.15, 0.36, 0.08).multiplyScalar(w * LOOK.wings * (0.9 + 0.1 * Math.sin(tm * 9))); if (w > 0.01 && B.Spine2) { wq(B.Spine2, q0).multiply(chestQ); hp(B.Spine2, v0).add(v1.set(0, 0.1, -0.42).applyQuaternion(q0)); inner.localToWorld(H.uWingPos.value.copy(v0)); }
     const env = G.scene.environment; if (env) for (const m of meshes) { if (envT !== env) { m.material.envMap = env; } m.material.envMapIntensity = G.scene.environmentIntensity * LOOK.env; } envT = env;
   }
@@ -170,7 +191,7 @@ export async function createBody(G, P) {
   // hips and feet: crouching poses drop the hips until the lowest foot stands on the ground, then both feet reach for the real slope under them
   const kneeV = new THREE.Vector3();
   function ground(dt, plant) {
-    if (plant > 0.01 && P.grounded) { const lo = Math.min(hp(B.LeftFoot, v0).y, hp(B.RightFoot, v1).y, hp(B.LeftLeg, v2).y + 0.02, hp(B.RightLeg, v3).y + 0.02); B.Hips.position.addScaledVector(hipsUp, (footRest - lo) * clamp(plant)); }
+    if (plant > 0.01 && (P.grounded || P.pose === 'ride')) { const lo = Math.min(hp(B.LeftFoot, v0).y, hp(B.RightFoot, v1).y, hp(B.LeftLeg, v2).y + 0.02, hp(B.RightLeg, v3).y + 0.02); B.Hips.position.addScaledVector(hipsUp, (footRest - lo) * clamp(plant)); }
     const want = P.grounded && P.state !== 'slide' ? (P.speed < 0.3 ? 1 : P.speed < 3 ? 0.6 : 0.28) : 0, ph = G.phys; let l = 0, r = 0; const s = Math.sin(P.facing), c = Math.cos(P.facing);
     if (want > 0 && ph) { hp(B.LeftFoot, v0); hp(B.RightFoot, v1); l = clamp(ph.support(P.pos.x + v0.x * c + v0.z * s, P.pos.z - v0.x * s + v0.z * c, P.pos.y + 0.45).y - P.pos.y, -0.4, 0.4) * want; r = clamp(ph.support(P.pos.x + v1.x * c + v1.z * s, P.pos.z - v1.x * s + v1.z * c, P.pos.y + 0.45).y - P.pos.y, -0.4, 0.4) * want; }
     ikL += (l - ikL) * damp(14, dt); ikR += (r - ikR) * damp(14, dt); hipOff += (Math.min(0, ikL, ikR) - hipOff) * damp(12, dt); if (Math.abs(ikL) + Math.abs(ikR) + Math.abs(hipOff) < 0.004) return;

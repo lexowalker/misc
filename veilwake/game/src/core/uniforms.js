@@ -28,4 +28,9 @@ export const U = {
   uShadow: { value: new THREE.Vector4(0, 0, 0, 1e6) },    // shadow map centre xyz, usable radius (shadows fade out there)
   uGobo: { value: new THREE.Vector4(0, 0.4, 0.05, 0) },   // moonlight cookie (canopy or cloud gaps): amount, scale, drift speed, unused
   uFillPos: { value: new THREE.Vector3() }, uFillCol: { value: new THREE.Color(0, 0, 0) }, // hero fill, near the player only
+  // --- chapters two and three (written by render/sky.js and far/env.js) ---
+  uLampP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 1)) }, uLampC: { value: [0, 1, 2, 3].map(() => new THREE.Color(0, 0, 0)) }, uLampN: { value: 0 }, // up to four small lamps that need no THREE light: xyz, 1 / reach^2 | colour | how many
+  uDay: { value: new THREE.Vector4(0, 0, 0, 0) },         // the morning at home: x how much of the sky is day, y strength of the sun's disc and glow, z height of the sun, w how much the clouds burn
+  uDayZ: { value: new THREE.Color(0, 0, 0) }, uDayH: { value: new THREE.Color(0, 0, 0) }, uDayG: { value: new THREE.Color(0, 0, 0) }, // zenith, horizon, glow round the sun
+  uFogWall: { value: new THREE.Vector4(0, -1, 0, 1) },       // a wall of mist across the way: z where it begins, z where it is full, strength, height it reaches
 };

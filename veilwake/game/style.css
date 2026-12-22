@@ -48,17 +48,33 @@ svg{display:block}
 @keyframes door{35%{transform:scale(2,1.5);opacity:1}100%{transform:scale(90,4);opacity:0}}
 @keyframes breathe{0%,100%{opacity:.95}50%{opacity:.5}}
 
+/* the seam that breathes while the next land wakes */
+.waiter{inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.waiter.on{opacity:1;visibility:visible;transition:opacity 1.2s 1.1s}
+.waiter i{width:3px;height:92px;border-radius:50%;background:linear-gradient(transparent,#fff 40%,#cbb8ff 60%,transparent);box-shadow:0 0 22px 3px #9a7bff80;animation:seam 2.4s ease-in-out infinite}.waiter.white i{background:linear-gradient(transparent,#b98d4a 40%,#8a74d8 60%,transparent);box-shadow:0 0 26px 4px #ffd9a0}
+@keyframes seam{0%,100%{transform:scaleY(.55);opacity:.45}50%{transform:none;opacity:1}}
+
+/* the three chapters: numerals in one line under the word, the seam between them. The one that will open is lit */
+.title.rich .name{top:35%}.title.rich .go{bottom:calc(9cqh + 84px + var(--sb)*.4)}
+.title .go small{display:block;font-size:17px;line-height:1.1;color:var(--gold);margin-bottom:1px}
+.title .chapters{position:absolute;left:0;right:0;bottom:calc(4cqh + var(--sb)*.4);display:flex;justify-content:center;opacity:0;transform:translateY(8px);transition:opacity 1.6s 2.4s,transform 2s var(--ease) 2.4s}
+.title.on .chapters{opacity:1;transform:none}.title.open .chapters{opacity:0;transition:opacity .6s}
+.chapters button{position:relative;width:min(25cqw,212px);min-height:68px;padding:2px 10px 6px;color:var(--ivory);text-shadow:0 0 3px #000,0 1px 8px #000}
+.chapters button+button::before{content:"";position:absolute;left:0;top:16px;bottom:14px;width:1px;background:linear-gradient(transparent,#f3ead873,transparent)}
+.chapters b{display:block;font-size:30px;line-height:1.05;font-weight:500;letter-spacing:.06em;transition:color .3s}.chapters span{display:block;font-size:17px;line-height:1.15;font-weight:600;color:var(--dim)}
+.chapters .now b{color:var(--gold);text-shadow:0 0 18px #ecc58399,0 1px 6px #000}.chapters .now span{color:var(--ivory)}.chapters button:active b{color:#fff}
+.chapters .done b::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 .28em .3em;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px 1px var(--gold)}
+
 /* letterbox and fade */
 .bar{left:0;right:0;height:9.5cqh;background:#000;transition:transform .9s var(--ease)}
 .bar.top{top:0;transform:translateY(-101%)}.bar.bot{bottom:0;transform:translateY(101%)}.bars .bar{transform:none}
-.black{inset:0;background:#010204;opacity:0;visibility:hidden}
+.black{inset:0;background:#010204;opacity:0;visibility:hidden}.black.white{background:radial-gradient(ellipse 75% 85% at 50% 48%,#fffdf8,#f1ecff 70%,#dcd8f6)}
 
 /* subtitles */
 .sub{left:50%;bottom:calc(var(--sb) + 2px);width:min(50cqw,520px);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .35s}
 .sub::before{content:"";position:absolute;inset:-18px -60px -30px;background:radial-gradient(ellipse 50% 50% at 50% 52%,#02060aa8,#02060a5c 55%,transparent);z-index:-1}
 .sub.on{opacity:1}
 .sub b{display:block;font-weight:600;font-size:14.500px;line-height:1.1;margin-bottom:3px;color:var(--gold);text-shadow:0 0 6px #000,0 1px 2px #000}
-.sub b.me{color:var(--teal)}
+.sub b.me{color:var(--teal)}.sub b.ooma{color:#ffc4cf}.sub b.sun{color:#ffa566}
 .sub p{font-size:21px;line-height:1.16;font-weight:600;text-wrap:balance;text-shadow:0 0 2px #000,0 1px 3px #000d,0 0 14px #000b}
 .cine .sub{bottom:calc(9.5cqh + 7px);width:min(64cqw,640px)}
 .cine.bars .sub p{font-size:22px}
@@ -76,6 +92,10 @@ svg{display:block}
 .stones i{width:9px;height:9px;margin:1px;transform:rotate(45deg);border:1.500px solid currentColor;color:#6fe9f7;opacity:.8;box-shadow:0 0 3px #000a,inset 0 0 3px #000a;transition:background 1.2s,box-shadow 1.2s,opacity 1s}
 .stones i+i{color:#c99bff}.stones i+i+i{color:#ffd282}
 .stones i.lit{opacity:1;background:currentColor;box-shadow:0 0 12px 2px currentColor}
+/* the same marks as shells and hearts */
+.stones:is(.shell,.heart) i{width:14px;height:14px;margin:-1px;transform:none;border:0;box-shadow:none;background:none}.stones:is(.shell,.heart) svg{width:14px;height:14px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linejoin:round;filter:drop-shadow(0 0 2px #000a);transition:fill 1.2s,filter 1.2s}
+.stones:is(.shell,.heart) i.lit{background:none;box-shadow:none}.stones:is(.shell,.heart) .lit svg{fill:currentColor;filter:drop-shadow(0 0 6px currentColor)}
+.stones.shell i{color:#ff9fae}.stones.shell i+i{color:#ffd282}.stones.shell i+i+i{color:#7fecdd}.stones.heart i{color:#ff9a62}.stones.heart i+i{color:#ffc46a}.stones.heart i+i+i{color:#8ff3d6}
 /* a light just out of frame */
 .glint{left:0;top:0;width:0;height:0;opacity:0;transition:opacity .7s;color:#bff}.glint.on{opacity:1}.cine .glint,.answer .glint{opacity:0}
 .glint i{position:absolute;left:-46px;top:-62px;width:62px;height:124px;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 100% 50%,currentColor,transparent 72%);opacity:.42;animation:glint 2.4s ease-in-out infinite}
@@ -108,6 +128,10 @@ svg{display:block}
 .swap .jump{right:auto;left:calc(var(--sl) + 6px)}.swap .attune{right:auto;left:calc(var(--sl) + 92px)}
 .tick{position:fixed;left:-99px;top:0;opacity:0;pointer-events:none}
 
+.btn>svg.new{animation:swap .45s var(--ease)}@keyframes swap{from{opacity:0;transform:scale(.6) rotate(-14deg)}}
+.attune.call{box-shadow:0 0 30px #6ff5e173,inset 0 0 22px #8ff3e65c}.attune.call>svg:last-child{color:#f2fffb;filter:drop-shadow(0 0 8px #7ffbe8)}[data-mode=play] .attune.call{opacity:1}
+.attune[data-icon=heart]>svg:last-child{color:#ffdcae;filter:drop-shadow(0 0 8px #ffab54)}
+
 /* gesture hints */
 .hint{opacity:0;transition:opacity .6s;text-align:center;font-weight:600;font-size:18px;text-shadow:0 0 3px #000,0 1px 5px #000;white-space:nowrap}
 .hint.on{opacity:1}.hint.ok{opacity:0;transition-duration:.5s}.hint.ok .g{transform:scale(1.18);transition:transform .5s}
@@ -135,12 +159,18 @@ svg{display:block}
 .hint s{position:absolute;inset:0;border-radius:50%;border:1.600px solid var(--gold);animation:rip 1.9s ease-out infinite}.hint s+s{animation-delay:.6s}
 .hint.attune s,.hint.answer s{border-color:var(--teal)}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .thumb{left:calc(50% - 16px);top:calc(50% - 8px);width:42px;height:54px;animation:tap 1.9s ease-in-out infinite}
-:is(.hint.glide,.hint.answer) .thumb{animation-name:hold}
+:is(.hint.glide,.hint.answer,.hint.attune.held) .thumb{animation-name:hold}
 .swap :is(.hint.jump,.hint.glide){right:auto;left:calc(var(--sl) + 6px)}.swap :is(.hint.jump,.hint.glide) span{right:auto;left:0}.swap :is(.hint.attune,.hint.answer){right:auto;left:calc(var(--sl) + 92px)}
 .swap :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .g{order:0}.swap :is(.hint.attune,.hint.answer) span{margin:0 0 0 18px}
 @keyframes rip{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @keyframes tap{0%,60%,100%{transform:translate(5px,12px)}20%,32%{transform:scale(.92)}}
 @keyframes hold{0%,100%{transform:translate(5px,12px)}14%,82%{transform:scale(.9)}}
+
+/* a gesture that is not about one button: words under the top edge */
+.hint.note{left:50%;top:calc(var(--st) + 44px);transform:translateX(-50%)}.hint.note span{display:flex;align-items:center;gap:14px;padding:5px 20px 8px;font-size:21px;line-height:1.05;border-radius:20px;background:#04090ec4;box-shadow:0 0 18px 6px #04090e66;border:1px solid #ecc58359}
+.hint.note svg{width:40px;height:24px;fill:none;stroke:var(--gold);stroke-width:1.600;stroke-linecap:round;overflow:visible}.hint.note .w{stroke:#f3ead8a0}
+.hint.echo circle{animation:note 2.4s ease-in-out infinite}.hint.echo circle:nth-child(2){animation-delay:.35s}.hint.echo circle:nth-child(3){animation-delay:.7s}.hint.echo circle:nth-child(4){animation-delay:1.050s}@keyframes note{0%,40%,100%{fill:transparent}12%{fill:var(--gold)}}
+.hint.held .thumb{animation-name:hold}.hint.ride .thumb{animation:lean 3.6s ease-in-out infinite}@keyframes lean{0%,100%{transform:translate(-30px,0)}50%{transform:translate(30px,-14px)}}
 
 /* chapter card */
 .card{left:0;right:0;top:41%;transform:translateY(-50%);text-align:center;opacity:0;transition:opacity 1.4s}
@@ -170,6 +200,9 @@ svg{display:block}
 .end.on{opacity:1;pointer-events:auto}.end small{font-size:21px;color:var(--gold)}.end h1{font-weight:500;font-size:min(15.5cqh,62px);line-height:1.04;white-space:nowrap}.end hr{width:320px;margin:12px 0 14px;transform-origin:0 50%;background:linear-gradient(90deg,#f3ead8cc,transparent)}
 .end dl{display:flex;gap:56px}.end dt{font-size:17px;color:var(--dim)}.end dd{font-size:30px;line-height:1.1}.end em{font-style:normal;font-size:19px;color:var(--dim)}
 .end nav{display:flex;gap:16px;margin-top:24px}.end nav button{min-height:48px;min-width:154px;padding:4px 26px 7px;border-radius:26px;border:1.200px solid #f3ead873;font-size:21px;font-weight:600;background:#0a141acc}.end nav button:first-child{background:linear-gradient(#f5e8cd,#dcbf8a);color:#17120a;border-color:transparent}
+
+/* the end of the whole game: the morning keeps the right side of the picture */
+.end.whole{background:linear-gradient(90deg,#0a0e18b8,#0a0e1870 34%,#0a0e1800 64%)}.end.whole h1{font-size:min(20cqh,82px)}.end.whole small{color:#ffe0a8}
 
 /* settings */
 .panel{inset:0;display:flex;align-items:center;justify-content:center;background:#02050980;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.panel.on{opacity:1;visibility:visible;pointer-events:auto}

@@ -11,6 +11,7 @@ export function makeTouch(G, root, set) {
   layer.append(stick, bJ, bA); root.append(layer);
   const B = [{ el: bJ, role: 'jump', x: 0, y: 0, r: 0 }, { el: bA, role: 'attune', x: 0, y: 0, r: 0 }];
   // mode: off | play | cine | answer
+  let icon = null; const ICONS = { tether: ICON.tether, chime: ICON.chime, heart: ICON.heart };
   const T = { layer, buttons: B, mode: 'off', holding: 0, attuneHeld: false, stickOn: false, onTap: null, onHold: null, lookPx: 0, last: { x: 0, y: 0 } };
   function measure() { // button centres in stage space (depends on safe areas and handedness, so read it back from layout)
     for (const b of B) { const r = b.el.getBoundingClientRect(), p = G.toStage(r.left + r.width / 2, r.top + r.height / 2); b.x = p.x; b.y = p.y; b.r = Math.max(r.width, r.height) / 2 + 11; }
@@ -79,6 +80,8 @@ export function makeTouch(G, root, set) {
     const c = Math.round((G.player?.attuneCooldown || 0) * 50) / 50; if (T.mode === 'play' && c !== cd) { cd = c; r1.style.strokeDashoffset = c * 100; bA.classList.toggle('wait', c > 0.02); }
     const a = !!(G.player && !G.player.grounded); if (a !== air) { air = a; bJ.classList.toggle('air', a); }
   };
+  // the picture on the attune button follows what a press will do now: null | tether | chime | heart | statue | hold | give
+  T.attuneIcon = m => { const k = ICONS[m] ? m : ''; bA.classList.toggle('call', !!m); if (k === icon) return; icon = k; const t = document.createElement('div'); t.innerHTML = ICONS[k] || ICON.attune; const n = t.firstChild; n.classList.add('new'); bA.lastChild.replaceWith(n); bA.dataset.icon = k; };
   T.fill = k => { r1.style.strokeDashoffset = 100 - k * 100; cd = -1; };
   return T;
 }

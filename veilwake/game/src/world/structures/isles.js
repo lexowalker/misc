@@ -85,7 +85,7 @@ const q01 = i => i % 2 === 0;
 export function buildShards(G, tex, out, list) {
   list.sort((a, b) => b[3] - a[3]); // big ones first: from the fen only those are drawn, the pebbles would be smaller than a pixel
   const S = new Soup(); S.add(splinter(17, 1, 1.1), M(0, 0, 0, 0, 1.5), { col: tint(SLATE, 1.9), surf: [0.6, 0.1, 0, 0] }); const g = S.geometry(), n = list.length, ax = new Float32Array(n * 4), bob = new Float32Array(n * 2), tn = new Float32Array(n * 3), r = rng(8);
-  const m = new THREE.InstancedMesh(g, stone(G, tex, { inst: 1, spin: 1, scale: 0.5 }), n);
+  const m = new THREE.InstancedMesh(g, stone(G, tex, { inst: 1, spin: 1, scale: 0.5, uniforms: { uCalmT: out.uCalmT || { value: 0 } } }), n);
   list.forEach(([x, y, z, s, , c], i) => { m.setMatrixAt(i, M(x, y, z, r() * 6, [s, s * (0.7 + r() * 0.9), s * (0.7 + r() * 0.5)])); const v = new THREE.Vector3(r() - .5, r() - .5, r() - .5).normalize(); ax.set([v.x, v.y, v.z, (r() - 0.5) * 0.5 / (0.5 + s)], i * 4); bob.set([r(), 0.3 + r() * 0.6], i * 2); tn.set(c || [1, 1, 1], i * 3); });
   g.setAttribute('aAxis', new THREE.InstancedBufferAttribute(ax, 4)); g.setAttribute('aBob', new THREE.InstancedBufferAttribute(bob, 2)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tn, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 2; m.receiveShadow = false; m.castShadow = false; G.scene.add(m); m.name = 'shards'; m.onBeforeRender = () => { m.count = G.camera.position.z > -335 ? n * 0.42 | 0 : n; }; out.near.push([m, 0, -450, 420, -130]); out.tris += S.tris * n; out.info.shards = S.tris * n; return m;
 }

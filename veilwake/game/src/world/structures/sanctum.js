@@ -54,7 +54,7 @@ export async function build(G, tex, out) {
 
   // --- THE FLOOR ---
   const uMono = { value: mono12.map(v => new THREE.Vector3(v.x, v.y, v.z)) }, uSpin = { value: 0 }, uGateOpen = out.uGateOpen, g = new THREE.CircleGeometry(R - 0.45, 96); g.rotateX(-Math.PI / 2); g.translate(C.x, Y, C.z);
-  const fm = shader(G, { ...OVER, depthWrite: true, uniforms: { uMono, uSpin, uSeq, uSeqAll, uGateOpen, uC: { value: new THREE.Vector3(C.x, Y, C.z) }, uGateP: { value: new THREE.Vector3(G.layout.GATE.x, G.layout.GATE.y, G.layout.GATE.z) } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: FLOOR });
+  const fm = shader(G, { ...OVER, depthWrite: true, uniforms: { uMono, uSpin, uSeq, uSeqAll, uGateOpen, uDawnF: out.uDawnF || { value: 0 }, uC: { value: new THREE.Vector3(C.x, Y, C.z) }, uGateP: { value: new THREE.Vector3(G.layout.GATE.x, G.layout.GATE.y, G.layout.GATE.z) } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: FLOOR });
   const floor = mesh(g, fm, scene, { recv: false, order: 1 }); floor.name = 'mirror-floor'; out.tris += 96;
 
   // --- live reflections of the hero and the sage: the same skinned mesh drawn once more through a mirror matrix ---
@@ -68,9 +68,9 @@ export async function build(G, tex, out) {
   out.sanctum = { get ringSpin() { return manual ?? spinK; }, set ringSpin(v) { manual = v; }, center: new THREE.Vector3(C.x, Y, C.z), monoliths: mono12, floor, setAll(k) { want = k; } }; let want = null;
   return {
     update(dt, t) {
-      const target = manual ?? G.creatures?.orun?.spin ?? 1; spinK += (target - spinK) * (1 - Math.exp(-dt * 0.9)); ang += dt * spinK; uSpin.value = ang; uSeq.value = (ang * 0.16) % 1;
+      const target = manual ?? G.creatures?.orun?.spin ?? 1; spinK += (target - spinK) * (1 - Math.exp(-dt * 0.9)); ang += dt * spinK; const still = 1 - (out.calm || 0); uSpin.value = ang; uSeq.value = (ang * 0.16) % 1;
       const all = want ?? Math.max((out.uGateOpen?.value || 0) * 1.0, 1 - Math.min(1, spinK * 1.6)); uSeqAll.value += (all - uSeqAll.value) * (1 - Math.exp(-dt * 1.2));
-      uRing.value.set((uRing.value.x + dt * (0.012 + 0.10 * spinK)) % TAU, (uRing.value.y - dt * (0.010 + 0.07 * spinK)) % TAU, (uRing.value.z + dt * (0.03 + 0.26 * spinK)) % TAU, 0);
+      uRing.value.set((uRing.value.x + dt * still * (0.012 + 0.10 * spinK)) % TAU, (uRing.value.y - dt * still * (0.010 + 0.07 * spinK)) % TAU, (uRing.value.z + dt * still * (0.03 + 0.26 * spinK)) % TAU, 0);
       const cy = G.camera.position.y, cz = G.camera.position.z, near = cz < -440 && cz > -640; mMir.visible = near && cy > Y; mShade.visible = near && uShow.value > 0.9; floor.visible = cy > Y - 1 && uShow.value > 0.9;
       // from the fen this plateau would stand exactly in front of the gate. It condenses out of the haze as the light column carries him up.
       const wantS = cz < -352 || (cz < -335 && cy > 4) ? 1 : 0; uShow.value = first || cz < -400 ? wantS : uShow.value + Math.sign(wantS - uShow.value) * Math.min(Math.abs(wantS - uShow.value), dt / 4.5); first = false; setVeil(sm(0, 1, uShow.value)); mBody.visible = mRing.visible = mMono.visible = uShow.value > 0.01; out.uShow = uShow.value;
@@ -81,7 +81,7 @@ export async function build(G, tex, out) {
 }
 
 const FLOOR = /* glsl */`
-varying vec3 vP; uniform vec3 uMono[12]; uniform float uSpin,uSeq,uSeqAll,uGateOpen; uniform vec3 uC,uGateP;
+varying vec3 vP; uniform vec3 uMono[12]; uniform float uSpin,uSeq,uSeqAll,uGateOpen,uDawnF; uniform vec3 uC,uGateP;
 const float TAU_=6.2831853;
 float aw; // pixel footprint in metres
 float ln(float d,float w){ w*=.62; return smoothstep(w+aw,w-aw*.5,abs(d))*clamp(w/aw*1.6,.0,1.); }
@@ -115,6 +115,7 @@ void main(){
   float occ=0.; vec2 rd=Rr.xz/max(length(Rr.xz),1e-4); float up=Rr.y/max(length(Rr.xz),1e-4); for(int i=0;i<12;i++){ vec2 q=uMono[i].xz-vP.xz; float t=dot(q,rd); vec2 e=q-rd*t; occ=max(occ,step(0.,t)*smoothstep(1.15,.85,length(e))*smoothstep(uMono[i].y+.3,uMono[i].y-.3,t*up)); }
   vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(smoothstep(.99935,.99960,mo)*1.1+pow(mo,1400.)*.7+pow(mo,60.)*.06+pow(mo,8.)*.006);
   { float t=(uGateP.z-vP.z)/min(Rr.z,-1e-3); vec3 h=vP+Rr*t; vec2 q=vec2(h.x-uGateP.x,h.y-(uGateP.y+44.))/vec2(17.,42.); float d=length(q*vec2(1.,.92)); float seam=exp(-abs(q.x)*mix(22.,3.4,uGateOpen))*smoothstep(1.15,.2,abs(q.y)); vec3 pc=mix(vec3(.6,.4,1.2),vec3(.55,.8,1.5),smoothstep(-1.,1.,q.y)); sky+=pc*step(0.,t)*(seam*(.35+.9*uGateOpen)+uGateOpen*smoothstep(1.05,.65,d)*.45+uGateOpen*.35*exp(-max(d-1.,0.)*1.6)); sky+=uRiftCol*uRift*.12*pow(max(-Rr.z,0.),3.); }
+  if(uDawnF>.001){ float h=clamp(Rr.y,0.,1.); vec3 day=mix(uFogCol2*.95,uFogCol*1.1,smoothstep(.0,.16,h)); day=mix(day,mix(uFogCol2,uSkyAmb*3.2,.45)*.8,smoothstep(.08,.7,h)); float so=max(dot(Rr,uMoonPos),0.); day+=uMoonCol*(pow(so,900.)*2.2+pow(so,40.)*.22+pow(so,6.)*.05); sky=mix(sky,day,uDawnF); } // the morning in the mirror
   sky*=1.-occ;
   // --- gold: metal under water. Reflects moon and stars, glows when the sage turns ---
   float glint=.55+.45*vn(p*6.+V.xz*9.); vec3 gold=vec3(1.,.66,.24); float turn=.5+.5*clamp(1.-uSeqAll,0.,1.); float sweep=exp(-4.*fract(uSeq-atan(p.x,p.y)/TAU_)); vec3 lit=gold*(.050*glint+.10*turn+.42*sweep*smoothstep(28.,8.,l)*(1.-.6*uSeqAll)+.34*uSeqAll+.9*hot)+gold*vwNear(vP)*.35+gold*vwRing(vP)*.9; lit+=gold*uMoonCol*pow(mo,14.)*.5;

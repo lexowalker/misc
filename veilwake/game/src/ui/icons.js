@@ -10,4 +10,13 @@ export const ICON = {
   mote: svg(`<path d="M12 1.500c1 6.600 3.900 9.500 10.500 10.500-6.600 1-9.500 3.900-10.500 10.500C11 15.900 8.100 13 1.500 12 8.100 11 11 8.100 12 1.500Z" fill="currentColor" stroke="none"/>`, '0 0 24 24'),
   // fingertip seen from above, used by the gesture hints
   thumb: svg(`<path d="M14.500 62C13.500 50 9.500 36 10 22.500 10.400 11.500 16 4.500 24 4.500S37.600 11.500 38 22.500C38.500 36 34.500 50 33.500 62" fill="#0a1217" fill-opacity=".6"/><path d="M16.800 21C17 14.500 19.700 10.500 24 10.500s7 4 7.200 10.500c.1 4.300-1.700 6.200-7.200 6.200S16.700 25.300 16.800 21Z" stroke-width="1.100" opacity=".6"/><path d="M18 40c3.800 1.500 8.200 1.500 12 0" stroke-width="1.100" opacity=".4"/>`, '0 0 48 62', 'thumb'),
+  // the attune button when it will do something else: a lantern jelly with the thread that reaches for him
+  tether: svg(`<path d="M10 21.500C10 12.500 16 6.500 24 6.500s14 6 14 15c-2.300 2.300-4.700 2.300-7 .3-2.300 2.200-4.700 2.200-7 0-2.300 2.200-4.700 2.200-7 0-2.300 2-4.700 2-7-.3Z" fill="currentColor" fill-opacity=".2"/><path d="M17 25.500c-.4 4.500 2 6.500 1 11.500M31 25.500c.4 4.500-2 6.500-1 11.500" stroke-width="1.300" opacity=".7"/><path d="M24 26v7.500" stroke-width="2"/><path d="M24 36.500c.6 3.100 1.800 4.300 4.900 4.900-3.100.6-4.300 1.800-4.900 4.900-.6-3.100-1.800-4.300-4.900-4.900 3.100-.6 4.300-1.800 4.900-4.900Z" fill="currentColor" stroke="none"/><path d="M16 17c1-3.500 3.500-5.700 7-6.200" stroke-width="1.200" opacity=".7"/>`),
+  // a coral that rings
+  chime: svg(`<path d="M24 43V24M24 33c-4-1-6-3.500-6-7.500M24 36c4.500-1 7-3.500 7-8" /><circle cx="24" cy="18.500" r="4.200" fill="currentColor" fill-opacity=".85" stroke="none"/><path d="M15.500 24.500a11 11 0 0 1 0-12M32.500 24.500a11 11 0 0 0 0-12"/><path d="M9.500 28a18 18 0 0 1 0-19M38.500 28a18 18 0 0 0 0-19" stroke-width="1.300" opacity=".6"/>`),
+  // a flower stone with its crystal
+  heart: svg(`<path d="M24 6.500l7 9.500-7 14-7-14Z" fill="currentColor" fill-opacity=".45"/><path d="M17 16h14M24 6.500V30" stroke-width="1.100" opacity=".7"/><path d="M17.500 21.500C10 20 7 24.500 6.500 31c7 .5 13 2.500 17.500 9 4.500-6.500 10.500-8.500 17.500-9C41 24.500 38 20 30.500 21.500"/>`),
 };
+// the three marks under the goal, 13 px: hollow while it sleeps, filled when it wakes
+const m = d => `<svg viewBox="0 0 14 14"><path d="${d}"/></svg>`;
+export const MARK = { shell: m('M7 12.300 1.500 6.200C2 3.200 4 1.500 7 1.500s5 1.700 5.500 4.700Z'), heart: m('M7 1.200 10.300 5.500 7 12.800 3.700 5.500Z') };
