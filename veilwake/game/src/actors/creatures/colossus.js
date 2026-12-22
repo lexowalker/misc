@@ -2,6 +2,7 @@
 // (world-space aim + two-bone IK), so the open palm always ends exactly where the story needs it.
 import * as THREE from 'three';
 import { TAU, clamp, lerp, sm, rng, bakeGLTF, sdfGeo, cap, ell, smin, tube, merge, sparkPool, GLSL_TRANS, noiseVolume } from './util.js';
+import { refineSkin } from './body.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 export const SCALE = 108;
@@ -45,6 +46,8 @@ export async function createColossus(G, glow) {
   if (gltf) { inner = gltf.scene; inner.traverse(o => { if (o.isSkinnedMesh) mesh = o; }); if (!mesh) inner.traverse(o => { if (o.isMesh) mesh = o; }); } const real = !!mesh; if (!real) { const s = standIn(); inner = s.root; mesh = s.mesh; }
   root.add(inner); root.updateMatrixWorld(true); const B = {}, all = []; if (mesh.isSkinnedMesh) for (const b of mesh.skeleton.bones) { const n = b.name.replace(/^.*mixamorig[:_]?/i, ''); B[n] = b; all.push({ b, q: b.quaternion.clone(), p: b.position.clone() }); }
   const rig = !!(B.Hips && B.Spine && B.Head && B.RightArm && B.RightForeArm && B.RightHand), wp = (b, o) => o.setFromMatrixPosition(b.matrixWorld);
+  if (real && mesh.isSkinnedMesh) { const g = mesh.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hand = new Set(mesh.skeleton.bones.map((b, i) => /RightHand/.test(b.name) ? i : -1).filter(i => i >= 0)); // the hand that comes within a few metres of the lens gets rounder fingers
+    mesh.geometry = refineSkin(g, i => { let w = 0; if (hand.has(si.getX(i))) w += sw.getX(i); if (hand.has(si.getY(i))) w += sw.getY(i); if (hand.has(si.getZ(i))) w += sw.getZ(i); if (hand.has(si.getW(i))) w += sw.getW(i); return w > .5; }, 2); g.dispose(); }
   // geometry space -> authored model space (works for quantised meshes too)
   const K = new THREE.Matrix4(); if (mesh.isSkinnedMesh && rig) K.multiplyMatrices(B.Hips.matrixWorld, mesh.skeleton.boneInverses[mesh.skeleton.bones.indexOf(B.Hips)]); else K.copy(mesh.matrixWorld);
   const head = rig ? wp(B.Head, V()) : new THREE.Vector3(0, 1.55, 0); let hf = .09, htop = head.y; { const p = mesh.geometry.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(K); if (Math.abs(v.x) < .02 && Math.abs(v.y - head.y - .08) < .03) hf = Math.max(hf, v.z); if (Math.abs(v.x) < .03 && Math.abs(v.z - head.z) < .06) htop = Math.max(htop, v.y); } }
@@ -62,20 +65,21 @@ export async function createColossus(G, glow) {
       // stars that keep their size on the screen: come closer and finer ones appear between them
       vec3 starLod(highp vec3 p,float px){ float l=clamp(log2(1./max(px*17.,1e-5)),4.6,9.),i=floor(l),f=l-i; float a=exp2(i); return star(p,a,.52,.115)*(1.-f)+star(p+.37,a*2.,.52,.115)*f; }
       vec2 lines(highp vec3 p,float f){ highp vec3 c=floor(p*f),q=fract(p*f); vec3 a=.28+.44*h3(c+31.),h=h3(c+91.); vec3 st=h.x<.4?vec3(1.,0.,0.):h.x<.75?vec3(0.,1.,0.):vec3(0.,0.,1.); vec3 b=st+.28+.44*h3(c+st+31.); vec3 e=b-a,w=q-a; float k=clamp(dot(w,e)/dot(e,e),0.,1.); float d=length(w-e*k); return vec2(step(.40,h.y)*smoothstep(.040,.0,d),step(.40,h.y)*smoothstep(.16,.0,d)*pow(max(0.,1.-abs(k-fract(uTime*.16+h.z)*1.3+.15)*4.),2.)); }`,
-    surf: `{ vwL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)); vwPale=smoothstep(.16,.36,vwL); vec3 q=vOb-uFace.xyz; vwSl=smoothstep(.030,.018,abs(q.x))*smoothstep(-.05,-.02,q.z)*smoothstep(.115,.10,abs(q.y)); vwPale*=1.-vwSl;
+    surf: `{ vwL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)); vwPale=smoothstep(.16,.36,vwL); vec3 q=vOb-uFace.xyz; vwSl=smoothstep(.030,.018,abs(q.x))*smoothstep(-.05,-.02,q.z)*smoothstep(.115,.10,abs(q.y)); vwPale*=1.-vwSl; { float wr=smoothstep(.372,.392,-vOb.x)*smoothstep(1.075,1.05,vOb.y)*smoothstep(.98,1.0,vOb.y)*smoothstep(.0,.4,uShed); vwPale*=1.-wr; vwL*=1.-.93*wr; diffuseColor.rgb*=1.-.8*wr; } // the wrist inside the torn sleeve is night too
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.10,.10,.18)+vec3(.002,.002,.006),diffuseColor.rgb*vec3(.55,.55,.80),vwPale); roughnessFactor=mix(.17+.25*roughnessFactor,.62,vwPale); metalnessFactor=0.; }`,
     frag: `{ bool beh=vWPos.z<uGateZ; if(beh){ vec2 e=(vWPos.xy-cameraPosition.xy)*((uGateZ-cameraPosition.z)/(vWPos.z-cameraPosition.z))+cameraPosition.xy; e=(e-uOpenE.xy)/uOpenE.zw; if(dot(e,e)>1.) discard; }
-      vec3 vv2=normalize(cameraPosition-vWPos); float nd=max(dot(vv2,vwN),0.); float fr=pow(1.-nd,4.); highp vec3 p=vOb; highp float px=length(fwidth(p)); highp vec3 pd=p-(vv2-vwN*nd)*.018; vec3 q=p-uFace.xyz;
+      vec3 vv2=normalize(cameraPosition-vWPos); float nb=dot(vv2,vwN),nd=mix(clamp(-nb*.6+.45,0.,1.),max(nb,0.),smoothstep(-.30,-.08,nb)); float fr=pow(1.-nd,4.); // where the wrist twists, normals can point away from us: no rim light there
+      highp vec3 p=vOb; highp float px=length(fwidth(p)); highp vec3 pd=p-(vv2-vwN*nd)*.018; vec3 q=p-uFace.xyz;
       float ant=vwPale*smoothstep(uFace.y+.0,uFace.y+.05,p.y+max(0.,abs(p.x)-.10)*.6), gauze=vwPale*(1.-ant), skin=(1.-vwPale);
       // the long sleeve of the reaching arm comes apart into light as the hand opens (its hem is bound to the hips and cannot follow)
-      float shed=1.; if(uShed>.001&&p.x<0.){ float rg=smoothstep(.27,.31,-p.x)*smoothstep(1.0,.95,p.y)*vwPale; shed=texture(uNoi,p*2.6).r*.7+texture(uNoi,p*7.).g*.3+(1.-rg)*2.-uShed*1.2+.08; if(shed<0.) discard; }
+      float shed=1.; if(uShed>.001&&p.x<0.){ float rg=smoothstep(.27,.31,-p.x)*smoothstep(1.02,.985,p.y)*max(vwPale,smoothstep(.10,.2,vwL)); shed=texture(uNoi,p*2.6).r*.7+texture(uNoi,p*7.).g*.3+(1.-rg)*2.-uShed*1.2+.08; if(shed<0.) discard; }
       vec4 n0=texture(uNoi,pd*.9+vec3(0.,-uTime*.010,uTime*.006)); vec4 n1=texture(uNoi,pd*2.9+n0.rgb*.6+vec3(uTime*.007,-uTime*.018,0.)); float neb=smoothstep(.50,.85,n0.r*.5+n1.g*.5), neb2=smoothstep(.52,.88,n1.b*.6+n0.a*.4); float vein=pow(max(0.,1.-abs(n1.r*2.-1.)),14.)*smoothstep(.40,.7,n0.b);
       float dh=distance(p,uFace.xyz+vec3(0.,0.,-.05)); float ring=exp(-pow((dh-uAns.x)*9.,2.))*uAns.y; float breathe=.8+.2*sin(uTime*.5-dh*5.);
       // skin: polished night. What it reflects is the gate, what shines through is far away
-      vec3 depth=vec3(.004,.005,.020)+vec3(.055,.045,.26)*neb+vec3(.13,.035,.24)*neb2*.6*(.4+1.2*n1.a)+vec3(.02,.20,.32)*vein; vec3 tex=max(vec3(0.),vec3(vwL)-.018)*vec3(.95,.85,1.7)*3.2; // the galaxies painted into the sculpt
+      vec3 depth=vec3(.004,.005,.020)+vec3(.055,.045,.26)*neb+vec3(.13,.035,.24)*neb2*.6*(.4+1.2*n1.a)+vec3(.02,.14,.25)*vein; vec3 tex=max(vec3(0.),vec3(vwL)-.018)*vec3(.95,.85,1.7)*3.2; // the galaxies painted into the sculpt
       vec3 st=starLod(pd,px)*1.5+star(pd+.013,15.,.0,.05)*4.*smoothstep(.022,.008,px); vec2 ln=lines(pd+.013,15.); float up=.5+.5*n0.g;
       vec3 S=(depth*1.25+tex*(.5+.8*neb)+st*(.35+.9*up)+vec3(.30,.42,1.05)*ln.x*.42+vec3(.8,.95,1.6)*ln.y*1.3)*breathe*(1.+ring*4.); S*=.35+.65*nd; // sinks away at the rim, like looking into deep glass
-      vec3 col=outgoingLight*mix(1.25,.8,vwPale)+S*skin; col+=vec3(1.,.8,.5)*ring*.35*(.3+skin); col+=vec3(1.6,1.4,2.6)*smoothstep(.10,.0,shed);
+      vec3 col=outgoingLight*mix(1.25,.8,vwPale)*mix(.12,1.,smoothstep(-.30,-.08,nb))+S*skin; col+=vec3(1.,.8,.5)*ring*.35*(.3+skin); col+=vec3(1.6,1.4,2.6)*smoothstep(.10,.0,shed);
       vec3 rd=reflect(-vv2,vwN); col+=skin*(vec3(.42,.32,1.10)*pow(max(0.,dot(rd,vec3(0.,.25,-.968))),3.)*.55+vec3(.55,.80,1.25)*pow(max(0.,rd.y),6.)*.10)*(.06+.94*pow(1.-nd,3.))*(.5+.7*uPortal);
       col+=(vec3(.30,.26,1.0)*pow(1.-nd,2.6)*.22+vec3(.95,.85,1.35)*fr*fr*.9)*(.45+.6*uPortal);
       // antlers: light rises through them from the skull and gathers in the tips
@@ -84,12 +88,11 @@ export async function createColossus(G, glow) {
       float thin=.25+.75*pow(1.-nd,1.5); col+=gauze*(vec3(.34,.33,.78)*vwL*(.35+thin)+vec3(.8,.75,1.3)*fr*.5+starLod(p+.5,px)*.5*vec3(.8,.8,1.2));
       // the slit
       float yy=q.y/uSlit.w; float w=uSlit.y*sqrt(max(0.,1.-yy*yy)); float ax=abs(q.x+.0025*sin(q.y*40.+uTime*.8)); float fz=smoothstep(-.06,-.02,q.z); float core=smoothstep(w,w*.35,ax)*step(abs(yy),1.)*fz; float ha=exp(-max(ax-w,0.)*72.)*exp(-yy*yy*1.6)*fz; float ts=vwSl*smoothstep(.10,.42,vwL)*smoothstep(w*2.2+.001,w*1.1,ax);
-      col*=1.-.55*exp(-dot(q.xy*vec2(1.6,1.),q.xy)*130.)*fz*(1.-ant); col+=(vec3(9.5,8.6,7.6)*max(core,ts*.55)+vec3(1.0,.74,.92)*ha*.42)*uSlit.x; outgoingLight=col;
-      float hz=smoothstep(66.,18.,vWPos.y); outgoingLight=mix(outgoingLight,uFogCol2*.7+uRiftCol*.05*uRift,hz*.9); outgoingLight=mix(outgoingLight,vwFogApply(outgoingLight,vWPos,cameraPosition),.7);
+      col*=1.-.55*exp(-dot(q.xy*vec2(1.6,1.),q.xy)*130.)*fz*(1.-ant); col+=(vec3(9.5,8.6,7.6)*core+vec3(1.0,.74,.92)*ha*.42)*uSlit.x; outgoingLight=col;
+      float hz=smoothstep(56.,14.,vWPos.y); outgoingLight=mix(outgoingLight,uFogCol2*.45+uRiftCol*.02*uRift,hz*.8); outgoingLight=mix(outgoingLight,vwFogApply(outgoingLight,vWPos,cameraPosition),beh?.15:.30);
       float th=smoothstep(15.,0.,vWPos.z-uGateZ)*exp(min(vWPos.z-uGateZ,0.)*.09); outgoingLight+=vec3(.42,.32,1.)*th*th*(.02+.42*fr)*uPortal; if(!beh) outgoingLight+=vec3(1.5,1.2,2.6)*exp(-max(vWPos.z-uGateZ,0.)*.9)*uPortal;
       if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.018,.014,.075)*(.4+.9*n0.r); outgoingLight=mix(vl+vec3(.30,.26,.75)*pow(1.-nd,2.5)*.30,outgoingLight*uDim+vl*.35,clamp(dp*.85,0.,1.)); } }` });
   mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; mesh.name = 'colossus'; root.visible = false; G.scene.add(root);
-  if (G.params?.dev) console.log('[colossus]', faceY.toFixed(3), hf.toFixed(3), htop.toFixed(3), head.y.toFixed(3));
   const uAnc = { value: Array.from({ length: 7 }, V) }, veil = veils(G, uAnc, UB), fl = glow.alloc(4), dust = sparkPool(glow, 70); dust.grav = -.5; dust.drag = .15;
   // ---- rest data ----
   const restHeadQ = rig ? B.Head.getWorldQuaternion(Q()) : Q(), handRest = {}; if (rig) for (const s of ['Left', 'Right']) { const h = B[s + 'Hand'], c = B[s + 'HandMiddle1'] || B[s + 'HandIndex1'] || h.children[0], f = V(); if (c) f.subVectors(wp(c, V()), wp(h, V())).normalize(); else f.subVectors(wp(h, V()), wp(B[s + 'ForeArm'], V())).normalize(); const n = new THREE.Vector3(0, -1, 0); if (Math.abs(f.y) > .5) n.set(s === 'Left' ? -1 : 1, 0, 0).lerp(new THREE.Vector3(0, -1, 0), .45); n.addScaledVector(f, -n.dot(f)).normalize(); handRest[s] = { q: h.getWorldQuaternion(Q()), f, n }; }

@@ -111,10 +111,15 @@ export async function init(G) {
   const nextStone = () => { let b = -1, bd = 1e9; for (let i = 0; i < 3; i++) if (!awake[i]) { const d = flat(L.STONES[i], P.pos) + (i === 2 && P.pos.y < 6 ? 45 : 0) + Math.max(0, stoneY(i) - P.pos.y - 9) * 2; if (d < bd) { bd = d; b = i; } } return b; };
 
   // ---- progress watch: 40 s without getting nearer and Nim calls, the objective returns
-  const prog = { best: 1e9, t: 0, i: -1, stuck: 0, sx: 0, sz: 0, sy: 0 };
+  const prog = { away: 0, idle: 0, best: 1e9, t: 0, i: -1, stuck: 0, sx: 0, sz: 0, sy: 0 };
   function watch(dt) {
     if (S.inScene || !S.hasTarget || S.beat === 'free') return; const d = P.pos.distanceTo(S.target);
     if (S.routeI !== prog.i) { prog.i = S.routeI; prog.best = d; prog.t = 0; } if (d < prog.best - 1.5) { prog.best = d; prog.t = 0; } else prog.t += dt;
+    // running the wrong way, or standing and wondering: sooner than the forty seconds
+    const mv = Math.hypot(G.input.move.x, G.input.move.y) > 0.15; prog.idle = mv || !P.grounded || D.speaking ? 0 : prog.idle + dt; prog.away -= dt;
+    if ((d > prog.best + 13 && mv || prog.idle > 16) && prog.away <= 0) { prog.away = 18; prog.idle = 0; if (d > prog.best + 13) prog.best = d - 6; gaze(3, 0.9); nim()?.chirp?.('come'); if (S.objective) ui.objective(S.objective); if (S.flags.nimMet) guideNim(true); else { ahead(9, 0.3); M.vfx?.wave?.(tmpW, { radius: 24, grow: 4, life: 3.5, amp: 0.6 }); M.audio?.play?.('lantern', { vol: 0.8, pos: tmpW }); } if (S.beat === 'gloam' && !ui.did.has('move')) ui.hint('move'); ev.emit('nudge'); }
+    // the way on is over open air and he has never held the button: say it plainly, at the edge
+    const q = S.route[S.routeI]; if (q?.air && P.grounded && P.pos.y > 3 && ['fen', 'isles'].includes(S.beat) && !ui.prompt) { const g = flat(q, P.pos) - (q.r + 1); if (!ui.did.has('glide') && (g > 4.5 || S.beat === 'isles') && ui.did.has('jump')) { ui.hint('glide'); gaze(2.4, 0.6); } else if (!ui.did.has('jump2') && q.y - P.pos.y > 2.4 && g < 8) ui.hint('jump2'); }
     if (prog.t > 40) { prog.t = 0; prog.best = d; nim()?.chirp?.('come'); guideNim(true); if (S.objective) ui.objective(S.objective); if (S.beat === 'gloam' && !ui.did.has('move')) ui.hint('move'); ev.emit('nudge'); }
     // truly wedged: pushing for eight seconds and going nowhere
     const I = G.input, m = Math.hypot(I.move.x, I.move.y); if (m > 0.5 && !P.lockInput) { prog.stuck += dt; if (Math.hypot(P.pos.x - prog.sx, P.pos.z - prog.sz) + Math.abs(P.pos.y - prog.sy) > 1.6) { prog.stuck = 0; prog.sx = P.pos.x; prog.sz = P.pos.z; prog.sy = P.pos.y; } if (prog.stuck > 8) { prog.stuck = 0; respawn(); } } else if (m < 0.1) prog.stuck = 0;
@@ -137,10 +142,10 @@ export async function init(G) {
       yield f; const c = L.CHECKPOINTS[S.cp]; let x = c.x, z = c.z, y = c.y, yaw = c.yaw;
       if (S.beat === 'isles' && S.isle >= 0) { const q = L.ISLES[S.isle], n = L.ISLES[S.isle + 1] || L.SANCTUM; x = q.x; z = q.z; y = q.y; yaw = Math.atan2(n.x - q.x, n.z - q.z); }
       else if (S.beat === 'free') { x = 0; z = -224; y = null; yaw = Math.PI; }
-      P.teleport(x, y == null ? undefined : y + 0.05, z, yaw); G.cam?.snap?.(); M.vfx?.burst?.('respawn', P.pos); ev.emit('respawn'); stepRoute(true); yield 0.1; P.lockInput = false; busyRespawn = false; yield ui.fade(0, 0.5);
+      P.teleport(x, y == null ? undefined : y + 0.05, z, yaw); G.cam?.snap?.(); M.vfx?.burst?.('respawn', P.pos); ev.emit('respawn'); stepRoute(true); if (S.beat === 'isles' || S.beat === 'fen') ui.did.delete('glide'); yield 0.1; P.lockInput = false; busyRespawn = false; yield ui.fade(0, 0.5);
     })());
   }
-  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, flags: { ...S.flags } });
+  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, got: (G.vfx?.motes?.items || []).flatMap((m, i) => m.taken ? [i] : []), flags: { ...S.flags } });
   function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; try { localStorage.setItem(SAVE, s); } catch { /* storage may be blocked */ } }
   function clearSave() { lastSave = ''; try { localStorage.removeItem(SAVE); } catch { /* fine */ } }
   function readSave() { let s = null; try { s = G.restore || window.claude?.hot?.data?.veilwake || JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { /* fine */ } return s?.v === 1 && BEATS.includes(s.beat) && !['title', 'intro', 'end'].includes(s.beat) ? s : null; }
@@ -156,22 +161,40 @@ export async function init(G) {
     if (b === 'finale' || b === 'end') P.teleport(L.FINALE_SPOT.x, L.SANCTUM.y + 0.05, L.FINALE_SPOT.z + (b === 'end' ? 0 : 14), Math.PI);
     if (b === 'nim') P.teleport(4, undefined, -84, Math.PI * 0.9); if (b === 'fen' && !o.cont) P.teleport(0, undefined, -170, Math.PI);
   }
+  function giveMotes(o) { const m = G.vfx?.motes; if (o.motes == null) return; if (m?.items && Array.isArray(o.got)) { for (const i of o.got) if (m.items[i]) m.items[i].taken = true; m.count = o.motes; try { m.settle?.(); } catch { /* cosmetic */ } } G.stats.motes = o.motes; }
   function start(b, o = {}) { pending = { b, o }; }
   function begin(b, o) {
     for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0;
     if (b === 'free') { setWorld(b, o); S.beat = ''; setBeat('free'); ui.controls(true); ui.fade(0, 1); return; }
-    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } S.time = o.time || 0; bounced = -9; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
+    setWorld(b, o); if (b !== 'title' && b !== 'intro') { ui.fade(1, 0); ui.fade(0, 0.9); ui.controls(b !== 'end'); } giveMotes(o); S.time = o.time || 0; bounced = -9; S.beat = ''; main = new Co((function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; setBeat(n); const first = i === BEATS.indexOf(b); yield* B[n](first ? { ...o, first } : {}); } })());
   }
 
-  // ---- ambient tremors, stronger as the gate opens
-  function* tremors() { while (true) { yield 26 + Math.random() * 18; if (!S.inScene && rift > 0.2 && ['fen', 'lift', 'isles', 'sage'].includes(S.beat) && !D.speaking) tremor(rift * 0.7); } }
+  // ---- wonders: whenever nothing has been said or seen for a while, the world does something. Lists run in order, then around again
+  let carded = false; const WD = { t: 0, n: {}, last: null }, tmpW = new V3(), dirW = new V3();
+  const ahead = (d, up = 0) => { dirW.set(S.target.x - P.pos.x, 0, S.target.z - P.pos.z); const l = dirW.length() || 1, k = Math.min(d, l) / l; tmpW.set(P.pos.x + dirW.x * k, 0, P.pos.z + dirW.z * k); tmpW.y = Math.max(gy(tmpW.x, tmpW.z), P.pos.y - 3) + up; return tmpW; };
+  const wander = { // each returns false when it has nothing to show right now
+    breathe() { const p = ahead(13, 0.3); M.vfx?.wave?.(p, { radius: 46, grow: 4.2, life: 5.5, amp: 0.7 }); M.audio?.play?.('lantern', { vol: 0.7, pos: p }); }, // light rolls out of the ground ahead, everything it touches answers
+    knock() { let k = 0; spawn((function* () { while (k++ < 3) { M.audio?.play?.('colossus_step', { vol: 0.34, rate: 0.8 }); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 0.32); ev.emit('knock', k); yield 0.62; } })()); },
+    manta() { if (!M.creatures?.flyover) return false; M.creatures.flyover(P.pos); M.audio?.play?.('manta_call', { vol: 0.75 }); if (P.grounded && P.pos.y < 2) { ahead(30, 11); gaze(2.6, 0.45, tmpW); } },
+    surge() { const b = RIFT[S.beat] ?? rift; setRift(Math.min(1, b + 0.22), 0.5); tremor(0.3 + rift * 0.45); if (P.grounded) gaze(2.2, 0.4, FAR); spawn((function* () { yield 1.6; if (!S.inScene) setRift(RIFT[S.beat] ?? b, 5); })()); },
+    voice() { M.audio?.play?.('colossus_voice_1', { vol: 0.5, rate: 0.84 }); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 0.5); setRift(Math.min(1, rift + 0.12), 1); if (P.grounded) gaze(2.6, 0.45, FAR); spawn((function* () { yield 3; if (!S.inScene) setRift(RIFT[S.beat] ?? 0.5, 5); })()); }, // something on the far side clears its throat
+    nim() { // he has found something: the nearest ember he can lead you to
+      const n = nim(), ms = G.vfx?.motes?.items; if (!n || !ms || !S.flags.nimMet) return false; let b = null, bd = 19; for (const m of ms) if (!m.taken) { const d = m.pos.distanceTo(P.pos); if (d > 3.5 && d < bd && Math.abs(m.pos.y - P.pos.y) < 4) { bd = d; b = m; } } if (!b) return false;
+      spawn((function* () { tmpW.copy(b.pos); tmpW.y += 0.7; n.goto?.(tmpW); n.chirp?.('curious'); yield* until(() => b.taken || S.inScene, 4.5); if (!S.inScene) { n.chirp?.('happy'); nimMode = ''; guideNim(true); } })());
+    },
+  };
+  const LISTS = { gloam: ['breathe', 'knock'], pass: ['breathe', 'nim'], fen: ['nim', 'manta', 'surge', 'breathe'], isles: ['voice', 'manta', 'nim', 'surge'] }, GAP = { gloam: 13, pass: 8, fen: 16, isles: 15 };
+  function wonders(dt) {
+    const l = LISTS[S.beat]; if (!l || S.inScene || D.speaking || busyRespawn || L.STONES.some((q, i) => !awake[i] && flat(q, P.pos) < 15) || G.params.dev && !G.params.start) { WD.t = 0; return; } if ((WD.t += dt) < GAP[S.beat]) return; WD.t = 0;
+    let i = WD.n[S.beat] ?? 0; for (let k = 0; k < l.length; k++, i++) { const w = l[i % l.length]; if (wander[w]() !== false) { WD.last = w; ev.emit('wonder', w); break; } } WD.n[S.beat] = i + 1;
+  }
 
   // ============================================================ beats
   const B = {
     *title() {
       P.hidden = true; P.lockInput = true; ui.controls(false); shotOn(SH.title); music('title'); ui.fade(1, 0); yield 0.2; ui.fade(0, 2.6); yield 0.7;
       const s = readSave(), go = ui.title({ canContinue: !!s }); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false;
-      if (s && go.value === 'continue') { G.stats.motes = Math.max(G.stats.motes || 0, s.motes || 0); start(s.beat, { cont: true, cp: s.cp, stones: s.stones, time: s.time, flags: s.flags }); yield 9; }
+      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got }); yield 9; }
       clearSave();
     },
     *intro(o) {
@@ -187,15 +210,15 @@ export async function init(G) {
           if (i === 2) { if (lan) lan.lit = Math.min(1, (lan.lit || 0) + G.dt * 0.7); if (!lit) { lit = true; M.audio?.play?.('lantern', { vol: 0.8 }); } } } }); P.playAnim?.('kneel', { hold: true, fade: 0 });
         yield* rail(SH.wake, ['n04'], { lead: 0.7, tail: 0.1 });
         P.playAnim?.('wake', { fade: 0.25 }); yield* rail(SH.waking, ['h01'], { lead: 2.6, tail: 0.25 });
-        yield* rail(SH.rise);
+        yield* rail(SH.rise, [], { during: t => { if (t > 1 && !carded) { carded = true; ui.chapterCard('The Waking Gate', 'Chapter One', 4.4); } } });
       }, () => { P.stopAnim?.(0.4); ui.fade(0, 0.6); setRift(0, 2); nimState('scared'); });
     },
     *gloam(o) {
       ui.fade(0, 1.2); ui.controls(true); setRoute(wood()); objective('Follow the lanterns'); save();
-      if (!G.params.dev) ui.chapterCard('The Waking Gate', 'Chapter One', 5.5);
-      spawn(function* () { yield 1.6; D.say('g01', { prio: 2 }); }()); let tr = false;
-      const teach = spawn(function* () { yield 2.4; ui.hint('move'); yield* until(() => ui.did.has('move'), 40); yield 1.4; ui.hint('look'); yield* until(() => ui.did.has('look'), 30); }());
-      spawn(function* () { const lg = L.LOGS[0]; yield* until(() => lg && (flat(lg, P.pos) < 11 || P.pos.z < lg.z + 7)); teach.kill(); if (P.pos.z > lg.z - 4) ui.hint('jump'); yield* until(() => ui.did.has('jump') || P.pos.z < -66, 60); if (ui.prompt === 'jump') ui.hint(null); }());
+      if (!G.params.dev && !carded) ui.chapterCard('The Waking Gate', 'Chapter One', 4); const hc = carded ? 0 : 2.4; carded = false;
+      spawn(function* () { yield 1.6 + hc; D.say('g01', { prio: 2 }); }()); let tr = false;
+      const teach = spawn(function* () { yield 0.9 + hc; ui.hint('move'); yield* until(() => ui.did.has('move'), 40); yield 1.4; ui.hint('look'); yield* until(() => ui.did.has('look'), 30); }());
+      spawn(function* () { const lg = L.LOGS[0]; yield* until(() => lg && (flat(lg, P.pos) < 11 || P.pos.z < lg.z + 7)); teach.kill(); if (P.pos.z > lg.z - 4) ui.hint('jump'); yield* until(() => ui.did.has('jump') || P.pos.z < -66, 60); if (ui.prompt === 'jump') ui.hint(null); const l2 = L.LOGS[1]; yield* until(() => l2 && flat(l2, P.pos) < 12 || P.pos.z < -80); if (P.pos.z > l2.z - 1) ui.hint('jump2'); yield* until(() => ui.did.has('jump2') || P.pos.z < l2.z - 7 || S.beat !== 'gloam', 40); if (ui.prompt === 'jump2') ui.hint(null); }());
       yield* until(() => P.pos.z < -30); D.say('g02', { prio: 1, stale: 12 });
       yield* until(() => P.pos.z < -60); if (!tr) { tr = true; tremor(0.45); setRift(0.15, 3); gaze(2.4, 0.7, FAR); yield 1.1; D.say('h02', { prio: 2 }); D.say('g03', { prio: 2 }); }
       nimState('scared'); yield* until(() => flat(P.pos, L.NIM_SPOT) < 17 || P.pos.z < -96); yield* until(() => !D.busy || flat(P.pos, L.NIM_SPOT) < 8, 7);
@@ -223,11 +246,11 @@ export async function init(G) {
       if (!S.flags.revealed) {
         S.flags.revealed = true;
         if (!(G.params.dev && o.first)) yield* scene(function* () {
-          music('fen'); M.audio?.play?.('reveal', { vol: 0.9 }); let c = false, fly = false; P.playAnim?.('look', { hold: true, fade: 0.6 });
-          yield* rail(SH.reveal, ['h04'], { lead: 6.2, tail: 1.6, during: t => { if (t > 5 && !c) { c = true; M.vfx?.burst?.('reveal', P.pos); } if (t > 9.4 && !fly) { fly = true; M.creatures?.flyover?.(P.pos); } } });
-          ui.chapterCard('The Lumen Fen', '', 5.5); yield* rail(SH.manta, ['f01'], { lead: 1.2, tail: 0.5 });
+          music('fen'); M.audio?.play?.('reveal', { vol: 0.9 }); let c = false, fly = false, set = false, card = false; P.playAnim?.('look', { hold: true, fade: 0.6 });
+          yield* rail(SH.reveal, ['h04'], { lead: 6.2, tail: 1.6, during: t => { if (t > 5 && !c) { c = true; M.vfx?.burst?.('reveal', P.pos); } if (t > 1.6 && !card) { card = true; ui.chapterCard('The Lumen Fen', '', 4); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 2.2) && !set) { set = true; P.teleport(0.5, undefined, -188, Math.PI); P.playAnim?.('look', { hold: true, fade: 0 }); } if (G.cam.shotState && t > Math.max(9, G.cam.shotState.dur - 1.7) && !fly) { fly = true; M.creatures?.flyover?.(P.pos); } } });
+          yield* rail(SH.manta, ['f01'], { lead: 1.2, tail: 0.5 });
           P.stopAnim?.(0.5);
-        }, () => { P.stopAnim?.(0.2); });
+        }, () => { P.stopAnim?.(0.2); if (P.pos.z > -180) P.teleport(0.5, undefined, -188, Math.PI); });
         D.say('f02', { prio: 2 }); save();
       }
       const n0 = () => awake.filter(Boolean).length; let shown = -1, si = -1;
@@ -289,7 +312,7 @@ export async function init(G) {
       const stage = s => { try { col()?.setStage?.(s); } catch (e) { console.warn('[story] colossus', e); } };
       yield* scene(function* () {
         P.walkTo?.(F.x, F.z, 1.5); nimState('follow'); music('finale');
-        yield* rail(SH.edge, ['z01'], { lead: 1.6, tail: 2.4, during: t => { if (t > 3.6 && !f.rift) { f.rift = true; P.facing = Math.PI; tremor(1); setRift(1, 7); M.vfx?.riftSpill?.(1); M.post?.flash?.([0.8, 0.65, 1.25], 0.5, 2.6); M.audio?.play?.('rift_open', { vol: 1 }); stage('silhouette'); P.playAnim?.('look', { hold: true, fade: 0.8 }); } } });
+        yield* rail(SH.edge, ['z01'], { lead: 1.6, tail: 2.4, during: t => { if (t > 3.6 && !f.rift) { f.rift = true; P.facing = Math.PI; tremor(1); setRift(1, 7); M.vfx?.riftSpill?.(1); M.post?.flash?.([0.8, 0.65, 1.25], 0.2, 2.2); M.audio?.play?.('rift_open', { vol: 1 }); stage('silhouette'); P.playAnim?.('look', { hold: true, fade: 0.8 }); } } });
         stage('emerge'); yield* rail(SH.emerge, [], { during: t => { if (t > 4 && !f.big) { f.big = true; tremor(0.9); } } }); f.big = false; P.lookAt?.(col()?.headPos || null); yield* rail(SH.awe);
         stage('look'); yield* rail(SH.face, ['z02'], { lead: 2.2, tail: 1.6, during: t => { if (t > 1 && !f.big) { f.big = true; tremor(0.5); M.audio?.play?.('colossus_voice_1', { vol: 1 }); } } });
       }, () => { M.vfx?.riftSpill?.(1); setRift(1, 2); stage('look'); P.teleport(F.x, Y + 0.05, F.z, Math.PI); });
@@ -314,22 +337,21 @@ export async function init(G) {
   ev.on('bounce', () => { bounced = S.time; });
   ev.on('stone', e => { const i = e?.i ?? e; if (!(i >= 0) || awake[i]) return; awake[i] = true; ui.hint(null); if (S.beat === 'fen') pendingStones.push(i); });
   ev.on('pulse', p => { if (!M.structures?.stones) L.STONES.forEach((s, i) => { if (!awake[i] && near(s, 11)) ev.emit('stone', { i, count: awake.filter(Boolean).length + 1 }); }); }); // only when the structures module is missing
-  ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; });
+  ev.on('mote', m => { G.stats.motes = m?.count ?? G.stats.motes; save(); });
 
   // ---- start up: ?start= jumps to a beat, dev without start leaves the world alone
   ev.once('ready', () => { const b = G.params.start; if (b && (BEATS.includes(b) || b === 'free')) start(b); else if (!G.params.dev) start('title'); else ui.controls(false); });
   if (!G.params.dev) ui.fade(1, 0);
-  spawnTremors(); function spawnTremors() { /* restarted with every begin() */ }
   let zone = '', gateK = -1;
   return {
     update(dt) {
-      if (pending) { const { b, o } = pending; pending = null; pendingStones.length = 0; begin(b, o); spawn(tremors()); }
+      if (pending) { const { b, o } = pending; pending = null; pendingStones.length = 0; begin(b, o); WD.t = 0; }
       if (S.beat === 'dev') return;
       main?.tick(dt); for (let i = cos.length - 1; i >= 0; i--) { cos[i].tick(dt); if (cos[i]?.done) cos.splice(i, 1); }
       if (rift !== riftTo) { const d = riftTo - rift, s = riftRate * dt; rift = Math.abs(d) <= s ? riftTo : rift + Math.sign(d) * s; } G.U.uRift.value = rift; const g = gateFor(rift); if (Math.abs(g - gateK) > 0.002) { gateK = g; M.structures?.gate?.setOpen?.(g); }
       if (S.beat === 'title') return; if (!['intro', 'end', 'free'].includes(S.beat)) S.time += dt;
       const z = P.pos.y > L.SANCTUM.y - 6 && P.pos.z < -488 ? 'sanctum' : L.zoneAt(P.pos.z); if (z !== zone) { zone = z; ev.emit('zone', z); M.audio?.amb?.(z); }
-      stepRoute(); guideNim(); checkpoints(); watch(dt);
+      stepRoute(); guideNim(); checkpoints(); watch(dt); wonders(dt);
       const cpY = S.beat === 'isles' && S.isle >= 0 ? L.ISLES[S.isle].y : L.CHECKPOINTS[S.cp].y ?? -4; if (!S.inScene && (P.pos.y < L.VOID_Y || (P.pos.z < -362 && P.pos.y < cpY - 22))) respawn();
     },
   };

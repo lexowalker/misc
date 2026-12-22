@@ -43,3 +43,23 @@ export function tailChain(n, len, start, dir) {
 export const GLSL_SPINE = n => /* glsl */`attribute vec4 aSp; attribute vec3 aSn; uniform highp vec3 uSp[${n}];
   void spineAt(float s,out vec3 p,out vec3 t){ float u=clamp(s,0.,1.)*${(n - 1).toFixed(1)}; int i=int(min(floor(u),${(n - 2).toFixed(1)})); float f=u-float(i); vec3 b=uSp[i],c=uSp[i+1],a=i>0?uSp[i-1]:2.*b-c,d=i<${n - 2}?uSp[i+2]:2.*c-b; vec3 k1=c-a,k2=2.*a-5.*b+4.*c-d,k3=3.*b-a-3.*c+d; p=.5*(2.*b+f*(k1+f*(k2+f*k3))); t=normalize(k1+f*(2.*k2+3.*f*k3)); }
   void vwSpine(inout vec3 p,inout vec3 nr){ if(aSp.x<0.) return; vec3 c,t; spineAt(aSp.x,c,t); vec3 u=normalize(vec3(0.,1.,0.)-t*t.y+vec3(0.,0.,1e-4)),r=-cross(u,t); float w=smoothstep(.0,.14,aSp.x); p=mix(p,c+r*aSp.y+u*aSp.z+t*aSp.w,w); nr=normalize(mix(nr,r*aSn.x+u*aSn.y+t*aSn.z,w)); }`;
+
+// Rounds off a skinned mesh where `inside(vertexIndex)` holds: every triangle becomes four, `levels` times, and the new vertices are lifted on to the
+// curved surface the normals describe (Phong tessellation). Border edges stay straight, so nothing cracks. Returns a new geometry, same attributes.
+export function refineSkin(g, inside, levels = 2, K = .75) {
+  const names = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].filter(n => g.attributes[n]), SZ = { position: 3, normal: 3, uv: 2, skinIndex: 4, skinWeight: 4 }, A = {}, get = ['getX', 'getY', 'getZ', 'getW'];
+  const n0 = g.attributes.position.count; for (const n of names) { const a = g.attributes[n], o = A[n] = new Array(n0 * SZ[n]); for (let i = 0; i < n0; i++) for (let c = 0; c < SZ[n]; c++) o[i * SZ[n] + c] = a[get[c]](i); }
+  const P = A.position, N = A.normal, key = i => `${Math.round(P[i * 3] * 2e5)},${Math.round(P[i * 3 + 1] * 2e5)},${Math.round(P[i * 3 + 2] * 2e5)}`; const inn = []; for (let i = 0; i < n0; i++) inn[i] = inside(i);
+  let far = [], near = []; const I = g.index.array; for (let t = 0; t < I.length; t += 3) (inn[I[t]] && inn[I[t + 1]] && inn[I[t + 2]] ? near : far).push(I[t], I[t + 1], I[t + 2]);
+  for (let L = 0; L < levels; L++) {
+    const cnt = new Map(), ks = new Map(), kk = i => { let k = ks.get(i); if (!k) ks.set(i, k = key(i)); return k; }, ek = (a, b) => { a = kk(a); b = kk(b); return a < b ? a + '|' + b : b + '|' + a; };
+    for (let t = 0; t < near.length; t += 3) for (let e = 0; e < 3; e++) { const k = ek(near[t + e], near[t + (e + 1) % 3]); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const mids = new Map(), mid = (a, b) => { const k = a < b ? a * 4e6 + b : b * 4e6 + a; let m = mids.get(k); if (m !== undefined) return m; m = P.length / 3; mids.set(k, m); const open = cnt.get(ek(a, b)) !== 2; let dx = P[b * 3] - P[a * 3], dy = P[b * 3 + 1] - P[a * 3 + 1], dz = P[b * 3 + 2] - P[a * 3 + 2];
+      const da = dx * N[a * 3] + dy * N[a * 3 + 1] + dz * N[a * 3 + 2], db = -(dx * N[b * 3] + dy * N[b * 3 + 1] + dz * N[b * 3 + 2]), k2 = open ? 0 : K * .25; for (let c = 0; c < 3; c++) P.push((P[a * 3 + c] + P[b * 3 + c]) / 2 - k2 * (da * N[a * 3 + c] + db * N[b * 3 + c]));
+      const nx = N[a * 3] + N[b * 3], ny = N[a * 3 + 1] + N[b * 3 + 1], nz = N[a * 3 + 2] + N[b * 3 + 2], l = Math.hypot(nx, ny, nz) || 1; N.push(nx / l, ny / l, nz / l); if (A.uv) A.uv.push((A.uv[a * 2] + A.uv[b * 2]) / 2, (A.uv[a * 2 + 1] + A.uv[b * 2 + 1]) / 2);
+      const w = new Map(); for (const q of [a, b]) for (let c = 0; c < 4; c++) { const v = A.skinWeight[q * 4 + c]; if (v > 0) w.set(A.skinIndex[q * 4 + c], (w.get(A.skinIndex[q * 4 + c]) || 0) + v); } const top = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), s = top.reduce((x, y) => x + y[1], 0) || 1; for (let c = 0; c < 4; c++) { A.skinIndex.push(top[c] ? top[c][0] : 0); A.skinWeight.push(top[c] ? top[c][1] / s : 0); } return m; };
+    const out = []; for (let t = 0; t < near.length; t += 3) { const a = near[t], b = near[t + 1], c = near[t + 2], x = mid(a, b), y = mid(b, c), z = mid(c, a); out.push(a, x, z, x, b, y, z, y, c, x, y, z); } near = out;
+  }
+  const o = new THREE.BufferGeometry(); for (const n of names) { const arr = n === 'skinIndex' ? new Uint16Array(A[n]) : new Float32Array(A[n]); o.setAttribute(n, new THREE.BufferAttribute(arr, SZ[n])); }
+  const idx = far.concat(near); o.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); o.computeBoundingSphere(); o.computeBoundingBox(); return o;
+}

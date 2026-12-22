@@ -16,7 +16,7 @@ export const U = {
   uGlow: { value: 1 },                                    // global bioluminescence multiplier
   uWake: { value: 0 },                                    // 0..1 how awake the fen is (stones)
   uRift: { value: 0 },                                    // 0..1 cataclysm intensity
-  uRiftCol: { value: new THREE.Color(0.75, 0.45, 1.3) },
+  uRiftCol: { value: new THREE.Color(0.60, 0.32, 1.36) },
   uWind: { value: new THREE.Vector3(0.7, 0.3, 1) },       // dir xz, strength
   uVol: { value: null }, uVolDir: { value: null },        // light volume sampler3D (rgb irradiance / dir)
   uVolMin: { value: new THREE.Vector3(-120, -12, -570) },

@@ -93,6 +93,12 @@ export async function createNim(G, glow) {
   G.ev.on('pulse', p => { if (N.state === 'hidden') return; const d = Math.hypot((p?.x ?? 0) - pos.x, (p?.z ?? 0) - pos.z); if (N.state === 'scared') { if (d < 9) { S.fear = 0; N.setState('curious'); G.ev.emit('nim'); } } else if (d < 26) { S.pulse = 1; S.sqV += 3; } });
   G.ev.on('stone', () => { if (N.state !== 'hidden') setTimeout(() => chirp('happy'), 700); });
 
+  // Keeps him off the player's head on the picture, whether he flies in front of it or behind it: he stays on the side he is on, and changes sides over the top.
+  let side = 1;
+  function clearHead(v, head, w, body) { const c = G.camera.position, hx = head.x - c.x, hz = head.z - c.z, hl = Math.hypot(hx, hz); if (hl < .8) return; const px = v.x - c.x, pz = v.z - c.z, al = (px * hx + pz * hz) / hl; if (al < .3 || al > hl + 7) return;
+    const r = al / hl, up = c.y + (v.y - c.y) / r - head.y, la = (px * hz - pz * hx) / hl, full = (.62 + .42 / Math.max(r, .45)) * r * sm(hl + 7, hl + 4, al), sd = la < 0 ? -1 : 1; if (body && Math.abs(la) > full * .3) side = sd;
+    if (!body && sd !== side && Math.abs(la) < full * 3) { v.y += Math.max(0, 1.25 - up) * r; return; } // he wants to the other side: up and over
+    if (Math.abs(la) >= full || up > 1.05) return; if (up > .5) { v.y += (1.05 - up) * r * w; return; } const u = ((body ? side : sd) * full - la) * w; v.x += hz / hl * u; v.z -= hx / hl * u; }
   function update(dt, t) {
     const P = G.player, on = N.state !== 'hidden' && !!P; S.vis = damp(S.vis, on ? 1 : 0, on ? 5 : 8, dt); root.visible = S.vis > .02; prop.mesh.visible = G.camera.position.z > -150 && G.camera.position.z < -50; sparks.update(dt, t);
     if (!root.visible) { glow.off(halo, 3); return; } if (!P) return; S.t += dt; S.hold -= dt; S.tiltIn -= dt; S.glanceIn -= dt; S.blinkIn -= dt; S.chirpIn -= dt;
@@ -116,12 +122,12 @@ export async function createNim(G, glow) {
         else { if (S.hold <= 0) { S.hold = .7 + R() * 1.7; const side = R() < .7 ? 1 : -1; S.ox = side * (.95 + R() * .8); S.oy = 1.45 + R() * .8; S.oz = (pv > 2 ? 1.2 : -.1) + R() * 1.6; S.sqV += 1.5; } frame(tgt, S.ox, S.oy, S.oz); k = 24; max = 9 + pv * 1.4; } }
     }
     if (dP > 55 && N.state !== 'goto' && N.state !== 'reunite' && N.state !== 'scared') { shoulder(pos); pos.y += 2; vel.set(0, 0, 0); S.hold = 0; } // lifted or respawned: rejoin quietly
+    const free = N.state !== 'goto' && N.state !== 'reunite' && N.state !== 'scared'; if (free) clearHead(tgt, head, 1);
     avoid(tgt, .55); tgt.y += Math.sin(t * 2.2) * bob + Math.sin(t * 3.7 + 1) * bob * .4;
     // flight: spring with hesitation, semi-implicit, two substeps for stability
     for (let q = 0; q < 2; q++) { const h = dt * .5, c = 2 * Math.sqrt(k) * z; vel.x += ((tgt.x - pos.x) * k - vel.x * c) * h; vel.y += ((tgt.y - pos.y) * k - vel.y * c) * h; vel.z += ((tgt.z - pos.z) * k - vel.z * c) * h; const s = vel.length(); if (s > max) vel.multiplyScalar(max / s); pos.addScaledVector(vel, h); }
     avoid(pos, .38); tmp.subVectors(pos, G.camera.position); const cd = tmp.length(); if (cd < 1.5 && cd > 1e-3) pos.addScaledVector(tmp, (1.5 - cd) / cd * Math.min(1, dt * 8)); // never in the lens
-    { const c = G.camera.position, hx = head.x - c.x, hz = head.z - c.z, hl = Math.hypot(hx, hz) || 1, px = pos.x - c.x, pz = pos.z - c.z, al = (px * hx + pz * hz) / hl; // nor between the lens and the player's head: slides out to the nearer side
-      if (al > 0 && al < hl + .1 && Math.abs(pos.y - head.y) < 1.1) { const la = (px * hz - pz * hx) / hl, need = .85 * al / hl; if (Math.abs(la) < need) { const u = ((la < 0 ? -need : need) - la) * Math.min(1, dt * 7); pos.x += hz / hl * u; pos.z -= hx / hl * u; } } }
+    if (free) clearHead(pos, head, Math.min(1, dt * 9), true);
     // where he looks
     const sp = vel.length(), hs = Math.hypot(vel.x, vel.z); if (S.glanceIn < 0) { S.glance = S.glance ? 0 : (R() - .5) * 2.4; S.glanceIn = S.glance ? .5 + R() * .7 : 1.8 + R() * 3.5; }
     if (N.look) look.copy(N.look); let yw = Math.atan2(look.x - pos.x, look.z - pos.z) + (N.state === 'scared' || N.look ? S.glance * .25 : S.glance); if (hs > 2.6) yw = Math.atan2(vel.x, vel.z);

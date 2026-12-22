@@ -12,7 +12,7 @@ const R = new Float32Array(16), Gr = new Float32Array(16), Bl = new Float32Array
 function astc(s, w, h, out, o0) {
   let o = o0; const bw = (w + 3) >> 2, bh = (h + 3) >> 2, cl = v => v < 0 ? 0 : v > 255 ? 255 : v + 0.5 | 0;
   for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++, o += 16) {
-    let mr = 0, mg = 0, mb = 0; for (let y = 0, k = 0; y < 4; y++) { const yy = Math.min(h - 1, by * 4 + y) * w; for (let x = 0; x < 4; x++, k++) { const p = (yy + Math.min(w - 1, bx * 4 + x)) * 4; mr += R[k] = s[p]; mg += Gr[k] = s[p + 1]; mb += Bl[k] = s[p + 2]; } } mr /= 16; mg /= 16; mb /= 16;
+    let mr = 0, mg = 0, mb = 0; for (let y = 0, k = 0; y < 4; y++) { const yy = by * 4 + y, y0 = (yy < h ? yy : h - 1) * w + bx * 4; for (let x = 0; x < 4; x++, k++) { const p = (y0 + (x < w ? x : w - 1)) * 4; mr += R[k] = s[p]; mg += Gr[k] = s[p + 1]; mb += Bl[k] = s[p + 2]; } } mr /= 16; mg /= 16; mb /= 16;
     let rr = 0, gg = 0, bb = 0, rg = 0, rb = 0, gb = 0; for (let k = 0; k < 16; k++) { const a = R[k] - mr, b = Gr[k] - mg, c = Bl[k] - mb; rr += a * a; gg += b * b; bb += c * c; rg += a * b; rb += a * c; gb += b * c; }
     let ax, ay, az; if (rr >= gg && rr >= bb) { ax = rr; ay = rg; az = rb; } else if (gg >= bb) { ax = rg; ay = gg; az = gb; } else { ax = rb; ay = gb; az = bb; } // main direction by power iteration
     for (let i = 0; i < 4; i++) { const x = rr * ax + rg * ay + rb * az, y = rg * ax + gg * ay + gb * az, z = rb * ax + gb * ay + bb * az, l = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) + 1e-9); ax = x * l; ay = y * l; az = z * l; }
@@ -34,12 +34,12 @@ function astc(s, w, h, out, o0) {
   }
   return o;
 }
-const T15 = [3, 2, 1, 0, 4, 5, 6, 7], V15 = [-9, -7, -5, -3, 2, 4, 6, 8];
+const I = new Int32Array(16);
 function eac(s, w, h, c, bx, by, out, o) { // one channel of one 4x4 block
-  let lo = 255, hi = 0; for (let x = 0, k = 0; x < 4; x++) for (let y = 0; y < 4; y++, k++) { const v = s[(Math.min(h - 1, by * 4 + y) * w + Math.min(w - 1, bx * 4 + x)) * 4 + c]; R[k] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
-  const r = hi - lo; let base, mul, tab, a = 0, b = 0; const put = (k, i) => { if (k < 8) a = a << 3 | i; else b = b << 3 | i; };
-  if (r <= 5) { mul = 1; tab = 13; base = Math.min(255, lo + 3); for (let k = 0; k < 16; k++) { const d = R[k] - base; put(k, d < 0 ? -d - 1 : d + 4); } } // table 13: -1 -2 -3 -10 0 1 2 9, steps of one
-  else { mul = Math.ceil(r / 17); tab = 15; base = Math.max(0, Math.min(255, Math.round((lo + hi + mul) / 2))); for (let k = 0; k < 16; k++) { const d = (R[k] - base) / mul; let i = d < -0.5 ? Math.round((d + 9) / 2) : Math.round((d + 6) / 2); i = d < -0.5 ? (i < 0 ? 0 : i > 3 ? 3 : i) : (i < 4 ? 4 : i > 7 ? 7 : i); put(k, T15[i]); } }
+  let lo = 255, hi = 0; for (let x = 0, k = 0; x < 4; x++) { let p = (by * 4 * w + bx * 4 + (x < w ? x : w - 1)) * 4 + c; for (let y = 0; y < 4; y++, k++) { const v = s[p]; I[k] = v; if (v < lo) lo = v; if (v > hi) hi = v; if (y + 1 < h) p += w * 4; } }
+  const r = hi - lo; let base, mul, tab, a = 0, b = 0;
+  if (r <= 5) { mul = 1; tab = 13; base = lo + 3; if (base > 255) base = 255; for (let k = 0; k < 16; k++) { const d = I[k] - base, i = d < 0 ? -d - 1 : d + 4; if (k < 8) a = a << 3 | i; else b = b << 3 | i; } } // table 13: -1 -2 -3 -10 0 1 2 9, steps of one
+  else { mul = (r + 16) / 17 | 0; tab = 15; base = (lo + hi + mul + 1) >> 1; if (base > 255) base = 255; const q = 0.5 / mul; for (let k = 0; k < 16; k++) { const d = (I[k] - base) * q; let i; if (d < -0.25) { i = d + 5 | 0; i = i > 3 ? 0 : d < -5 ? 3 : 3 - i; } else { i = d + 3.5 | 0; if (i < 4) i = 4; else if (i > 7) i = 7; } if (k < 8) a = a << 3 | i; else b = b << 3 | i; } } // table 15: -3 -5 -7 -9 2 4 6 8
   out[o] = base; out[o + 1] = mul << 4 | tab; out[o + 2] = a >> 16; out[o + 3] = a >> 8; out[o + 4] = a; out[o + 5] = b >> 16; out[o + 6] = b >> 8; out[o + 7] = b;
 }
 function encode(s, w, h, kind, srgb) {

@@ -41,10 +41,9 @@ export function makeShots(G) {
     // --- Nim
     // the small thing trembling behind its root, seen the way he sees it
     nimPeek: () => { const n = nim() || { x: L.NIM_SPOT.x, y: hAt(L.NIM_SPOT.x, L.NIM_SPOT.z) + 0.9, z: L.NIM_SPOT.z }, dx = P.pos.x - n.x, dz = P.pos.z - n.z, d = Math.hypot(dx, dz) || 1, u = V().set(dx / d, 0, dz / d), c = V().set(n.x, n.y + 0.25, n.z); let a = 0, bd = -1; for (const o of [0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 0]) { const r = V().set(u.x * Math.cos(o) - u.z * Math.sin(o), 0.08, u.z * Math.cos(o) + u.x * Math.sin(o)), f = Math.min(3.4, G.phys?.camClear?.(c, r, 3.4, 0) ?? 3.4) - Math.abs(o) * 0.25; if (f > bd) { bd = f; a = o; } }
-      const ux = u.x * Math.cos(a) - u.z * Math.sin(a), uz = u.z * Math.cos(a) + u.x * Math.sin(a), l = V().copy(n), r = Math.max(1.7, Math.min(3, bd)); return { path: live((v, t) => sway(v.set(n.x + ux * r * (1 - t * 0.2), n.y + 0.22 - t * 0.12, n.z + uz * r * (1 - t * 0.2)), 0.02)), look: live(v => { l.lerp(nim() || n, 0.07); v.set(l.x, l.y - 0.1, l.z); }), dur: 5, fov: [34, 28], ease: 'lin' }; },
-    // from his side of the root: him in the foreground, the stranger beyond
-    nimSee: () => { const n = nim() || { x: L.NIM_SPOT.x, y: hAt(L.NIM_SPOT.x, L.NIM_SPOT.z) + 0.9, z: L.NIM_SPOT.z }, dx = P.pos.x - n.x, dz = P.pos.z - n.z, d = Math.hypot(dx, dz) || 1, u = V().set(dx / d, 0, dz / d), q = side(V().set(n.x, n.y + 0.4, n.z), V().copy(u).negate(), 3, 0.2) * -1, at = (f, s, h) => [n.x + u.x * f - u.z * s * q, n.y + h, n.z + u.z * f + u.x * s * q], l = V().copy(n);
-      return { path: [at(-1.7, 1.5, 0.55), at(-1.2, 1.25, 0.4)], look: live(v => { l.lerp(nim() || n, 0.08); heroHead(v); const k = 0.45; v.set(l.x + (v.x - l.x) * k, l.y * (1 - k) + (v.y - 0.35) * k, l.z + (v.z - l.z) * k); }), dur: 7, fov: [42, 33] }; },
+      const ux = u.x * Math.cos(a) - u.z * Math.sin(a), uz = u.z * Math.cos(a) + u.x * Math.sin(a), l = V().copy(n), r = Math.max(1.7, Math.min(3, bd)); return { path: live((v, t) => sway(v.set(n.x + ux * r * (1 - t * 0.2), n.y + 0.22 - t * 0.12, n.z + uz * r * (1 - t * 0.2)), 0.02)), look: live(v => { l.lerp(nim() || n, 0.07); v.set(l.x, l.y + 0.02, l.z); }), dur: 5, fov: [36, 31], ease: 'lin' }; },
+    // what Nim sees: the stranger, tall against the light, deciding
+    nimSee: () => portrait({ az: [0.3, 0.12], d: [3.1, 2.3], up: [-0.62, -0.4], fov: [36, 31], low: 0.1, side: 0.06, dur: 5 }),
     // his open hand, the light coming to it, his face above
     nimHand: () => { const f = P.facing, u = V().set(Math.sin(f), 0, Math.cos(f)), c = V().set(P.pos.x + u.x * 0.45, P.pos.y + 1.3, P.pos.z + u.z * 0.45), q = -1, l = V().copy(c); // his right side: that is the hand he offers
       return { path: live((v, t) => { const a = 1.15 - t * 0.35, r = 2.5 - t * 0.5; return sway(v.set(c.x + (u.x * Math.cos(a) + u.z * Math.sin(a) * q) * r, c.y - 0.12 + t * 0.12, c.z + (u.z * Math.cos(a) - u.x * Math.sin(a) * q) * r), 0.02); }), look: live(v => { const m = nim() || c; heroHead(v); l.lerp(v.set(v.x * 0.5 + (c.x * 0.6 + m.x * 0.4) * 0.5, v.y - 0.24, v.z * 0.5 + (c.z * 0.6 + m.z * 0.4) * 0.5), 0.08); return v.copy(l); }), dur: 5, fov: [38, 32], ease: 'inout' }; },
@@ -52,13 +51,14 @@ export function makeShots(G) {
     // --- fen
     reveal: () => ({ path: [[2.6, hAt(0, -169) + 2.2, -165.5], [1.8, 1.5, -174], [0, 7, -186], [-4, 15, -200]], look: [[0, 1.5, -190], [0, 3, -230], [0, 14, -340], [0, 34, -520]], dur: 12, fov: [44, 60] }),
     // low behind the hero while a sky-grazer passes over his head and out across the fen (creatures.flyover takes 12 s)
-    manta: () => { const { x, y, z } = P.pos; return { path: [[x - 1.7, y + 0.5, z + 3.4], [x - 1.2, y + 1.1, z + 2.4]], look: [[x + 0.6, y + 7.5, z - 9], [x + 2, y + 9, z - 26], [x + 7, y + 10, z - 48], [x + 9, y + 6, z - 70]], dur: 8, fov: [62, 54], ease: 'soft' }; },
-    water: i => { // over the open water from the stone toward the middle of the fen, on whichever line has the longest clear view
+    manta: () => { const { x, y, z } = P.pos; return { path: [[x - 2.6, y + 0.35, z + 3.9], [x - 2, y + 1, z + 3.1]], look: [[x + 0.6, y + 8, z - 9], [x + 2, y + 8, z - 27], [x + 7, y + 8, z - 48], [x + 8, y + 5, z - 68]], dur: 8, fov: [60, 50], ease: 'soft' }; },
+    water: i => { if (i === 1) return { path: [[21.5, -3.4, -288], [16, -1.6, -286], [10, 1.2, -284]], look: [[-6, -4, -296], [-8, -2.5, -300], [0, 5, -340]], dur: 6, fov: [50, 58] }; // the shelves hide the water there: start from the open pool below
+      // over the open water from the stone toward the middle of the fen, on whichever line has the longest clear view
       const s = L.STONES[i], a0 = Math.atan2(-s.x, -(s.z + 285)); let best = a0, bd = -1; for (const o of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const a = a0 + o, d = V().set(Math.sin(a), 0.03, Math.cos(a)), f = [-1.6, 0, 1.6].reduce((m, w) => Math.min(m, G.phys?.camClear?.(V().set(s.x + d.x * 13 + d.z * w, -3.2, s.z + d.z * 13 - d.x * w), d, 45, 0) ?? 45), 45) - Math.abs(o) * 6; if (f > bd) { bd = f; best = a; } }
       const ux = Math.sin(best), uz = Math.cos(best), x = s.x + ux * 13, z = s.z + uz * 13, r = Math.min(20, Math.max(5, bd * 0.6));
       return { path: [[x, -3.6, z], [x + ux * r * 0.5, -2.4, z + uz * r * 0.5], [x + ux * r, 1.5, z + uz * r]], look: [[x + ux * 30, -5, z + uz * 30], [x + ux * 50, -3.5, z + uz * 50], [x * 0.3, 3, -340]], dur: 6, fov: [50, 60] }; },
     dive: () => ({ path: [[4, -3.2, -258], [0, -2.4, -266]], look: [[8, 24, -290], [-6, 8, -306]], dur: 6.2, fov: [54, 62] }),
-    column: () => ({ path: [[17, -2, -326], [11, 3, -322]], look: [[0, -4, -352], [0, 24, -352]], dur: 6.4, fov: [44, 60] }),
+    column: () => ({ path: [[8, -3, -318], [5, 0, -322]], look: [[0, -3, -352], [0, 16, -352]], dur: 6.4, fov: [44, 60] }),
     // --- isles
     isles: () => ({ path: [[-4, 18, -352], [-22, 24, -368], [-36, 36, -392]], look: [[2, 20, -400], [0, 34, -440], [2, 58, -520]], dur: 7.5, fov: [52, 58] }),
     // --- turning ground
@@ -85,7 +85,7 @@ export function makeShots(G) {
     // the answer to it all, on his face
     hero: () => portrait({ yaw: () => Math.PI, az: [-0.6, -0.42], d: [1.75, 1.42], up: [-0.12, -0.12], fov: [32, 27], low: 0.14, dur: 5 }),
     kneel: () => ({ path: [[F.x + 2.5, S.y + 0.5, F.z + 3.4], [F.x + 1.7, S.y + 1.1, F.z + 5.4]], look: live((v, t) => { const h = head(); v.set(h.x * 0.5, S.y + Math.max(4, (h.y - S.y) * 0.5), (h.z + F.z) / 2 - 10); }), dur: 9, fov: [56, 60] }),
-    last: () => ({ path: [[-10, S.y + 5, F.z + 30], [-26, S.y + 18, F.z + 56], [-44, S.y + 34, F.z + 92]], look: [[0, S.y + 20, -620], [0, S.y + 22, -630], [0, S.y + 24, -640]], dur: 16, fov: [46, 52] }),
+    last: () => ({ path: [[-11, S.y + 13, F.z + 24], [-26, S.y + 21, F.z + 54], [-44, S.y + 34, F.z + 92]], look: [[0, S.y + 20, -620], [0, S.y + 22, -630], [0, S.y + 24, -640]], dur: 16, fov: [46, 52] }),
     drift: () => ({ path: live(v => { const a = G.time * 0.05; v.set(-44 + Math.sin(a) * 9, S.y + 34 + Math.sin(a * 1.3) * 3, F.z + 92); }), look: [[0, S.y + 24, -640]], dur: 1e7, fov: 52 }),
   };
 }

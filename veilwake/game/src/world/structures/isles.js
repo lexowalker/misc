@@ -20,7 +20,7 @@ export function floatRock(S, x, y, z, r, D, seed, { nu = 50, nv = 27, col = [0.1
     surf: (px, py, pz, nx, ny) => [py > y - 0.6 ? moss : ny > 0.35 ? 0.7 : 0, 0, 0, 0] });
 }
 // Walkable crown of an isle: exact flat top for the collider, a rounded lip and a ragged curtain of turf that hides where the rock model begins
-export function crown(S, x, y, z, r, seed, { col = [0.17, 0.165, 0.215], moss = 0.95, nu = 60 } = {}) {
+export function crown(S, x, y, z, r, seed, { col = [0.17, 0.165, 0.215], moss = 0.95, nu = 48 } = {}) {
   S.add(surf(nu, 11, (u, v) => { const a = u * TAU, c = Math.cos(a), s = Math.sin(a), R = r * (1.02 + 0.045 * Math.abs(noise3(c * 1.8 + seed, seed, s * 1.8))), j = Math.round(v * 11), n = noise3(c * 5 + seed, 3, s * 5), n2 = noise3(c * 13 + seed, 7, s * 13), drop = 0.45 + 0.55 * Math.max(0, n) + 0.35 * Math.max(0, n2);
     if (j <= 5) { const k = j / 5; return [c * R * k, 0.035 * noise3(c * R * k * 0.6, seed, s * R * k * 0.6) * sm(1, 0.75, k), s * R * k]; }
     const q = [[0.10, -0.05], [0.17, -0.18], [0.12 + 0.10 * n2, -0.35 - 0.4 * drop], [0.02 + 0.08 * n2, -0.30 - drop], [-0.22, -0.25 - 0.9 * drop], [-r * 0.16, -0.30 - 0.6 * drop]][j - 6]; return [c * (R + q[0]), q[1], s * (R + q[0])]; }), M(x, y, z), {
@@ -29,9 +29,9 @@ export function crown(S, x, y, z, r, seed, { col = [0.17, 0.165, 0.215], moss = 
 // The sculpted floating rock. vI.rgb = colour of its crystals, vI.w = random. dis: dithered show/hide by uShow, cut: nothing above the rim (a mirror floor lives there)
 export const isleMat = (G, src, { dis = null } = {}) => { const mat = src.clone(); if (mat.emissiveMap) mat.emissive.setRGB(1, 1, 1); return glbMat(G, mat, { key: 'isle' + (dis ? 'D' : ''), uniforms: dis ? { uShow: dis } : {}, head: dis ? 'uniform float uShow;' : '',
   emis: `${dis ? 'if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uShow||(vLP.y>-.10&&dot(vLP.xz,vLP.xz)<.84)) discard;' : ''} { float ms=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b)); float nv=abs(dot(normal,normalize(vViewPosition)));
-  totalEmissiveRadiance=(vI.rgb*ms*ms*(1.1+1.6*pow(1.-nv,2.))+vec3(.8)*ms*ms*ms*.25*vI.rgb)*2.1*(.85+.15*sin(uTime*.8+vI.w*6.+vLP.y*4.)); float dp=clamp(-vLP.y/2.2,0.,1.); diffuseColor.rgb=diffuseColor.rgb*mix(vec3(2.3,2.05,2.2),vec3(1.7,1.5,2.3),dp)+vec3(.010,.008,.016); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.62,.34,1.05)*(.55-.45*vwN.y)+vec3(.75,.36,.42)*max(0.,vwN.z)*.7); }`, lit: { rim: 0.55, wet: 0.7 } }); };
+  totalEmissiveRadiance=(vI.rgb*ms*ms*(1.1+1.6*pow(1.-nv,2.))+vec3(.8)*ms*ms*ms*.25*vI.rgb)*2.1*(.85+.15*sin(uTime*.8+vI.w*6.+vLP.y*4.)); float dp=clamp(-vLP.y/2.2,0.,1.); diffuseColor.rgb=diffuseColor.rgb*mix(vec3(2.3,2.05,2.2),vec3(1.7,1.5,2.3),dp)+vec3(.010,.008,.016); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.40,.30,.72)*(.34-.34*vwN.y)*(1.-.6*dp)+vec3(.80,.42,.40)*max(0.,vwN.z)*.38); }`, lit: { rim: 0.55, wet: 0.7 } }); };
 export async function build(G, tex, out) {
-  const L = G.layout, rockS = new Soup(), S = new Chunks(3, (x, z) => z > -406 ? 0 : z > -445.5 ? 1 : 2), scene = G.scene, src = (x, y, z, c, k, rad) => G.lightvol?.addSource({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad }), falls = [], r0 = rng(42), shards = [];
+  const L = G.layout, rockS = new Soup(), S = new Chunks(4, (x, z) => z > -393.5 ? 0 : z > -430 ? 1 : z > -454 ? 2 : 3), scene = G.scene, src = (x, y, z, c, k, rad) => G.lightvol?.addSource({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad }), falls = [], r0 = rng(42), shards = [];
   const [gIsle, lIsle] = (await Promise.all([G.assets?.model('isle'), G.assets?.model('isle_l')])).map(part), rocks = [], rockI = []; out.isles = []; out.isleParts = gIsle && { geo: gIsle.geo, lod: lIsle?.geo, mat: gIsle.mat };
   L.ISLES.forEach((o, i) => {
     const seed = i * 3.7 + 1, SY = o.r * (0.80 + 0.28 * r0()), D = gIsle ? SY * 2.2 : SY * 1.9, next = L.ISLES[i + 1] || { x: 0, z: -492, y: 62 }, dir = Math.atan2(next.x - o.x, next.z - o.z), P = (a, k) => [o.x + Math.sin(a) * o.r * k, o.z + Math.cos(a) * o.r * k], accent = i % 3 === 0 ? TEAL : i % 3 === 1 ? ROSE : VIO; out.isles.push(o);
@@ -56,11 +56,11 @@ export async function build(G, tex, out) {
     // waterfalls
     if ([0, 3, 5, 8].includes(i)) { const k = i === 0 ? 2 : 1; for (let q = 0; q < k; q++) { const a = dir + (q ? -1.7 : 1.9) + (r0() - 0.5) * 0.5; falls.push({ x: o.x + Math.sin(a) * o.r * 1.09, y: o.y + 0.02, z: o.z + Math.cos(a) * o.r * 1.09, yaw: a, w: 0.9 + r0() * 0.9, h: 24 + r0() * 14 }); } }
     // shards orbiting this isle
-    for (let q = 0; q < 11; q++) { const a = r0() * TAU, k = o.r * (1.35 + r0() * 1.5), s = 0.14 + r0() ** 3 * 1.15; shards.push([o.x + Math.cos(a) * k, o.y - 1 - r0() * o.r * 1.6, o.z + Math.sin(a) * k, s, r0]); }
+    for (let q = 0; q < 10; q++) { const a = r0() * TAU, k = o.r * (1.35 + r0() * 1.5), s = 0.14 + r0() ** 3 * 1.15; shards.push([o.x + Math.cos(a) * k, o.y - 1 - r0() * o.r * 1.6, o.z + Math.sin(a) * k, s, r0]); }
   });
   if (gIsle) out.lods.push(new Lods(G, { geo: gIsle.geo, lod: lIsle?.geo, mat: isleMat(G, gIsle.mat), items: rocks, aI: new Float32Array(rockI), near: 34, cap: 2, far: 420, zMax: -100, name: 'isle' }));
-  const mat = out.rockMat || stone(G, tex, {}), m = mesh(rockS.geometry(), mat, scene, {}), decor = S.s.map(q => mesh(q.geometry(), mat, scene, {})); out.tris += S.tris + rockS.tris; out.info.isles = rockS.tris; out.info.isleDecor = S.tris; out.isleMesh = m;
-  for (const d of decor) { const c = d.geometry.boundingSphere.center; out.near.push([d, c.x, c.z, 78, -100]); } out.near.push([m, 0, -425, 330, -100]);
+  const mat = out.rockMat || stone(G, tex, {}), m = mesh(rockS.geometry(), mat, scene, {}), decor = S.s.map(q => mesh(q.geometry(), mat, scene, {})); m.name = 'isle-crowns'; decor.forEach(d => { d.name = 'isle-decor'; }); out.tris += S.tris + rockS.tris; out.info.isles = rockS.tris; out.info.isleDecor = S.tris; out.isleMesh = m;
+  for (const d of decor) { const c = d.geometry.boundingSphere.center; out.near.push([d, c.x, c.z, 52, -100]); } out.near.push([m, 0, -425, 330, -100]);
   // broken causeway leading the eye from the last isles to the turning ground, then toward the gate
   for (let q = 0; q < 46; q++) { const a = r0() * TAU, k = 33 + r0() * 34, s = 0.25 + r0() ** 2 * 2.2; shards.push([Math.cos(a) * k, 62 - 26 * r0() + (r0() > 0.75 ? 12 : 0), -520 + Math.sin(a) * k, s, r0]); }
   out.shards = shards; out.falls = falls; out.fallMesh = null;
@@ -70,10 +70,11 @@ const q01 = i => i % 2 === 0;
 
 // one draw for every small drifting rock: spin and bob live in the vertex shader
 export function buildShards(G, tex, out, list) {
+  list.sort((a, b) => b[3] - a[3]); // big ones first: from the fen only those are drawn, the pebbles would be smaller than a pixel
   const S = new Soup(); S.add(boulder(17, 1, 0.8, 0.6), null, { col: tint(SLATE, 1.1), glow: (x, y, z) => tint([0.6, 0.35, 1], 0.5 * sm(0.62, 0.72, noise3(x * 2, y * 2, z * 2) + 0.4)) }); const g = S.geometry(), n = list.length, ax = new Float32Array(n * 4), bob = new Float32Array(n * 2), tn = new Float32Array(n * 3), r = rng(8);
   const m = new THREE.InstancedMesh(g, stone(G, tex, { inst: 1, spin: 1, scale: 0.5 }), n);
   list.forEach(([x, y, z, s, , c], i) => { m.setMatrixAt(i, M(x, y, z, r() * 6, [s, s * (0.7 + r() * 0.9), s * (0.7 + r() * 0.5)])); const v = new THREE.Vector3(r() - .5, r() - .5, r() - .5).normalize(); ax.set([v.x, v.y, v.z, (r() - 0.5) * 0.5 / (0.5 + s)], i * 4); bob.set([r(), 0.3 + r() * 0.6], i * 2); tn.set(c || [1, 1, 1], i * 3); });
-  g.setAttribute('aAxis', new THREE.InstancedBufferAttribute(ax, 4)); g.setAttribute('aBob', new THREE.InstancedBufferAttribute(bob, 2)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tn, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 2; m.receiveShadow = false; m.castShadow = false; G.scene.add(m); out.near.push([m, 0, -450, 420, -130]); out.tris += S.tris * n; out.info.shards = S.tris * n; return m;
+  g.setAttribute('aAxis', new THREE.InstancedBufferAttribute(ax, 4)); g.setAttribute('aBob', new THREE.InstancedBufferAttribute(bob, 2)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tn, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 2; m.receiveShadow = false; m.castShadow = false; G.scene.add(m); m.name = 'shards'; m.onBeforeRender = () => { m.count = G.camera.position.z > -335 ? n * 0.42 | 0 : n; }; out.near.push([m, 0, -450, 420, -130]); out.tris += S.tris * n; out.info.shards = S.tris * n; return m;
 }
 
 // ribbons of water that shred into mist. aW: across, down 0..1, length m, seed

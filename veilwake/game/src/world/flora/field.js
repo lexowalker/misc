@@ -18,18 +18,18 @@ export class Field {
     it.forEach((o, i) => { this.X[i] = o.x; this.Y[i] = o.y; this.Z[i] = o.z; this.R[i] = o.r; this.K[i] = 1 / Math.pow(o.s, this.sp); this.M.set(o.m, i * 16); this.T.set(o.t, i * 4); }); this.items = null; this.maxR = it.reduce((a, o) => Math.max(a, o.r), 0);
     const mk = (geo, mat, max) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const t = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); const h = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); h.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aL', h); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
       const m = new THREE.InstancedMesh(g, mat, max); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.visible = false; m.matrixAutoUpdate = false; m.name = 'flora:' + this.name; m.renderOrder = this.order; m.userData.t = t; m.userData.h = h; scene.add(m); return m; };
-    this.lods = this.lodDefs.map(d => { const max = Math.max(1, Math.min(n, d.cap || d.max || 1400)), m = mk(d.geo, d.mat, max); m.receiveShadow = this.receive; return { m, to: d.to ?? 1e9, cap: d.cap || 0, max, n: 0, M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, near: new Int32Array(d.cap || 0), nd: new Float32Array(d.cap || 0), nn: 0 }; });
+    this.lods = this.lodDefs.map(d => { const max = Math.max(1, Math.min(n, d.cap || d.max || 1400)), m = mk(d.geo, d.mat, max); m.receiveShadow = this.receive; return { m, to: d.to ?? 1e9, te: d.to ?? 1e9, cap: d.cap || 0, max, n: 0, M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, near: new Int32Array(d.cap || 0), nd: new Float32Array(d.cap || 0), nn: 0 }; });
     if (this.shadowGeo) { // shadow proxy: draws nothing in the colour pass, the cheap LOD in the shadow pass
-      const m = mk(this.shadowGeo, NONE, Math.min(n, 90)); m.castShadow = true; m.onBeforeRender = () => { m.count = 0; }; m.onBeforeShadow = () => { m.count = this.sh.n; }; m.onAfterShadow = () => { m.count = 0; }; this.sh = { m, n: 0, max: Math.min(n, 90), M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, to: 1e9 };
+      const m = mk(this.shadowGeo, NONE, Math.min(n, 90)); m.castShadow = true; m.onBeforeRender = () => { m.count = 0; }; m.onBeforeShadow = () => { m.count = this.sh.n; }; m.onAfterShadow = () => { m.count = 0; }; this.sh = { m, n: 0, max: Math.min(n, 90), M: m.instanceMatrix.array, T: m.userData.t.array, H: m.userData.h.array, to: 1e9, te: 1e9 };
     }
     return this;
   }
-  put(L, i) { if (L.n >= L.max) return; const M = this.M, D = L.M; let a = i * 16, b = L.n * 16; for (let k = 0; k < 16; k++) D[b++] = M[a++]; a = i * 4; b = L.n * 4; const T = this.T, E = L.T; E[b] = T[a]; E[b + 1] = T[a + 1]; E[b + 2] = T[a + 2]; E[b + 3] = T[a + 3]; L.H[L.n] = L.to < 1e8 ? L.to / this.K[i] : 0; L.n++; }
+  put(L, i) { if (L.n >= L.max) return; const M = this.M, D = L.M; let a = i * 16, b = L.n * 16; for (let k = 0; k < 16; k++) D[b++] = M[a++]; a = i * 4; b = L.n * 4; const T = this.T, E = L.T; E[b] = T[a]; E[b + 1] = T[a + 1]; E[b + 2] = T[a + 2]; E[b + 3] = T[a + 3]; L.H[L.n] = L.te < 1e8 ? L.te / this.K[i] : 0; L.n++; }
   flush(L) { const m = L.m; m.visible = L.n > 0; m.count = L.n; if (!L.n) return; const a = m.instanceMatrix, t = m.userData.t, h = m.userData.h; a.clearUpdateRanges(); t.clearUpdateRanges(); h.clearUpdateRanges(); h.addUpdateRange(0, L.n); a.addUpdateRange(0, L.n * 16); t.addUpdateRange(0, L.n * 4); a.needsUpdate = t.needsUpdate = h.needsUpdate = true; }
   stale(c) { const dx = c.x - this.lx, dy = c.y - this.ly, dz = c.z - this.lz, d2 = dx * dx + dy * dy + dz * dz; return d2 > 1.7 || c.fx * this.fx + c.fy * this.fy + c.fz * this.fz < .9965 || c.tx > this.tx * 1.06; } // 4.8 degrees
   // c: camera {x,y,z, forward f, right r, up u, tan half fov tx ty}
   rebuild(c, scale) {
-    this.lx = c.x; this.ly = c.y; this.lz = c.z; this.fx = c.fx; this.fy = c.fy; this.fz = c.fz; this.tx = c.tx; const { X, Y, Z, R, K, lods, sh } = this, far = this.range * scale, zz = far + this.maxR; for (const L of lods) { L.n = 0; L.nn = 0; } if (sh) sh.n = 0;
+    this.lx = c.x; this.ly = c.y; this.lz = c.z; this.fx = c.fx; this.fy = c.fy; this.fz = c.fz; this.tx = c.tx; const { X, Y, Z, R, K, lods, sh } = this, far = this.range * scale, zz = far + this.maxR; for (const L of lods) { L.n = 0; L.nn = 0; L.te = L.to; } if (sh) sh.n = 0;
     let lo = 0, hi = this.n; let z0 = c.z - zz, z1 = c.z + zz; if (c.y < 26) { if (c.z > -150) z0 = Math.max(z0, -178); else if (c.z < -186) z1 = Math.min(z1, -150); } /* the root pass hides wood and fen from each other */ const slit = c.y < 26 && c.z > -166, sk = slit ? 8 / Math.max(8, c.z + 172) + .12 : 0; while (lo < hi) { const m = (lo + hi) >> 1; if (Z[m] < z0) lo = m + 1; else hi = m; }
     const tx = c.tx * 1.12 + .22, ty = c.ty * 1.1 + .2, sr = this.shadowRange, last = lods.length - 1;
     for (let i = lo; i < this.n; i++) {
@@ -45,6 +45,7 @@ export class Field {
   nearest(L, i, e, l) { // keep the cap nearest, spill the others to the next LOD
     let j, out = -1; if (L.nn < L.cap) { j = L.nn++; } else if (e < L.nd[L.nn - 1]) { j = L.nn - 1; out = L.near[j]; } else out = i;
     if (out !== i) { while (j > 0 && L.nd[j - 1] > e) { L.nd[j] = L.nd[j - 1]; L.near[j] = L.near[j - 1]; j--; } L.nd[j] = e; L.near[j] = i; }
-    if (out >= 0) { const N = this.lods[l + 1]; if (N.cap && l + 1 < this.lods.length - 1) this.nearest(N, out, Math.hypot(this.X[out] - this.lx, this.Z[out] - this.lz) * this.K[out], l + 1); else this.put(N, out); }
+    if (out >= 0) { const N = this.lods[l + 1], q = Math.hypot(this.X[out] - this.lx, this.Z[out] - this.lz) * this.K[out]; if (q < L.te) L.te = Math.max(q, 2); // a full level hands over earlier, and its plants must have finished morphing by then
+      if (N.cap && l + 1 < this.lods.length - 1) this.nearest(N, out, q, l + 1); else this.put(N, out); }
   }
 }

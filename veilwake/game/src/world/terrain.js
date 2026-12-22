@@ -98,13 +98,13 @@ const SURF = /* glsl */`{
  vec4 fx=textureGrad(tB,vec3(fu,4.),fx1,fy1); float edgeK=smoothstep(0.,.16,abs(wr-.5)); float ph=fx.z*6.283, run=pow(.5+.5*sin(ph*2.-uTime*1.7+lo*9.),5.);
  float colony=smoothstep(-.05,.45,mi+lo*.7+fen*.28+pas*.10); float far=exp(-dist*.02);
  float rest=(.018+.055*run)*colony*mix(1.,1.7+3.2*uWake,fen)*(1.-pud)+uRift*.05*colony*run;       // what glows when nobody is near
- float wak=ft.x*1.9+nr*.34+vwR*1.1, tide=ft.y*2.1;
+ float wak=ft.x*1.6+nr*.34+vwR*1.1, tide=ft.y*2.1;
  float vein=fx.x*fx.x*(rest*4.+wak*(.55+.9*run)*2.1+tide*2.4)*edgeK*(1.-.65*ws);
  float tw=.55+.45*sin(uTime*(1.3+3.*fx.w)+fx.w*60.+P.x*2.1+P.z*1.7);
  float spore=fx.y*fx.y*(rest*5.*mix(1.,2.2,ws)+wak*2.2+tide*3.)*tw; float sp2=0.;
  if(dist<20.){ highp vec2 g=P.zx*.71; float s2=textureGrad(tB,vec3(g,4.),dFdx(P.zx)*.71,dFdy(P.zx)*.71).y; sp2=s2*s2*(ws*(.10+.9*uWake)*tw+wak*1.3*(1.-wr)+tide*1.6)*smoothstep(20.,11.,dist); }
  vec3 cA=mix(vec3(.05,.95,.72),vec3(.10,.62,1.25),smoothstep(-.3,.4,mi)), cB=mix(cA,vec3(.62,.22,1.25),clamp(uWake*.55*fen+smoothstep(.2,.6,lo)*.5+uRift*.5,0.,1.));
- vec3 hot=mix(cB,vec3(.62,1.15,1.05),clamp(ft.x*.55*fx.x+tide*.4,0.,.8));
+ vec3 hot=mix(cB,vec3(.26,1.20,.98),clamp(ft.x*.55*fx.x+tide*.4,0.,.8));
  vec3 lit=hot*vein+mix(cB,vec3(1.0,.92,.55),step(.55,fx.w)*.55)*spore*1.25+mix(vec3(.15,1.,.9),vec3(.35,.55,1.3),fx.w)*sp2;
  vec3 gA=mix(A.rgb,vec3(dot(A.rgb,vec3(.3,.5,.2))),.55); vec3 halo=(cB*(ft.z*.62+ft.x*1.25+nr*.16)+vec3(.1,.8,.75)*tide*.7)*(gA*3.0+.004)*(.35+.9*hh);      // moss lit from within
  totalEmissiveRadiance+=(lit*(.35+.65*ao)+halo)*uGlow*mix(1.,.45,smoothstep(0.,.8,dep));

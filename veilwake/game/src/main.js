@@ -43,7 +43,7 @@ function loop(t) {
   if (gap > 3 && gap < 40) per += (gap - per) * (gap < per ? 0.15 : 0.02); // refresh interval of the display
   const d = t - last; if (d <= 0 || (per < 10.5 && d < 16.67 - per * 0.5)) return; last = t; // 120 Hz screens: draw every second refresh, 60 is the target
   gov.frame(d); let s = Math.min(d, 100); const n = Math.round(s / beat); if (n > 0 && n < 5 && Math.abs(s - n * beat) < beat * 0.25) { beat += (s / n - beat) * 0.04; s = n * beat; } // timestamps are coarse on iOS, step by whole refreshes for even motion
-  s /= 1000; const steps = Math.max(1, Math.ceil(s / 0.0345)); for (let i = 0; i < steps; i++) sim(s / steps * G.timeScale); // never a physics step longer than 1/29 s
+  s /= 1000; const steps = Math.max(1, Math.ceil(s / 0.0338)); for (let i = 0; i < steps; i++) sim(s / steps * G.timeScale); // never a physics step longer than about 1/30 s
   if (G.frame & 1) G.assets?.pump?.(1); render(); if (hud) hud(d);
 }
 const breath = () => new Promise(r => setTimeout(r)), step = n => { B.steps[n] = Math.round(performance.now()); };

@@ -42,8 +42,8 @@ export function governor(G) {
     sum += ms; if (++n < 45 || sum < 900) return; const m = S.ms = sum / n; sum = n = 0; const l = S.level; mean[l] = m;
     if (m > 18.6) { good = 0; if (S.was === l && S.dir > 0) { bad[l]++; S.dir = 0; }
       if (l < STEPS.length - 1) { S.dir = -1; set(Math.min(STEPS.length - 1, l + (m > 30 ? 2 : 1)), 'slow'); }
-      else { let p = 0; while (p < l && !(mean[p] <= m * 1.1)) p++; if (p < l) { set(p, 'no gain below'); } S.hold = wait; wait = Math.min(600, wait * 2); mean.length = 0; } }
-    else if (l && m < 17.6 && bad[l - 1] < 2 && ups < 6) { good += m / 1000 * 45; if (good > (bad[l - 1] ? 60 : 14)) { ups++; S.was = l - 1; S.dir = 1; set(l - 1, 'room'); } }
+      else { let p = 0; while (p < l && !(mean[p] <= m * 1.1)) p++; if (p < l) { set(p, 'no gain below'); } S.hold = wait; wait = 900; mean.length = 0; } }
+    else if (l && m < 17.6 && bad[l - 1] < 2 && ups < 6) { good += m / 1000 * 45; if (good > (bad[l - 1] ? 150 : 14)) { ups++; S.was = l - 1; S.dir = 1; set(l - 1, 'room'); } }
   };
   return S;
 }

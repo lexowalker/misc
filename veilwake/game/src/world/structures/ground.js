@@ -187,7 +187,7 @@ export async function build(G, tex, out) {
   }
 
   const rock = stone(G, tex, {}); out.rockMat = rock;
-  wood.s.forEach((q, i) => { const m = mesh(q.geometry(), rock, scene, { shadow: true }), c = m.geometry.boundingSphere.center; out.near.push([m, c.x, c.z, 95]); }); fen.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, {}), c = m.geometry.boundingSphere.center; out.near.push([m, c.x, c.z, 200, -100]); }); out.tris += wood.tris + fen.tris; out.info.wood = wood.tris; out.info.fen = fen.tris;
+  wood.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, { shadow: true }), c = m.geometry.boundingSphere.center; m.name = 'wood-stone'; out.near.push([m, c.x, c.z, 95, undefined, 52]); }); fen.s.forEach(q => { const m = mesh(q.geometry(), rock, scene, {}), c = m.geometry.boundingSphere.center; m.name = 'fen-stone'; out.near.push([m, c.x, c.z, 200, -100]); }); out.tris += wood.tris + fen.tris; out.info.wood = wood.tris; out.info.fen = fen.tris;
   return { update(dt, t) { for (const f of ups) f(dt, t); } };
 }
 

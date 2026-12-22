@@ -115,15 +115,18 @@ svg{display:block}
 :is(.hint.attune,.hint.answer){right:calc(var(--sr) + 92px);bottom:calc(var(--sb) + 72px);--s:66px}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .g{order:2;width:var(--s);height:var(--s);margin:0}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) span{margin-right:18px}
-/* the jump words sit right above the button, clear of the subtitles and of the open hand */
-:is(.hint.jump,.hint.glide) span{position:absolute;right:0;bottom:calc(100% + 7px);width:84px;margin:0;white-space:normal;line-height:1.05}:is(.hint.jump,.hint.glide) i{display:block;margin:2px 0 0}
+/* the words that teach the jump button sit above both buttons, right aligned, on their own dark plate: readable against any sky */
+:is(.hint.jump,.hint.glide) span{position:absolute;right:0;bottom:146px;margin:0;padding:5px 16px 8px;font-size:22px;line-height:1.05;border-radius:20px;background:#04090ec4;box-shadow:0 0 18px 6px #04090e66;border:1px solid #ecc58359}
+.hint.glide span{color:#ffe3b0}
+.hint.two .thumb{animation:twice 1.9s ease-in-out infinite}
+@keyframes twice{0%,56%,100%{transform:translate(5px,12px)}12%{transform:scale(.92)}24%{transform:translate(4px,9px)}36%,42%{transform:scale(.92)}}
 .hint.answer span{margin-right:30px;font-size:22px}
 .hint s{position:absolute;inset:0;border-radius:50%;border:1.600px solid var(--gold);animation:rip 1.9s ease-out infinite}.hint s+s{animation-delay:.6s}
 .hint.attune s,.hint.answer s{border-color:var(--teal)}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .thumb{left:calc(50% - 16px);top:calc(50% - 8px);width:42px;height:54px;animation:tap 1.9s ease-in-out infinite}
 :is(.hint.glide,.hint.answer) .thumb{animation-name:hold}
-.swap :is(.hint.jump,.hint.glide){right:auto;left:calc(var(--sl) + 6px)}.swap :is(.hint.attune,.hint.answer){right:auto;left:calc(var(--sl) + 92px)}
-.swap :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .g{order:0}.swap :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) span{margin:0 0 0 18px}
+.swap :is(.hint.jump,.hint.glide){right:auto;left:calc(var(--sl) + 6px)}.swap :is(.hint.jump,.hint.glide) span{right:auto;left:0}.swap :is(.hint.attune,.hint.answer){right:auto;left:calc(var(--sl) + 92px)}
+.swap :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .g{order:0}.swap :is(.hint.attune,.hint.answer) span{margin:0 0 0 18px}
 @keyframes rip{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @keyframes tap{0%,60%,100%{transform:translate(5px,12px)}20%,32%{transform:scale(.92)}}
 @keyframes hold{0%,100%{transform:translate(5px,12px)}14%,82%{transform:scale(.9)}}

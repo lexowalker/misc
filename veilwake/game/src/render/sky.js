@@ -104,7 +104,7 @@ vec3 vwRiftSky(vec3 d){ float f=dot(d,uRiftD), vis=max(uSeaP.y,smoothstep(0.,.3,
  // inside the wound another sky shows: hot at the lips, deep and starry in the middle
  float mid=smoothstep(w*.85,w*.10,ax)*smoothstep(.55,1.,R); vec3 inn=mix(vec3(1.05,.92,1.25),mix(vec3(.10,.34,.62),vec3(.62,.26,.75),n)*(.35+1.5*n2*n2),mid*.80);
  vec3 c=inn*core*(1.5*(.35+.65*smoothstep(.40,.62,j3+.5))+7.*R)*flick+edge*vec3(1.1,.75,1.5)*(.10+2.6*R)+uRiftCol*br*(.9+1.6*R)*flick+deep*(g1*(.20+1.5*R)+g2*(.03+.075*R)*flick)+mix(deep,vec3(.16,.62,1.05),n2*n2)*fil*(.2+3.4*R);
- if(R>.5){ float k=(R-.5)*2.; float rl=length(q-vec2(0.,.18)); for(int i=0;i<2;i++){ float ph=fract(uTime*.11+float(i)*.5); float rr=ph*1.7; float b=exp(-abs(rl-rr)*(40.-14.*ph))*smoothstep(0.,.08,ph)*(1.-ph)*(1.-ph); c+=mix(uRiftCol,vec3(.6,.9,1.2),ph)*b*k*.8*(.6+.8*n); } }
+ if(R>.5){ float k=(R-.5)*2.; float rl=length(q-vec2(0.,.18)); for(int i=0;i<2;i++){ float ph=fract(uTime*.11+float(i)*.5); float rr=ph*1.7; float b=exp(-abs(rl-rr)*(40.-14.*ph))*smoothstep(0.,.08,ph)*(1.-ph)*(1.-ph); c+=mix(uRiftCol,vec3(.6,.9,1.2),ph)*b*k*1.3*pow(clamp(n*1.3,0.,1.),2.5); } }
  return c*vis; }
 `;
 const DOME_FS = common => `varying highp vec3 vD; ${common} ${SKY_U}

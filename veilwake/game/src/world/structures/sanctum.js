@@ -6,16 +6,16 @@ import { PALE, SLATE, DARK, stoneCol, column, slab, boulder, crystals, tint } fr
 import { shader, OVER } from './effects.js';
 import { mesh, monolith } from './ground.js';
 import { floatRock, isleMat } from './isles.js';
-import { Lods } from './lod.js';
+import { Lods, shadowOnly } from './lod.js';
 const GOLD = [1.0, 0.72, 0.30], VIO = [0.55, 0.30, 1.0], ICE = [0.55, 0.75, 1.0];
 
 export async function build(G, tex, out) {
   const C = G.layout.SANCTUM, F = G.layout.FINALE_SPOT, R = C.r, Y = C.y, scene = G.scene, phys = c => G.phys?.add(c), src = (x, y, z, c, k, rad) => G.lightvol?.addSource({ x, y, z, r: c[0] * k, g: c[1] * k, b: c[2] * k, rad });
-  const body = new Soup(), mono = new Soup(), mir = new Soup();
+  const body = new Soup(), mono = new Soup(), mir = new Soup(), shade = new Soup();
   // --- body of rock, kerb, arrival steps, prow ---
   const IP = out.isleParts; floatRock(body, C.x, Y - 0.04, C.z, R + 0.25, IP ? 15 : 46, 77, { nu: 84, nv: IP ? 14 : 30, top: false, taper: 0.8, drum: IP ? 0.25 : 0.10, moss: 0.6 });
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, k = 0.45 + 0.35 * ((i * 0.618) % 1); if (!IP) floatRock(body, C.x + Math.cos(a) * R * k, Y - 9 - (i % 3) * 3, C.z + Math.sin(a) * R * k, 5 + (i % 4), 24 + (i % 5) * 5, 100 + i, { nu: 16, nv: 11, top: false, taper: 0.9 }); crystals(body, C.x + Math.cos(a) * R * 0.8, Y - 11 - (i % 3) * 2, C.z + Math.sin(a) * R * 0.8, 4 + (i % 3) * 1.6, 5, 200 + i, i % 2 ? VIO : ICE, { dir: -1, glow: 0.9, lean: 0.8 }); if (i % 2) src(C.x + Math.cos(a) * R * 0.7, Y - 16, C.z + Math.sin(a) * R * 0.7, VIO, 2.2, 26); }
-  body.add(surf(96, 6, (u, v) => { const a = u * TAU, k = Math.round(v * 6), r = [R - 0.55, R - 0.5, R + 0.1, R + 0.34, R + 0.36, R + 0.1, R - 0.4][k], y = [-0.02, 0.015, 0.02, -0.06, -0.5, -0.62, -0.9][k], n = 0.05 * noise3(Math.cos(a) * 14, k, Math.sin(a) * 14) * (k > 2 ? 2 : 0); return [Math.cos(a) * (r + n), y, Math.sin(a) * (r + n)]; }), M(C.x, Y, C.z), { col: stoneCol(tint(SLATE, 0.9), 0.6), surf: [0.15, -0.25, 0, 0] });
+  body.add(surf(96, 6, (u, v) => { const a = u * TAU, k = Math.round(v * 6), r = [R - 0.55, R - 0.5, R + 0.1, R + 0.34, R + 0.36, R + 0.1, R - 0.4][k], y = [-0.02, 0.015, 0.02, -0.06, -0.5, -0.62, -0.9][k], n = 0.05 * noise3(Math.cos(a) * 14, k, Math.sin(a) * 14) * (k > 2 ? 2 : 0); return [Math.cos(a) * (r + n), y, Math.sin(a) * (r + n)]; }), M(C.x, Y, C.z), { col: stoneCol(tint(SLATE, 0.55), 0.6), surf: [0.15, -0.25, 0, 0] });
   const box = (x, y, z, w, h, d, seed, o = {}) => { body.add(slab(w, h, d, seed, 0.04), M(x, y - h / 2, z, o.yaw || 0), { col: stoneCol(tint(SLATE, 1.0), 0.6), surf: [0.25, -0.2, 0, 0], ...o }); phys({ type: 'box', x, y: y - h / 2, z, hx: w / 2, hy: h / 2, hz: d / 2, yaw: o.yaw || 0, surface: 'stone' }); };
   const zs = C.z + R; // south rim
   [0, 1, 2, 3].forEach(i => box(C.x, Y - 0.32 * (i + 1), zs + 0.2 + i * 0.75, 6.4 - i * 0.1, 1.2, 1.4, 300 + i)); box(C.x, Y - 1.6, zs + 4.6, 6.6, 1.4, 4.4, 310); floatRock(body, C.x, Y - 2.2, zs + 3.4, 3.7, 9, 55, { nu: 26, nv: 16, top: false }); 
@@ -27,11 +27,11 @@ export async function build(G, tex, out) {
   // --- monoliths, with a second copy below the floor that becomes their reflection ---
   const N = 12, MR = R - 2.4, mono12 = []; for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * TAU, h = 8.6 + 3.4 * ((i * 0.618 + 0.2) % 1), w = 2.3 + 0.9 * ((i * 0.37) % 1), d = 1.3, x = C.x + Math.sin(a) * MR, z = C.z + Math.cos(a) * MR, geo = monolith(h, w, d, i + 1.3, 22, 17), sg = 0.50;
     const o = { col: stoneCol(tint(SLATE, 0.85), 0.45), surf: (px, py, pz, nx, ny, nz, u, v) => [0.10, -0.12, 1, i / N], glow: tint(i % 3 === 1 ? ICE : GOLD, 2.6), suv: (u, v, px, py, pz, lx, ly, lz) => [ly / sg + i * 31, lx / sg + 0.5] };
-    const lean = 0.10 + 0.05 * ((i * 0.77) % 1), mm = M(x, Y - 0.1, z, a + Math.PI, 1, -lean, (i % 2 ? 1 : -1) * 0.04); mono.add(geo, mm, o); mir.add(geo, new THREE.Matrix4().makeTranslation(0, 2 * Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)).multiply(mm), o); mono12.push(new THREE.Vector3(x, h, z)); phys({ type: 'cyl', x, z, r: w * 0.46, y0: Y - 1, y1: Y + h * 0.9, top: 'none', noCam: true, surface: 'stone' });
+    const lean = 0.10 + 0.05 * ((i * 0.77) % 1), mm = M(x, Y - 0.1, z, a + Math.PI, 1, -lean, (i % 2 ? 1 : -1) * 0.04); mono.add(geo, mm, o); shade.add(monolith(h, w, d, i + 1.3, 9, 5), mm, {}); mir.add(geo, new THREE.Matrix4().makeTranslation(0, 2 * Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)).multiply(mm), o); mono12.push(new THREE.Vector3(x, h, z)); phys({ type: 'cyl', x, z, r: w * 0.46, y0: Y - 1, y1: Y + h * 0.9, top: 'none', noCam: true, surface: 'stone' });
     
     { const q = rng(i * 13 + 5), flip = new THREE.Matrix4().makeTranslation(0, 2 * Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)), put = (geo, m, o2) => { mono.add(geo, m, o2); mir.add(geo, flip.clone().multiply(m), o2); }; // each stands in a worn socket, ringed by what it has shed in ninety years
-      put(slab(w * 1.55, 0.5, d * 2.3, i + 40, 0.09, 2, 1.0), M(x, Y + 0.10, z, a + Math.PI), { col: stoneCol(tint(SLATE, 1.0), 0.6), surf: [0.35, -0.25, 0, 0] }); put(slab(w * 1.22, 0.5, d * 1.75, i + 60, 0.08, 2, 1.0), M(x, Y + 0.42, z, a + Math.PI, 1, -lean * 0.3), { col: stoneCol(tint(SLATE, 0.9), 0.6), surf: [0.25, -0.2, 0, 0] });
-      for (let k = 0; k < 4; k++) { const b = a + Math.PI + (k < 2 ? -1 : 1) * (0.75 + 0.6 * q()), e = w * (0.85 + 0.35 * q()), s = 0.16 + 0.34 * q() * q(); put(boulder(i * 5 + k, 1), M(x + Math.sin(b) * e, Y + s * 0.25, z + Math.cos(b) * e, q() * 6, [s * 1.3, s, s]), { col: stoneCol(tint(SLATE, 1.0), 0.8), surf: [0.2, -0.2, 0, 0] }); } }
+      put(slab(w * 1.42, 0.5, d * 2.0, i + 40, 0.09, 2, 1.0), M(x, Y + 0.02, z, a + Math.PI), { col: stoneCol(tint(SLATE, 0.42), 0.6), surf: [0.35, -0.25, 0, 0] }); put(slab(w * 1.22, 0.5, d * 1.75, i + 60, 0.08, 2, 1.0), M(x, Y + 0.36, z, a + Math.PI, 1, -lean * 0.3), { col: stoneCol(tint(SLATE, 0.5), 0.6), surf: [0.25, -0.2, 0, 0] });
+      for (let k = 0; k < 2; k++) { const b = a + Math.PI + (k < 1 ? -1 : 1) * (0.75 + 0.6 * q()), e = w * (0.85 + 0.35 * q()), s = 0.16 + 0.34 * q() * q(); put(boulder(i * 5 + k, 1), M(x + Math.sin(b) * e, Y + s * 0.25, z + Math.cos(b) * e, q() * 6, [s * 1.3, s, s]), { col: stoneCol(tint(SLATE, 0.6), 0.8), surf: [0.2, -0.2, 0, 0] }); } }
     if (i % 2 === 0) src(C.x + Math.sin(a) * (MR - 1.6), Y + 2.5, C.z + Math.cos(a) * (MR - 1.6), GOLD, 0.65, 10); }
   mir.add(surf(48, 8, (u, v) => { const a = u * TAU, r = (R + 0.1) * Math.sqrt(1 - v * v * 0.999); return [Math.cos(a) * r, -1 - 17 * v, Math.sin(a) * r]; }, { flip: true }), M(C.x, Y, C.z), { col: [0.004, 0.004, 0.008], surf: [0, 0.4, 0, 0] });
   // --- rings: ids 1..3 turn in the vertex shader ---
@@ -41,9 +41,9 @@ export async function build(G, tex, out) {
   const rs = new Soup(); ring(rs, 1, 33.5, 1.7, 2.6, 13, 0.10, 5); ring(rs, 2, 40, 1.4, 2.0, 17, 0.14, 6); ring(rs, 3, 15, 0.8, 1.1, 9, 0.12, 7);
   // ring local space is centred on the plateau, so the object sits at the centre and the tilt pivots there. Heights per ring are baked after centring.
   const gR = rs.geometry({ ring: true }), pa = gR.attributes.position, ra = gR.attributes.aRing; for (let i = 0; i < pa.count; i++) pa.setY(i, pa.getY(i) + [0, -15, -27, 26][Math.round(ra.getX(i))]); gR.computeBoundingSphere(); gR.boundingSphere.radius += 6;
-  const uShow = { value: 0 }, seqU = { uSeq, uSeqAll, uShow }, mBody = mesh(body.geometry(), stone(G, tex, { dis: 1, uniforms: { uShow } }), scene, {}), mMono = mesh(mono.geometry(), stone(G, tex, { seq: 1, dis: 1, uniforms: seqU }), scene, { shadow: true });
+  const uShow = { value: 0 }, seqU = { uSeq, uSeqAll, uShow }, mBody = mesh(body.geometry(), stone(G, tex, { dis: 1, uniforms: { uShow } }), scene, {}), mMono = mesh(mono.geometry(), stone(G, tex, { seq: 1, dis: 1, uniforms: seqU }), scene, {}), mShade = shadowOnly(shade.geometry(), scene); mBody.name = 'sanctum-body'; mMono.name = 'monoliths'; // a tenth of the triangles throws the same shadow
   const mMir = mesh(mir.geometry(), stone(G, tex, { seq: 1, clip: 1, uniforms: { ...seqU, uClip: { value: new THREE.Vector4(C.x, C.z, R - 0.5, Y) } } }), scene, { recv: false });
-  const mRing = new THREE.Mesh(gR, stone(G, tex, { ring: 1, seq: 1, dis: 1, uniforms: { ...seqU, uRing, uTilt, uRingC } })); mRing.position.set(C.x, Y, C.z); mRing.castShadow = false; scene.add(mRing);
+  const mRing = new THREE.Mesh(gR, stone(G, tex, { ring: 1, seq: 1, dis: 1, uniforms: { ...seqU, uRing, uTilt, uRingC } })); mRing.position.set(C.x, Y, C.z); mRing.castShadow = false; mRing.name = 'sanctum-rings'; mMir.name = 'monoliths-mirror'; scene.add(mRing);
   // the belly is the sculpted isle rock at the scale of a mountain. Seen from the isles below, hidden once he stands on the mirror
   let belly = null; if (IP) { const uB = uShow; belly = new Lods(G, { geo: IP.geo, lod: IP.lod, mat: isleMat(G, IP.mat, { dis: uB }), items: [M(C.x, Y - 3.2, C.z, 2.2, [R * 0.99, R * 0.80, R * 0.99])], aI: new Float32Array([...tint(VIO, 1.1), 0.4]), near: 90, far: 400, zMax: -330, name: 'sanctum-rock', keep: () => { const p = G.camera.position; return uShow.value > 0.01 && (p.y < Y + 0.4 || Math.hypot(p.x - C.x, p.z - C.z) > R + 0.5); } }); out.lods.push(belly); }
   out.tris += body.tris + mono.tris * 2 + rs.tris; Object.assign(out.info, { sanctumBody: body.tris, monoliths: mono.tris, rings: rs.tris });
@@ -68,7 +68,7 @@ export async function build(G, tex, out) {
       const target = manual ?? G.creatures?.orun?.spin ?? 1; spinK += (target - spinK) * (1 - Math.exp(-dt * 0.9)); ang += dt * spinK; uSpin.value = ang; uSeq.value = (ang * 0.16) % 1;
       const all = want ?? Math.max((out.uGateOpen?.value || 0) * 1.0, 1 - Math.min(1, spinK * 1.6)); uSeqAll.value += (all - uSeqAll.value) * (1 - Math.exp(-dt * 1.2));
       uRing.value.set((uRing.value.x + dt * (0.012 + 0.10 * spinK)) % TAU, (uRing.value.y - dt * (0.010 + 0.07 * spinK)) % TAU, (uRing.value.z + dt * (0.03 + 0.26 * spinK)) % TAU, 0);
-      const cy = G.camera.position.y, cz = G.camera.position.z, near = cz < -440 && cz > -640; mMir.visible = near && cy > Y; floor.visible = cy > Y - 1 && uShow.value > 0.9;
+      const cy = G.camera.position.y, cz = G.camera.position.z, near = cz < -440 && cz > -640; mMir.visible = near && cy > Y; mShade.visible = near && uShow.value > 0.9; floor.visible = cy > Y - 1 && uShow.value > 0.9;
       // from the fen this plateau would stand exactly in front of the gate. It condenses out of the haze as the light column carries him up.
       const wantS = cz < -352 || (cz < -335 && cy > 4) ? 1 : 0; uShow.value = first || cz < -400 ? wantS : uShow.value + Math.sign(wantS - uShow.value) * Math.min(Math.abs(wantS - uShow.value), dt / 2.5); first = false; mBody.visible = mRing.visible = mMono.visible = uShow.value > 0.01; out.uShow = uShow.value;
     },

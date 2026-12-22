@@ -26,19 +26,19 @@ export async function init(G) {
 
   // ---- contextual gesture hints. Each is shown until the gesture is actually performed.
   const did = new Set(), H = { kind: null, t: 0, acc: 0, look0: 0 };
-  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', glide: 'Space', attune: 'E' };
-  const TXT = { move: 'Move', look: 'Look around', jump: 'Jump', glide: 'Hold in the air to glide', attune: 'Attune', answer: 'Hold' };
+  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', jump2: 'Space', glide: 'Space', attune: 'E' };
+  const TXT = { move: 'Move', look: 'Look around', jump: 'Tap to jump', jump2: 'Tap again in the air', glide: 'Jump, then hold to glide', attune: 'Open your hand', answer: 'Hold' };
   function showHint(kind) {
     if (kind === H.kind) return; if (kind && did.has(kind) && kind !== 'answer') return;
     H.kind = kind; H.t = 0; H.acc = 0; H.look0 = T.lookPx; hint.classList.remove('on'); if (!kind) return;
-    hint.className = `hint ${kind}`; const label = !coarse && KEYS[kind] ? `${TXT[kind]} <i>${KEYS[kind]}</i>` : TXT[kind];
+    hint.className = `hint ${kind === 'jump2' ? 'jump two' : kind}`; const label = !coarse && KEYS[kind] ? `${TXT[kind]} <i>${KEYS[kind]}</i>` : TXT[kind];
     hint.innerHTML = kind === 'move' ? `<div class="g"><svg class="path" viewBox="0 0 140 140"><circle cx="70" cy="70" r="46"/><path d="M70 12l-6 8h12zM70 128l-6-8h12zM12 70l8-6v12zM128 70l-8-6v12z"/></svg>${ICON.thumb}</div><span>${label}</span>`
       : kind === 'look' ? `<div class="g"><svg class="path" viewBox="0 0 140 140"><path d="M22 84c26-16 70-16 96 0"/><path d="M22 84l11-1-5 9zM118 84l-11-1 5 9z"/></svg>${ICON.thumb}</div><span>${label}</span>`
       : `<div class="g"><s></s><s></s>${ICON.thumb}</div><span>${label}</span>`;
     void hint.offsetWidth; hint.classList.add('on');
   }
   const done = kind => { did.add(kind); if (H.kind === kind) { hint.classList.add('ok'); H.kind = null; after('hint', 0.5, () => { if (!H.kind) hint.classList.remove('on', 'ok'); }); G.ev.emit('hint', kind); } };
-  G.ev.on('jump', () => done('jump')); G.ev.on('glide', on => { if (on) H.glide = true; else H.glide = false; }); G.ev.on('pulse', () => done('attune'));
+  G.ev.on('jump', e => { done('jump'); if ((e?.n ?? e) === 2) done('jump2'); }); G.ev.on('glide', on => { if (on) H.glide = true; else H.glide = false; }); G.ev.on('pulse', () => done('attune'));
 
   G.ev.on('mote', m => { const n = m?.count ?? m ?? G.stats.motes, tot = m?.total ?? G.stats.motesTotal; moteT.textContent = tot ? `${n} / ${tot}` : n; mote.classList.remove('pop'); void mote.offsetWidth; mote.classList.add('on', 'pop'); after('mote', 3.2, () => mote.classList.remove('on')); });
 
@@ -91,8 +91,8 @@ export async function init(G) {
       if (fade.v !== shownFade) { shownFade = fade.v; black.style.opacity = fade.v.toFixed(3); black.style.visibility = fade.v > 0.002 ? 'visible' : 'hidden'; }
       const h = T.holding > 0.22 && T.onHold ? Math.min(1, (T.holding - 0.22) / 0.78) : 0; if (h !== lastHold) { lastHold = h; skip.classList.toggle('on', h > 0); skipK.style.strokeDashoffset = 100 - h * 100; }
       const I = G.input; // hint completion
-      if (H.kind) { H.t += dt; if (H.kind === 'move') { if (Math.hypot(I.move.x, I.move.y) > 0.35) H.acc += dt; if (H.acc > 0.7) done('move'); } else if (H.kind === 'look') { if (T.lookPx - H.look0 > 150 || (H.acc += Math.abs(I.look.dx)) > 150) done('look'); } else if (H.kind === 'glide') { if (H.glide) H.acc += dt; if (H.acc > 0.5) done('glide'); } }
-      else if (H.glide && !did.has('glide')) { H.acc += dt; if (H.acc > 1.5) did.add('glide'); }
+      if (H.kind) { H.t += dt; if (H.kind === 'move') { if (Math.hypot(I.move.x, I.move.y) > 0.35) H.acc += dt; if (H.acc > 0.7) done('move'); } else if (H.kind === 'look') { if (T.lookPx - H.look0 > 150 || (H.acc += Math.abs(I.look.dx)) > 150) done('look'); } else if (H.kind === 'glide') { if (H.glide && I.jumpHeld) H.acc += dt; if (H.acc > 0.6) done('glide'); } }
+      else if (H.glide && I.jumpHeld && !did.has('glide')) { H.acc += dt; if (H.acc > 1.5) did.add('glide'); }
     },
   };
 }

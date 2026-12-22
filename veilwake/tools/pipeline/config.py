@@ -11,7 +11,7 @@ keep  = importance of a height band while decimating: (y0, y1, weight 0..1 in fr
 CY, GO, VI, MA, GR = (195, 42, .075, .55, 1.), (72, 24, .12, .62, 1.), (300, 32, .085, .48, 1.), (348, 28, .12, .50, 1.), (155, 28, .10, .55, 1.)
 D = dict(size=('height', 1.), yaw=0, pitch=0, roll=0, origin='base', tris=8000, tex=(1024, 512), lod=None, glow=[CY, VI, MA], glowLocal=.5, glowGain=1.0, grade=(1.12, 1.0, 1.08), under=.45, rough=None, metal=None, keep=None, rigged=False, quality=85, emi=512)
 C = {
-    'hero': dict(size=('height', 1.85), tris=32000, tex=(2048, 1024), rigged=True, glow=[(70, 24, .15, .72, 1.)], glowLocal=.8, grade=(1.05, 1.0, 1.05), keep=(.84, .99, .9)),
+    'hero': dict(size=('height', 1.85), tris=32000, tex=(2048, 1024), rigged=True, glow=[(64, 24, .11, .56, 1.)], glowLocal=.45, grade=(1.05, 1.0, 1.05), keep=(.84, .99, .9)),
     'colossus': dict(size=('height', 1.9), tris=40000, tex=(1024, 512), rigged=True, glow=[(200, 45, .065, .44, 1.), (300, 32, .075, .40, 1.), MA, (85, 30, .08, .75, 1.)], glowLocal=.4, grade=(1.25, .9, 1.1)),
     'sage_whirl': dict(yaw=-90, size=('height', 1.85), tris=24000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
     'sage_stand': dict(yaw=-90, size=('body', 1.85), tris=29500, tex=(2048, 1024), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
@@ -24,7 +24,7 @@ C = {
     'mushroom': dict(size=('height', 10.), tris=3000, # as tree
         glow=[CY, VI, MA, (180, 40, .06, .6, 1.)], glowLocal=.25, glowGain=1.),
     'boulder': dict(size=('span', 2.), tris=1200, tex=(1024, 512), glow=[(190, 30, .10, .6, .8)], glowLocal=.8, grade=(1.1, .95, 1.)),
-    'isle': dict(size=('radius', 1.), origin='top', tris=9000, lod=(2200, 64), tex=(1024, 512), glow=[VI, MA], glowLocal=.6, grade=(1.0, 1.25, 1.05)),
+    'isle': dict(size=('radius', 1.), origin='top', tris=9000, lod=(1300, 64), tex=(1024, 512), glow=[VI, MA], glowLocal=.6, grade=(1.0, 1.25, 1.05)),
     'songstone': dict(yaw=-90, size=('height', 5.), tris=7900, lod=(1300, 64), tex=(2048, 1024), glow=[(74, 28, .022, .31, 1.), (205, 42, .024, .38, 1.)], glowLocal=1., emi=1024, grade=(1.12, .95, 1.05)),
     'arch': dict(yaw=-90, size=('height', 9.), tris=11700, lod=(2400, 64), tex=(2048, 1024), glow=[(80, 22, .052, .36, 1.)], glowLocal=1., emi=1024, grade=(1.35, .72, 1.1)),
     'bulbs': dict(size=('height', 1.2), tris=1400, tex=(512, 512), glow=[CY, GO, MA, VI, (55, 25, .11, .6, 1.)], glowLocal=.15),

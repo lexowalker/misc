@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clamp, lerp } from '../core/noise.js';
+export const LOOK = { key: 0.52, rim: 1.5, lantern: 1, wings: 1, env: 1.7 }; // his own light, on top of the world's
 const damp = (r, dt) => 1 - Math.exp(-r * dt), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot', 'LeftToeBase', 'RightToeBase'];
 const CHILD = { LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightArm: 'RightForeArm', RightForeArm: 'RightHand', LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', Spine: 'Spine2' };
@@ -30,8 +31,8 @@ export async function createBody(G, P) {
   const B = {}, all = []; model.traverse(o => { if (o.isBone || /mixamorig/i.test(o.name)) { all.push(o); const n = o.name.replace(/^.*mixamorig\d*[:_]?/i, ''); if (BONES.includes(n) && !B[n]) B[n] = o; } });
   const rigged = !!(B.Hips && B.Spine && B.LeftUpLeg && B.RightUpLeg && B.LeftFoot && B.RightFoot); Object.assign(P.bones, { head: B.Head || null, handL: B.LeftHand || null, handR: B.RightHand || null, spine: B.Spine2 || B.Spine1 || B.Spine || null, hips: B.Hips || null });
   // --- material ---
-  const drag = { value: new THREE.Vector3() }, eye = { value: 1 }, meshes = []; let tris = 0;
-  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (!o.material.userData.vw) heroMat(G, o.material, drag, eye); });
+  const V3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), H = { uEye: { value: 1 }, uSideK: { value: 1 }, uHairB: V3(), uHairF: V3(), uTailB: V3(), uTailF: V3(), uFlut: { value: new THREE.Vector4(0, 0, 0, 1) }, uKeyDir: V3(0, 1, 0), uKeyCol: V3(), uRimDir: V3(0, 1, 0), uRimCol: V3(), uLanPos: V3(), uLanCol: V3(), uWingPos: V3(), uWingCol: V3() }, meshes = []; let tris = 0;
+  model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (!o.material.userData.vw) heroMat(G, o.material, H, !!o.geometry.attributes._fx); });
   // --- clips ---
   const files = [gltf.animations || []]; let an = null; try { an = G.assets.anim ? await G.assets.anim('hero') : null; if (!an) { const m = await G.assets.manifest?.(); if (m?.anim?.hero) an = await new GLTFLoader().loadAsync('./assets/anim/hero.glb'); } } catch (e) { console.warn('[hero] no clips', e); } if (an?.animations) files.unshift(an.animations);
   const byBone = {}; for (const b of all) byBone[b.name.replace(/^.*mixamorig\d*[:_]?/i, '')] = b.name;
@@ -58,6 +59,7 @@ export async function createBody(G, P) {
   const aim = (n, x, y, z, w) => { const b = B[n], c = B[CHILD[n]]; if (!b || !c || w <= 0.001) return; wq(b, q0); v0.copy(c.position).normalize().applyQuaternion(q0); v1.set(x, y, z).normalize(); qd.setFromUnitVectors(v0, v1); if (w < 1) qd.slerp(I4, 1 - w); q0.premultiply(qd); setWq(b, q0); };
   const hp = (b, out) => { out.copy(b.position); for (let p = b.parent; p && p !== inner; p = p.parent) out.multiply(p.scale).applyQuaternion(p.quaternion).add(p.position); return out; }; // position in hero space
   const hipsUp = new THREE.Vector3(); if (rigged) { wq(B.Hips.parent, q0).invert(); hipsUp.set(0, 1, 0).applyQuaternion(q0); let s = 1; for (let p = B.Hips.parent; p && p !== inner; p = p.parent) s *= p.scale.x; hipsUp.multiplyScalar(1 / s); }
+  const bindQ = { Head: new THREE.Quaternion(), Hips: new THREE.Quaternion() }, chestQ = new THREE.Quaternion(); if (rigged) { for (const n in bindQ) if (B[n]) wq(B[n], bindQ[n]).invert(); wq(B.Spine2 || B.Spine, chestQ).invert(); } // measured before any clip has touched the bones
   const footRest = rigged ? Math.min(hp(B.LeftFoot, v0).y, hp(B.RightFoot, v1).y) : 0.08, touched = rigged ? BONES.map(n => B[n]).filter(Boolean) : [], clean = touched.map(b => b.quaternion.clone()), cleanHip = rigged ? B.Hips.position.clone() : null;
   function pose(p, w, up = false) { if (w <= 0.002) return; if (p.bend) { rot('Spine', X, p.bend * w * 0.5); rot('Spine1', X, p.bend * w * 0.5); } if (p.head) rot('Neck', X, p.head * w * 0.5), rot('Head', X, p.head * w * 0.5); for (const n in CHILD) { const d = p[n]; if (d && !(up && /Leg/.test(n))) aim(n, d[0], d[1], d[2], w); } }
 
@@ -74,7 +76,7 @@ export async function createBody(G, P) {
     root, meshes, tris, clips, gait, has: n => !!clips[n],
     playAnim(name, o = {}) { if (over?.name === name && !over.out) { over.o.hold = o.hold ?? over.o.hold; return; } if (over) { over.out = o.fade ?? 0.3; dying.push(over); } if (!clips[name] && !POSES[name]) { over = null; return; } over = { name, o: { ...o }, t: 0, w: (o.fade ?? 0.3) <= 0 ? 1 : 0, fade: Math.max(0.001, o.fade ?? 0.3), dur: clips[name]?.duration || POSES[name].dur || 1.5, out: 0 }; },
     stopAnim(f = 0.35) { if (over) { over.out = Math.max(0.01, f); dying.push(over); over = null; } },
-    reset() { over = null; dying.length = 0; for (const k in W) W[k] = k === 'idle' ? 1 : 0; landK = squat = attK = hitK = 0; attT = landT = 9; twirl = 1; ikL = ikR = hipOff = 0; },
+    reset() { over = null; dying.length = 0; for (const k in W) W[k] = k === 'idle' ? 1 : 0; landK = squat = attK = hitK = 0; attT = landT = 9; twirl = 1; ikL = ikR = hipOff = 0; hairS.on = tailS.on = false; },
     jump(n) { TM.jump = 0; landK = 0; if (n === 2) twirl = 0; }, bounce(p) { TM.jump = 0; squat = 1; if (p > 18) twirl = 0; }, land(v, heavy) { TM.land = 0; landT = 0; landHard = heavy ? 1 : clamp((v - 4) / 12, 0.12, 0.8); landK = 1; }, attune() { attT = 0; }, mantle() { mantleT = 0; TM.jump = 0; }, hit() { hitK = 1; },
     update,
   };
@@ -94,16 +96,16 @@ export async function createBody(G, P) {
     else { const r = sm((sp - 2.7) / 2.1), w = sm(sp / 1.1); tgt.run = r; tgt.walk = w * (1 - r); tgt.idle = (1 - w) * (1 - r); }
     let sum = 0; for (const k in W) { W[k] += (tgt[k] - W[k]) * damp(k === 'jump' ? 22 : k === 'glide' ? 7 : k === 'fall' ? 8 : k === 'mantle' ? 25 : air ? 14 : 12, dt); if (k !== 'land') sum += W[k]; }
     // --- times ---
-    const wr = W.run / Math.max(1e-3, W.run + W.walk), vN = lerp(gait.walk.v, gait.run.v, wr), stride = lerp(gait.walk.v * gait.walk.d, gait.run.v * gait.run.d, wr) * clamp((sp / vN) ** (0.45 + 0.27 * wr), 0.8, 1.95), pp = phase; if (P.grounded && sp > 0.1) phase = (phase + dt * sp / stride) % 1; else if (sp <= 0.1) phase += (0 - phase) * 0;
+    const wr = W.run / Math.max(1e-3, W.run + W.walk), vN = lerp(gait.walk.v, gait.run.v, wr), stride = lerp(gait.walk.v * gait.walk.d, gait.run.v * gait.run.d, wr) * clamp((sp / vN) ** (0.45 + 0.27 * wr), 0.8, 1.95) * (1 + 0.14 * wr), pp = phase; if (P.grounded && sp > 0.1) phase = (phase + dt * sp / stride) % 1; else if (sp <= 0.1) phase += (0 - phase) * 0;
     if (P.grounded && sp > 0.9) { const h = (phase + 0.42) % 1 < 0.5 ? 1 : 0; if (h !== lastFoot) { lastFoot = h; G.ev.emit('step', { surface: P.surface, foot: h, speed: sp }); } }
     TM.idle += dt; TM.fall += dt; TM.glide += dt; TM.jump += dt; TM.land += dt * 1.15; mantleT += dt; attT += dt; idleT = sp < 0.2 && P.grounded ? idleT + dt : 0;
     // --- overrides ---
     still += ((P.grounded ? 1 - clamp((sp - 0.35) / 0.5) : 1) - still) * damp(7, dt); let ow = 0; if (over) { over.t += dt * (over.o.speed || 1); over.w = Math.min(1, over.w + dt / over.fade); const end = over.t >= over.dur; if ((end && !over.o.loop && (!over.o.hold || over.name === 'wake')) || (sp > 2.2 && !P.lockInput)) { over.out = 0.45; dying.push(over); over = null; } } for (let i = dying.length - 1; i >= 0; i--) { const d = dying[i]; d.t += dt; d.w -= dt / d.out; if (d.w <= 0) dying.splice(i, 1); }
     if (over) ow = ovW(over); for (const d of dying) ow = Math.max(ow, 0) + ovW(d) * (1 - ow); const bw = 1 - ow;
     // --- feed the mixer. A state without a clip lends its weight to the closest clip and is posed afterwards ---
-    for (const n in A) A[n]._w = 0; const give = (n, w, alt) => { const a = A[n] || A[alt] || A.idle; if (a) a._w += w; }, N = 1 / Math.max(1e-3, sum), L = A.land ? lk : 0, base = bw * (1 - L) * N; give('idle', W.idle * base); give('walk', W.walk * base, 'run'); give('run', W.run * base, 'walk'); give('jump', W.jump * base, 'idle'); give('fall', W.fall * base, 'jump'); give('glide', W.glide * base, 'idle'); give('jump', W.mantle * base, 'idle'); give('land', W.slide * base, 'idle'); if (L) give('land', L * bw);
+    for (const n in A) A[n]._w = 0; const give = (n, w, alt) => { const a = A[n === 'wake' ? 'kneel' : n] || A[alt] || A.idle; if (a) a._w += w; }, N = 1 / Math.max(1e-3, sum), L = A.land ? lk : 0, base = bw * (1 - L) * N; give('idle', W.idle * base); give('walk', W.walk * base, 'run'); give('run', W.run * base, 'walk'); give('jump', W.jump * base, 'idle'); give('fall', W.fall * base, 'jump'); give('glide', W.glide * base, 'idle'); give('jump', W.mantle * base, 'idle'); give('land', W.slide * base, 'idle'); if (L) give('land', L * bw);
     if (over) give(over.name, ovW(over)); { let r = 1 - (over ? ovW(over) : 0); for (const d of dying) { give(d.name, ovW(d) * r); r *= 1 - ovW(d); } }
-    setT('idle', TM.idle, 1); setT('walk', (phase + gait.walk.off) * gait.walk.d, 1); setT('run', (phase + gait.run.off) * gait.run.d, 1); setT('jump', TM.jump * 1.1, 0); setT('fall', TM.fall, 1); setT('glide', TM.glide, 1); setT('land', TM.land, 0); if (over) setT(over.name, over.t, over.o.loop ?? /idle|walk|run|glide|fall/.test(over.name)); for (const d of dying) if (d !== over && !(over && over.name === d.name) && !(d.name in TM)) setT(d.name, d.t, d.o.loop);
+    setT('idle', TM.idle, 1); setT('walk', (phase + gait.walk.off) * gait.walk.d, 1); setT('run', (phase + gait.run.off) * gait.run.d, 1); setT('jump', TM.jump * 1.1, 0); setT('fall', TM.fall, 1); setT('glide', TM.glide, 1); setT('land', TM.land, 0); if (over && over.name !== 'wake') setT(over.name, over.t, over.o.loop ?? /idle|walk|run|glide|fall/.test(over.name)); for (const d of dying) if (d !== over && !(over && over.name === d.name) && !(d.name in TM)) setT(d.name, d.t, d.o.loop); if (A.kneel) for (const d of dying) if (d.name === 'wake') setT('kneel', clips.kneel.duration * (1 - sm((d.t - 0.35) / 2)), 0); if (A.kneel && over?.name === 'wake') setT('kneel', clips.kneel.duration * (1 - sm((over.t - 0.35) / 2)), 0);
     for (const n in A) A[n].setEffectiveWeight(A[n]._w);
     const attD = clips.attune ? Math.min(1.5, clips.attune.duration) : POSES.attune.dur; attK += ((attT < attD * 0.72 ? 1 : 0) - attK) * damp(attT < attD * 0.72 ? 14 : 6, dt); if (attuneUp) { attuneUp.time = Math.min(attT, clips.attune.duration - 1e-3); attuneUp.setEffectiveWeight(attK * 14); }
     mixer.update(0); for (let i = 0; i < touched.length; i++) clean[i].copy(touched[i].quaternion); cleanHip.copy(B.Hips.position);
@@ -111,7 +113,7 @@ export async function createBody(G, P) {
     // --- poses for missing clips ---
     let plant = 0; const add = (n, w, up) => { const p = POSES[n]; if (!p || w < 0.003) return; pose(p, w, up); if (p.plant) plant = Math.max(plant, w); };
     if (!A.jump) add('jump', W.jump * bw * N); if (!A.fall) add('fall', W.fall * bw * N); if (!A.glide) add('glide', W.glide * bw * N); add('mantle', W.mantle * bw * N); add('slide', W.slide * bw * N); if (!A.land) add('land', lk * bw);
-    if (over && !A[over.name]) over.name === 'wake' ? wake(over, ovW(over)) : add(over.name, ovW(over)); for (const d of dying) if (!A[d.name]) d.name === 'wake' ? wake(d, ovW(d)) : add(d.name, ovW(d)); function wake(o, w) { const k = 1 - sm((o.t - 0.5) / 1.7); add('kneel', k * w); rot('Head', Y, Math.sin(clamp((o.t - 1.5) / 1.3) * Math.PI * 2) * 0.45 * w); }
+    if (over && !A[over.name]) over.name === 'wake' ? wake(over, ovW(over)) : add(over.name, ovW(over)); for (const d of dying) if (!A[d.name]) d.name === 'wake' ? wake(d, ovW(d)) : add(d.name, ovW(d)); function wake(o, w) { if (!A.kneel) add('kneel', (1 - sm((o.t - 0.5) / 1.7)) * w); rot('Head', Y, Math.sin(clamp((o.t - 1.5) / 1.3) * Math.PI * 2) * 0.45 * w); }
     if (squat > 0.01) { squat -= dt * 4.5; add('land', clamp(squat) * 0.6); }
     if (!attuneUp) add('attune', attK * (1 - ow), true); if (twK > 0) add('twirl', twK * 0.9);
     // arms trail a little when falling fast, wing beat when gliding
@@ -124,9 +126,39 @@ export async function createBody(G, P) {
     if (P.state === 'wade') { rot('LeftArm', Z, 0.35 * clamp(P.depth)); rot('RightArm', Z, -0.35 * clamp(P.depth)); }
     ground(dt, plant * (1 - 0));
     head(dt, ow);
-    // eased uniforms: cloth drag in hero space, eye glow with a slow blink of light
-    v0.set(P.vel.x, P.vel.y, P.vel.z).applyAxisAngle(Y, -P.facing).applyQuaternion(q0.copy(tilt.quaternion).invert()).clampLength(0, 14); drag.value.lerp(v0, damp(7, dt)); eye.value = 1 + 0.25 * Math.sin(tm * 1.3) + attK * 2.5;
+    H.uEye.value = 1 + 0.18 * Math.sin(tm * 1.3) + attK * 2.2; loose(dt); light(dt);
   }
+  // ---------- hair and coat: one damped spring each, pulled along by the head and the hips in world space, pushed by the air he moves through.
+  // The shader bends every strand and panel by its own looseness, so nothing can tear. Hair and tail may only swing away from the body, never into it ----------
+  const spring = (bone, x, y, z, w, zeta, drag, lim) => ({ b: B[bone], o: new THREE.Vector3(x, y, z), w, zeta, drag, lim, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Vector3(), off: new THREE.Vector3(), on: false });
+  const hairS = spring('Head', 0, -0.3, -0.12, 8.5, 0.30, 1.55, 0.17), tailS = spring('Hips', 0, -0.45, -0.15, 7.2, 0.26, 1.5, 0.24), rw = new THREE.Vector3(), rv = new THREE.Vector3(), toHero = new THREE.Quaternion();
+  function swing(S, name, dt) {
+    // where the tip would be if it were made of wood: bone position plus the bind offset turned with the bone
+    wq(S.b, q0).multiply(bindQ[name]); hp(S.b, v0).add(v1.copy(S.o).applyQuaternion(q0)); inner.localToWorld(rw.copy(v0));
+    if (!S.on || S.p.distanceToSquared(rw) > 4) { S.on = true; S.p.copy(rw); S.r.copy(rw); S.v.set(0, 0, 0); S.off.set(0, 0, 0); return; }
+    const k = Math.max(1, Math.ceil(dt * 90)), h = dt / k; rv.subVectors(rw, S.r).multiplyScalar(1 / dt); const wd = G.U.uWind.value, gust = (0.7 + 0.5 * Math.sin(tm * 0.6) * Math.sin(tm * 0.23 + 1)) * wd.z;
+    for (let i = 0; i < k; i++) { S.r.addScaledVector(rv, h); for (const a of 'xyz') { const air = a === 'x' ? wd.x * gust : a === 'z' ? wd.y * gust : 0; S.v[a] += (S.w * S.w * (S.r[a] - S.p[a]) + 2 * S.zeta * S.w * (rv[a] - S.v[a]) - S.drag * (S.v[a] - air * 1.2)) * h; S.p[a] += S.v[a] * h; } }
+    S.r.copy(rw); S.off.subVectors(S.p, rw).applyQuaternion(toHero); S.off.multiplyScalar(1 / Math.sqrt(1 + S.off.lengthSq() / (S.lim * S.lim)));
+  }
+  const one = (out, off, ax, sign, slack) => { const d = off.dot(ax) * sign; out.copy(off); if (d < -slack) out.addScaledVector(ax, sign * (-slack - d) * 0.92); }; // keep it on its own side of the body
+  function loose(dt) {
+    if (!B.Head || dt <= 0) return; root.updateMatrixWorld(true); inner.getWorldQuaternion(toHero).invert(); swing(hairS, 'Head', dt); swing(tailS, 'Hips', dt);
+    wq(B.Spine2 || B.Spine, q0); v2.copy(Z).applyQuaternion(q0.multiply(chestQ)); one(H.uHairB.value, hairS.off, v2, -1, 0.008); one(H.uHairF.value, hairS.off, v2, 1, 0.012); H.uHairF.value.multiplyScalar(0.6);
+    wq(B.Hips, q0).multiply(bindQ.Hips); v2.copy(Z).applyQuaternion(q0); one(H.uTailB.value, tailS.off, v2, -1, 0.01); one(H.uTailF.value, tailS.off, v2, 1, 0.015); H.uTailF.value.multiplyScalar(0.7);
+    const air = Math.min(16, P.vel.length()), f = H.uFlut.value; f.x = (f.x + dt * (2.2 + air * 0.85)) % 628.3185; f.y = 0.004 + 0.0016 * air; f.z = 0.004 + 0.0021 * air;
+  }
+  // ---------- his own light ----------
+  let sideK = 1, lanK = 0, envT = null; const cr = new THREE.Vector3(), cf = new THREE.Vector3(), col = new THREE.Color();
+  function light(dt) {
+    const c = G.camera, mp = G.U.uMoonPos.value, mc = G.U.uMoonCol.value, e = c.matrixWorld.elements; cr.set(e[0], e[1], e[2]); cf.set(-e[8], -e[9], -e[10]);
+    const s = cr.dot(mp); if (Math.abs(s) > 0.12 && Math.sign(s) !== Math.sign(sideK)) sideT = Math.sign(s); sideK += (sideT - sideK) * damp(2.2, dt); // the rim comes from the moon's side, and crosses over slowly when the view turns past it
+    const k = sideK; H.uRimDir.value.copy(cf).multiplyScalar(0.72).addScaledVector(cr, 0.72 * k); H.uRimDir.value.y += 0.5; H.uRimDir.value.normalize(); H.uKeyDir.value.copy(cf).multiplyScalar(-0.42).addScaledVector(cr, -0.78 * k); H.uKeyDir.value.y += 0.62; H.uKeyDir.value.normalize();
+    H.uRimCol.value.set(mc.r, mc.g, mc.b).multiplyScalar(LOOK.rim * Math.max(1, 1.15 / Math.max(0.05, mc.r, mc.g, mc.b))); H.uKeyCol.value.set(mc.r * 0.62 + 0.2, mc.g * 0.62 + 0.13, mc.b * 0.62 + 0.04).multiplyScalar(LOOK.key);
+    const L = G.structures?.lanterns; let b = null, bd = 90; if (L) for (let i = 0; i < L.length; i++) { const q = L[i].pos, d = (q.x - P.pos.x) ** 2 + (q.z - P.pos.z) ** 2; if (d < bd) { bd = d; b = L[i]; } } lanK += ((b ? b.lit ?? 1 : 0) - lanK) * damp(4, dt); if (b) H.uLanPos.value.set(b.pos.x, b.pos.y + (b.pos.y - P.pos.y > 1.2 ? 0 : 2.05), b.pos.z); H.uLanCol.value.set(2.7, 1.12, 0.36).multiplyScalar(lanK * LOOK.lantern);
+    const w = Math.max(P.wingK, G.vfx?.wings?.open || 0); H.uWingCol.value.set(1.15, 0.36, 0.08).multiplyScalar(w * LOOK.wings * (0.9 + 0.1 * Math.sin(tm * 9))); if (w > 0.01 && B.Spine2) { wq(B.Spine2, q0).multiply(chestQ); hp(B.Spine2, v0).add(v1.set(0, 0.1, -0.42).applyQuaternion(q0)); inner.localToWorld(H.uWingPos.value.copy(v0)); }
+    const env = G.scene.environment; if (env) for (const m of meshes) { if (envT !== env) { m.material.envMap = env; } m.material.envMapIntensity = G.scene.environmentIntensity * LOOK.env; } envT = env;
+  }
+  let sideT = 1;
   const setT = (n, t, loop) => { const a = A[n]; if (!a) return; const d = a.getClip().duration; a.time = loop ? ((t % d) + d) % d : Math.min(t, d - 1e-3); };
   // hips and feet: crouching poses drop the hips until the lowest foot stands on the ground, then both feet reach for the real slope under them
   const kneeV = new THREE.Vector3();
@@ -154,41 +186,43 @@ export async function createBody(G, P) {
   if (A.idle) A.idle.setEffectiveWeight(1); for (let i = 0; i < touched.length; i++) clean[i].copy(touched[i].quaternion);
   P.body = api; return api;
 }
-// Auto-rigged generated meshes glue the flank of the coat to the upper arm: raise the arm and the side of the torso is dragged along as a sail.
-// Any arm influence on a vertex that lies further from the arm than a sleeve can reach is handed to the spine bone at its height.
-function cleanSkin(mesh) {
-  const g = mesh.geometry, sk = mesh.skeleton, P = g.attributes.position, J = g.attributes.skinIndex, Wt = g.attributes.skinWeight, name = b => b.name.replace(/^.*mixamorig\d*[:_]?/i, ''), at = {}, idx = {}; sk.bones.forEach((b, i) => { const n = name(b); idx[n] = i; at[n] = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); });
-  if (!at.LeftArm || !at.LeftHand || !at.Spine2 || !at.Head || g.userData.cleanSkin) return; g.userData.cleanSkin = true; const up = at.Head.clone().sub(at.Hips), H = up.length() / 0.6; up.normalize(); // H: 1 for a 1.85 m hero
-  const spine = ['Hips', 'Spine', 'Spine1', 'Spine2'].filter(n => at[n]).map(n => ({ i: idx[n], h: at[n].clone().sub(at.Hips).dot(up) })), v = new THREE.Vector3(), d = new THREE.Vector3(), c = new THREE.Vector3(); let n = 0;
-  const seg = (a, b, len) => { d.subVectors(b, a); const t = clamp(c.subVectors(v, a).dot(d) / d.lengthSq(), 0, len); return c.copy(a).addScaledVector(d, t).distanceTo(v); };
-  for (const s of ['Left', 'Right']) {
-    const arm = new Set(sk.bones.map((b, i) => name(b).startsWith(s + 'Arm') || name(b).startsWith(s + 'ForeArm') || name(b).startsWith(s + 'Hand') ? i : -1).filter(i => i >= 0)), side = at[s + 'Arm'].clone().sub(at[(s === 'Left' ? 'Right' : 'Left') + 'Arm']).normalize(), mid = at.Spine2;
-    for (let i = 0; i < P.count; i++) {
-      let w = 0; for (let k = 0; k < 4; k++) if (arm.has(J.getComponent(i, k))) w += Wt.getComponent(i, k); if (w < 0.01) continue;
-      v.fromBufferAttribute(P, i).applyMatrix4(mesh.bindMatrix); const hu = d.subVectors(v, at.Hips).dot(up), inner = d.subVectors(v, mid).dot(side), below = at[s + 'Arm'].clone().sub(v).dot(up), D = Math.min(seg(at[s + 'Arm'], at[s + 'ForeArm'], 1), seg(at[s + 'ForeArm'], at[s + 'Hand'], 2.2));
-      const far = sm((D / H - 0.082) / 0.04), flank = sm((0.2 * H - inner) / (0.035 * H)) * sm((below - 0.05 * H) / (0.05 * H)), f = Math.max(far * (below > -0.02 * H ? 1 : 0.35), flank); if (f < 0.01) continue; n++;
-      let lo = spine[0], hi = spine[spine.length - 1]; for (let k = 0; k < spine.length - 1; k++) if (hu >= spine[k].h) { lo = spine[k]; hi = spine[k + 1]; } const m = clamp((hu - lo.h) / Math.max(1e-4, hi.h - lo.h)), acc = new Map(); for (let k = 0; k < 4; k++) { const j = J.getComponent(i, k), q = Wt.getComponent(i, k) * (arm.has(j) ? 1 - f : 1); acc.set(j, (acc.get(j) || 0) + q); }
-      acc.set(lo.i, (acc.get(lo.i) || 0) + w * f * (1 - m)); acc.set(hi.i, (acc.get(hi.i) || 0) + w * f * m); const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4); let t = 0; for (const e of top) t += e[1]; for (let k = 0; k < 4; k++) { J.setComponent(i, k, top[k] ? top[k][0] : 0); Wt.setComponent(i, k, top[k] ? top[k][1] / t : 0); }
-    }
-  }
-  J.needsUpdate = Wt.needsUpdate = true; return n;
-}
-// Lit through the shared world model. Extra: silk and hair move with the air (vertex), eyes and gems burn (emissive), a thin warm rim keeps him readable against dark ground
-function heroMat(G, m, drag, eye) {
-  m.envMapIntensity = 0.35; if (m.normalScale) m.normalScale.setScalar(0.8); if (m.emissiveMap) { m.emissive?.setRGB(1, 1, 1); m.emissiveIntensity = 2.2; }
+// ---------- look ----------
+// Lit through the shared world model, then graded as four materials: skin (warm scatter), hair (a highlight that runs across the strands), gold and leather.
+// Per vertex facts come from the pipeline as attribute _fx: x occlusion, y hair, z loose cloth (0 seam .. 1 hem), w skin. Without it he is simply plainer.
+// Light that belongs to him: a soft key from the side, a rim from behind on the side of the moon (coloured by the moon and by whatever glows around him),
+// the nearest lantern, and the ember wings on his back. All uniforms are written by light() below.
+function heroMat(G, m, H, fx) {
+  if (m.normalScale) m.normalScale.setScalar(1); if (m.emissiveMap) { m.emissive?.setRGB(1, 1, 1); m.emissiveIntensity = 3.2; }
   G.mat?.lit?.(m, {
-    rim: 0.3, wet: 0.3, fill: 0.7, touch: 0.25, base: 1, uniforms: { uDrag: drag, uEye: eye, uMapV: { value: m.map || null } },
-    // hair is found by its colour (one texture read per vertex), cloth by where it hangs in the bind pose. uDrag is his velocity in body space
-    vhead: `varying vec3 vBindP; uniform highp vec3 uDrag; ${m.map ? 'uniform sampler2D uMapV;' : ''}`,
-    vert: `vBindP=position; { float sp=length(uDrag), ax=abs(position.x); vec3 wd=-uDrag; float ph=uTime*(3.+sp*.9);
-      ${m.map ? 'vec3 hc=textureLod(uMapV,uv,3.).rgb; float hr=smoothstep(.42,.6,hc.g/max(hc.r,.02))*smoothstep(.05,.14,hc.r-hc.b)*smoothstep(1.62,1.2,position.y)*step(1.02,position.y)*smoothstep(-.02,-.09,position.z)*(1.-smoothstep(.17,.23,ax));' : 'float hr=0.;'}
-      transformed+=hr*(vec3(wd.x*.014,wd.y*.016,min(0.,wd.z)*.016)+vec3(.5,.2,.4)*(.012+.0045*sp)*sin(ph+position.y*13.+position.x*17.));
-      float cl=smoothstep(.96,.45,position.y)*step(.38,position.y)*smoothstep(.075,.11,abs(position.z))*(1.-smoothstep(.17,.24,ax)); float bk=step(position.z,0.);
-      transformed+=cl*(vec3(wd.x*.012,max(0.,wd.y)*.013,bk>.5?min(0.,wd.z)*.02:max(0.,wd.z)*.02)+vec3(.35,.1,.5)*(.006+.003*sp)*sin(ph*1.1+position.y*11.+position.x*9.+bk*2.)); }`,
-    // the generator never saw the armpits and the inside of the coat and left them white: dye them like the cloth around them
-    head: 'uniform float uEye; varying vec3 vBindP;',
-    surf: `roughnessFactor=mix(max(roughnessFactor,.66),roughnessFactor,clamp(metalnessFactor*1.6,0.,1.)); { vec3 c=diffuseColor.rgb; float mn=min(c.r,min(c.g,c.b)),mx=max(c.r,max(c.g,c.b)),y=vBindP.y; float k=smoothstep(.10,.28,mn)*(1.-smoothstep(.25,.5,(mx-mn)/max(mx,.01)))*smoothstep(.5,.6,y)*(1.-smoothstep(1.45,1.5,y))*(1.-smoothstep(.24,.3,abs(vBindP.x))); diffuseColor.rgb=mix(c,vec3(.085,.012,.016)*(.6+mx),k); }`,
-    frag: 'outgoingLight+=totalEmissiveRadiance*(uEye-1.)+diffuseColor.rgb*vec3(.15,.13,.13);' // last term: a breath of light that travels with him, so red and gold survive the darkest wood,
+    rim: 0, wet: 0.55, fill: 0.34, touch: 0.25, base: 1, uniforms: H,
+    vhead: `${fx ? 'attribute vec4 _fx;' : ''} varying vec4 vFx; varying highp vec3 vBindP; uniform highp vec3 uHairB,uHairF,uTailB,uTailF; uniform highp vec4 uFlut;`,
+    vert: `vBindP=position; vFx=${fx ? '_fx' : 'vec4(1.,0.,0.,0.)'}; { float bk=smoothstep(.02,-.05,position.z);
+      float h=smoothstep(1.64,1.27,position.y); h*=mix(h,1.,.35)*smoothstep(.35,.8,vFx.y); float ph=uFlut.x+position.x*11.-position.y*9.;
+      vec3 o=mix(uHairF,uHairB,bk)*h+uFlut.y*h*vec3(sin(ph),.35*sin(ph*1.7+1.),.8*sin(ph*.83+2.)); o.y+=dot(o,o)*1.3;
+      float c=vFx.z, pc=uFlut.x*.9+position.x*7.*uFlut.w+position.y*7.+bk*1.7; vec3 t=mix(uTailF,uTailB,bk)*c+uFlut.z*c*vec3(.45*sin(pc),.2*sin(pc*1.6),sin(pc*1.13+.6)); t.y+=dot(t,t)*1.1; transformed+=o+t; }`,
+    head: `varying vec4 vFx; varying highp vec3 vBindP; uniform float uEye,uSideK; uniform vec3 uKeyDir,uKeyCol,uRimDir,uRimCol,uLanCol,uWingCol; uniform highp vec3 uLanPos,uWingPos; float hrM,skM,gdM,crM;
+      vec3 hSpec(vec3 N,vec3 T,vec3 V,vec3 L,float e){ vec3 Hv=normalize(L+V); float th=dot(T,Hv); return vec3(pow(sqrt(max(1.-th*th,0.)),e))*clamp(dot(N,L)*.7+.35,0.,1.); }`,
+    surf: `{ vec3 c=diffuseColor.rgb; float mx=max(c.r,max(c.g,c.b)), ao=vFx.x*vFx.x; hrM=smoothstep(.35,.7,vFx.y); skM=smoothstep(.35,.65,vFx.w)*smoothstep(.10,.22,c.g); gdM=smoothstep(.22,.55,metalnessFactor)*(1.-hrM)*(1.-skM);
+      crM=smoothstep(.5,.8,(c.r-max(c.g,c.b))/max(c.r,.004))*(1.-gdM);
+      c=mix(c,c*vec3(1.5,.62,.72),crM); c=mix(c,c*vec3(1.16,.96,.64)*clamp(.45+1.35*mx,.55,1.15),hrM); c=mix(c,c*vec3(1.02,.88,.80),skM); c=mix(c,min(c*vec3(2.5,1.62,.70),vec3(.95,.72,.34)),gdM);
+      float cl=(1.-gdM)*(1.-skM)*(1.-hrM), tn=cl*mix(.25,.5,crM); c*=1.+tn*.9; diffuseColor.rgb=c*mix(.30,1.,ao); metalnessFactor=gdM*.82+tn; // a little metalness tints the sheen of dyed leather with its own colour instead of grey
+      roughnessFactor=mix(mix(.68,.84,crM),.30+.2*(1.-smoothstep(.05,.2,mx)),gdM); roughnessFactor=mix(roughnessFactor,.56,skM); roughnessFactor=mix(roughnessFactor,.72,hrM);
+      vec2 e0=(vBindP.xy-vec2(.0304,1.7033))*vec2(1.,1.2), e1=(vBindP.xy-vec2(-.0383,1.7042))*vec2(1.,1.2); float r2=min(dot(e0,e0),dot(e1,e1)); float ir=step(.05,vBindP.z)*smoothstep(8.4e-5,1.2e-5,r2);
+      totalEmissiveRadiance+=ir*uEye*vec3(.62,.19,.025)*(.25+1.*smoothstep(3.4e-5,4e-6,r2)); }`,
+    frag: `{ vec3 V=normalize(cameraPosition-vWPos), N=vwN, A=diffuseColor.rgb*(1.-.9*metalnessFactor); float nv=clamp(dot(N,V),0.,1.), ao=vFx.x*vFx.x, sh=mix(.25,1.,ao); vec3 F0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
+      float g1=vwV.r+vwV.g+vwV.b; vec3 near=vwV/(1.+.9*g1), key=uKeyCol+near*.55, rimc=uRimCol+near*3.4;
+      // key, wrapped on skin so the terminator stays warm
+      float kl=dot(N,uKeyDir), k0=max(kl,0.); vec3 kd=vec3(k0); kd=mix(kd,vec3(max((kl+.45)/1.45,0.),max((kl+.16)/1.16,0.),max((kl+.08)/1.08,0.)),skM); kd=mix(kd,vec3(max((kl+.3)/1.3,0.)),hrM*.7); outgoingLight+=A*key*kd*sh;
+      float e=mix(9.,120.,(1.-roughnessFactor)*(1.-roughnessFactor)); vec3 Hk=normalize(uKeyDir+V), Hr=normalize(uRimDir+V); float sw=(1.-hrM)*sh*(e+8.)*.04;
+      outgoingLight+=sw*(key*pow(max(dot(N,Hk),0.),e)*k0+rimc*.8*pow(max(dot(N,Hr),0.),e)*max(dot(N,uRimDir),0.))*F0*2.2;
+      // rim: grazing light from behind, tinted a little by the surface so it belongs to him
+      float rf=pow(1.-nv,2.4)*smoothstep(-.25,.65,dot(N,uRimDir))*sh; outgoingLight+=rimc*rf*(mix(vec3(.18),A*4.+.03,.7)+F0*.4);
+      // light through the ears and the edge of the hair
+      outgoingLight+=rimc*pow(max(dot(-V,uRimDir),0.),2.)*(skM*smoothstep(.085,.11,abs(vBindP.x))*step(1.6,vBindP.y)*vec3(.75,.16,.07)+hrM*pow(1.-nv,1.5)*vec3(.34,.24,.12));
+      if(hrM>.01){ vec3 T=normalize(vec3(0.,1.,0.)-N*N.y+N*(dot(diffuseColor.rgb,vec3(1.1))-.42)*.9+vec3(1e-4)); outgoingLight+=hrM*sh*(hSpec(N,T,V,uKeyDir,46.)*key*vec3(.34,.28,.18)+hSpec(N,T,V,uRimDir,20.)*rimc*vec3(.30,.23,.13)); }
+      // lantern and wings: two warm points close to him
+      highp vec3 l=uLanPos-vWPos; highp float d2=dot(l,l); l*=inversesqrt(d2+1e-4); float n1=dot(N,l); outgoingLight+=uLanCol/(1.+d2*.55)*sh*(A*max(n1*.8+.2,0.)+F0*pow(max(dot(N,normalize(l+V)),0.),e)*(e+8.)*.05*max(n1,0.));
+      l=uWingPos-vWPos; d2=dot(l,l); l*=inversesqrt(d2+1e-4); n1=dot(N,l); outgoingLight+=uWingCol/(1.+d2*5.)*sh*(A*max(n1*.75+.25,0.)+pow(1.-nv,2.)*max(n1,0.)*.12); }`,
   });
 }
 // No model yet: a cloaked capsule so the game stays playable

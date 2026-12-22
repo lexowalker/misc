@@ -109,7 +109,7 @@ export function brackets({ seed = 4, n = 5, range = 60 }) {
   for (let i = 0; i < n; i++) { // half shelf: dark domed top, thick luminous lip, bright gills underneath
     const x = (r() - .5) * .6, y = i * .2 + r() * .14, R = .10 + .17 * r() * (1.2 - i / n), T = R * .5, bk = -.16, c0 = b.v(x, y + T, bk, 0, 1, .3, [.03, .032, .03], .02), base = b.count;
     for (let j = 0; j <= S; j++) { const a = j / S * Math.PI, c = Math.cos(a) * R, s = Math.sin(a) * R * .85, dn = -T * .5 * Math.sin(a);
-      b.v(x + c * .7, y + T * .72 + dn * .6, s * .7 - .06, c * .6, .8 * R, s * .6, [.03, .032, .03], .03); b.v(x + c, y + dn, s - .06, c, .1, s, [.07, .085, .08], .30); b.v(x + c * .93, y - T * .35 + dn, s * .93 - .06, c * .4, -.8 * R, s * .4, [.2, .3, .28], 1.7); }
+      b.v(x + c * .7, y + T * .72 + dn * .6, s * .7 - .06, c * .6, .8 * R, s * .6, [.03, .032, .03], .03); b.v(x + c, y + dn, s - .06, c, .1, s, [.07, .085, .08], .30); b.v(x + c * .93, y - T * .35 + dn, s * .93 - .06, c * .4, -.8 * R, s * .4, [.2, .3, .28], j % 2 ? 1.15 : .7); }
     const u = b.v(x, y - T * .9, bk, 0, -1, .3, [.2, .3, .28], .10); for (let j = 0; j < S; j++) { const k = base + j * 3; b.t(c0, k + 3, k); b.q(k, k + 3, k + 4, k + 1); b.q(k + 1, k + 4, k + 5, k + 2); b.t(u, k + 2, k + 5); }
   }
   return b.build();
@@ -159,16 +159,16 @@ export function strands({ seed = 8, n = 12, len = [1.2, 3.4], spread = .7, w = .
     for (let j = 0; j <= segs; j++) { const t = j / segs; P.push([x + wx * Math.sin(t * 2.6), .15 - L * t, z + wz * Math.sin(t * 2.2 + 1)]); W.push(w * (1 - .6 * t) * (.7 + .6 * r())); }
     ribbon(b, P, W, s, { c0, c1, e0, e1, up: 0, sway: sw });
     for (let j = 0; j < leafy; j++) { const t = (j + .5 + r() * .4) / leafy, q = P[Math.min(segs, Math.round(t * segs))], an = r() * TAU, l = w * 1.7, py = .15 - L * t, A = b.v(q[0], py, q[2], 0, .5, 1, c0, 0, sw(t)), B = b.v(q[0] + Math.cos(an) * l, py - l * .5, q[2] + Math.sin(an) * l, 0, .8, .4, c1, e1 * .3, sw(t)), C = b.v(q[0] + Math.cos(an + .7) * l * .7, py - l * 1.7, q[2] + Math.sin(an + .7) * l * .7, .3, .6, .4, c1, e1 * .5, sw(t)); b.t(A, B, C); }
-    for (let j = 0; j < beads; j++) { const t = (j + 1) / beads, f = t * segs, i0 = Math.min(segs - 1, Math.floor(f)), q = mix3(P[i0], P[i0 + 1], f - i0), R = w * (.45 + .75 * (j === beads - 1) + .4 * r()); lathe(b, q[0], q[1] - R, q[2], [[.001, 0], [R, R], [R * .8, R * 1.8], [.001, R * 3]], 5, { col: [.3, .4, .4], e: () => 2.4 }); const e = b.g, m = b.count; for (let z2 = m - 24; z2 < m; z2++) e[z2 * 4 + 1] = sw(t); }
+    for (let j = 0; j < beads; j++) { const t = (j + 1) / beads, f = t * segs, i0 = Math.min(segs - 1, Math.floor(f)), q = mix3(P[i0], P[i0 + 1], f - i0), R = Math.min(w, .034) * (.45 + .75 * (j === beads - 1) + .4 * r()); lathe(b, q[0], q[1] - R, q[2], [[.001, 0], [R, R * 1.1], [.001, R * 3.2]], 5, { col: [.3, .4, .4], e: q => 2.6 - 1.2 * q }); const e = b.g, m = b.count; for (let z2 = m - 18; z2 < m; z2++) e[z2 * 4 + 1] = sw(t); }
   }
   return b.build();
 }
 // Long vine with heavy glowing seed pods
-export function podVine({ seed = 9, len = 5.5, pods = 9, range = 75 }) {
-  const b = new Geo(range), r = rng(seed), segs = 9, P = [], W = []; for (let j = 0; j <= segs; j++) { const t = j / segs; P.push([Math.sin(t * 5) * .16, .2 - len * t, Math.cos(t * 4) * .16]); W.push(.07 * (1 - .5 * t)); }
+export function podVine({ seed = 9, len = 5.5, pods = 9, range = 75, lo = false }) {
+  const b = new Geo(range), r = rng(seed), segs = lo ? 5 : 9, P = [], W = []; for (let j = 0; j <= segs; j++) { const t = j / segs; P.push([Math.sin(t * 5) * .16, .2 - len * t, Math.cos(t * 4) * .16]); W.push(.07 * (1 - .5 * t)); }
   const sw = t => .035 * len * t * t; ribbon(b, P, W, [1, 0, 0], { c0: [.02, .04, .02], c1: [.05, .09, .05], sway: sw, up: 0, e1: .2 }); ribbon(b, P, W, [0, 0, 1], { c0: [.02, .04, .02], c1: [.05, .09, .05], sway: sw, up: 0, e1: .2 });
-  for (let i = 0; i < 16; i++) { const t = (i + r()) / 16, q = P[Math.round(t * segs)], a = r() * TAU, l = .16 + .12 * r(), y = .2 - len * t; ribbon(b, [[q[0], y, q[2]], [q[0] + Math.cos(a) * l * .6, y + .04, q[2] + Math.sin(a) * l * .6], [q[0] + Math.cos(a) * l * 1.2, y - .1, q[2] + Math.sin(a) * l * 1.2]], [.03, .1, 0], [-Math.sin(a), 0, Math.cos(a)], { c0: [.015, .045, .025], c1: [.05, .13, .06], sway: () => sw(t), up: .6 }); }
-  for (let i = 0; i < pods; i++) { const t = .3 + .7 * (i + 1) / pods, q = P[Math.round(t * segs)], a = r() * TAU, R = .05 + .055 * t * (.6 + .6 * r()), x = q[0] + Math.cos(a) * .12, z = q[2] + Math.sin(a) * .12, y = .2 - len * t - R * 2.6, m = b.count; lathe(b, x, y, z, [[.001, 0], [R * .75, R * .5], [R, R * 1.3], [R * .45, R * 2.4], [.01, R * 3]], 6, { col: [.12, .08, .04], e: q2 => 3.2 * (1 - q2) * (1 - q2) + .12 }); for (let k = m; k < b.count; k++) b.g[k * 4 + 1] = sw(t); }
+  for (let i = 0; i < (lo ? 0 : 12); i++) { const t = (i + r()) / 12, q = P[Math.round(t * segs)], a = r() * TAU, l = .16 + .12 * r(), y = .2 - len * t; ribbon(b, [[q[0], y, q[2]], [q[0] + Math.cos(a) * l * .6, y + .04, q[2] + Math.sin(a) * l * .6], [q[0] + Math.cos(a) * l * 1.2, y - .1, q[2] + Math.sin(a) * l * 1.2]], [.03, .1, 0], [-Math.sin(a), 0, Math.cos(a)], { c0: [.015, .045, .025], c1: [.05, .13, .06], sway: () => sw(t), up: .6 }); }
+  for (let i = 0; i < pods; i++) { const t = .3 + .7 * (i + 1) / pods, q = P[Math.round(t * segs)], a = r() * TAU, R = .05 + .055 * t * (.6 + .6 * r()), x = q[0] + Math.cos(a) * .12, z = q[2] + Math.sin(a) * .12, y = .2 - len * t - R * 2.6, m = b.count; lathe(b, x, y, z, lo ? [[.001, 0], [R, R * 1.1], [.01, R * 3]] : [[.001, 0], [R * .75, R * .5], [R, R * 1.3], [R * .45, R * 2.4], [.01, R * 3]], lo ? 4 : 6, { col: [.12, .08, .04], e: q2 => 3.2 * (1 - q2) * (1 - q2) + .12 }); for (let k = m; k < b.count; k++) b.g[k * 4 + 1] = sw(t); }
   return b.build();
 }
 export function crystals({ seed = 10, n = 5, h = .8, range = 60 }) {
@@ -178,7 +178,7 @@ export function crystals({ seed = 10, n = 5, h = .8, range = 60 }) {
   return b.build();
 }
 // Leafy canopy mass seen from below: bent branches carrying feathery sprays. Real triangles, slim enough to read as foliage against the light
-export function canopy({ seed = 11, leaves = 62, r: RR = 5.5, h = 1.7, range = 95, size = [.9, 1.7], lo = false }) {
+export function canopy({ seed = 11, leaves = 46, r: RR = 5.5, h = 1.7, range = 95, size = [.9, 1.7], lo = false }) {
   const b = new Geo(range), r = rng(seed), c0 = [.010, .022, .012], c1 = [.03, .07, .03];
   const br = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r() * .8, L = RR * (.6 + .4 * r()), P = [], R = [], w = r() * TAU; for (let j = 0; j <= 4; j++) { const t = j / 4; P.push([Math.cos(a + t * .5 + .25 * Math.sin(t * 5 + w)) * L * t, h * .5 * Math.sin(t * 2.4) - .3, Math.sin(a + t * .5 + .25 * Math.sin(t * 5 + w)) * L * t]); R.push(.13 * (1 - t * .85)); } tube(b, P, R, 3, { ridge: 0, col: () => [.02, .018, .016], sway: t => .05 * t }); br.push(P); }
   for (let i = 0; i < leaves; i++) { // spray: a curved midrib with paired slim leaflets, like a frond torn from the crown

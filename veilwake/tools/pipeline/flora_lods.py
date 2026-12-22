@@ -15,11 +15,11 @@ import config, process as X
 
 # levels: tris, weight = how strongly thin parts are given up (0 none), prune = m, lowkeep = extra care below this height in m
 SPEC = {
-    'tree': dict(weed=True, refine=(4.6, .30), levels=[dict(tris=20000, thin=.5, lowkeep=4.6), dict(tris=6500, thin=.85, prune=.05), dict(tris=2500, thin=.9, prune=.09), dict(tris=560, thin=.9, prune=.17)], shadow=dict(tris=400, thin=.9, prune=.22)),
-    'mushroom': dict(refine=(99., .42), levels=[dict(tris=17000, thin=.2), dict(tris=5200, thin=.4), dict(tris=1700, thin=.6, prune=.06), dict(tris=460, thin=.6, prune=.12), dict(tris=150, thin=.6, prune=.3)], drop=True),
-    'boulder': dict(levels=[dict(tris=4200), dict(tris=1200), dict(tris=260)]),
-    'bulbs': dict(levels=[dict(tris=4200), dict(tris=1100), dict(tris=260)]),
-    'fan': dict(levels=[dict(tris=5200), dict(card=(.018, .075)), dict(card=(.038, .15))]), # leafy and flat: lower levels are cut from the outline, collapsing would melt the leaves
+    'tree': dict(weed=True, refine=(4.6, .30), levels=[dict(tris=15000, thin=.5, lowkeep=4.6), dict(tris=6000, thin=.85, prune=.05, lowkeep=2.4), dict(tris=3000, thin=.75, prune=.15, lowkeep=1.4), dict(tris=800, thin=.75, prune=.27)], shadow=dict(tris=400, thin=.9, prune=.22)),
+    'mushroom': dict(refine=(99., .42), levels=[dict(tris=12000, thin=.2), dict(tris=4000, thin=.4), dict(tris=1350, thin=.6, prune=.06), dict(tris=380, thin=.6, prune=.12), dict(tris=120, thin=.6, prune=.3)], drop=True),
+    'boulder': dict(levels=[dict(tris=3600), dict(tris=900), dict(tris=220)]),
+    'bulbs': dict(levels=[dict(tris=3600), dict(tris=900), dict(tris=220)]),
+    'fan': dict(levels=[dict(tris=4600), dict(card=(.018, .075)), dict(card=(.038, .15))]), # leafy and flat: lower levels are cut from the outline, collapsing would melt the leaves
 }
 
 @njit(parallel=True, cache=False)

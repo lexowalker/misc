@@ -12,7 +12,7 @@ from PIL import Image
 A = Path(__file__).resolve().parent.parent / 'game/assets'; OUT = A / 'pack'
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
-SMALL = 9000   # textures under this many bytes travel whole with the geometry
+SMALL = 9000   # textures under this many bytes (and 512 pixels) travel whole with the geometry
 PREVIEW = {'emi': 128, 'base': 96, 'nrm': 64, 'orm': 32}
 
 def read(f):
@@ -97,7 +97,8 @@ def model(P, f, anim=False):
     out['acc'] = recs; imgs = []
     for im in j.get('images', []):
         v = j['bufferViews'][im['bufferView']]; d = b[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; kind = im.get('name', '').rsplit('_', 1)[-1]; e = {'m': im.get('mimeType', 'image/webp')}
-        if len(d) > SMALL: pic = Image.open(io.BytesIO(d)); lo = small(pic, PREVIEW.get(kind, 64)); e.update(full=len(big), w=pic.width, m='image/webp'); big.append((d, im.get('mimeType', 'image/webp'))); d = lo
+        pic = Image.open(io.BytesIO(d))
+        if len(d) > SMALL or pic.width > 512: lo = small(pic, PREVIEW.get(kind, 64)); e.update(full=len(big), w=pic.width, m='image/webp'); big.append((d, im.get('mimeType', 'image/webp'))); d = lo
         e.update(o=P.put(d), z=len(d)); imgs.append(e)
     out['img'] = imgs; keep = {k: v for k, v in j.items() if k not in ('bufferViews', 'buffers', 'accessors')}; out['json'] = keep
     if big and not anim:
