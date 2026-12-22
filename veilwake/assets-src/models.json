@@ -133,5 +133,20 @@
   "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd7dt383wf3c50aekczmc18rd18mjhzz.glb?generation=1797960544736189",
   "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/ebf5da79-bf13-4c22-a9b9-c358dd190062.png",
   "tris": 8884
+ },
+ "jelly": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd752p090g3m8e50f5pxkr2d4s8mjsj8.glb?generation=1797967933827653",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/dc9e7d1e-1625-48de-9e15-a897973b5972.png",
+  "tris": 13542
+ },
+ "anemone": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd71sc4vz3f87shtnqzhrdk9758mkyr6.glb?generation=1797967896243462",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/777344e9-84d5-474a-a602-dafc58647617.png",
+  "tris": 49694
+ },
+ "heart": {
+  "glb": "https://assets-origin.florafauna.ai/model3d/qd72eg1v60vygk3pdvbvqjac8185sfb4/ns7798wzwn50531nyvz8j837fh8mhfez/px765s3tq9475qtph5th1et06985rndw/jd76peq7f7ym7dxss576mppk618mj3hm.glb?generation=1797967895743651",
+  "preview": "https://media.flora.ai/node-inputs/2026/12/22/anonymous/0c6de6ec-eb05-4345-8447-bbba70e1cdd2.png",
+  "tris": 39906
  }
 }
