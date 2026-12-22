@@ -106,15 +106,17 @@ svg{display:block}
 .hint .path{position:absolute;inset:0;fill:none;stroke:#f3ead8b0;stroke-width:1.600}.hint .path circle{stroke-dasharray:3 6;stroke-linecap:round}.hint .path path:not(:only-child):not([d^="M22 84c"]){fill:#f3ead8b0;stroke:none}
 .hint .thumb{position:absolute;left:46px;top:46px;width:48px;height:62px;filter:drop-shadow(0 3px 8px #000a)}
 .hint.move{left:calc(var(--sl) + 34px);bottom:calc(var(--sb) + 14px)}.hint.move .thumb{animation:mv 4.8s ease-in-out infinite}
-.hint.look{right:calc(var(--sr) + 170px);top:50%;transform:translateY(-50%)}.hint.look .thumb{animation:lk 3.4s ease-in-out infinite}
+.hint.look{right:calc(var(--sr) + 170px);top:40%;transform:translateY(-50%)}.hint.look .thumb{animation:lk 3.4s ease-in-out infinite}
 .swap .hint.move{left:auto;right:calc(var(--sr) + 34px)}.swap .hint.look{right:auto;left:calc(var(--sl) + 170px)}
 @keyframes mv{0%,100%{transform:none}18%,30%{transform:translate(0,-34px)}48%,58%{transform:translate(30px,-6px)}76%,86%{transform:translate(-30px,-6px)}}
 @keyframes lk{0%,100%{transform:translate(-40px,18px) rotate(-10deg)}50%{transform:translate(40px,18px) rotate(10deg)}}
-.hint.jump,.hint.glide,.hint.attune,.hint.answer{display:flex;align-items:center;--x:0px;--y:0px;--s:84px}
+.hint.jump,.hint.glide,.hint.attune,.hint.answer{display:flex;width:auto;height:auto;align-items:center;--x:0px;--y:0px;--s:84px}
 :is(.hint.jump,.hint.glide){right:calc(var(--sr) + 6px);bottom:calc(var(--sb) + 8px)}
 :is(.hint.attune,.hint.answer){right:calc(var(--sr) + 92px);bottom:calc(var(--sb) + 72px);--s:66px}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) .g{order:2;width:var(--s);height:var(--s);margin:0}
 :is(.hint.jump,.hint.glide,.hint.attune,.hint.answer) span{margin-right:18px}
+/* the jump words sit right above the button, clear of the subtitles and of the open hand */
+:is(.hint.jump,.hint.glide) span{position:absolute;right:0;bottom:calc(100% + 7px);width:84px;margin:0;white-space:normal;line-height:1.05}:is(.hint.jump,.hint.glide) i{display:block;margin:2px 0 0}
 .hint.answer span{margin-right:30px;font-size:22px}
 .hint s{position:absolute;inset:0;border-radius:50%;border:1.600px solid var(--gold);animation:rip 1.9s ease-out infinite}.hint s+s{animation-delay:.6s}
 .hint.attune s,.hint.answer s{border-color:var(--teal)}

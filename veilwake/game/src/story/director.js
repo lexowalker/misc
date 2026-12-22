@@ -188,7 +188,7 @@ export async function init(G) {
       const near = () => flat(P.pos, nim()?.pos || L.NIM_SPOT), was = { met: !!S.flags.nimMet }; const off = ev.on('nim', () => { was.met = true; }), off2 = ev.on('pulse', () => { if (!nim()?.pos && near() < 9) was.met = true; });
       try {
         setRoute([pt(L.NIM_SPOT.x, L.NIM_SPOT.z, null, 2.5)]); if (o.first) nimState('scared');
-        if (!was.met && !G.params.dev) yield* scene(function* () { nim()?.chirp?.('fear'); yield* rail(SH.nimSee, ['g04'], { lead: 0.9, during: t => { const n = nim(); if (n) n.look = t > 3.2 && t < 6.4 ? G.camera.position : null; } }); }, () => { const n = nim(); if (n) n.look = null; });
+        if (!was.met && !G.params.dev) yield* scene(function* () { const n = nim()?.pos || L.NIM_SPOT; P.facing = Math.atan2(n.x - P.pos.x, n.z - P.pos.z); P.lookAt?.(nim()?.pos || null); nim()?.chirp?.('fear'); yield* rail(SH.nimSee, ['g04'], { lead: 0.9, during: t => { const n = nim(); if (n) n.look = t > 3.2 && t < 6.4 ? G.camera.position : null; } }); }, () => { const n = nim(); if (n) n.look = null; });
         else if (!was.met) D.say('g04', { prio: 2 });
         objective('Open your hand'); let t = 0;
         while (!was.met) { yield; t += G.dt; if (near() < 8.5 && !ui.prompt) ui.hint('attune'); else if (near() > 12 && ui.prompt === 'attune') ui.hint(null); if (P.pos.z < -121 || t > 75) break; } // walked on, or never found it: Nim gathers its own courage
@@ -253,6 +253,7 @@ export async function init(G) {
       const asked = new Set();
       yield* scene(function* () {
         const o = O(), dx = P.pos.x - o.x, dz = P.pos.z - o.z, d = Math.hypot(dx, dz) || 1; P.walkTo?.(o.x + dx / d * 3.1, o.z + dz / d * 3.1, 1.8); P.lookAt?.(orun()?.headPos || null);
+        { const ux = dx / d, uz = dz / d; try { nim()?.goto?.(new V3(o.x + ux * 3.8 + uz * 1.5, L.SANCTUM.y + 1.9, o.z + uz * 3.8 - ux * 1.5)); } catch { /* optional */ } } // Nim waits at his far shoulder, out of the old man's face
         orun()?.setState?.('slowing'); yield* rail(SH.orunStop, ['s02'], { lead: 3.4, tail: 0.5, during: t => { if (t > 3 && !S.flags.still) { S.flags.still = true; M.vfx?.orunTrails?.(false); orun()?.setState?.('stand'); } } });
         P.facing = Math.atan2(o.x - P.pos.x, o.z - P.pos.z); yield* rail(() => SH.talk(0), ['s03'], { lead: 0.3 });
         const Q = [['q1', 'What are they?', 'a1', 2], ['q2', 'Can the gate be closed?', 'a2', 0], ['q3', 'Why me?', 'a3', 0]];
@@ -262,7 +263,7 @@ export async function init(G) {
           yield* rail(() => ({ ...SH.talk(1), dur: 1.6 }), [q[0]], { lead: 0.15, tail: 0.1 }); orun()?.setState?.('gesture'); yield* rail(() => SH.talk(q[3]), [q[2]], { lead: 0.1, tail: 0.3 });
         }
         ui.clearChoice(); orun()?.setState?.('stand'); yield* rail(() => ({ ...SH.talk(2), dur: 8 }), ['s04'], { lead: 0.2 }); yield* rail(() => SH.talk(0), ['s05'], { lead: 0.2, tail: 0.4 });
-      }, () => { ui.clearChoice(); orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); });
+      }, () => { ui.clearChoice(); nimState('follow'); orun()?.setState?.('stand'); M.vfx?.orunTrails?.(false); });
     },
     *finale(o) {
       const F = L.FINALE_SPOT, Y = L.SANCTUM.y; setRift(0.78, 6); setRoute([pt(F.x, F.z, Y, 3)]); objective('Go to the edge'); gaze(3, 0.9, FAR); save(); yield* until(() => flat(P.pos, F) < 4.5 || P.pos.z < F.z + 1.5);
@@ -278,11 +279,11 @@ export async function init(G) {
       P.lockInput = true; S.inScene = true; shotOn(SH.answer); ui.letterbox(true); ui.controls(false); ui.answer(true); S.answering = true; let idle = 0, tick = 0; P.lookAt?.(col()?.headPos || null);
       while (k < 1) { const on = ui.attuneHeld; idle = on ? 0 : idle + G.dt; k = Math.max(0, Math.min(1, k + (on ? G.dt / 2.5 : idle > 22 ? G.dt / 6 : -G.dt * 0.05))); ui.answerFill(k); if (on) { if ((tick -= G.dt) <= 0) { tick = 0.62; if (P.attune) P.attune(); else ev.emit('pulse', P.pos.clone()); // same pulse as play: vfx, sound and the colossus all answer to it
           ui.touch?.buzz?.(18); } } else tick = 0; yield; }
-      S.answering = false; ui.answer(false); S.inScene = false; M.post?.flash?.([1.1, 1, 0.85], 0.9, 2.2); if (P.attune) P.attune(); else ev.emit('pulse', P.pos.clone()); ui.touch?.buzz?.(120);
+      S.answering = false; ui.answer(false); S.inScene = false; M.post?.flash?.([1.1, 1, 0.85], 0.34, 2.4); if (P.attune) P.attune(); else ev.emit('pulse', P.pos.clone()); ui.touch?.buzz?.(120);
       yield* scene(function* () {
         nimState('reunite'); yield* rail(SH.face, ['h08'], { lead: 1.4, tail: 0.8 }); P.stopAnim?.(0.8); P.lookAt?.(nim()?.pos || null);
-        yield* rail(SH.reunite, ['z03'], { lead: 0.6, tail: 1 }); stage('kneel'); tremor(0.35); P.lookAt?.(col()?.headPos || null);
-        yield* rail(SH.kneel, ['z04'], { lead: 5.5, tail: 3 }); orun()?.setState?.('farewell'); yield* rail(SH.last, ['z05'], { lead: 2, tail: 4 });
+        stage('kneel'); tremor(0.35); yield* rail(() => ({ ...SH.kneel(), dur: 6.6 }), []); P.lookAt?.(nim()?.pos || null);
+        yield* rail(SH.reunite, ['z03'], { lead: 0.8, tail: 1.2 }); P.lookAt?.(col()?.headPos || null); yield* rail(SH.hero, ['z04'], { lead: 0.9, tail: 1.6 }); orun()?.setState?.('farewell'); yield* rail(SH.last, ['z05'], { lead: 2, tail: 4 });
       }, () => { stage('kneel'); nimState('reunite'); orun()?.setState?.('farewell'); P.stopAnim?.(0.2); });
     },
     *end() {

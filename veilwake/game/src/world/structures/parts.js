@@ -34,8 +34,8 @@ export function wall(S, m, w, h, d, seed, { windows = 2, col = PALE } = {}) {
   S.add(slab(w * 0.98, 0.16, d + 0.16, seed + 3), m.clone().multiply(M(0, h * 0.13, 0)), { col: stoneCol(col, 0.8), surf: [0.7, 0, 0, 0] });
 }
 // Bevelled, slightly worn block centred at the origin
-export function slab(w, h, d, seed = 1, wear = 0.03, seg = 3) {
-  const g = new THREE.BoxGeometry(w, h, d, Math.max(2, Math.round(w * 1.2)), seg, Math.max(2, Math.round(d * 1.2))), p = g.attributes.position, b = Math.min(w, h, d) * 0.12;
+export function slab(w, h, d, seed = 1, wear = 0.03, seg = 3, den = 1.2) {
+  const g = new THREE.BoxGeometry(w, h, d, Math.max(2, Math.round(w * den)), seg, Math.max(2, Math.round(d * den))), p = g.attributes.position, b = Math.min(w, h, d) * 0.12;
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const ex = sm(w / 2 - b, w / 2, Math.abs(x)), ey = sm(h / 2 - b, h / 2, Math.abs(y)), ez = sm(d / 2 - b, d / 2, Math.abs(z)); const e = ex * ey + ey * ez + ez * ex, n = noise3(x * 1.3 + seed, y * 1.3, z * 1.3) * wear, k = b * 0.35 * Math.min(1, e); x -= Math.sign(x) * (k * ex) - n * ex; y -= Math.sign(y) * (k * ey); z -= Math.sign(z) * (k * ez) - n * ez; p.setXYZ(i, x, y, z); }
   // weld normals by position so the bevel shades softly
   const key = new Map(), nr = g.attributes.normal; g.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`, a = key.get(k) || key.set(k, [0, 0, 0]).get(k); a[0] += nr.getX(i); a[1] += nr.getY(i); a[2] += nr.getZ(i); }

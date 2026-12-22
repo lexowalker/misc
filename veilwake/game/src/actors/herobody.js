@@ -78,7 +78,7 @@ export async function createBody(G, P) {
     jump(n) { TM.jump = 0; landK = 0; if (n === 2) twirl = 0; }, bounce(p) { TM.jump = 0; squat = 1; if (p > 18) twirl = 0; }, land(v, heavy) { TM.land = 0; landT = 0; landHard = heavy ? 1 : clamp((v - 4) / 12, 0.12, 0.8); landK = 1; }, attune() { attT = 0; }, mantle() { mantleT = 0; TM.jump = 0; }, hit() { hitK = 1; },
     update,
   };
-  const ovW = o => sm(o.w);
+  let still = 1; const ovW = o => sm(o.w) * still; // a full body clip waits politely while his feet are still carrying him somewhere
   function update(dt) {
     tm += dt; root.visible = !P.hidden; root.position.set(P.pos.x, P.pos.y + P.visOff, P.pos.z); root.rotation.y = P.facing;
     const sp = P.speed, st = P.state, air = !P.grounded && st !== 'mantle', gl = P.wingK;
@@ -98,7 +98,7 @@ export async function createBody(G, P) {
     if (P.grounded && sp > 0.9) { const h = (phase + 0.42) % 1 < 0.5 ? 1 : 0; if (h !== lastFoot) { lastFoot = h; G.ev.emit('step', { surface: P.surface, foot: h, speed: sp }); } }
     TM.idle += dt; TM.fall += dt; TM.glide += dt; TM.jump += dt; TM.land += dt * 1.15; mantleT += dt; attT += dt; idleT = sp < 0.2 && P.grounded ? idleT + dt : 0;
     // --- overrides ---
-    let ow = 0; if (over) { over.t += dt * (over.o.speed || 1); over.w = Math.min(1, over.w + dt / over.fade); const end = over.t >= over.dur; if ((end && !over.o.loop && (!over.o.hold || over.name === 'wake')) || (sp > 2.2 && !P.lockInput)) { over.out = 0.45; dying.push(over); over = null; } } for (let i = dying.length - 1; i >= 0; i--) { const d = dying[i]; d.t += dt; d.w -= dt / d.out; if (d.w <= 0) dying.splice(i, 1); }
+    still += ((P.grounded ? 1 - clamp((sp - 0.35) / 0.5) : 1) - still) * damp(7, dt); let ow = 0; if (over) { over.t += dt * (over.o.speed || 1); over.w = Math.min(1, over.w + dt / over.fade); const end = over.t >= over.dur; if ((end && !over.o.loop && (!over.o.hold || over.name === 'wake')) || (sp > 2.2 && !P.lockInput)) { over.out = 0.45; dying.push(over); over = null; } } for (let i = dying.length - 1; i >= 0; i--) { const d = dying[i]; d.t += dt; d.w -= dt / d.out; if (d.w <= 0) dying.splice(i, 1); }
     if (over) ow = ovW(over); for (const d of dying) ow = Math.max(ow, 0) + ovW(d) * (1 - ow); const bw = 1 - ow;
     // --- feed the mixer. A state without a clip lends its weight to the closest clip and is posed afterwards ---
     for (const n in A) A[n]._w = 0; const give = (n, w, alt) => { const a = A[n] || A[alt] || A.idle; if (a) a._w += w; }, N = 1 / Math.max(1e-3, sum), L = A.land ? lk : 0, base = bw * (1 - L) * N; give('idle', W.idle * base); give('walk', W.walk * base, 'run'); give('run', W.run * base, 'walk'); give('jump', W.jump * base, 'idle'); give('fall', W.fall * base, 'jump'); give('glide', W.glide * base, 'idle'); give('jump', W.mantle * base, 'idle'); give('land', W.slide * base, 'idle'); if (L) give('land', L * bw);

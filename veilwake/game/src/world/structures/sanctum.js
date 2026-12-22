@@ -49,7 +49,8 @@ export async function build(G, tex, out) {
 
   // --- live reflections of the hero and the sage: the same skinned mesh drawn once more through a mirror matrix ---
   const mirM = new THREE.Matrix4().makeTranslation(0, 2 * Y, 0).multiply(new THREE.Matrix4().makeScale(1, -1, 1)), refl = []; let scan = 0;
-  const addRefl = o => { if (!o || refl.some(r => r.src === o)) return; let m; if (o.isSkinnedMesh) { m = new THREE.SkinnedMesh(o.geometry, o.material); m.bind(o.skeleton, o.bindMatrix); m.bindMode = 'detached'; } else m = new THREE.Mesh(o.geometry, o.material); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; m.name = 'reflection'; scene.add(m); refl.push({ src: o, m }); };
+  const addRefl = o => { if (!o || /^(reflection|mirror)/.test(o.name) || refl.some(r => r.src === o)) return; // the water module mirrors the hero too, never mirror a mirror
+    let m; if (o.isSkinnedMesh) { m = new THREE.SkinnedMesh(o.geometry, o.material); m.bind(o.skeleton, o.bindMatrix); m.bindMode = 'detached'; m.updateMatrixWorld = () => {}; /* else three resets bindMatrixInverse every frame */ } else m = new THREE.Mesh(o.geometry, o.material); m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; m.name = 'reflection'; scene.add(m); refl.push({ src: o, m }); };
   const find = () => { const roots = [G.player?.root || G.player?.object || G.player?.group || G.player?.mesh, G.creatures?.orun?.root || G.creatures?.orun?.object || G.creatures?.orun?.group || G.creatures?.orun?.mesh]; for (const r of roots) r?.traverse?.(o => { if (o.isMesh && !o.isInstancedMesh && !o.material?.transparent && o.geometry.attributes.position.count > 200) addRefl(o); }); if (G.player?.bones?.hips) scene.traverse(o => { if (o.isSkinnedMesh && o.skeleton.bones.includes(G.player.bones.hips)) addRefl(o); }); };
   const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
@@ -102,7 +103,7 @@ void main(){
   float calm=1./(1.+dist*.03); vec3 N=normalize(vec3((w.x*.012+rp.x*.03)*calm,1.,(w.y*.012+rp.y*.03)*calm)); vec3 Rr=reflect(V,N); Rr.y=abs(Rr.y); float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),4.); F=clamp(F*1.0+.12,0.,.96);
   // monoliths occlude the reflected sky
   float occ=0.; vec2 rd=Rr.xz/max(length(Rr.xz),1e-4); float up=Rr.y/max(length(Rr.xz),1e-4); for(int i=0;i<12;i++){ vec2 q=uMono[i].xz-vP.xz; float t=dot(q,rd); vec2 e=q-rd*t; occ=max(occ,step(0.,t)*smoothstep(1.15,.85,length(e))*smoothstep(uMono[i].y+.3,uMono[i].y-.3,t*up)); }
-  vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(pow(mo,900.)*3.+pow(mo,60.)*.06+pow(mo,8.)*.006);
+  vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(smoothstep(.99935,.99960,mo)*1.1+pow(mo,1400.)*.7+pow(mo,60.)*.06+pow(mo,8.)*.006);
   { float t=(uGateP.z-vP.z)/min(Rr.z,-1e-3); vec3 h=vP+Rr*t; vec2 q=vec2(h.x-uGateP.x,h.y-(uGateP.y+44.))/vec2(17.,42.); float d=length(q*vec2(1.,.92)); float seam=exp(-abs(q.x)*mix(22.,3.4,uGateOpen))*smoothstep(1.15,.2,abs(q.y)); vec3 pc=mix(vec3(.6,.4,1.2),vec3(.55,.8,1.5),smoothstep(-1.,1.,q.y)); sky+=pc*step(0.,t)*(seam*(.35+.9*uGateOpen)+uGateOpen*smoothstep(1.05,.65,d)*.45+uGateOpen*.35*exp(-max(d-1.,0.)*1.6)); sky+=uRiftCol*uRift*.12*pow(max(-Rr.z,0.),3.); }
   sky*=1.-occ;
   // --- gold: metal under water. Reflects moon and stars, glows when the sage turns ---
@@ -110,5 +111,5 @@ void main(){
   vec3 col=mix(st,vec3(0.),g*.8); vec3 amb=vwAmbient(vP,vec3(0.,1.,0.)); col=col*(uMoonCol*max(uMoonDir.y,0.)*.35+amb*1.4); col=col*(1.-F*.6)+lit*g*(1.-F*.45);
   col+=sky*F; float foot=exp(-pr*pr*7.)*nearY; col*=1.-.55*foot; col+=vec3(.25,.5,.8)*max(rr,0.)*.05*F*4.;
   float tr=F*(1.-.75*foot*0.); // how much of the mirrored geometry below shows through
-  gl_FragColor=vec4(col,tr*.95);
+  gl_FragColor=vec4(col,min(tr+.24,.95));
 }`;

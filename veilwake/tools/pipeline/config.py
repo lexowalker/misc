@@ -1,5 +1,5 @@
 """Per-model settings for process.py. Look at `node contact.mjs out.png <model>.glb` and edit here.
-size  = (what, metres): 'height' | 'span' (x width) | 'radius' (mean horizontal rim radius)
+size  = (what, metres): 'height' | 'body' (height of the head, ignoring a staff) | 'span' (x width) | 'radius' (mean horizontal rim radius)
 yaw   = degrees about Y so that the model ends up facing +Z. pitch/roll likewise if a generator exported it lying down
 origin= 'base' (centre of the footprint at y 0) | 'centre' | 'top' (walkable top at y 0)
 tex   = (albedo and normal size, orm size), lod = (tris, texture size) for <name>_l
@@ -14,7 +14,7 @@ C = {
     'hero': dict(size=('height', 1.85), tris=32000, tex=(2048, 1024), rigged=True, glow=[(70, 24, .15, .72, 1.)], glowLocal=.8, grade=(1.05, 1.0, 1.05), keep=(.84, .99, .9)),
     'colossus': dict(size=('height', 1.9), tris=28000, tex=(1024, 512), rigged=True, glow=[(200, 45, .065, .44, 1.), (300, 32, .075, .40, 1.), MA, (85, 30, .08, .75, 1.)], glowLocal=.4, grade=(1.25, .9, 1.1)),
     'sage_whirl': dict(size=('height', 1.85), tris=14000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
-    'sage_stand': dict(size=('height', 1.85), tris=14000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
+    'sage_stand': dict(size=('body', 1.85), tris=14000, tex=(1024, 512), glow=[(230, 45, .07, .68, .9), (85, 20, .13, .78, .5)], glowLocal=.8, grade=(1.05, .96, 1.05)),
     'manta': dict(size=('span', 1.), origin='centre', tris=9000, glowLocal=.45, grade=(1.15, .95, 1.1)),
     'strider': dict(tris=9000, glow=[CY, VI, MA, GO], glowLocal=.4),
     'nim': dict(size=('height', .55), origin='centre', tris=8000, glow=[CY, VI, MA, GO], glowLocal=.3, glowGain=.9, grade=(1.05, 1., 1.05)),

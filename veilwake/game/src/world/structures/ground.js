@@ -138,20 +138,22 @@ export async function build(G, tex, out) {
       const br = rng(i + 5); for (let q = 0; q < 4; q++) { const a = br() * TAU, y = mix(L.WATER_Y + 1, y1 - 2, br()); bracket(S, s.x + Math.sin(a) * sr * 1.05, y, s.z + Math.cos(a) * sr * 1.05, a, 0.3 + br() * 0.4, A, 0.9); }
       glow(s.x, y1 - 1.7, s.z, [mix(A[0], B[0], 0.4), mix(A[1], B[1], 0.4), mix(A[2], B[2], 0.4)], 2.0, 6 + s.r * 1.8); glow(s.x, s.y + 1.2, s.z, A, 0.22, s.r * 1.7);
     });
-    const m = mesh(S.geometry(), flesh(G, '', tex), scene, { shadow: true }); out.near.push([m, 30, -280, 260]); out.tris += S.tris;
+    const m = mesh(S.geometry(), flesh(G, '', tex), scene, { shadow: true }); out.near.push([m, 30, -280, 260, -100]); out.tris += S.tris;
   }
 
   // ---------- BOUNCE CAPS ----------
   { const n = L.BOUNCERS.length, aI = new Float32Array(n * 4), sp = L.BOUNCERS.map(() => ({ x: 0, v: 0 })); let p = pBounce, mat, topY = 0.42, rimY = 0.22, gr = 1; // top profile: y = rimY + (topY - rimY)(1 - r^2)
     if (p) { const P = p.geo.attributes.position, bin = new Float32Array(20).fill(-1e9); for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getZ(i)) * 20 | 0; if (r < 20) bin[r] = Math.max(bin[r], P.getY(i)); } const ang = new Float32Array(48); const yMax = Math.max(...bin); for (let i = 0; i < P.count; i++) if (P.getY(i) > yMax - 0.13) { const q = ((Math.atan2(P.getZ(i), P.getX(i)) / TAU + 1) % 1) * 48 | 0; ang[q] = Math.max(ang[q], Math.hypot(P.getX(i), P.getZ(i))); } gr = [...ang].filter(v => v > 0.4).sort((a, b) => a - b)[4] || 0.95; // scalloped rims: the collider uses the inner radius
-      let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; bin.forEach((y, i) => { const k = (i + 0.5) / 20 / gr; if (y < -1e8 || k > 0.97 || k < 0.06) return; const q = 1 - k * k; n++; sx += q; sy += y; sxx += q * q; sxy += q * y; }); const h = Math.max(0.02, (n * sxy - sx * sy) / (n * sxx - sx * sx || 1)); rimY = (sy - h * sx) / n; topY = rimY + h; if (p.mat.emissiveMap) p.mat.emissive.setRGB(1, 1, 1); }
+      let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; bin.forEach((y, i) => { const k = (i + 0.5) / 20 / gr; if (y < -1e8 || k > 0.97 || k < 0.06) return; const q = 1 - k * k; n++; sx += q; sy += y; sxx += q * q; sxy += q * y; }); const h = Math.max(0.02, (n * sxy - sx * sy) / (n * sxx - sx * sx || 1)); rimY = (sy - h * sx) / n; topY = rimY + h;
+      const Nn = p.geo.attributes.normal; // settle the cap onto the collider's parabola, keeping a fifth of its own relief, so boots never sink or float
+      for (let i = 0; i < P.count; i++) { const k = Math.hypot(P.getX(i), P.getZ(i)) / gr; if (k > 1.12 || (Nn && Nn.getY(i) < 0.15)) continue; const y = rimY + h * (1 - k * k), d = P.getY(i) - y; if (Math.abs(d) < 0.2) P.setY(i, y + d * (0.2 + 0.8 * Math.max(0, (k - 1) / 0.12))); } P.needsUpdate = true; if (p.mat.emissiveMap) p.mat.emissive.setRGB(1, 1, 1); }
     else { const S = new Soup(); S.add(surf(48, 16, (u, v) => { const a = u * TAU; if (v < 0.6) { const k = v / 0.6; return [Math.cos(a) * k, 0.42 - 0.2 * k * k, Math.sin(a) * k]; } const k = (v - 0.6) / 0.4; return [Math.cos(a) * mix(1.03, 0.25, k), mix(0.16, -0.25, k), Math.sin(a) * mix(1.03, 0.25, k)]; }), null, { col: [0.12, 0.08, 0.10], glow: (x, y, z, nx, ny, nz, u, v) => tint(MAG, v < 0.6 ? 0.2 + 1.2 * (v / 0.6) ** 6 : 0.9), surf: [1, 0, 1, 0], suv: (u, v, x, y, z) => [x * 3, z * 3] }); p = { geo: S.geometry() }; }
     const wobV = 'float wr=length(position.xz); transformed.y*=1.-aI.x*(1.-.25*wr); transformed.xz*=1.+aI.x*.22; transformed.y+=aI.y*.10*sin(wr*9.-uTime*16.);';
     mat = pBounce ? glbMat(G, p.mat, { key: 'bouncer', vert: wobV, emis: 'totalEmissiveRadiance*=1.6*(1.+2.2*vI.z)*(1.+.9*vwNear(vWPos)+1.6*vwRing(vWPos))*(.92+.08*sin(uTime*1.7+vI.w*6.)); totalEmissiveRadiance+=vec3(1.,.35,.7)*vI.z*.5*smoothstep(.12,.0,abs(length(vLP.xz)-vI.w));', lit: { trans: 0.35, wet: 0.7 } }) : flesh(G, wobV, tex);
     const m = inst(p.geo, mat, n, scene, { shadow: true }); p.geo.setAttribute('aI', new THREE.InstancedBufferAttribute(aI, 4).setUsage(THREE.DynamicDrawUsage)); out.bouncers = [];
     L.BOUNCERS.forEach((b, i) => { const g = b.y ?? wet(b.x, b.z), lift = b.lift ?? 0.12; const sc = b.r / gr, y1 = g + lift - 0.1 + rimY * sc, dome = (topY - rimY) * sc; m.setMatrixAt(i, M(b.x, g + lift - 0.1, b.z, i * 1.7, sc)); const pos = new THREE.Vector3(b.x, y1 + dome, b.z);
       out.bouncers.push({ pos, r: b.r }); phys({ type: 'cyl', x: b.x, z: b.z, r: b.r, y0: g - 1, y1, top: 'dome', dome, thin: true, bounce: b.power, surface: 'shroom' }); glow(b.x, pos.y + 0.8, b.z, MAG, 1.6, 9 + b.r); });
-    m.computeBoundingSphere(); m.boundingSphere.radius += 2; out.near.push([m, 0, -270, 240]);
+    m.computeBoundingSphere(); m.boundingSphere.radius += 2; out.near.push([m, 0, -270, 240, -100]);
     G.ev.on('bounce', at => { let k = -1, d = 25; out.bouncers.forEach((b, i) => { const q = b.pos.distanceToSquared(at?.isVector3 ? at : at?.pos || G.player.pos); if (q < d) { d = q; k = i; } }); if (k >= 0) sp[k].v = 11; });
     ups.push((dt) => { let on = false; sp.forEach((s, i) => { if (Math.abs(s.x) + Math.abs(s.v) > 1e-3) { const h = Math.min(dt, 0.02); for (let q = 0; q < 2; q++) { s.v += (-190 * s.x - 6.5 * s.v) * h; s.x += s.v * h; } on = true; } aI[i * 4] = Math.max(-0.5, Math.min(0.6, s.x)); aI[i * 4 + 1] = Math.min(1, Math.abs(s.v) * 0.05); aI[i * 4 + 2] = Math.min(1, Math.abs(s.v) * 0.12 + Math.abs(s.x)); }); if (on) p.geo.attributes.aI.needsUpdate = true; });
   }
@@ -167,7 +169,7 @@ export async function build(G, tex, out) {
       phys({ type: 'cyl', x: s.x, z: s.z, r: Math.min(1.5, w * 0.92), y0: y - 1, y1: y + 5, top: 'none', noCam: true, surface: 'stone' });
       const R = i === 1 ? 3.7 : 3.9, r = rng(i + 70); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + 0.2 + i, x = s.x + Math.cos(a) * R, z = s.z + Math.sin(a) * R; if (i === 2 && Math.sin(a) > 0.85) continue; const gy = i === 0 ? H(x, z) : i === 1 ? y - 0.6 * (R / 6) ** 2 : y, h = 0.55 + r() * 0.85; fen.add(monolith(h, h * 0.62, h * 0.4, k + i * 9, 14, 7), M(x, gy - 0.12, z, -a - Math.PI / 2, 1, (r() - 0.5) * 0.3, (r() - 0.5) * 0.3), { col: stoneCol(SLATE, 1.2), surf: (px, py, pz, nx, ny, nz, u, v) => [0.55, 0, v > 0 ? 1 : 0, 0], glow: tint(COL[i], 1.1), suv: (u, v, px, py, pz, lx, ly, lz) => [ly / h * 3.2 + k * 3, lx / h * 3.2 + 0.5] }); phys({ type: 'cyl', x, z, r: h * 0.3, y0: gy - 1, y1: gy + h - 0.12, top: h < 1 ? 'flat' : 'none', noCam: true, surface: 'stone' }); }
       const st = { pos, awake: false, k: 0, wake(silent) { if (st.awake) return; st.awake = true; if (silent) st.k = 1; const count = stones.filter(q => q.awake).length; G.ev.emit('stone', { i, count, silent: !!silent, pos }); } }; stones.push(st); glow(s.x, y + 2.4, s.z, COL[i], 0.7, 11);
-    }); m.computeBoundingSphere(); out.near.push([m, 0, -285, 260]);
+    }); m.computeBoundingSphere(); out.near.push([m, 0, -285, 260, -100]);
     sh.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 3)); sh.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 3)); sh.setAttribute('aK', new THREE.InstancedBufferAttribute(aK, 1).setUsage(THREE.DynamicDrawUsage)); sh.instanceCount = n; sh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 30, -285), 110);
     const sm2 = shader(G, { ...ADD, side: THREE.DoubleSide, vertexShader: 'attribute vec3 aP,aC; attribute float aK; varying vec3 vN,vW,vC; varying vec2 vU; varying float vK; void main(){ vK=aK; vC=aC; vU=uv; vec3 q=position; q.xz*=1.25+1.4*q.y; q.y*=56.*smoothstep(0.,1.,aK); vW=q+aP; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
       fragmentShader: 'varying vec3 vN,vW,vC; varying vec2 vU; varying float vK; void main(){ vec3 V=normalize(cameraPosition-vW); float f=abs(dot(normalize(V*vec3(1.,.0,1.)+1e-5),normalize(vN))); float h=vU.y; float st=.55+.6*vn(vec2(vU.x*22.+uTime*.05,h*2.5-uTime*.22))+.35*vn(vec2(vU.x*60.,h*7.-uTime*.5)); float a=pow(f,2.4)*st*pow(1.-h,1.6)*smoothstep(0.,.03,h)*vK; gl_FragColor=vec4(vC*a*.42,0.); }' });
@@ -177,7 +179,7 @@ export async function build(G, tex, out) {
   }
 
   const rock = stone(G, tex, {}); out.rockMat = rock;
-  const mw = mesh(wood.geometry(), rock, scene, { shadow: true }), mf = mesh(fen.geometry(), rock, scene, {}); out.tris += wood.tris + fen.tris; out.near.push([mw, 0, -80, 170], [mf, 0, -270, 260]); out.info.wood = wood.tris; out.info.fen = fen.tris;
+  const mw = mesh(wood.geometry(), rock, scene, { shadow: true }), mf = mesh(fen.geometry(), rock, scene, {}); out.tris += wood.tris + fen.tris; out.near.push([mw, 0, -80, 170], [mf, 0, -270, 260, -100]); out.info.wood = wood.tris; out.info.fen = fen.tris;
   return { update(dt, t) { for (const f of ups) f(dt, t); } };
 }
 

@@ -45,6 +45,9 @@ export async function init(G) {
     let b = null; for (const q of L.BOUNCERS) if (Math.hypot(q.x - c.x, q.z - c.z) < 1.5) b = q; if (b?.to) { home.x = b.to[0]; home.z = b.to[1]; home.y = b.to[2] ?? pos.y; home.on = true; }
     ev.emit('bounce', pos.clone()); body?.bounce?.(pw); if (G.cam) G.cam.shake = Math.max(G.cam.shake, 0.25);
   }
+  // running into a bounce cap from the side launches too: nobody should have to hop onto a trampoline
+  const caps = []; let capN = -1; function capAt() { if (capN !== ph.list.length) { caps.length = 0; for (const c of ph.list) if (c.bounce && c.type === 'cyl') caps.push(c); capN = ph.list.length; }
+    for (let i = 0; i < caps.length; i++) { const c = caps[i], t = c.y1 + (c.dome || 0); if (c.enabled && vel.y <= 0.01 && pos.y < t + 0.02 && pos.y > t - 1.6 && (pos.x - c.x) ** 2 + (pos.z - c.z) ** 2 < (c.r - 0.25) ** 2) return c; } return null; }
   function startMantle(l, dx, dz) { man.on = true; man.t = 0; man.x0 = pos.x; man.y0 = pos.y; man.z0 = pos.z; man.x1 = l.x; man.y1 = l.y; man.z1 = l.z; man.dx = dx; man.dz = dz; man.T = 0.13 + 0.17 * clamp((l.y - pos.y) / 1.1); P.gliding = autoGlide = false; home.on = false; body?.mantle?.(man.T); }
 
   function slice(dt) {
@@ -92,6 +95,7 @@ export async function init(G) {
     if (edge > 0 && pos.y < 90) { const vn = vel.x * ex + vel.z * ez, lim = Math.max(-2, 6 - edge * 1.5); if (vn > lim) { vel.x -= (vn - lim) * ex; vel.z -= (vn - lim) * ez; } }
     // --- integrate ---
     const wasG = P.grounded, y0 = pos.y, preV = vel.y, air = P.airTime; P.move = 1; ph.move(P, dt);
+    if (P.airTime > 0.25 || P.grounded) { const c = capAt(); if (c) { pos.y = Math.max(pos.y, ph.topOf(c, pos.x, pos.z)); bounce(c); return; } }
     if (P.grounded) {
       if (P.ground?.bounce && P.ground.enabled) { bounce(P.ground); return; }
       const dy = pos.y - y0, exp = Math.hypot(vel.x, vel.z) * dt * 1.15 + 0.01; if (wasG && Math.abs(dy) > exp) P.visOff = clamp(P.visOff - (dy - Math.sign(dy) * exp), -0.5, 0.5); // smooth small steps

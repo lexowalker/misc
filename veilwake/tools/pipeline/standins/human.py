@@ -101,11 +101,11 @@ HPx, HR, HSx, HE = _hs.arrays()
 @njit(**J)
 def hair(x, y, z):
     h = y - HY; ax = abs(x); Z = z - HZ; cp = ell(x, h, Z, 0., .030, -.014, .074, .088, .094); L = h - .058 - .020 * ss(.0, .05, ax) + .9 * max(0., .035 - Z) + 1.6 * max(0., .006 - Z); ck = max(cp - .0025 - .0155 * ss(.0, .040, L) - .006 * ss(.0, -.06, Z), -L * .6)
-    d, i, t = polys(x, y, z, HPx, HR, HSx, HE, .014, .05); return smin(ck, d, .012), i, t
+    d, i, t = polys(x, y, z, HPx, HR, HSx, HE, .009, .05); return smin(ck, d, .012), i, t
 @njit(**J)
 def flow(x, y, z):
     """combed strands, -1..1: back over the crown, then down the fall"""
-    h = y - HY; Z = z - HZ; u = math.atan2(x, h + .03); r = hyp(x, h + .03); a = noise(u * 34, Z * 6, r * 20) * .5 + noise(u * 90, Z * 8, r * 30) * .5; b = noise(x * 170, y * 7, z * 170) * .5 + noise(x * 420, y * 10, z * 420) * .5; k = max(ss(.0, -.05, h), ss(-.05, -.095, Z) * ss(.075, .02, h)); return mix(a, b, k)
+    h = y - HY; Z = z - HZ; u = math.atan2(x, h + .03); r = hyp(x, h + .03); a = noise(u * 34, Z * 6, r * 20) * .5 + noise(u * 90, Z * 8, r * 30) * .5; zz = z + .30 * (1.66 - y) + .012 * math.sin(y * 21); xx = x + .006 * noise(x * 14, y * 9, 2.) + .004 * math.sin(y * 26 + x * 30); b = noise(xx * 190, y * 5, zz * 60) * .5 + noise(xx * 460, y * 7, zz * 120) * .5; k = max(ss(.0, -.05, h), ss(-.05, -.095, Z) * ss(.075, .02, h)); return mix(a * .7, b, k)
 @njit(**J)
 def head_s(x, y, z):
     h = y - HY; ax = abs(x); Z = z - HZ; f, e = face(x, h, Z); d = smin(f, ear(ax, h, Z)[0], .010); d = smin(d, neck(x, y, z), .018); g = hair(x, y, z)[0]; return max(min(d, g - .0018 * flow(x, y, z)), -1.)
@@ -224,7 +224,7 @@ def hero_c(x, y, z, nx, ny, nz, ao, h, kd, s, t):
     if hd < b:
         H = y - HY; Z = z - HZ; g = hair(x, y, z)[0]; f, e = face(x, H, Z); er, et = ear(ax, H, Z)
         if g < min(f, er, neck(x, y, z)) + .0005:
-            k = flow(x, y, z); rt = ss(.05, -.02, H) ; c = mix3((.45, .27, .11), (.98, .82, .50), sat(.50 + .60 * k + .10 * rt)); c = mul3(c, .40 + .68 * ao); return c[0], c[1], c[2], .48 + .10 * k, 0., 0., 0., 0.
+            k = flow(x, y, z); gg, li_, tt = hair(x, y, z); k += (h3(li_, 7, 3) - .5) * .55 * ss(.03, -.04, H); rt = ss(.05, -.02, H) ; c = mix3((.45, .27, .11), (.98, .82, .50), sat(.50 + .60 * k + .10 * rt)); c = mul3(c, .40 + .68 * ao); return c[0], c[1], c[2], .48 + .10 * k, 0., 0., 0., 0.
         al = almond(ax, H)
         if e - .0138 < .0006 and e - .0138 <= f + .0006 and al < .0004: # glowing gold eyes
             X = (ax - .0305 + .0008) / .0068; Y = (H - .0003) / .0068; r = hyp(X, Y); ir = 1 - ss(.86, 1.02, r); pu = 1 - ss(.28, .40, r); c = mix3((.62, .58, .54), mix3((.95, .66, .20), (.45, .22, .04), ss(.4, 1., r)), ir); c = mul3(c, 1 - .85 * pu); sh = ss(.0002, -.0030, al) * .75 + .25; eg = ir * (1 - pu) * .75; hl = 1 - ss(.10, .20, hyp((x - (.0305 if x > 0 else -.0305)) / .0068 + .35, Y - .35)); return c[0] * sh + hl * .5, c[1] * sh + hl * .5, c[2] * sh + hl * .5, .08, 0., min(1., eg + hl), min(1., eg * .72 + hl), min(1., eg * .26 + hl)

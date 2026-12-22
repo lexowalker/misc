@@ -6,7 +6,7 @@ import * as isles from './structures/isles.js';
 import * as sanctum from './structures/sanctum.js';
 import * as gate from './structures/gate.js';
 export async function init(G) {
-  // out: shared scratch between parts. near: [object, x, z, radius] hidden when the camera is farther away than radius
+  // out: shared scratch between parts. near: [object, x, z, radius, zMax] hidden when the camera is farther away than radius, or still south of zMax (the pass hides everything beyond it)
   const out = { near: [], tris: 0, info: {}, falls: [], uGateOpen: { value: 0 } }, S = G.structures = { info: out.info }, live = [];
   const tex = await textures(G);
   for (const [n, m] of [['ground', ground], ['isles', isles], ['sanctum', sanctum], ['gate', gate]]) { try { live.push(await m.build(G, tex, out)); } catch (e) { console.error('[structures] ' + n, e); } }
@@ -17,7 +17,7 @@ export async function init(G) {
     lift: { active: false, base: out.liftBase, column, setActive(on) { this.active = column.enabled = !!on; if (on && !added && G.phys) { added = true; G.phys.lifts.push(column); } } } });
   out.info.tris = Math.round(out.tris);
   return {
-    update(dt, t) { for (const l of live) l.update?.(dt, t); const c = G.camera.position; for (const [o, x, z, r] of out.near) o.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < r * r; },
+    update(dt, t) { for (const l of live) l.update?.(dt, t); const c = G.camera.position; for (let i = 0; i < out.near.length; i++) { const n = out.near[i]; n[0].visible = (c.x - n[1]) ** 2 + (c.z - n[2]) ** 2 < n[3] * n[3] && !(c.z > n[4]); } },
     lateUpdate(dt, t) { for (const l of live) l.lateUpdate?.(dt, t); },
   };
 }

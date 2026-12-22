@@ -26,7 +26,7 @@ export async function init(G) {
 
   // ---- contextual gesture hints. Each is shown until the gesture is actually performed.
   const did = new Set(), H = { kind: null, t: 0, acc: 0, look0: 0 };
-  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', glide: 'Hold Space', attune: 'E' };
+  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', glide: 'Space', attune: 'E' };
   const TXT = { move: 'Move', look: 'Look around', jump: 'Jump', glide: 'Hold in the air to glide', attune: 'Attune', answer: 'Hold' };
   function showHint(kind) {
     if (kind === H.kind) return; if (kind && did.has(kind) && kind !== 'answer') return;

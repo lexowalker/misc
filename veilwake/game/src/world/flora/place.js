@@ -143,8 +143,8 @@ export function plantWorld(G, F, kit) {
   // ================= SHATTERED ISLES =================
   {
     const r = rng(5150); ISLES.forEach((s, i) => {
-      const th = i % 3 === 1 ? 'rose' : i % 3 === 2 ? 'gold' : 'violet', n = Math.round(s.r * s.r * 1.5 * dens); if (i) for (const k of [[s.x, s.z]]) void k;
-      for (let j = 0; j < n; j++) { const a = r() * TAU, q = Math.sqrt(r()), d = q * s.r * .93, c = r(); if (q < .35 && c > .35) continue; F.grass.add(s.x + Math.cos(a) * d, s.y - .06, s.z + Math.sin(a) * d, r() * TAU, (.45 + .55 * q) * (.7 + .5 * r()), [.0, .0, .0, r()], { rx: -.22, rz: .12, sxz: 1.2 }); }
+      const th = i % 3 === 1 ? 'rose' : i % 3 === 2 ? 'gold' : 'violet', n = Math.round(s.r * s.r * 1.5 * dens);
+      for (let j = 0; j < n; j++) { const a = r() * TAU, q = Math.sqrt(r()), d = q * s.r * .93, c = r(); if (q < .35 && c > .35) continue; const T = HUE[th], k = .10 + .14 * r(); (r() > .35 ? F.fgrass : F.grass).add(s.x + Math.cos(a) * d, s.y - .06, s.z + Math.sin(a) * d, r() * TAU, (.45 + .55 * q) * (.7 + .5 * r()), [T[0] * k, T[1] * k, T[2] * k, r()], { rx: -.22, rz: .12, sxz: 1.2 }); }
       for (let j = 0; j < 5 + s.r; j++) { const a = r() * TAU, d = s.r * (.55 + .36 * r()), x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; const hu = r() > .4 ? th : 'ice'; if (r() > .5) { F.crystal.add(x, s.y - .03, z, r() * TAU, .35 + .45 * r(), hue(hu, .7, r()), { rx: (r() - .5) * .3 }); glow(x, s.y + .5, z, HUE[hu], .35, 6); } else { F.flower.add(x, s.y - .02, z, r() * TAU, .8 + .6 * r(), hue(hu, .9, r())); glow(x, s.y + .5, z, HUE[hu], .15, 5); } }
       for (let j = 0; j < 9 + s.r * 2; j++) { const a = (j + r()) / (9 + s.r * 2) * TAU, d = s.r * (.9 + .08 * r()), x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d, b = r(); if (b > .45) F.tendril.add(x, s.y - .25, z, r() * TAU, .9 + .5 * r(), hue(th, .8, r()), { sy: .45 + .8 * r() }); else if (b > .2) F.moss.add(x, s.y - .1, z, a, 1.3, hue('green', .2, r()), { sy: 1 + r() }); else F.pod.add(x, s.y - .2, z, r() * TAU, 1.1, hue(th, .9, r()), { sy: .7 + .6 * r() }); }
       lamp(s.x, s.y - 3, s.z, HUE[th], .55, s.r + 8, 5);

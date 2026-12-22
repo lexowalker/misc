@@ -47,7 +47,7 @@ export async function build(G, tex, out) {
   });
   if (gIsle) out.info.isleModel = 'unused: procedural isles match colliders exactly';
   const mat = out.rockMat || stone(G, tex, {}), m = mesh(rockS.geometry(), mat, scene, {}), decor = mesh(S.geometry(), mat, scene, {}); out.tris += S.tris + rockS.tris; out.info.isles = rockS.tris; out.info.isleDecor = S.tris; out.isleMesh = m;
-  out.near.push([decor, 0, -425, 135], [m, 0, -425, 330]);
+  out.near.push([decor, 0, -425, 135], [m, 0, -425, 330, -100]);
   // broken causeway leading the eye from the last isles to the turning ground, then toward the gate
   for (let q = 0; q < 46; q++) { const a = r0() * TAU, k = 33 + r0() * 34, s = 0.25 + r0() ** 2 * 2.2; shards.push([Math.cos(a) * k, 62 - 26 * r0() + (r0() > 0.75 ? 12 : 0), -520 + Math.sin(a) * k, s, r0]); }
   out.shards = shards; out.falls = falls; out.fallMesh = null;
@@ -60,7 +60,7 @@ export function buildShards(G, tex, out, list) {
   const S = new Soup(); S.add(boulder(17, 1, 0.8, 0.6), null, { col: tint(SLATE, 1.1), glow: (x, y, z) => tint([0.6, 0.35, 1], 0.5 * sm(0.62, 0.72, noise3(x * 2, y * 2, z * 2) + 0.4)) }); const g = S.geometry(), n = list.length, ax = new Float32Array(n * 4), bob = new Float32Array(n * 2), tn = new Float32Array(n * 3), r = rng(8);
   const m = new THREE.InstancedMesh(g, stone(G, tex, { inst: 1, spin: 1, scale: 0.5 }), n);
   list.forEach(([x, y, z, s, , c], i) => { m.setMatrixAt(i, M(x, y, z, r() * 6, [s, s * (0.7 + r() * 0.9), s * (0.7 + r() * 0.5)])); const v = new THREE.Vector3(r() - .5, r() - .5, r() - .5).normalize(); ax.set([v.x, v.y, v.z, (r() - 0.5) * 0.5 / (0.5 + s)], i * 4); bob.set([r(), 0.3 + r() * 0.6], i * 2); tn.set(c || [1, 1, 1], i * 3); });
-  g.setAttribute('aAxis', new THREE.InstancedBufferAttribute(ax, 4)); g.setAttribute('aBob', new THREE.InstancedBufferAttribute(bob, 2)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tn, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 2; m.receiveShadow = false; m.castShadow = false; G.scene.add(m); out.tris += S.tris * n; out.info.shards = S.tris * n; return m;
+  g.setAttribute('aAxis', new THREE.InstancedBufferAttribute(ax, 4)); g.setAttribute('aBob', new THREE.InstancedBufferAttribute(bob, 2)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tn, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 2; m.receiveShadow = false; m.castShadow = false; G.scene.add(m); out.near.push([m, 0, -450, 420, -130]); out.tris += S.tris * n; out.info.shards = S.tris * n; return m;
 }
 
 // ribbons of water that shred into mist. aW: across, down 0..1, length m, seed

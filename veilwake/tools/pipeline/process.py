@@ -102,11 +102,14 @@ def split(P, N, T, UC, JW):
 def place(P, c, rig):
     """scale (uniform) and offset for the requested size and origin"""
     lo, hi = P.min(0), P.max(0); w, s = c['size']; cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
-    if w == 'height': k = s / (hi[1] - lo[1])
+    mx, mz = np.median(P[:, 0]), np.median(P[:, 2])
+    if w == 'body': k = s / (P[np.hypot(P[:, 0] - mx, P[:, 2] - mz) < .10 * (hi[1] - lo[1])][:, 1].max() - lo[1]) # head height above the body axis, a staff may stick out
+    elif w == 'height': k = s / (hi[1] - lo[1])
     elif w == 'span': k = s / (hi[0] - lo[0])
     else: a = np.arctan2(P[:, 2] - cz, P[:, 0] - cx); r = np.hypot(P[:, 0] - cx, P[:, 2] - cz); b = ((a + np.pi) / (2 * np.pi) * 24).astype(int) % 24; k = s / np.mean([r[b == i].max() for i in range(24) if (b == i).any()]) # mean rim radius
     if c['origin'] == 'base':
         f = P[P[:, 1] < lo[1] + .06 * (hi[1] - lo[1])]; q = [(f[:, 0].min() + f[:, 0].max()) / 2, (f[:, 2].min() + f[:, 2].max()) / 2] if not rig else [cx, cz]; o = np.array([q[0], lo[1], q[1]])
+        if w == 'body': o = np.array([mx, lo[1], mz])
         if rig: h = rig.P[rig.ix['Hips']]; o = np.array([h[0], lo[1], h[2]])
     elif c['origin'] == 'top': # median of the height map seen from above, trees and crystals on top do not matter
         g = np.stack([(P[:, 0] - cx) * k * 8, (P[:, 2] - cz) * k * 8], 1); m = np.hypot(*g.T) < 5.6; q = np.floor(g[m]).astype(int); key = q[:, 0] * 100 + q[:, 1]; y = P[m][:, 1]; o = np.array([cx, np.median([y[key == u].max() for u in np.unique(key)]), cz])

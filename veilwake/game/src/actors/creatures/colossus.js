@@ -70,7 +70,7 @@ export async function createColossus(G, glow) {
       outgoingLight+=(vec3(.26,.24,.95)*fr*.20+vec3(.9,.8,1.25)*pow(fr,4.)*.8)*(.6+.5*uPortal); float tip=smoothstep(uFace.w+.02,uFace.w+.40,p.y); outgoingLight=mix(outgoingLight,outgoingLight*.35,crown*(1.-tip)); outgoingLight+=mix(vec3(1.,.62,.26),vec3(1.,.86,.7),tip)*crown*(.10+2.6*fr*(.3+tip)+2.6*tip*tip+vein*1.6*(.4+tip))*(1.+ring*2.);
       vec3 q=p-uFace.xyz; float yy=q.y/uSlit.w; float w=uSlit.y*sqrt(max(0.,1.-yy*yy)); float ax=abs(q.x+.004*sin(q.y*40.+uTime*.8)*step(.001,uSlit.x)); float fz=smoothstep(-.075,-.02,q.z); float core=smoothstep(w,w*.35,ax)*step(abs(yy),1.)*fz; float ha=exp(-max(ax-w,0.)*34.)*exp(-yy*yy*1.1)*fz; outgoingLight=mix(outgoingLight,vec3(0.),(.5*exp(-dot(q.xy,q.xy)*160.)*fz)); outgoingLight+=(vec3(11.,8.6,5.4)*core+vec3(1.25,.72,.42)*ha*.9)*uSlit.x;
       float hz=smoothstep(66.,18.,vWPos.y); outgoingLight=mix(outgoingLight,uFogCol2*.7+uRiftCol*.05*uRift,hz*.9); outgoingLight=mix(outgoingLight,vwFogApply(outgoingLight,vWPos,cameraPosition),.85);
-      float th=smoothstep(26.,0.,vWPos.z-uGateZ); outgoingLight+=vec3(.5,.36,1.)*th*th*(.10+.5*fr)*uPortal; if(!beh) outgoingLight+=vec3(1.5,1.2,2.6)*exp(-max(vWPos.z-uGateZ,0.)*.55)*uPortal;
+      float th=smoothstep(26.,0.,vWPos.z-uGateZ)*exp(min(vWPos.z-uGateZ,0.)*.09); outgoingLight+=vec3(.5,.36,1.)*th*th*(.10+.5*fr)*uPortal; if(!beh) outgoingLight+=vec3(1.5,1.2,2.6)*exp(-max(vWPos.z-uGateZ,0.)*.55)*uPortal;
       if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.035,.030,.12)*(.5+.9*n0.r); outgoingLight=mix(vl+vec3(.30,.26,.75)*pow(1.-nd,2.5)*.35,outgoingLight*uDim+vl*.35,clamp(dp*.85,0.,1.)); } }` });
   mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; mesh.name = 'colossus'; root.visible = false; G.scene.add(root);
   const uAnc = { value: Array.from({ length: 7 }, V) }, veil = veils(G, uAnc, UB), fl = glow.alloc(4), dust = sparkPool(glow, 70); dust.grav = -.5; dust.drag = .15;
@@ -87,12 +87,12 @@ export async function createColossus(G, glow) {
   // ---- stage parameters: hips y,z, lean, reach, headTurn, slit light, slit width, veil, dim, portal, head droop ----
   const keys = ['y', 'z', 'lean', 'reach', 'track', 'lit', 'open', 'veil', 'dim', 'droop', 'sc'], ST = {
     hidden: { y: 72, z: -744, lean: .02, reach: 0, track: 0, lit: 0, open: .1, veil: 0, dim: .0, droop: .1, sc: .45, dur: 3 }, // sc: it unfolds as it comes through, so antlers and shoulders fit the opening
-    silhouette: { y: 58, z: -694, lean: .10, reach: 0, track: .15, lit: .35, open: .12, veil: 0, dim: .42, droop: .10, sc: .6, dur: 7 },
+    silhouette: { y: 58, z: -694, lean: .10, reach: 0, track: .15, lit: .5, open: .12, veil: 0, dim: .18, droop: .10, sc: .6, dur: 7 },
     emerge: { y: 54, z: -668, lean: .84, reach: .0, track: .45, lit: .8, open: .45, veil: 1, dim: 1, droop: .1, sc: 1, dur: 10.5 },
     look: { y: 49, z: -663, lean: 1.0, reach: .1, track: 1, lit: 1, open: 1, veil: 1, dim: 1, droop: 0, sc: 1, dur: 5 },
     kneel: { y: 40, z: -656, lean: 1.16, reach: 1, track: 1, lit: 1, open: .8, veil: 1, dim: 1, droop: 0, sc: 1, dur: 8 } };
   const p = {}, pv = {}; for (const k of keys) { p[k] = ST.hidden[k] ?? 0; pv[k] = 0; } const aimAt = V(), S = { t: 0, om: 1, ans: 9, ansA: 0, answerIn: -1, blink: 0, trackQ: Q(), init: false };
-  const C = { stage: 'hidden', object: root, headPos: new THREE.Vector3(0, 100, GA.z), handPos: new THREE.Vector3(FS.x, 58, FS.z - 16), scale: SCALE, real, light: 0, opening: UB.uOpenE.value,
+  const C = { stage: 'hidden', object: root, headPos: new THREE.Vector3(0, 100, GA.z), handPos: new THREE.Vector3(FS.x, 58, FS.z - 16), scale: SCALE, real, light: 0, reach: 0, opening: UB.uOpenE.value,
     setStage(s, instant) { if (!ST[s] || s === C.stage) return; const was = C.stage; C.stage = s; S.t = 0; S.step = 0; S.om = 4.9 / ST[s].dur; if (instant) for (const k of keys) { p[k] = ST[s][k] ?? 0; pv[k] = 0; } else if (was === 'hidden' && s !== 'silhouette') for (const k of ['y', 'z', 'lean', 'dim', 'sc']) p[k] = ST.silhouette[k]; G.ev.emit('colossus', { stage: s }); },
     speak(k = 1) { S.ans = 0; S.ansA = k; } }; // a wave of light runs out from the face through every star
   G.ev.on('pulse', () => { if (C.stage === 'look' || C.stage === 'kneel') S.answerIn = 1.1; });
@@ -122,7 +122,7 @@ export async function createColossus(G, glow) {
       const an = uAnc.value; for (let i = 0; i < 7; i++) { const bn = B[ANC[i]] || B.Spine2; wp(bn, an[i]); } an[6].y += 9;
     } else { C.headPos.set(0, faceY, hf).applyMatrix4(root.matrixWorld); C.handPos.set(FS.x, 58, FS.z - 17); fwd.set(0, 0, 1); for (let i = 0; i < 7; i++) uAnc.value[i].copy(C.headPos).add(a.set((i % 2 ? 1 : -1) * (6 + i * 2), -12 - i * 3, -6)); }
     // slit: opens like a pupil, contracts softly now and then
-    if (S.blink <= 0) S.blink = 5 + Math.random() * 5; S.blink -= dt; const bl = S.blink < .9 ? 1 - .75 * Math.sin(S.blink / .9 * Math.PI) : 1, li = p.lit * (.9 + .1 * Math.sin(t * .9) + S.ansA * .5); U.uSlit.value.set(li, .0016 + .0135 * p.open * bl, 0, .074 * (.72 + .28 * p.open)); U.uDim.value = p.dim; UB.uVeil.value = p.veil; C.light = li;
+    if (S.blink <= 0) S.blink = 5 + Math.random() * 5; S.blink -= dt; const bl = S.blink < .9 ? 1 - .75 * Math.sin(S.blink / .9 * Math.PI) : 1, li = p.lit * (.9 + .1 * Math.sin(t * .9) + S.ansA * .5); U.uSlit.value.set(li, .0016 + .0135 * p.open * bl, 0, .074 * (.72 + .28 * p.open)); U.uDim.value = p.dim; UB.uVeil.value = p.veil; C.light = li; C.reach = p.reach;
     const gate = G.structures?.gate, op = gate?.open ?? 1; U.uPortal.value = .25 + .75 * (typeof op === 'number' ? op : 1); if (gate?.portalCenter) { UB.uOpenE.value.x = gate.portalCenter.x; UB.uOpenE.value.y = gate.portalCenter.y; if (gate.portalSize) { UB.uOpenE.value.z = gate.portalSize.w * .5 + 1; UB.uOpenE.value.w = gate.portalSize.h * .5 + 2; } }
     const out = sm(GA.z - 2, GA.z + 12, C.headPos.z), h = C.headPos, f = li * lerp(.25, 1, out) * (.35 + .65 * p.open * bl); a.subVectors(G.camera.position, h).normalize(); const z0 = out < 1 ? Math.max(h.z + a.z * 6, GA.z + 6) : h.z + a.z * 5; glow.set(fl, h.x + a.x * 5, h.y + a.y * 5, z0, 15, 1.15 * f, .82 * f, .5 * f, 3); glow.set(fl + 1, h.x + a.x * 6, h.y + a.y * 6, z0, 21, .20 * f, .14 * f, .10 * f, 0); glow.set(fl + 2, h.x, h.y + 13, h.z - 3, 32, .055 * p.veil, .045 * p.veil, .10 * p.veil, 0);
     const hk = sm(.55, 1, p.reach); if (hk > 0) glow.set(fl + 3, C.handPos.x, C.handPos.y + 2, C.handPos.z, 7, .035 * hk, .03 * hk, .05 * hk, 0); else glow.off(fl + 3);
