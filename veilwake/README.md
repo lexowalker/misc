@@ -1,6 +1,12 @@
 # Veilwake
 
-Chapter One, "The Waking Gate". A ten minute 3D exploration platformer for an iPhone held sideways. You guide Caelith, a young blood elf, through a dark forest, a glowing marsh of giant mushrooms and a chain of floating islands to an ancient gate, on the night something on the other side starts to arrive.
+A 3D exploration platformer for an iPhone held sideways, in three chapters. You guide Caelith, a young elf in red and gold.
+
+- Chapter One, "The Waking Gate": a dark forest, a glowing marsh of giant mushrooms and a chain of floating islands, up to an ancient gate, on the night something on the other side starts to arrive.
+- Chapter Two, "The Far Shore": the giant lays its hand down. Through the gate to a shore under a hanging ocean, a shell that sings, and Ooma, who was the mountain all the time.
+- Chapter Three, "The Quiet Sun": a ride on Isura to a land of ash, three hearts to wake, a grieving sun, and the first morning at home.
+
+Chapters two and three have subtitles only, no recorded voices yet.
 
 It runs in the browser: three.js r188, WebGL 2, plain ES modules, no build step.
 
@@ -31,9 +37,10 @@ Falling is harmless, you return to the last safe place. Progress is saved in the
 - `game/`: everything that ships.
   - `src/main.js`: start-up order, main loop, debug interface (`window.__vw`).
   - `src/core/`: context, asset loading, texture compression, shader warm-up, quality control, recovery after a lost graphics context, input, physics, camera.
+  - `src/core/stages.js`, `src/far/`: the places beyond the gate (passage, shore, flight, ash). One stage is awake at a time, the others give their textures back.
   - `src/world/`, `src/actors/`, `src/vfx/`, `src/render/`, `src/audio/`, `src/ui/`, `src/story/`: what the names say.
   - `assets/pack/`: what the game loads, made from `assets/models` and `assets/anim`. Those two stay as the fallback when a pack file is missing or out of date.
-- `docs/`: design, module contracts, script.
+- `docs/`: design, module contracts, script (`DESIGN2`, `API2`, `SCRIPT2` for chapters two and three).
 - `assets-src/`: raw models and the motion library.
 - `tools/`: build and test scripts.
 
@@ -41,15 +48,17 @@ How it starts: all code, one geometry pack with tiny preview textures, and the g
 
 When the network misbehaves: a download that stands still for 12 seconds is cut and asked for again, up to three times, then a simpler fallback is used. If a source file fails, the page reloads by itself, twice at most. After that, or when nothing moves for 20 seconds, the loading screen offers "Touch to try again". The watch that does this is `tools/guard.js`; `tools/manifest.mjs` writes it into `index.html`.
 
-Useful address options: `?q=low|med|high` fixes the quality, `?perf` shows the frame rate and draw calls, `?mute`, `?start=fen` starts at a story beat (names in `src/story/director.js`).
+Where to start: the plain address opens chapter one. `#platform` opens on the platform before the gate, where chapter two begins, `#far-shore` at the far shore, `#quiet-sun` in the land of ash.
+
+Useful address options: `?q=low|med|high` fixes the quality, `?perf` shows the frame rate and draw calls, `?mute`, `?start=fen` starts at a story beat (chapter one: names in `src/story/director.js`, chapters two and three: `BEATS2` in `src/world/layout2.js`).
 
 ## Test it
 
 The tools need Node and Playwright with Chromium.
 
-- `node tools/playthrough.mjs OUTDIR --q=low`: plays the whole story with real touch events.
+- `node tools/playthrough.mjs OUTDIR --q=low`: plays the whole story with real touch events. `--hash=platform` begins with chapter two, `--human` plays like a distracted person.
 - `node tools/boot.mjs OUTDIR --mbps=20`: starts it like a visitor, in a sandboxed iframe with a strict policy. Can also block or stall files (`--block=core/camera --times=2`, `--hang`), turn the phone or drop the graphics context.
-- `node tools/perf.mjs`: draw calls, triangles, GPU memory by owner, shader programs, init times. `--beats` also checks every story beat.
+- `node tools/perf.mjs`: draw calls, triangles, GPU memory by owner, shader programs, init times. `--beats` also checks every story beat, `--stages` walks through all stages and reports memory, `--stage=ash` looks at one.
 - `node tools/feel.mjs --dt=0.0083`: movement numbers at a given time step.
 - `node tools/shot.mjs OUTDIR "name|x,z|yaw|pitch"`: screenshots.
 

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { pic } from '../core/assets.js';
 export async function tile(name, G, aniso = 8) {
   const t = new THREE.Texture(); t.name = name; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = G.quality?.name === 'low' ? 2 : aniso; t.colorSpace = THREE.NoColorSpace;
-  try { t.image = await pic(name + '.webp').p; t.needsUpdate = true; return t; } catch (e) { console.warn('[ground] no', name, e); const d = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.needsUpdate = true; return d; }
+  try { const f = pic(name + '.webp'), file = await f.b; t.image = await f.p; t.needsUpdate = true; G.assets?.paintable?.(t, () => createImageBitmap(file)); return t; } catch (e) { console.warn('[ground] no', name, e); const d = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.needsUpdate = true; return d; }
 }
 const SHORE = /* glsl */`{
  highp vec2 P=vWPos.xz+vec2(0.,2240.); float dist=distance(cameraPosition,vWPos), nr=smoothstep(42.,6.,dist), up=clamp(vwN.y,0.,1.);

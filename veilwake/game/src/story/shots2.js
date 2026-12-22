@@ -66,7 +66,7 @@ export function makeShots2(G, SH, K) {
     bow: () => { const l = V().copy(sunFace()); return { path: live((v, t) => sway(v.set(P.pos.x + 12 - t * 1.5, P.pos.y + 1.7 + t * 1.2, P.pos.z + 9 - t), 0.05)), look: live((v, t) => { l.lerp(sunFace(), 0.05); return v.set(mix(P.pos.x, l.x, 0.6), mix(P.pos.y + 1.6, l.y, 0.62), mix(P.pos.z, l.z, 0.6)); }), dur: 6, fov: [62, 56] }; },
     gather: () => portrait({ yaw: () => P.facing, az: [1.3, 1.12], d: [3.1, 2.7], up: [-0.26, -0.22], fov: [38, 34], low: 0.2, side: 0.3, dur: 5.6 }), // from the side: the light comes to his hands and does not cross his face
     ember: () => portrait({ yaw: () => P.facing, az: [0.62, 0.5], d: [2.9, 2.4], up: [-0.3, -0.26], fov: [36, 32], low: 0.2, dur: 5 }),
-    bloom: () => ({ path: [[10, 5, -4708], [16, 22, -4694], [26, 40, -4672]], look: [[0, 6, -4740], [-20, 8, -4760], [-60, 6, -4790]], dur: 6, fov: [54, 64] }),
+    bloom: () => ({ path: [[-15, 3.4, -4703], [-26, 19, -4690], [-38, 38, -4668]], look: [[0, 7, -4738], [18, 8, -4756], [52, 5, -4782]], dur: 6, fov: [54, 64] }),
 
     // --- dawn
     carryHome: () => ({ path: [[3.4, Y + 1.1, -542], [2.2, Y + 1.5, -541]], look: [[0, Y + 1.3, -536], [0, Y + 1.4, -535.6]], dur: 5, fov: [46, 40] }),

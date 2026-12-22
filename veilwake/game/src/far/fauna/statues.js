@@ -3,16 +3,16 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, sm, damp, wrap, TAU, rng, meshOf, noiseU, useNoise, sparkPool } from './kit.js';
 const NECK = [-.05, 2.27, -.22], SHO = [.36, 2.02, 0], HERO = 10, MID = 46; // pivots of the sculpt (3 m tall), metres for the two finer levels
-const HUES = [[.80, .42, .35], [.27, .52, .56], [.80, .61, .38], [.49, .39, .67], [.33, .47, .36], [.74, .44, .54]]; // the colour each robe had
+const HUES = [[.56, .31, .27], [.24, .40, .46], [.60, .48, .33], [.38, .33, .52], [.30, .40, .34], [.52, .36, .43]]; // the colour each robe had
 function material(G, src, U) {
   const m = src.clone(); m.roughness = 1; m.metalness = 1;
-  return G.mat.lit(m, { life: 0, uniforms: { ...noiseU, ...U }, wet: .25, rim: .35, trans: .12, fill: .5,
+  return G.mat.lit(m, { life: 0, uniforms: { ...noiseU, ...U }, wet: .25, rim: .3, trans: .06, fill: .4,
     vhead: `attribute vec4 _mask,_aux,iS,iL,iC; uniform highp float uSing; varying highp vec3 vOb; varying vec4 vMk,vS; varying vec3 vHue; varying float vAy;
       vec3 rX(vec3 p,float a){ float c=cos(a),s=sin(a); return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z); } vec3 rY(vec3 p,float a){ float c=cos(a),s=sin(a); return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z); }`,
     vert: `{ vOb=position; vMk=_mask; vS=vec4(iS.xyz,iL.z); vHue=iC.rgb; vAy=_aux.y; float k=iS.y,ph=iS.z*6.283,body=1.-_mask.x; vec3 p=transformed,n=normal;
       float br=sin(uTime*(1.25+.3*iS.z)+ph)*k; vec3 cp=p-vec3(0.,1.62,.05); p+=n*body*exp(-dot(cp,cp)*3.2)*(.012+.020*br); p.y+=body*smoothstep(1.2,2.2,p.y)*.012*br;
       float hw=smoothstep(2.18,2.42,p.y)*smoothstep(.55,.35,abs(p.x+.12))*(1.-_mask.w)*smoothstep(.34,.12,p.z-.0); hw=max(hw,_mask.z); vec3 N=vec3(${NECK}); vec3 q=rY(rX(p-N,(1.-k)*.50+iL.y*k),iL.x*k); p=mix(p,q+N,hw); n=normalize(mix(n,rY(rX(n,(1.-k)*.50+iL.y*k),iL.x*k),hw));
-      vec3 S=vec3(${SHO.map(x => x.toFixed(2))}); float aw=_mask.w*_mask.w*(3.-2.*_mask.w); float an=(1.-k)*.62-k*(.10*sin(uTime*.8+ph)+iS.w*.22); q=rX(p-S,an); p=mix(p,q+S,aw); n=normalize(mix(n,rX(n,an),aw));
+      vec3 S=vec3(${SHO.map(x => x.toFixed(2))}); float aw=_mask.w*_mask.w*(3.-2.*_mask.w); float an=(1.-k)*.62+k*(.95*fract(iS.z*7.31)-.05-.08*sin(uTime*.8+ph)-iS.w*(.18+.45*fract(iS.z*7.31))); q=rX(p-S,an); p=mix(p,q+S,aw); n=normalize(mix(n,rX(n,an),aw));
       float dr=_mask.y*k; p.x+=dr*.030*sin(uTime*1.1+position.y*4.+ph)*(2.2-position.y); p.z+=dr*.030*cos(uTime*.9+position.y*3.+ph)*(2.2-position.y); p.y+=body*iL.z*(1.+.10*sin(uTime*.7+ph)); p.x+=body*iL.z*.05*sin(uTime*.5+ph);
       transformed=p*iC.w; vNormal=normalize(normalMatrix*(mat3(instanceMatrix)*n)); }`,
     head: `uniform mediump sampler3D uNoi; varying highp vec3 vOb; varying vec4 vMk,vS; varying vec3 vHue; varying float vAy; float sE=0.,sK=0.,sSeam=0.;`,
@@ -20,11 +20,11 @@ function material(G, src, U) {
         float n1=texture(uNoi,vOb*1.35+vS.z*3.).r,n2=texture(uNoi,vOb*5.1).g,n3=texture(uNoi,vOb*17.).b; float lum=dot(diffuseColor.rgb,vec3(.3,.59,.11));
         float d=distance(vOb,vec3(.0,1.7,.25))+(n1-.5)*1.3+(n2-.5)*.35; float R=vS.x*3.9-.55; float x=R-d; sK=smoothstep(0.,.10,x); sE=exp(-pow((x-.03)*8.5,2.))*step(.001,vS.x)*smoothstep(1.,.93,vS.x);
         vec3 ash=mix(vec3(.15,.143,.142),vec3(.74,.71,.69),clamp(sqrt(lum)*.55+.45*smoothstep(.1,.9,vwN.y+(n2-.5)*.6)+(n3-.5)*.35-.12,0.,1.)); ash=mix(ash,vec3(.022,.020,.021),smoothstep(.62,.70,n1)*.7); float crack=smoothstep(.035,.0,abs(n1-.5))*smoothstep(.45,.6,n2); ash*=1.-.75*crack;
-        float robe=smoothstep(.10,.45,vMk.y),stone=smoothstep(.4,.6,vMk.x); vec3 skin=mix(vec3(.80,.62,.56),vec3(.93,.86,.82),smoothstep(.2,.7,lum+.25*n2)); vec3 cl=vHue*vHue*(.55+1.3*sqrt(lum)); cl=mix(cl,vHue.gbr*vHue.gbr*1.1,smoothstep(.55,.62,n1)*.35); vec3 live=mix(skin,cl,robe); live=mix(live,mix(vec3(.10,.17,.10),vec3(.32,.40,.20),n2),stone);
+        float robe=smoothstep(.10,.45,vMk.y),stone=smoothstep(.4,.6,vMk.x); vec3 skin=mix(vec3(.56,.42,.37),vec3(.74,.63,.58),smoothstep(.2,.7,lum+.25*n2)); vec3 cl=vHue*vHue*(.62+1.25*sqrt(lum))*(.66+.34*smoothstep(.1,1.5,vOb.y)); cl=mix(cl,vec3(.42,.38,.31)*(.5+.7*sqrt(lum)),smoothstep(.57,.61,n1)*.45); vec3 live=mix(skin,cl,robe); live=mix(live,mix(vec3(.10,.17,.10),vec3(.32,.40,.20),n2),stone);
         diffuseColor.rgb=mix(ash,live,sK); roughnessFactor=mix(.97,mix(.34,.62,max(robe,stone)),sK); metalnessFactor=0.; if(sK<.5) normal=normalize(normal+(n3-.5)*.35);
         sSeam=smoothstep(.016,.003,abs(n1-.5+.02*sin(vOb.y*9.)))*(1.-stone)*sK; totalEmissiveRadiance=vec3(0.); }`,
     frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=max(dot(v2,vwN),0.),fr=pow(1.-nd,2.5); float pu=.55+.45*sin(uTime*1.7+vOb.y*2.2-vS.z*9.); vec3 gold=vec3(1.7,.95,.36);
-        outgoingLight+=gold*sE*4.2+gold*sSeam*(.20+.5*pu*vS.w+.10*pu)*1.2; outgoingLight+=mix(vHue,vec3(1.,.85,.7),.4)*fr*sK*.32; vec3 hc=vOb-vec3(0.,1.75,.30); outgoingLight+=gold*exp(-dot(hc,hc)*14.)*sK*(.05+.16*vS.w*pu)+gold*exp(-dot(hc,hc)*16.)*smoothstep(0.,.10,vS.x)*smoothstep(.55,.2,vS.x)*1.8; }` });
+        outgoingLight+=gold*sE*4.2+gold*sSeam*(.10+.30*pu*vS.w+.05*pu); outgoingLight+=mix(vHue,vec3(1.,.85,.7),.4)*fr*sK*.14; vec3 hc=vOb-vec3(0.,1.75,.30); outgoingLight+=gold*exp(-dot(hc,hc)*14.)*sK*(.05+.16*vS.w*pu)+gold*exp(-dot(hc,hc)*16.)*smoothstep(0.,.10,vS.x)*smoothstep(.55,.2,vS.x)*1.8; }` });
 }
 export async function createStatues(G, stage, glow) {
   const L = stage.L, ash = stage.name === 'ash', hi = meshOf(await stage.model('statue')); if (!hi) return null; const mid = meshOf(await stage.model('statue_l')) || hi, lo = meshOf(await stage.model('statue_s')) || mid; useNoise();

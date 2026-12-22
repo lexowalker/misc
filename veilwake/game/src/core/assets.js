@@ -141,6 +141,8 @@ export async function init(G) {
     async need(names) { need = names; for (let i = parked.length; i--;) if (wants(parked[i].n)) ready.push(parked.splice(i, 1)[0]); await press(); decode(); },
     /** download, and where the GPU takes compressed textures unpack too, the full textures of a stage that is about to be entered */
     async ahead(names) { ahead = new Set(names); await press(); await order(names); }, // resolves when the files are here
+    /** a picture made elsewhere that chill() may take off the GPU: again() resolves to its pixels */
+    paintable(t, again) { origin.set(t.source, { all: [t], again }); return t; },
     chill, order, fetch: names => Promise.all([...names].map(n => files(n).catch(() => null))), // compressed files into memory, nothing more
     textures: n => (live.get(n) || []).flat(), // every texture with a full version that belongs to a model
     get names() { return [...live.keys()]; },

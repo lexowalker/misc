@@ -1,6 +1,6 @@
 # VEILWAKE: Chapter One, "The Waking Gate"
 A 10 minute, landscape, two-thumb, iPhone-first 3D exploration platformer. WebGL2 (three.js r188, plain ES modules, NO bundler).
-Private fan-flavoured project. Blood elf hero. Homage to otherworldly, bioluminescent MMO zones and Avatar's night forests, but every name,
+Private fan-flavoured project. Elf hero. Homage to otherworldly, bioluminescent MMO zones and Avatar's night forests, but every name,
 model and story beat is original. NEVER use Blizzard or Avatar names, logos or assets.
 
 ## Feel
@@ -9,7 +9,7 @@ Not cartoony, not low-poly, not neon-vaporwave. Reference: a nature documentary 
 Rule: every 20 seconds the player should see something that makes them stop.
 
 ## Story in one breath
-Caelith, a young blood elf, wakes in the Gloamwood on the night a sealed gate between two worlds starts to open. The voice of Orun, the Turning Sage
+Caelith, a young elf, wakes in the Gloamwood on the night a sealed gate between two worlds starts to open. The voice of Orun, the Turning Sage
 (hooded dervish who has held the worlds apart by whirling for ninety years), guides him. On the way he calms Nim, a small frightened being
 that slipped through. He wakes three Songstones in the Lumen Fen, climbs the Shattered Isles, meets Orun on the Turning Ground, learns the
 truth ("They are not invading. They are arriving."), and stands before the first colossal being as the Gate opens. It kneels, because he was kind

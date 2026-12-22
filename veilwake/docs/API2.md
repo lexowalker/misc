@@ -29,6 +29,7 @@ Every hop in it was played by `node tools/walk2.mjs` (5 tries each, late and cro
 - `P.onAttune.push(pos => used)`: asked first at every press of the attune button, return true when you used it (tether, chime, heart). Otherwise the pulse goes out as always. Holding: read `G.input.attuneHeld`.
 - `P.extra = 1` one more jump in the air. `P.knock(dir, power)` pushes him (grief wave).
 **Hooks of the camera**: `G.cam.ride((dt, o) => { o.pos; o.look; o.fov; o.roll; }, {blend})` frames the ride, `o.yaw`, `o.pitch` hold the thumb's small look around. `G.cam.ride(null, {blend})` gives it back. shot(), gaze() work as before and win over it.
+`G.cam.floorAt = null | (x, z) => y`: the follow camera never sinks below this height at that place. For big things without a collider (the hand in `offer`).
 **G.input.attuneHeld** true while the attune button, E or the pad button is down (false while input is locked).
 
 **Start**: `?start=<beat>` any of BEATS2, opens there without a title. `#platform`, `#far-shore`, `#quiet-sun`: `G.params.open` = offer | shore | ash, the stage is awake behind the title, one tap should call `start(G.params.open)`. `G.params.far` = that stage or ''. Until the story knows a beat, `?start=` only puts him there.
@@ -214,3 +215,5 @@ Files: `story/director.js` (runner, chapter one, saves, title), `ch2kit.js` (sha
 **Addresses**: `#platform` (title "Chapter Two", one tap starts `offer`), `#far-shore`, `#quiet-sun`. `?start=<beat>` starts a beat without the title. With `&dev` a far beat only opens its place.
 **ui**: `G.ui.fade(to, secs, 'black' | 'white')`, `.black`, `.white` (read, 0..1), `.wait(on, colour)` breathing seam, `.stones(list, 'stone' | 'shell' | 'heart')`, `.attuneMode(null | 'tether' | 'chime' | 'heart')`, `.hint(id)` with `tether ride surge hold ash give echo shelter parry` besides the old ones, `.endCard({whole, stay})` resolves 'again' | 'free'.
 **Bot**: `node tools/playthrough.mjs <out> --hash=platform`. `--human` walks like a person, `--skip` holds through every scene, `--idle` never touches anything, `--chapter=1|2|3`, `--start=<beat>`, `--until=<beat>`, `--stop=<wall seconds>`. It prints played and watched seconds per beat.
+**Pictures of a sleeping stage**: a stage that goes to sleep takes its textures off the GPU, also from anybody else who shares the model. Whoever draws a far model outside of its stage (the face in the Gate) first awaits `G.assets.warmth(textures)`. A texture made outside of `G.assets` is registered with `G.assets.paintable(texture, () => Promise<pixels>)`; without that it cannot come back after `retire()`.
+**Shadows in the ash**: the ribs cast none. Under that light an arc of bone draws one straight black bar on the ground.

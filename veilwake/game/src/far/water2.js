@@ -91,5 +91,5 @@ export async function buildGlassFloor(G, stage, mir) {
    c=vwFogApply(c,P,cameraPosition); float al=smoothstep(uHk.w,uHk.w-1.6,rr+(A.z-.5)*1.2); gl_FragColor=vec4(min(c,vec3(16.))*al,al); }` });
   const mesh = new THREE.Mesh(new THREE.CircleGeometry(37.5, 48).rotateX(-Math.PI / 2), m); mesh.name = 'glass-floor'; mesh.position.set(H.x, 0.02, H.z); mesh.updateMatrix(); mesh.matrixAutoUpdate = false; mesh.renderOrder = -2; mesh.userData.reflect = false; stage.add(mesh); stage.item('glass', mesh); stage.own(tex);
   const pl = { stage, mesh, y: 0.02, rings: false, depth: () => -1, box: new THREE.Box3(new THREE.Vector3(H.x - 37, -.1, H.z - 37), new THREE.Vector3(H.x + 37, .1, H.z + 37)) }; let got = null;
-  return { mesh, get mirror() { return got; }, wake() { got ||= mir.gather(stage, { tris: 34000, max: 9, each: 9000, within: { x: H.x, z: H.z, r: 58 } }); mir.use(pl); tex.needsUpdate = true; }, sleep() { mir.drop(pl); }, update() { warm.value = E.warm; const c = G.camera.position; mesh.visible = Math.hypot(c.x - H.x, c.z - H.z) < 90; } };
+  return { mesh, get mirror() { return got; }, wake() { got ||= mir.gather(stage, { tris: 34000, max: 9, each: 9000, within: { x: H.x, z: H.z, r: 58 } }); mir.use(pl); }, sleep() { mir.drop(pl); }, update() { warm.value = E.warm; const c = G.camera.position; mesh.visible = Math.hypot(c.x - H.x, c.z - H.z) < 90; } };
 }

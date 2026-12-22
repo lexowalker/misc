@@ -31,7 +31,7 @@ export async function buildThings(X) {
   // ---------- ribs: the five of the layout and a few giants on the rim ----------
   const RB = await levels(stage, 'ribs', [0.95, 1e9], [2, 20]);
   if (RB) { const it = L.RIBCAGES.map((r, i) => ({ m: M(r.x, H(r.x, r.z) - r.h * 0.012, r.z, r.yaw, [r.h, r.h, r.len / 1.095]), a: [0, i * 0.37 % 1, 0, r.h] })); for (const [x, z, h, yaw, sink] of [[-128, -4486, 74, 0.5, 9], [122, -4448, 60, -0.35, 6], [138, -4612, 96, 0.25, 14], [168, -4790, 78, 0.9, 12], [-40, -4964, 104, 1.45, 18], [-176, -4850, 92, -0.7, 14]]) it.push({ m: M(x, H(x, z) - sink, z, yaw, [h, h, h], 0, (x % 3) * 0.05), a: [0, 0.3, 0, h] });
-    add({ name: 'ribs', lods: RB.lods, mat: livingMaterial(G, sh, RB.mat, { kind: 'bone' }), items: it, shadow: 34 }); stage.item('ribs'); }
+    add({ name: 'ribs', lods: RB.lods, mat: livingMaterial(G, sh, RB.mat, { kind: 'bone' }), items: it, shadow: 0 }); stage.item('ribs'); }
   // ---------- the forest ----------
   const CO = await levels(stage, 'coral', [2.2 * 12, 7.5 * 12, 1e9], [2, 14, 90]);
   if (CO) { const R = rng(4417), it = [], solid = [], E = { d: 0 }, bad = (x, z, r) => { if (H(x, z) < -1.6 || Math.hypot(x, z + 4770) < 60 + r) return true; for (const p of L.PLATFORMS) if (p.stage === 'ash' && Math.hypot(p.x - x, p.z - z) < p.r + 4 + r) return true; for (const p of [...L.SHELTERS, ...L.STATUES]) if (Math.hypot(p.x - x, p.z - z) < 4.5 + r) return true; for (const p of L.MOTES2) if (p.stage === 'ash' && Math.hypot(p.x - x, p.z - z) < 3 + r) return true;
