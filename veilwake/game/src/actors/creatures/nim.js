@@ -83,6 +83,8 @@ export async function createNim(G, glow) {
     // flight: spring with hesitation, semi-implicit, two substeps for stability
     for (let q = 0; q < 2; q++) { const h = dt * .5, c = 2 * Math.sqrt(k) * z; vel.x += ((tgt.x - pos.x) * k - vel.x * c) * h; vel.y += ((tgt.y - pos.y) * k - vel.y * c) * h; vel.z += ((tgt.z - pos.z) * k - vel.z * c) * h; const s = vel.length(); if (s > max) vel.multiplyScalar(max / s); pos.addScaledVector(vel, h); }
     avoid(pos, .38); tmp.subVectors(pos, G.camera.position); const cd = tmp.length(); if (cd < 1.5 && cd > 1e-3) pos.addScaledVector(tmp, (1.5 - cd) / cd * Math.min(1, dt * 8)); // never in the lens
+    { const c = G.camera.position, hx = head.x - c.x, hz = head.z - c.z, hl = Math.hypot(hx, hz) || 1, px = pos.x - c.x, pz = pos.z - c.z, al = (px * hx + pz * hz) / hl; // nor between the lens and the player's head: slides out to the nearer side
+      if (al > 0 && al < hl + .1 && Math.abs(pos.y - head.y) < 1.1) { const la = (px * hz - pz * hx) / hl, need = .85 * al / hl; if (Math.abs(la) < need) { const u = ((la < 0 ? -need : need) - la) * Math.min(1, dt * 7); pos.x += hz / hl * u; pos.z -= hx / hl * u; } } }
     // where he looks
     const sp = vel.length(), hs = Math.hypot(vel.x, vel.z); if (S.glanceIn < 0) { S.glance = S.glance ? 0 : (R() - .5) * 2.4; S.glanceIn = S.glance ? .5 + R() * .7 : 1.8 + R() * 3.5; }
     if (N.look) look.copy(N.look); let yw = Math.atan2(look.x - pos.x, look.z - pos.z) + (N.state === 'scared' || N.look ? S.glance * .25 : S.glance); if (hs > 2.6) yw = Math.atan2(vel.x, vel.z);
