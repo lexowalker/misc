@@ -34,7 +34,7 @@ export function governor(G) {
   function set(l, why) {
     if (!base) return; S.level = l; const [k, m, s] = STEPS[l], q = G.quality; S.log.push([Math.round(G.time), l, Math.round(S.ms * 10) / 10, why]); if (S.log.length > 40) S.log.shift();
     const msaa = Math.max(2, Math.round(base.msaa * m)), sh = Math.round(base.shadow * s / 256) * 256; if (q.msaa !== msaa) G.post?.setQuality?.({ msaa }); if (G.post?.scaleRes) G.post.scaleRes(base.dpr * k / G.post.scale);
-    const L = G.sky?.sun?.shadow; if (L && L.mapSize.x !== sh) { L.mapSize.set(sh, sh); L.map?.dispose(); L.map = null; } S.hold = 1.5; sum = n = good = 0;
+    const L = G.sky?.sun?.shadow; if (L && L.mapSize.x !== sh) { L.mapSize.set(sh, sh); L.map?.depthTexture?.dispose(); L.map?.dispose(); L.map = G.sky.moonMap?.(sh) || null; } S.hold = 1.5; sum = n = good = 0;
   }
   S.set = set; S.reset = () => { name = ''; };
   // Safari holds a page inside a frame at 30 fps until it is touched, so nothing measured before that says anything about the device. main.js calls wake() at the first touch

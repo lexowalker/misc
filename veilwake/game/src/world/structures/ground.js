@@ -8,6 +8,8 @@ import { Lods, Chunks, shadowOnly } from './lod.js';
 import { arcade, drums } from './masonry.js';
 const AMBER = [1.0, 0.50, 0.13], CYAN = [0.10, 0.95, 0.85], TEAL = [0.05, 0.75, 0.80], MAG = [0.95, 0.18, 0.75], VIO = [0.50, 0.25, 1.0], GOLD = [1.0, 0.72, 0.28], GREEN = [0.15, 0.95, 0.55], CORAL = [1.0, 0.36, 0.20];
 
+// Ivy on the arch: the grade that ages the stone leaves the leaves black, so they get their green back, a waxy gloss and a little light through the blade
+const IVY = '{ float iv=smoothstep(.10,.38,(diffuseColor.g-diffuseColor.r)/max(diffuseColor.g,.003)), lv=.6+.8*vwWarp(vWPos*vec3(1.3,2.1,1.3)); vec3 lf=diffuseColor.rgb*vec3(.8,1.15,1.1)+vec3(.003,.011,.008)*max(lv,.2); diffuseColor.rgb=mix(diffuseColor.rgb,lf,iv); roughnessFactor=mix(roughnessFactor,.5,iv); totalEmissiveRadiance+=iv*lf*vec3(.4,1.,.95)*(.10+1.3*vwNear(vWPos)+2.2*vwR); }';
 // GLB material with a per-instance vec4 aI. emis: GLSL that edits totalEmissiveRadiance, vert: GLSL after begin_vertex
 export function glbMat(G, mat, { emis = '', vert = '', head = '', vhead = '', uniforms = {}, key, lit = {} }) {
   mat.onBeforeCompile = s => {
@@ -93,7 +95,7 @@ export async function build(G, tex, out) {
   { const ax = 0.55, az = -170.5, ay = H(ax, az) - 0.25, sc = 1.3; out.arch = new THREE.Vector3(ax, ay, az);
     if (pArch) {
       const op = opening(pArch.geo, { seedY: 0.3 }), b = pArch.geo.boundingBox; if (pArch.mat.emissiveMap) pArch.mat.emissive.setRGB(1, 1, 1);
-      lods.push(new Lods(G, { geo: pArch.geo, lod: lArch?.geo, mat: glbMat(G, pArch.mat, { key: 'arch', emis: 'totalEmissiveRadiance*=.7*(1.+1.5*vwNear(vWPos)+2.*vwRing(vWPos));', lit: { rim: 0.35 } }), items: [M(ax, ay, az, 0, sc), ...SUNK.map(([x, z, y, yaw, k, rx, rz]) => M(x, y, z, yaw, k, rx, rz))], near: 24, cap: 1, far: 190, shadow: 34, name: 'arch' }));
+      lods.push(new Lods(G, { geo: pArch.geo, lod: lArch?.geo, mat: glbMat(G, pArch.mat, { key: 'arch', emis: 'totalEmissiveRadiance*=.7*(1.+1.5*vwNear(vWPos)+2.*vwRing(vWPos));', lit: { rim: 0.35, surf: IVY } }), items: [M(ax, ay, az, 0, sc), ...SUNK.map(([x, z, y, yaw, k, rx, rz]) => M(x, y, z, yaw, k, rx, rz))], near: 24, cap: 1, far: 190, shadow: 34, name: 'arch' }));
       for (const [x, z, y, yaw, k, rx, rz] of SUNK) for (const e of [-1, 1]) { const v = new THREE.Vector3(e * 3, 3, 0).applyMatrix4(M(x, y, z, yaw, k, rx, rz)); phys({ type: 'box', x: v.x, y: v.y, z: v.z, hx: 0.85 * k, hy: 2.6 * k, hz: 0.9 * k, yaw, surface: 'stone' }); }
       const xl = op && !op.leak ? op.x0 : -2.3, xr = op && !op.leak ? op.x1 : 2.3, hz = (b.max.z - b.min.z) / 2 * sc * 0.8; for (const [a, c] of [[b.min.x, xl], [xr, b.max.x]]) phys({ type: 'box', x: ax + (a + c) / 2 * sc, y: ay + 3, z: az, hx: Math.max(0.2, (c - a) / 2 * sc), hy: 4, hz, yaw: 0, surface: 'stone' });
     } else for (const e of [-1, 1]) { pillar(wood, ax + e * 3.3, az, 7.5, 0.7, 20 + e, { broken: false }); wood.add(tube([[ax + e * 3.3, ay + 7.4, az], [ax + e * 2.9, ay + 9.4, az], [ax, ay + 11.2, az]], t => 0.6 - 0.25 * t, 10, 12, 0.2), null, { col: stoneCol(PALE), surf: [0.6, 0, 0, 0] }); }
@@ -230,18 +232,18 @@ export function monolith(h, w, d, seed, nu = 28, nv = 14) {
 export function flesh(G, vert = '', tex = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { sRockA: tex.sRockA, sRockN: tex.sRockN, sRockM: tex.sRockM });
+    Object.assign(s.uniforms, { sTA: tex.sTA, sTB: tex.sTB, sRockM: tex.sRockM });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aCol,aGlow,aSurf; attribute vec2 aSuv; varying vec3 vCol,vGl; varying vec4 vSf; varying vec2 vSu; ${vert ? 'attribute vec4 aI;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvCol=aCol.rgb*aCol.rgb; vGl=aGlow.rgb*aGlow.rgb*10.; vSf=aSurf-vec4(0.,.5,0.,0.); vSu=aSuv; ${vert}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vCol,vGl; varying vec4 vSf; varying vec2 vSu; float fSpot,fFib,fBig; vec3 fG; uniform sampler2D sRockA,sRockN; uniform vec3 sRockM;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vCol,vGl; varying vec4 vSf; varying vec2 vSu; float fSpot,fFib,fBig; vec3 fG; uniform mediump sampler2DArray sTA,sTB; uniform vec3 sRockM;
       vec2 fH(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
       float fN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fH(i).x,fH(i+vec2(1,0)).x,f.x),mix(fH(i+vec2(0,1)).x,fH(i+vec2(1,1)).x,f.x),f.y); }
       float fDots(vec2 p,float lo){ vec2 i=floor(p),f=fract(p); float r=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y),h=fH(i+g); float s=h.x*h.x; if(s<lo) continue; float d=length(g+.2+.6*h-f); r=max(r,smoothstep(.06+.26*s,.02+.12*s,d)*s); } return r; }`)
       .replace('#include <map_fragment>', `float ra=length(vSu),an=atan(vSu.y,vSu.x); fSpot=0.; fFib=.5; fBig=0.; fG=vec3(0.);
       if(vSf.x>.5){ // cap: radial wrinkles sampled in polar space. Gradients are analytic so the atan seam never shows
         vec2 px=dFdx(vSu),py=dFdy(vSu); float r2=max(ra*ra,.02); vec2 gx=vec2((vSu.x*px.y-vSu.y*px.x)/r2,dot(vSu,px)/max(ra,.1)),gy=vec2((vSu.x*py.y-vSu.y*py.x)/r2,dot(vSu,py)/max(ra,.1));
-        const vec2 k1=vec2(.9549,.13),k2=vec2(2.2282,.41); vec2 pl=vec2(an,ra); vec2 b1=textureGrad(sRockN,pl*k1,gx*k1,gy*k1).xy*2.-1.,b2=textureGrad(sRockN,pl*k2+.37,gx*k2,gy*k2).xy*2.-1.; float inr=smoothstep(.15,1.5,ra);
+        const vec2 k1=vec2(.9549,.13),k2=vec2(2.2282,.41); vec2 pl=vec2(an,ra); vec2 b1=textureGrad(sTB,vec3(pl*k1,2.),gx*k1,gy*k1).xy*2.-1.,b2=textureGrad(sTB,vec3(pl*k2+.37,2.),gx*k2,gy*k2).xy*2.-1.; float inr=smoothstep(.15,1.5,ra);
         vec2 bb=(b1*vec2(1.,.35)+b2*vec2(.5,.25)*clamp(1.5-length(gx+gy)*18.,0.,1.))*inr; vec2 er=vSu/max(ra,.01); fG=vec3(-er.y,0.,er.x)*bb.x+vec3(er.x,0.,er.y)*bb.y;
-        fBig=clamp(dot(textureGrad(sRockA,pl*k1,gx*k1,gy*k1).rgb/sRockM,vec3(.3333))*.75-.2,0.,1.); fFib=mix(.5,clamp(dot(textureGrad(sRockA,pl*k2+.37,gx*k2,gy*k2).rgb/sRockM,vec3(.3333))*.5,0.,1.),inr);
+        fBig=clamp(dot(textureGrad(sTA,vec3(pl*k1,2.),gx*k1,gy*k1).rgb/sRockM,vec3(.3333))*.75-.2,0.,1.); fFib=mix(.5,clamp(dot(textureGrad(sTA,vec3(pl*k2+.37,2.),gx*k2,gy*k2).rgb/sRockM,vec3(.3333))*.5,0.,1.),inr);
         fSpot=.8*fDots(vSu*1.7+3.,.35)+.6*fDots(vSu*4.3+9.,.5); diffuseColor.rgb*=vCol*(.55+.95*fFib)*(.7+.6*fN(vSu*1.7)); diffuseColor.rgb*=(1.-.5*fSpot)*(.55+.6*fBig); }
       else { fFib=fN(vec2(vSu.x*5.+sin(vSu.y*2.)*.6,vSu.y*1.4)); diffuseColor.rgb*=vCol*(.6+.7*fFib); }`)
       .replace('#include <normal_fragment_maps>', 'if(vSf.x>.5) normal=normalize(normal+mat3(viewMatrix)*fG*.42);')

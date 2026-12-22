@@ -11,7 +11,7 @@ function standIn() { // teardrop body, leaf ears, long tail: only used when nim.
   const g = sdfGeo(f, [-.17, -.29, -.15], [.17, .28, .15], .0105, (x, y, z, nx, ny, nz, o) => { const t = sm(.05, -.26, y), e = sm(.14, .25, y); o[0] = lerp(.30, .20, t) + e * .25; o[1] = lerp(.52, .22, t) + e * .1; o[2] = lerp(.62, .70, t); }); return g;
 }
 function rootProp(G) { // the gnarled root he hides behind
-  const L = G.layout.NIM_SPOT, y = (x, z) => G.terrain?.height(x, z) ?? 0, R = rng(5), list = [], X = L.x - .5, Z = L.z - 1.4;
+  const L = G.layout.NIM_SPOT, y = (x, z) => G.terrain?.height(x, z) ?? 0, R = rng(5), list = [], X = L.x - .5, Z = L.z - 1.4; if (G.scene.getObjectByName('flora:roots')) return { x: X, z: Z, y: y(X, Z) }; // world/flora/place.js grew it from real bark; the tubes below only stand in when flora is missing
   const arc = (x0, z0, x1, z1, h, r, tw) => { const p = []; for (let i = 0; i <= 6; i++) { const t = i / 6, x = lerp(x0, x1, t) + Math.sin(t * 5 + tw) * .18, z = lerp(z0, z1, t) + Math.cos(t * 4 + tw) * .16; p.push([x, y(x, z) - .25 + Math.sin(t * Math.PI) ** .8 * h, z]); } list.push(tube(p, r, r * .55, 9, [1, 1, 1])); };
   arc(X - 2.1, Z - .3, X + 1.7, Z + .25, 1.15, .3, 0); arc(X - 1.2, Z - .9, X + 2.3, Z - .4, .85, .19, 2); arc(X - .4, Z + .7, X + .9, Z - 1.6, .7, .13, 4); for (let i = 0; i < 5; i++) { const a = R() * TAU, q = .8 + R(); arc(X + Math.cos(a) * .3, Z + Math.sin(a) * .3, X + Math.cos(a) * (1.4 + q), Z + Math.sin(a) * (1 + q), .35 + R() * .35, .07 + R() * .06, i * 1.3); }
   const g = merge(list), m = G.mat.lit(new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: .72 }), { wet: .8, rim: .5, head: 'float cH(vec3 p){ return sin(p.x*9.+sin(p.y*13.+p.z*7.)*1.4)*sin(p.y*17.+p.x*5.)*.5+.5; }', frag: 'outgoingLight*=.55+.75*cH(vWPos*1.7); outgoingLight+=vec3(.05,.5,.34)*pow(cH(vWPos*3.1+4.),9.)*.35*uGlow*smoothstep(.1,.9,vwN.y);' });
@@ -101,7 +101,7 @@ export async function createNim(G, glow) {
     if (!body && sd !== side && Math.abs(la) < full * 3) { v.y += Math.max(0, 1.25 - up) * r; return; } // he wants to the other side: up and over
     if (Math.abs(la) >= full || up > 1.05) return; if (up > .5) { v.y += (1.05 - up) * r * w; return; } const u = ((body ? side : sd) * full - la) * w; v.x += hz / hl * u; v.z -= hx / hl * u; }
   function update(dt, t) {
-    const P = G.player, on = N.state !== 'hidden' && !!P; S.vis = damp(S.vis, on ? 1 : 0, on ? 5 : 8, dt); root.visible = S.vis > .02; prop.mesh.visible = G.camera.position.z > -150 && G.camera.position.z < -50; sparks.update(dt, t);
+    const P = G.player, on = N.state !== 'hidden' && !!P; S.vis = damp(S.vis, on ? 1 : 0, on ? 5 : 8, dt); root.visible = S.vis > .02; if (prop.mesh) prop.mesh.visible = G.camera.position.z > -150 && G.camera.position.z < -50; sparks.update(dt, t);
     if (!root.visible) { glow.off(halo, 3); return; } if (!P) return; S.t += dt; S.hold -= dt; S.tiltIn -= dt; S.glanceIn -= dt; S.blinkIn -= dt; S.chirpIn -= dt;
     const pv = Math.hypot(P.vel.x, P.vel.z), air = !P.grounded, head = tmp2.copy(P.pos); head.y += 1.6; const dP = pos.distanceTo(head); S.idle = pv < .5 && !air ? S.idle + dt : 0;
     let k = 20, z = .72, max = 13, bob = .07, tremble = 0, M = MOOD.calm; look.copy(head);

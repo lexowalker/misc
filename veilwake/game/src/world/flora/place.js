@@ -38,6 +38,13 @@ export function plantWorld(G, F, kit) {
     }
   }
 
+  { // the knot of roots Nim hides behind (actors/creatures/nim.js reads the same spot): wound from the same bark as every other root
+    const q = rng(5), X = NIM_SPOT.x - .5, Z = NIM_SPOT.z - 1.4, arc = (x0, z0, x1, z1, h, r0, tw, sides) => { const P = [], R = [], N = 22; for (let i = 0; i <= N; i++) { const t = i / N, x = lerp(x0, x1, t) + Math.sin(t * 5 + tw) * .18 + .05 * Math.sin(t * 17 + tw), z = lerp(z0, z1, t) + Math.cos(t * 4 + tw) * .16; P.push([x, H(x, z) - .25 + Math.sin(t * Math.PI) ** .8 * h + .035 * Math.sin(t * 13 + tw), z]); R.push(r0 * (1 - .45 * t) * (1 + .10 * Math.sin(t * 11 + tw * 2) + .06 * Math.sin(t * 23 + tw))); } rootTube(P, R, sides, tw + 41, { moss: .95 }); return [P, R]; };
+    const main = [arc(X - 2.1, Z - .3, X + 1.7, Z + .25, 1.15, .3, 0, 11), arc(X - 1.2, Z - .9, X + 2.3, Z - .4, .85, .19, 2, 9), arc(X - .4, Z + .7, X + .9, Z - 1.6, .7, .13, 4, 7)];
+    main.forEach(([P, R], m) => { for (let c = 0; c < 2 - (m >> 1); c++) { const Q = [], S = [], ph = c * 2.6 + m; for (let j = 0; j < P.length; j++) { const a = ph + j * .21, d = R[j] * .98; Q.push([P[j][0], P[j][1] + Math.sin(a) * d, P[j][2] + Math.cos(a) * d]); S.push(R[j] * (.26 + .06 * Math.sin(j + c))); } rootTube(Q, S, 5, 47 + c + m, { k: .85 }); } }); // thinner strands climbing over them
+    for (let i = 0; i < 5; i++) { const a = q() * TAU, w = .8 + q(); arc(X + Math.cos(a) * .3, Z + Math.sin(a) * .3, X + Math.cos(a) * (1.4 + w), Z + Math.sin(a) * (1 + w), .35 + q() * .35, .07 + q() * .06, i * 1.3, 6); }
+  }
+
   // ================= GLOAMWOOD =================
   {
     const r = rng(4101), T = kit.tree, trees = [];

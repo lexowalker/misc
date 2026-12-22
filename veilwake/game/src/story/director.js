@@ -125,6 +125,7 @@ export async function init(G) {
   const MONO = [1, 5, 9], ringAt = i => { const m = G.structures?.sanctum?.monoliths?.[MONO[i]], a = (MONO[i] + 0.5) / 12 * 6.2832, x = m?.x ?? L.SANCTUM.x + Math.sin(a) * 25.6, z = m?.z ?? L.SANCTUM.z + Math.cos(a) * 25.6, d = Math.hypot(x - L.SANCTUM.x, z - L.SANCTUM.z); return { x: x - (x - L.SANCTUM.x) / d * 1.7, z: z - (z - L.SANCTUM.z) / d * 1.7 }; };
   Bc.ring = MONO.map((_, i) => { const q = ringAt(i); return BC.add({ type: SHAFT, x: q.x, y: L.SANCTUM.y, z: q.z, r: 1.3, h: 30, c: [1.2, 0.74, 0.28] }); });
   Bc.star = BC.add({ type: STAR, x: 0, y: 0, z: 0, r: 1.25, h: 1, c: [1.7, 0.95, 0.34] });
+  Bc.wisp = BC.add({ type: STAR, x: 0, y: 0, z: 0, r: 1.5, h: 1, c: [0.95, 0.62, 1.7] });
   let stepK = -1;
   function lights() {
     const fen = S.beat === 'fen'; for (let i = 0; i < 3; i++) { BC.set(Bc.stone[i], fen && !awake[i] ? (i === stoneOf ? 1.25 : 0.8) : 0); BC.set(Bc.socket[i], fen || S.beat === 'lift' ? (awake[i] ? 1.3 : 0.42) : 0, awake[i] ? 1 : 0); }
@@ -214,7 +215,7 @@ export async function init(G) {
   // ---- put the world into the state a beat expects
   const FOLLOW = { want: 5.2, height: 2.1, fov: 56, side: 0.55 };
   function setWorld(b, o = {}) {
-    S.light = o.light || null; S.falls = {}; S.led = false; stoneOf = -1; restoreFrays(); const k = b === 'free' ? 99 : BEATS.indexOf(b), at = n => k >= BEATS.indexOf(n); S.cp = o.cp ?? START_CP[b] ?? 0; S.isle = -1; S.flags = { nimMet: at('pass'), revealed: false, ...(o.flags || {}) }; for (const k of ['lift', 'still', 'up']) delete S.flags[k]; if (at('pass')) S.flags.nimMet = true; if (b === 'isles') S.isle = { 11: 3, 12: 5, 13: 8 }[S.cp] ?? 0;
+    S.light = o.light || null; S.falls = {}; S.led = false; stoneOf = -1; restoreFrays(); BC.set(Bc.wisp, 0); BC.set(Bc.star, 0); for (const i of Bc.ring) BC.set(i, 0); const k = b === 'free' ? 99 : BEATS.indexOf(b), at = n => k >= BEATS.indexOf(n); S.cp = o.cp ?? START_CP[b] ?? 0; S.isle = -1; S.flags = { nimMet: at('pass'), revealed: false, ...(o.flags || {}) }; for (const k of ['lift', 'still', 'up']) delete S.flags[k]; if (at('pass')) S.flags.nimMet = true; if (b === 'isles') S.isle = { 11: 3, 12: 5, 13: 8 }[S.cp] ?? 0;
     const st = o.stones || (at('lift') ? [1, 1, 1] : [0, 0, 0]); for (let i = 0; i < 3; i++) if (st[i] && !awake[i]) { awake[i] = true; guard(M.structures?.stones?.[i])?.wake?.(true); }
     M.structures?.lift?.setActive?.(at('lift')); if (at('lift')) M.vfx?.beam?.(true); setRift(o.rift ?? RIFT[b], 0); D.metOrun = at('sage') && b !== 'free' ? !!o.metOrun : at('sage'); D.metOrun = at('finale');
     nimMode = ''; nimState(at('pass') ? 'follow' : at('gloam') ? 'scared' : 'hidden'); try { orun()?.setState?.(at('end') ? 'farewell' : at('finale') ? 'stand' : 'whirl'); col()?.setStage?.(at('end') ? 'kneel' : 'hidden'); } catch (e) { console.warn('[story] cast', e); }
@@ -282,13 +283,14 @@ export async function init(G) {
       const teach = spawn(function* () { yield 0.9 + hc; ui.hint('move'); yield* until(() => ui.did.has('move'), 40); yield 1.4; ui.hint('look'); yield* until(() => ui.did.has('look'), 30); }());
       spawn(function* () { const lg = L.LOGS[0]; yield* until(() => lg && (flat(lg, P.pos) < 11 || P.pos.z < lg.z + 7)); teach.kill(); if (P.pos.z > lg.z - 4) ui.hint('jump'); yield* until(() => ui.did.has('jump') || P.pos.z < -66, 60); if (ui.prompt === 'jump') ui.hint(null); const l2 = L.LOGS[1]; yield* until(() => l2 && flat(l2, P.pos) < 12 || P.pos.z < -80); if (P.pos.z > l2.z - 1) ui.hint('jump2'); yield* until(() => ui.did.has('jump2') || P.pos.z < l2.z - 7 || S.beat !== 'gloam', 40); if (ui.prompt === 'jump2') ui.hint(null); }());
       // something small and pale waits on the path, looks at him, and is gone. Twice, before he ever finds it
-      const peek = function* (x, z, at, to) { const n = nim(); if (!n || S.flags.nimMet) return; yield* until(() => P.pos.z < at); const w = new V3(x, gy(x, z) + 1.25, z); n.goto?.(w); n.pos.copy(w); n.vel?.set(0, 0, 0); n.chirp?.('curious'); gaze(1.8, 0.6, n.pos); yield* until(() => flat(P.pos, w) < 9.5 || P.pos.z < z + 3, 40); n.chirp?.('fear'); w.set(to[0], gy(to[0], to[1]) + 2.6, to[1]); n.goto?.(w); if (!said2) { said2 = true; D.say('g02', { prio: 1, stale: 12 }); } yield 1.5; if (!S.flags.nimMet && n.state === 'goto') nimState('hidden'); };
-      let said2 = false; nimState('hidden'); spawn(peek(1.2, -33, -13, [-9, -49]));
+      const peek = function* (x, z, at, to) { const n = nim(); if (!n || S.flags.nimMet) return; yield* until(() => P.pos.z < at); const w = new V3(x, gy(x, z) + 1.6, z); n.goto?.(w); n.pos.copy(w); n.vel?.set(0, 0, 0); n.chirp?.('curious'); gaze(2.2, 0.8, n.pos); const glow = k => () => { BC.move(Bc.wisp, n.pos.x, n.pos.y + 0.15, n.pos.z); BC.set(Bc.wisp, k); return false; }, g1 = glow(0.8); yield* until(() => g1() || flat(P.pos, w) < 8.5 || P.pos.z < z + 3, 40); n.chirp?.('fear'); w.set(to[0], gy(to[0], to[1]) + 2.6, to[1]); n.goto?.(w); if (!said2) { said2 = true; D.say('g02', { prio: 1, stale: 12 }); } yield* until(glow(1), 1.7); BC.set(Bc.wisp, 0); if (!S.flags.nimMet && n.state === 'goto') nimState('hidden'); };
+      let said2 = false; nimState('hidden'); spawn(peek(4.2, -32.5, -13, [-7, -50]));
       yield* until(() => P.pos.z < -40); spawn((function* () { const n = nim(); yield* until(() => !n || n.state === 'hidden', 4); yield* peek(-6.5, -65, -47, [9, -82]); })());
       yield* until(() => P.pos.z < -60); if (!tr) { tr = true; tremor(0.45); setRift(0.15, 3); gaze(2.4, 0.7, FAR); yield 1.1; D.say('h02', { prio: 2 }); D.say('g03', { prio: 2 }); }
       yield* until(() => P.pos.z < -70 && nim()?.state !== 'goto' || P.pos.z < -80); nimState('hidden'); nimState('scared'); yield* until(() => flat(P.pos, L.NIM_SPOT) < 17 || P.pos.z < -96); yield* until(() => !D.busy || flat(P.pos, L.NIM_SPOT) < 8, 7);
     },
     *nim(o) {
+      BC.set(Bc.wisp, 0);
       const near = () => flat(P.pos, nim()?.pos || L.NIM_SPOT), was = { met: !!S.flags.nimMet }; const off = ev.on('nim', () => { was.met = true; }), off2 = ev.on('pulse', () => { if (!nim()?.pos && near() < 9) was.met = true; });
       try {
         setRoute([pt(L.NIM_SPOT.x, L.NIM_SPOT.z, null, 2.5)]); if (o.first) nimState('scared');
