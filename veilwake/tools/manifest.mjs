@@ -8,7 +8,7 @@ for (const k of ['models', 'anim']) for (const f of ls(k)) if (f.endsWith('.glb'
 for (const f of ls('tex')) o.tex[f] = { bytes: sz('tex/' + f) };
 for (const f of ls('audio')) if (f.endsWith('.mp3')) o.audio[f.slice(0, -4)] = { file: f, bytes: sz('audio/' + f), dur: +(+execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${A}/audio/${f}`]).toString()).toFixed(2) };
 if (fs.existsSync(`${A}/pack/geo.glb`)) o.pack = { geo: sz('pack/geo.glb'), far: Object.fromEntries(ls('pack').filter(f => f.startsWith('far_')).map(f => [f.slice(4, -4), sz('pack/' + f)])) };
-o.far = ls('../src/far').filter(f => f.endsWith('.js')); // core/stages.js: which files of far/modules.js exist
+o.far = fs.readdirSync(`${A}/../src/far`, { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('.js')).sort(); // core/code.js: every source file of the far lands, fetched together behind the title
 fs.writeFileSync(`${A}/manifest.json`, JSON.stringify(o)); delete o.pack; delete o.far; let t = 0; for (const k in o) { const s = Object.values(o[k]).reduce((a, x) => a + x.bytes, 0); t += s; console.log(k, Object.keys(o[k]).length, (s / 1e6).toFixed(1) + ' MB'); } console.log('total', (t / 1e6).toFixed(1) + ' MB');
 
 // the start-up watch (tools/guard.js, inline because it must work when files do not) and everything the first screen needs, requested in one go instead of one round trip after another

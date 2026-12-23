@@ -15,15 +15,15 @@ function material(G, src, U) {
       vec3 S=vec3(${SHO.map(x => x.toFixed(2))}); float aw=_mask.w*_mask.w*(3.-2.*_mask.w); float an=(1.-k)*.62+k*(.95*fract(iS.z*7.31)-.05-.08*sin(uTime*.8+ph)-iS.w*(.18+.45*fract(iS.z*7.31))); q=rX(p-S,an); p=mix(p,q+S,aw); n=normalize(mix(n,rX(n,an),aw));
       float dr=_mask.y*k; p.x+=dr*.030*sin(uTime*1.1+position.y*4.+ph)*(2.2-position.y); p.z+=dr*.030*cos(uTime*.9+position.y*3.+ph)*(2.2-position.y); p.y+=body*iL.z*(1.+.10*sin(uTime*.7+ph)); p.x+=body*iL.z*.05*sin(uTime*.5+ph);
       transformed=p*iC.w; vNormal=normalize(normalMatrix*(mat3(instanceMatrix)*n)); }`,
-    head: `uniform mediump sampler3D uNoi; varying highp vec3 vOb; varying vec4 vMk,vS; varying vec3 vHue; varying float vAy; float sE=0.,sK=0.,sSeam=0.;`,
+    head: `uniform mediump sampler3D uNoi; varying highp vec3 vOb; varying vec4 vMk,vS; varying vec3 vHue; varying float vAy; float sE=0.,sK=0.,sSeam=0.; float fsq(float x){ return x*x; }`,
     surf: `{ if(vS.w>.012){ float bc=texture(uNoi,vOb*3.3).g*.5+texture(uNoi,vOb*9.).b*.3; if(vMk.x>mix(1.1,.02,smoothstep(.0,.16,vS.w-.10*bc))) discard; } // he has left his stone: it crumbles, and nothing holds the hem any more
         float n1=texture(uNoi,vOb*1.35+vS.z*3.).r,n2=texture(uNoi,vOb*5.1).g,n3=texture(uNoi,vOb*17.).b; float lum=dot(diffuseColor.rgb,vec3(.3,.59,.11));
-        float d=distance(vOb,vec3(.0,1.7,.25))+(n1-.5)*1.3+(n2-.5)*.35; float R=vS.x*3.9-.55; float x=R-d; sK=smoothstep(0.,.10,x); sE=exp(-pow((x-.03)*8.5,2.))*step(.001,vS.x)*smoothstep(1.,.93,vS.x);
+        float d=distance(vOb,vec3(.0,1.7,.25))+(n1-.5)*1.3+(n2-.5)*.35; float R=vS.x*3.9-.55; float x=R-d; sK=smoothstep(0.,.10,x); sE=exp(-fsq((x-.03)*8.5))*step(.001,vS.x)*smoothstep(1.,.93,vS.x);
         vec3 ash=mix(vec3(.15,.143,.142),vec3(.74,.71,.69),clamp(sqrt(lum)*.55+.45*smoothstep(.1,.9,vwN.y+(n2-.5)*.6)+(n3-.5)*.35-.12,0.,1.)); ash=mix(ash,vec3(.022,.020,.021),smoothstep(.62,.70,n1)*.7); float crack=smoothstep(.035,.0,abs(n1-.5))*smoothstep(.45,.6,n2); ash*=1.-.75*crack;
         float robe=smoothstep(.10,.45,vMk.y),stone=smoothstep(.4,.6,vMk.x); vec3 skin=mix(vec3(.56,.42,.37),vec3(.74,.63,.58),smoothstep(.2,.7,lum+.25*n2)); vec3 cl=vHue*vHue*(.62+1.25*sqrt(lum))*(.66+.34*smoothstep(.1,1.5,vOb.y)); cl=mix(cl,vec3(.42,.38,.31)*(.5+.7*sqrt(lum)),smoothstep(.57,.61,n1)*.45); vec3 live=mix(skin,cl,robe); live=mix(live,mix(vec3(.10,.17,.10),vec3(.32,.40,.20),n2),stone);
         diffuseColor.rgb=mix(ash,live,sK); roughnessFactor=mix(.97,mix(.34,.62,max(robe,stone)),sK); metalnessFactor=0.; if(sK<.5) normal=normalize(normal+(n3-.5)*.35);
         sSeam=smoothstep(.016,.003,abs(n1-.5+.02*sin(vOb.y*9.)))*(1.-stone)*sK; totalEmissiveRadiance=vec3(0.); }`,
-    frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=max(dot(v2,vwN),0.),fr=pow(1.-nd,2.5); float pu=.55+.45*sin(uTime*1.7+vOb.y*2.2-vS.z*9.); vec3 gold=vec3(1.7,.95,.36);
+    frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=clamp(dot(v2,vwN),0.,1.),fr=pow(1.-nd,2.5); float pu=.55+.45*sin(uTime*1.7+vOb.y*2.2-vS.z*9.); vec3 gold=vec3(1.7,.95,.36);
         outgoingLight+=gold*sE*4.2+gold*sSeam*(.10+.30*pu*vS.w+.05*pu); outgoingLight+=mix(vHue,vec3(1.,.85,.7),.4)*fr*sK*.14; vec3 hc=vOb-vec3(0.,1.75,.30); outgoingLight+=gold*exp(-dot(hc,hc)*14.)*sK*(.05+.16*vS.w*pu)+gold*exp(-dot(hc,hc)*16.)*smoothstep(0.,.10,vS.x)*smoothstep(.55,.2,vS.x)*1.8; }` });
 }
 export async function createStatues(G, stage, glow) {

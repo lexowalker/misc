@@ -19,16 +19,25 @@ function guard(cut) {
   waiting.add(cut); if (!dog) { net.quiet = 0; dog = setInterval(() => { const n = performance.getEntriesByType('resource').length; if (n !== seen || document.hidden) { seen = n; net.quiet = 0; } else if (++net.quiet >= net.patience) { net.quiet = 0; for (const c of [...waiting]) c(); } }, 1000); }
   return () => { waiting.delete(cut); if (!waiting.size) { clearInterval(dog); dog = 0; } };
 }
+// open: the title has been reached, so nothing can be cured by loading the page again. From then on a request is repeated until it is answered.
+// pause(ms): sleep between two tries, ends early on nudge(). nudge(): the phone is back on line, or the player touched: every sleeper tries now, whatever has been silent for 3 s is cut
+// sick(): 'I am in trouble', returns the function that takes it back. ill: somebody is in trouble, or a request has been silent for 8 s. loading: something is under way
+const sleepers = new Set(), troubled = new Set(); net.open = false; performance.setResourceTimingBufferSize?.(3000); // the watchdog counts entries
+net.pause = ms => new Promise(r => { const end = () => { clearTimeout(t); sleepers.delete(end); r(); }, t = setTimeout(end, ms); sleepers.add(end); });
+net.nudge = () => { for (const f of [...sleepers]) f(); if (net.quiet >= 3) { net.quiet = 0; for (const c of [...waiting]) c(); } };
+net.sick = () => { const k = {}; troubled.add(k); return () => troubled.delete(k); };
+Object.defineProperties(net, { ill: { get: () => troubled.size > 0 || waiting.size > 0 && net.quiet >= 8 }, loading: { get: () => waiting.size > 0 } });
+addEventListener('online', () => setTimeout(net.nudge, 250));
 export const patient = p => new Promise((r, j) => { const off = guard(() => { off(); j(new Error('stalled')); }); p.then(v => { off(); r(v); }, e => { off(); j(e); }); }); // for requests that cannot be cut, like imports
-async function bytes(p, prio) { // three tries. The second has another address, so that neither a hung preload nor a bad cache entry can answer it
-  for (let k = 0; ; k++) {
+async function bytes(p, prio) { // three tries before the title, afterwards as many as it takes. The second has another address, so that neither a hung preload nor a bad cache entry can answer it
+  let well = null; try { for (let k = 0; ; k++) {
     const c = new AbortController(), off = guard(() => c.abort()); let n = 0, gone = false;
     try {
-      const r = await fetch(url(p) + (k === 1 ? '?r=1' : ''), { signal: c.signal, ...(prio && { priority: prio }), ...(k > 1 && { cache: 'reload' }) }); if (!r.ok) { gone = k !== 1 && r.status < 500; throw new Error(p + ' http ' + r.status); } if (!r.body?.getReader) return await r.arrayBuffer();
-      const parts = [], rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; net.got += value.length; net.quiet = 0; } const o = new Uint8Array(n); let at = 0; for (const q of parts) { o.set(q, at); at += q.length; } return o.buffer;
-    } catch (e) { net.got -= n; if (gone || k > 1) { e.gone = gone; throw e; } console.warn('[assets] asking again for', p, String(e)); } finally { off(); }
-    await new Promise(r => setTimeout(r, 400 + 800 * k));
-  }
+      const r = await fetch(url(p) + (k & 1 ? '?r=' + k : ''), { signal: c.signal, ...(prio && { priority: prio }), ...(k > 1 && { cache: 'reload' }) }); if (!r.ok) { gone = !(k & 1) && r.status < 500 && r.status !== 408 && r.status !== 429; throw new Error(p + ' http ' + r.status); } if (!r.body?.getReader) return await r.arrayBuffer();
+      const parts = [], rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; net.got += value.length; net.quiet = 0; } well?.(); const o = new Uint8Array(n); let at = 0; for (const q of parts) { o.set(q, at); at += q.length; } return o.buffer;
+    } catch (e) { net.got -= n; if (gone || k > 1 && !net.open) { e.gone = gone; throw e; } console.warn('[assets] asking again for', p, String(e)); } finally { off(); }
+    if (k) well ||= net.sick(); await net.pause(k < 2 ? 400 + 800 * k : Math.min(8000, 1000 * 2 ** (k - 1)));
+  } } finally { well?.(); }
 }
 let first = null; const pics = new Map();
 const still = async b => { try { return await createImageBitmap(b); } catch { const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return i; } };
@@ -164,6 +173,8 @@ export async function init(G) {
     pump(n = 1) { // puts waiting pictures on the GPU, called by the main loop. Pictures of a model nobody has asked for yet stay in the queue
       for (let i = 0; i < ready.length && n > 0;) { const e = ready[i]; if (!live.has(e.n) && !booted) { i++; continue; } ready.splice(i, 1); if (!wants(e.n)) park(e); else if (live.has(e.n)) { apply(e); n--; } else { e.b.close?.(); full.delete(e.n + '#' + e.k); } } if (raw.length) decode(); return A.pending; },
     get pending() { let r = 0; for (const e of raw) if (wants(e.n)) r++; return ready.length + r + busy + (need ? 0 : left); }, booted() { booted = true; for (const e of pics.values()) e.p.then(b => b.close?.(), () => {}); pics.clear(); }, retire,
+    /** the tiles that are only ever read into an array texture (terrain.js, far/ash/tex.js): their decoded pictures, 54 MB, go as soon as that is done */
+    tilesRead() { for (const n of TILES) { const e = pics.get(n); if (e) { pics.delete(n); e.p.then(b => b.close?.(), () => {}); } } },
   };
   if (!G.params.far) A.all(); else { need = new Set(['hero', 'nim']); press().then(() => order(need)); } return {}; // opened at a far shore: the wood and the fen keep their previews until he comes home
 }

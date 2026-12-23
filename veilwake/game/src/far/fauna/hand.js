@@ -9,6 +9,7 @@ const POSES = {
   open: { Thumb: [[.0, .05, .1], -.30], Index: [[.02, -.24, -.42], -.10], Middle: [[.0, -.30, -.46], .0], Ring: [[.02, -.30, -.42], .08], Pinky: [[.04, -.28, -.38], .10] },
   cradle: { Thumb: [[-.10, .10, .22], .40], Index: [[.34, .42, .40], -.05], Middle: [[.36, .46, .42], .0], Ring: [[.38, .48, .44], .05], Pinky: [[.42, .50, .46], .09] },
 };
+const WR = [-1.6, .25, 4.6]; // metres: where in the heel of the hand the roots of the arm begin
 export function carveHand(kit, scale, tris = 12000) {
   const { geo, K, bones, J, basis } = kit, P = geo.attributes.position, N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, I = geo.index.array, NK = new THREE.Matrix3().getNormalMatrix(K), v = V(), n = V();
   const loc = (a, o) => { v.copy(a).sub(basis.w); return o.set(v.dot(basis.b), v.dot(basis.n), v.dot(basis.f)); }, joint = {}; for (const k in J) joint[k] = loc(J[k], V());
@@ -23,7 +24,7 @@ export function carveHand(kit, scale, tris = 12000) {
   const [oP, oN] = pose(POSES.open), [cP, cN] = pose(POSES.cradle), g = new THREE.BufferGeometry(), set = (k, a, s = 3) => g.setAttribute(k, new THREE.BufferAttribute(a, s));
   set('position', oP); set('normal', oN); g.setIndex(idx);
   const out = thin(g, tris), m = out.src.length, B2 = new Float32Array(m * 3), N2 = new Float32Array(m * 3), R = new Float32Array(m * 3); for (let i = 0; i < m; i++) { const s = out.src[i] * 3; for (let c = 0; c < 3; c++) { B2[i * 3 + c] = (cP[s + c]) * scale; N2[i * 3 + c] = cN[s + c]; R[i * 3 + c] = pos[s + c]; } }
-  const h = out.geo; { const a = h.attributes.position.array; for (let i = 0; i < a.length; i++) a[i] *= scale; } h.setAttribute('aB', new THREE.BufferAttribute(B2, 3)); h.setAttribute('aBn', new THREE.BufferAttribute(N2, 3)); h.setAttribute('aRest', new THREE.BufferAttribute(R, 3)); h.computeBoundingSphere(); h.computeBoundingBox(); return { geo: h, joint, scale };
+  const h = out.geo; { const a = h.attributes.position.array; for (let i = 0; i < a.length; i++) a[i] *= scale; for (const q of [a, B2]) for (let i = 0; i < m; i++) { const k = lerp(.28, 1, sm(.002, .036, R[i * 3 + 2])); if (k < 1) { q[i * 3] = WR[0] + (q[i * 3] - WR[0]) * k; q[i * 3 + 1] = WR[1] + (q[i * 3 + 1] - WR[1]) * k; } } } /* the torn edge of the cut closes inside the roots */ h.setAttribute('aB', new THREE.BufferAttribute(B2, 3)); h.setAttribute('aBn', new THREE.BufferAttribute(N2, 3)); h.setAttribute('aRest', new THREE.BufferAttribute(R, 3)); h.computeBoundingSphere(); h.computeBoundingBox(); return { geo: h, joint, scale };
 }
 // keeps real vertices (the one nearest to the centre of each cell), so every other attribute can follow by index
 function thin(g, target) {
@@ -51,7 +52,7 @@ export function armGeo(kit, scale, disc, tris = 11000) { // disc {f: metres from
   const out = merge(list); out.boundingSphere = new THREE.Sphere(V(), 400); return out;
 }
 const WOOD_VERT = /* glsl */`{ vec3 nr=normal; vTy=aTy; vRs=aRest;
-  if(aTy.x>2.5){ float u=position.x,v=1.-u; vec3 b=vec3(0.,uArm.w*.0,-length(uElb)*.34),c=uElb+vec3(0.,-length(uElb)*.10,length(uElb)*.12); vec3 p=3.*v*v*u*b+3.*v*u*u*c+u*u*u*uElb; vec3 t=normalize(3.*v*v*b+6.*v*u*(c-b)+3.*u*u*(uElb-c)); vec3 x=normalize(cross(vec3(0.,1.,0.),t)+vec3(1e-4,0.,0.)),y=cross(t,x); float r=mix(uArm.x,uArm.y,smoothstep(0.,.55,u))*(1.+.5*smoothstep(.9,1.,u))*uArm.z; transformed=p+(x*position.y+y*position.z)*r; nr=normalize(x*normal.y+y*normal.z); vRs=vec3(position.y*.045,position.z*.045,-u*length(uElb)*.011); }
+  if(aTy.x>2.5){ float u=position.x,v=1.-u; vec3 a=vec3(${WR.map(x => x.toFixed(2)).join()}),b=vec3(-.9,0.,-length(uElb)*.34),c=uElb+vec3(0.,-length(uElb)*.10,length(uElb)*.12); vec3 p=v*v*v*a+3.*v*v*u*b+3.*v*u*u*c+u*u*u*uElb; vec3 t=normalize(3.*v*v*(b-a)+6.*v*u*(c-b)+3.*u*u*(uElb-c)); float wk=1.-smoothstep(.05,.34,u); vec3 x=normalize(cross(vec3(0.,1.,0.),t)+vec3(1e-4,0.,0.)),y=cross(t,x); float r=mix(uArm.x,uArm.y,smoothstep(0.,.55,u))*(1.+.5*smoothstep(.9,1.,u))*uArm.z; vec2 fl=r*mix(vec2(1.),vec2(1.72,1.16),wk); transformed=p+x*position.y*fl.x+y*position.z*fl.y; nr=normalize(x*normal.y+y*normal.z); vRs=vec3(position.y*.045,position.z*.045,-u*length(uElb)*.011); }
   else { transformed=mix(position,aB,uPose); nr=normalize(mix(normal,aBn,uPose)); if(aTy.x>1.5) transformed.xz+=vec2(sin(uTime*.9+position.x*2.+aTy.z*6.),cos(uTime*.7+position.z*2.))*.10*aTy.y*aTy.y; else if(aTy.x<.5) transformed+=nr*uArm.w; transformed*=uArm.z>.001?1.:0.; }
   vLc=transformed; vNormal=normalize(normalMatrix*nr); }`;
 // uA: x lights 0..1, y speak, z wetness (just out of the water), w water surface height
@@ -69,6 +70,6 @@ export function woodMaterial(G, own) { useNoise();
         if(k>1.5&&k<2.5){ ms=0.; wood=mix(vec3(.20,.035,.05),vec3(.62,.24,.22),vTy.y*vTy.y); wGl=smoothstep(.7,1.,vTy.y)*.5; }
         diffuseColor.rgb=mix(wood,moss,ms); wMs=ms; float wet=uA.z*smoothstep(-.4,.6,1.-f3)+smoothstep(uA.w+2.6,uA.w+.2,vWPos.y+f3*1.4); wet=clamp(wet,0.,1.); diffuseColor.rgb*=1.-.45*wet; roughnessFactor=mix(mix(.62,.92,ms),.16,wet*(1.-.5*ms)); metalnessFactor=0.;
         float fw=fwidth(vLc.x)+fwidth(vLc.z)+fwidth(vLc.y); normal=wBump(normal,fib*(k>.5&&k<1.5?.10:.13)+f4*.012,(k>1.5&&k<2.5?0.:1.)*smoothstep(.45,.06,fw)); wSp=pow(max(0.,1.-abs(fib*2.-.80)*6.),2.)*(1.-ms); }`,
-    frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=max(dot(v2,vwN),0.),fr=pow(1.-nd,3.); highp vec3 g=vLc*1.7+40.; vec3 c=mod(floor(g),61.),q=fract(g); vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*437.585); float d=length(q-.3-.4*h); float sp=step(.70,h.x)*smoothstep(.13,.02,d)*(.4+.6*sin(uTime*(.7+h.y)+h.z*30.));
+    frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=clamp(dot(v2,vwN),0.,1.),fr=pow(1.-nd,3.); highp vec3 g=vLc*1.7+40.; vec3 c=mod(floor(g),61.),q=fract(g); vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*437.585); float d=length(q-.3-.4*h); float sp=step(.70,h.x)*smoothstep(.13,.02,d)*(.4+.6*sin(uTime*(.7+h.y)+h.z*30.));
         outgoingLight+=vec3(.25,1.25,.85)*max(sp,0.)*wMs*uA.x*2.2; float run=pow(.5+.5*sin(vRs.z*60.+uTime*1.6),4.); outgoingLight+=mix(vec3(.15,.95,.80),vec3(1.2,.85,.45),uA.y)*wSp*uA.x*(.012+.075*run+uA.y*.20); outgoingLight+=vec3(1.5,.75,.55)*wGl*uA.x*.35; outgoingLight+=vec3(.75,.85,1.0)*fr*.04*(1.-wMs); }` });
 }

@@ -45,15 +45,15 @@ const SURF = /* glsl */`{
  highp vec3 P=vTp; vec3 l=lfAt(vWPos.xz); vec2 gr=vwGrief(vWPos); /*LIFE*/ vec3 N0=normalize(vwN); float dist=distance(cameraPosition,vWPos); float na=vS.x, ao=vS.y;
  float climb=smoothstep(0.,1.2,l.z*3.2-vH*.9+1.)*l.x; float brim=climb*(1.-climb)*4.*smoothstep(.6,.95,l.x)*smoothstep(6.,3.5,l.z);
  vec3 w=pow(abs(N0),vec3(5.)); w/=w.x+w.y+w.z; vec4 a=vec4(0.); highp vec3 q=P*mix(.19,.27,na);
- vec2 sx=N0.x<0.?vec2(-1.,1.):vec2(1.); vec4 tx1=w.x>.02?texture(tT,vec3(q.z,q.y,2.)):vec4(.3,.5,.5,.5), ty=w.y>.02?texture(tT,vec3(q.xz,2.)):vec4(.3,.5,.5,.5), tz=w.z>.02?texture(tT,vec3(q.x,q.y,2.)):vec4(.3,.5,.5,.5);
+ vec2 sx=N0.x<0.?vec2(-1.,1.):vec2(1.); vec4 tx1=w.x>.02?texture(tT,vec3(q.z,q.y,0.)):vec4(.3,.5,.5,.5), ty=w.y>.02?texture(tT,vec3(q.xz,0.)):vec4(.3,.5,.5,.5), tz=w.z>.02?texture(tT,vec3(q.x,q.y,0.)):vec4(.3,.5,.5,.5);
  a=tx1*w.x+ty*w.y+tz*w.z; vec3 dn=vec3(0.,tx1.a-.5,tx1.b-.5)*w.x+vec3(ty.b-.5,0.,.5-ty.a)*w.y+vec3(tz.b-.5,tz.a-.5,0.)*w.z;
- float top=smoothstep(.55,.9,N0.y), n=vwWarp(P*vec3(.9,.7,.9))*.6+vwWarp(P.zxy*2.7)*.4; vec4 pv=texture(tT,vec3(P.xz*.135,3.)); float pave=top*na; float crack=smoothstep(.10,.0,pv.r)*pave;
+ float top=smoothstep(.55,.9,N0.y), n=vwWarp(P*vec3(.9,.7,.9))*.6+vwWarp(P.zxy*2.7)*.4; vec4 pv=texture(tT,vec3(P.xz*.135,1.)); float pave=top*na; float crack=smoothstep(.10,.0,pv.r)*pave;
  float line=.5+.5*sin(P.y*7.+n*2.2+(P.x+P.z)*1.1); // growth rings of shell
  vec3 rock=vec3(.17,.165,.16)*(.42+2.*a.r)*(.55+.75*a.g); vec3 shell=vec3(.34,.33,.32)*(.72+.22*line+.25*(a.r-.3)); vec3 raw=mix(rock,shell,na); raw=mix(raw,vec3(.30,.29,.285)*(.8+.4*pv.g),pave*.8); raw*=1.-.8*crack;
- vec3 V=normalize(cameraPosition-vWPos); float nv=max(dot(V,N0),0.); vec3 ir=ashIrid(nv*.55+line*.10+vS.w,.15+vS.w*.3); vec3 mo=texture(tT,vec3(P.xz*.4,0.)).rgb; mo*=mo;
+ vec3 V=normalize(cameraPosition-vWPos); float nv=max(dot(V,N0),0.); vec3 ir=ashIrid(nv*.55+line*.10+vS.w,.15+vS.w*.3); vec3 mo=texture(tS,vec3(P.xz*.4,0.)).rgb; mo*=mo;
  vec3 pearl=mix(vec3(.50,.44,.39),ir*vec3(.72,.62,.70),.46)*(.66+.25*line+.4*(a.r-.3)); vec3 liv=mix(rock*vec3(.8,1.,1.05),pearl,na); liv*=1.-.7*crack; float turf=smoothstep(.55,.85,N0.y+n*.3)*(1.-pave*smoothstep(-.35,.25,n))*smoothstep(1.5,4.,l.z+n); liv=mix(liv,mo*vec3(1.,1.45,1.1)*1.6+vec3(.002,.005,.004),turf);
  float dust=top+.0; vec3 A=ashen(raw*2.1,climb,N0.y,n,ao*a.g); vec3 B=liv; diffuseColor.rgb=mix(A,B,climb)*(.30+.70*ao)*(1.-.3*gr.y*(1.-climb));
- vec4 fx=texture(tT,vec3((P.xz*w.y+vec2(P.x+P.z,P.y)*(1.-w.y))*.21,4.)); float run=pow(.5+.5*sin(fx.z*12.566-uTime*1.4),4.); vec3 seamC=mix(vec3(.10,1.,.85),vec3(1.25,.66,.22),smoothstep(-.3,.5,n+vS.w-.5));
+ vec4 fx=texture(tS,vec3((P.xz*w.y+vec2(P.x+P.z,P.y)*(1.-w.y))*.21,2.)); float run=pow(.5+.5*sin(fx.z*12.566-uTime*1.4),4.); vec3 seamC=mix(vec3(.10,1.,.85),vec3(1.25,.66,.22),smoothstep(-.3,.5,n+vS.w-.5));
  vec3 em=seamC*climb*(fx.x*fx.x*(.10+.7*run)*(1.-turf)*(.4+.6*(1.-na))+crack*(.25+.35*run)); em+=vec3(1.8,.95,.34)*brim*(.25+1.2*a.g*fx.x+.3*a.r);
  float s=vS.z*(.75+.25*sin(uTime*1.7+vS.w*20.)); s*=s*(.25+1.5*smoothstep(.55,.2,a.g)); em+=mix(vec3(1.5,.36,.07)*.22,mix(vec3(1.2,.72,.3),seamC,.5)*.9,climb)*s+vec3(1.9,1.15,.45)*warn*s*2.2;
- totalEmissiveRadiance+=em; roughnessFactor=mix(.95,mix(.75,.20+.25*a.g,na*(1.-turf)),climb); vec3 N=normalize(N0+dn*mix(1.25,.7,na)*smoothstep(90.,14.,dist)+vec3(pv.b-.5,0.,.5-pv.a)*pave*1.1); normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;
+ totalEmissiveRadiance+=em; roughnessFactor=mix(.95,mix(.75,.20+.25*a.g,na*(1.-turf)),climb); vec3 N=normalize(N0+dn*mix(1.25,.7,na)*smoothstep(90.,14.,dist)+vec3(pv.b-.5,0.,.5-pv.a)*pave*1.1); totalEmissiveRadiance+=doorLit(vWPos,N)*diffuseColor.rgb*1.4; normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;

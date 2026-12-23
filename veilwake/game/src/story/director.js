@@ -243,7 +243,7 @@ export async function init(G) {
   function giveMotes(o) { const m = G.vfx?.motes; if (o.motes == null) return; if (m?.items && Array.isArray(o.got)) { for (const i of o.got) if (m.items[i]) m.items[i].taken = true; m.count = o.motes; try { m.settle?.(); } catch { /* cosmetic */ } } G.stats.motes = o.motes; }
   function start(b, o = {}) { pending = { b, o }; }
   // ---- chapters two and three: their files are fetched behind the title, or when somebody needs them
-  let kit = null, farP = null; const pull = p => import(p).catch(() => import(p + '?r=1'));
+  let kit = null, farP = null; const pull = p => G.stages?.code ? G.stages.code(p.slice(2), 'story') : import(p); /* core/code.js: waits for a bad line instead of giving up */
   function far() { return farP ||= Promise.all(['./ch2kit.js', './shots2.js', './ch2.js', './ch3.js'].map(pull)).then(([k, sh, a, b]) => { kit = S.kit = k.makeKit(X); kit.shots = sh.makeShots2(G, SH, kit); Object.assign(B, a.makeCh2(X, kit), b.makeCh3(X, kit)); return true; }).catch(e => { console.error('[story] chapters two and three', e); farP = null; return false; }); }
   function begin(b, o) {
     for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); if (P.mode === 'drive') P.release?.(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.answering = false; S.waiting = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0; kit?.stop();

@@ -5,12 +5,12 @@ export const TRAILS = { life: .8, step: .030, streaks: 400, debris: 64, spill: 1
 export function createTrails(G, bursts, wings) {
   const L = G.layout;
   // ---- wing tips: two histories in one uniform array, xyz + age
-  const H = 30, hist = Array.from({ length: H * 2 }, () => new THREE.Vector4(0, 0, 0, 9)); let trail; {
+  const H = 30, hist = Array.from({ length: H * 2 }, () => new THREE.Vector4(0, 0, 0, 9)); const uFar = { value: 0 }; let trail; { // uFar: beyond the gate he is seen from further back, the threads end before they reach the lens
     const P = [], X = []; for (let s = 0; s < 2; s++) for (let i = 0; i < H; i++) for (const v of [-1, 1]) P.push(i, v, s); for (let s = 0; s < 2; s++) for (let i = 0; i < H - 1; i++) { const k = (s * H + i) * 2; X.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(X);
     trail = fxMesh(g, fxMaterial({
-      uniforms: base({ uH: { value: hist } }),
-      vert: /* glsl */`uniform vec4 uH[${H * 2}]; uniform float uPx; varying vec3 vC; ${FOG_GLSL} void main(){ int i=int(position.x+.5),o=int(position.z+.5)*${H}; vec4 a=uH[o+i],b=uH[o+max(i-1,0)],c=uH[o+min(i+1,${H - 1})]; vec3 T=b.xyz-c.xyz; vec3 V=cameraPosition-a.xyz; float z=length(V); vec3 S=cross(T,V); float l=length(S); S=l>1e-5?S/l:vec3(0.); float k=clamp(a.w/${TRAILS.life.toFixed(2)},0.,1.); float w=mix(.012,.040,k)*smoothstep(1.,.5,k); w=max(w,.7*z/uPx*(1.-k)); float al=(1.-k)*(1.-k)*smoothstep(0.,.10,k)*step(c.w,8.)*smoothstep(1.6,5.,z); vC=vec3(al*vxT(a.xyz,cameraPosition),position.y,k); gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz+S*position.y*w,1.); }`,
+      uniforms: base({ uH: { value: hist }, uFar }),
+      vert: /* glsl */`uniform vec4 uH[${H * 2}]; uniform float uPx,uFar; varying vec3 vC; ${FOG_GLSL} void main(){ int i=int(position.x+.5),o=int(position.z+.5)*${H}; vec4 a=uH[o+i],b=uH[o+max(i-1,0)],c=uH[o+min(i+1,${H - 1})]; vec3 T=b.xyz-c.xyz; vec3 V=cameraPosition-a.xyz; float z=length(V); vec3 S=cross(T,V); float l=length(S); S=l>1e-5?S/l:vec3(0.); float k=clamp(a.w/${TRAILS.life.toFixed(2)},0.,1.); float w=mix(.012,.040,k)*smoothstep(1.,.5,k); w=max(w,.7*z/uPx*(1.-k)); float al=(1.-k)*(1.-k)*smoothstep(0.,.10,k)*step(c.w,8.)*smoothstep(1.6+2.4*uFar,5.+4.*uFar,z)*(1.-.45*uFar); vC=vec3(al*vxT(a.xyz,cameraPosition),position.y,k); gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz+S*position.y*w,1.); }`,
       frag: /* glsl */`varying vec3 vC; uniform float uTime; ${NOISE_GLSL} void main(){ float v=1.-abs(vC.y); float n=vn(vec2(vC.z*22.-uTime*3.,vC.y*1.5+uTime)); gl_FragColor=vec4(mix(vec3(3.2,1.6,.42),vec3(1.2,.12,.04),smoothstep(0.,.7,vC.z))*vC.x*(v*.5+v*v*v*.8)*mix(1.,.15+1.5*n*n,smoothstep(.1,.5,vC.z)),0.); }`
     }), 23); trail.visible = false; G.scene.add(trail);
   }
@@ -49,7 +49,7 @@ export function createTrails(G, bursts, wings) {
   return {
     trail, spill, whirl, riftSpill(k) { spillT = Math.max(0, Math.min(1, +k || 0)); }, orunTrails(on) { orunOn = !!on; },
     lateUpdate(dt) {
-      const p = G.player, gl = !!p?.gliding && (wings?.open ?? 0) > .4; // age everything, then lay down new points from the live wing tips
+      const p = G.player, gl = !!p?.gliding && (wings?.open ?? 0) > .4 && !G.ride?.kind; uFar.value = p && p.pos.z < -950 ? 1 : 0; // age everything, then lay down new points from the live wing tips
       if (gl) { if (run <= 0) for (const h of hist) h.w = 9; run = TRAILS.life; } else run -= dt; trail.visible = run > 0;
       if (trail.visible) { for (const h of hist) if (h.w < 8) h.w += dt; acc += dt; const push = acc >= TRAILS.step; if (push) acc = 0; for (let s = 0; s < 2; s++) { const o = s * H; if (gl) { wings.tip(s ? 1 : -1, .62, tip); if (push || hist[o].w > 8) for (let i = H - 1; i > 0; i--) hist[o + i].copy(hist[o + i - 1]); hist[o].set(tip.x, tip.y, tip.z, 0); } } }
       uS.value = damp(uS.value, spillT * TRAILS.spill, 1.6, dt); spill.visible = uS.value > .01; const pc = G.structures?.gate?.portalCenter; if (spill.visible && pc) uFrom.value.copy(pc);

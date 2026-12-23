@@ -5,7 +5,7 @@ const VS = 'varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=ve
 // true for NaN and infinity. Tests the bits, because fast-math compilers (Metal) may drop x!=x and isnan()
 const BAD = 'bool bad(vec3 c){ uvec3 b=floatBitsToUint(c)&0x7f800000u; return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u; }';
 const DOWN = /* glsl */`
-varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uPx; uniform float uFirst;
+varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uPx; uniform float uFirst,uKnee;
 ${BAD}
 vec3 S(vec2 o){ return clamp(texture2D(tSrc,vUv+o*uPx).rgb,vec3(0.),vec3(30.)); }
 float L(vec3 c){ return dot(c,vec3(.25,.5,.25)); }
@@ -16,7 +16,7 @@ void main(){
   vec3 g0=(j+k+l+m)*.25,g1=(a+b+d+e)*.25,g2=(b+c+e+f)*.25,g3=(d+e+g+h)*.25,g4=(e+f+h+i)*.25;
   float w0=.5/(1.+L(g0)*.6),w1=.125/(1.+L(g1)*.6),w2=.125/(1.+L(g2)*.6),w3=.125/(1.+L(g3)*.6),w4=.125/(1.+L(g4)*.6);
   o=(g0*w0+g1*w1+g2*w2+g3*w3+g4*w4)/(w0+w1+w2+w3+w4);
-  o=max(mix(vec3(L(o)),o,1.35),vec3(0.)); float p=max(o.r,max(o.g,o.b)); o*=p*p/(p*p+.5)/(1.+max(p-6.,0.)*.12);        // no hard threshold, but dim light barely blooms so blacks stay clean; halos keep more colour than their source, and tiny glints cannot turn into white balls
+  o=max(mix(vec3(L(o)),o,1.35),vec3(0.)); float p=max(o.r,max(o.g,o.b)); o*=p*p/(p*p+uKnee)/(1.+max(p-6.,0.)*.12);        // no hard threshold, but dim light barely blooms so blacks stay clean; halos keep more colour than their source, and tiny glints cannot turn into white balls. uKnee: how bright a thing must be to glow (.5 at home, higher where sunlit ground must not turn into haze)
  } else o=e*.125+(a+c+g+i)*.03125+(b+d+f+h)*.0625+(j+k+l+m)*.125;
  gl_FragColor=vec4(bad(o)?vec3(0.):o,1.); }`;
 const UP = /* glsl */`
@@ -80,7 +80,7 @@ export async function init(G) {
   const quad = new THREE.Mesh(tri); quad.frustumCulled = false; const fs = new THREE.Scene(); fs.add(quad); fs.matrixWorldAutoUpdate = false;
   const mat = (frag, u, extra) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: frag, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, ...extra });
   const U = v => ({ value: v });
-  const mDown = mat(DOWN, { tSrc: U(null), uPx: U(new V2()), uFirst: U(0) }), mUp = mat(UP, { tSrc: U(null), uPx: U(new V2()), uW: U(new V3(1, 1, 1)) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  const mDown = mat(DOWN, { tSrc: U(null), uPx: U(new V2()), uFirst: U(0), uKnee: U(0.5) }), mUp = mat(UP, { tSrc: U(null), uPx: U(new V2()), uW: U(new V3(1, 1, 1)) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
   const mRay = mat(RAYS, { tSrc: U(null), uSun: U(new V2()), uFirst: U(1), uAsp: U(2), uLen: U(0.5), uTint: U(new THREE.Color()) });
   const C = { tScene: U(null), tBloom: U(null), tRays: U(null), uTime: G.U.uTime, uPx: U(new V2()), uAsp: U(2), uExp: U(1), uBloom: U(0.1), uRays: U(0), uSat: U(1), uVig: U(0.5), uChroma: U(1), uSharp: U(0.2), uGrain: U(0.03), uFade: U(0), uLetter: U(0), uSplit: U(1), uCon: U(0.3), uFlash: U(new THREE.Vector4()), uTint: U(new V3(1, 1, 1)), uLift: U(new V3()), uGamma: U(new V3(1, 1, 1)), uGain: U(new V3(1, 1, 1)), uShCol: U(new V3()), uHiCol: U(new V3()) };
   const mComp = mat(COMP, C);
@@ -113,7 +113,7 @@ export async function init(G) {
       const info = r.info.render, L = G.sky?.look || DEF;
       G.sky?.preRender?.(); r.setRenderTarget(scene); r.render(G.scene, G.camera); const calls = info.calls, tris = info.triangles; P.sceneStats.calls = calls; P.sceneStats.tris = tris;
       // bloom
-      const d = mDown.uniforms; let src = scene; for (let i = 0; i < N; i++) { d.tSrc.value = src.texture; d.uPx.value.set(1 / src.width, 1 / src.height); d.uFirst.value = i ? 0 : 1; pass(mDown, mips[i]); src = mips[i]; }
+      const d = mDown.uniforms; d.uKnee.value = L.knee ?? 0.5; let src = scene; for (let i = 0; i < N; i++) { d.tSrc.value = src.texture; d.uPx.value.set(1 / src.width, 1 / src.height); d.uFirst.value = i ? 0 : 1; pass(mDown, mips[i]); src = mips[i]; }
       const ac = r.autoClear; r.autoClear = false; const u = mUp.uniforms; for (let i = N - 2; i >= 0; i--) { u.tSrc.value = mips[i + 1].texture; u.uPx.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); const w = wSpread[i + 1]; u.uW.value.set(w, w, w); pass(mUp, mips[i]); } r.autoClear = ac;
       // shafts from the moon, or from the rift once it is the brighter one
       let ks = 0; const S = G.sky, rift = G.U.uRift.value; if (S?.moonDir) { const kr = S.riftDir ? Math.min(1, Math.max(0, rift * 1.6 - 0.15)) : 0; ks = sunScreen(kr > 0.4 ? S.riftDir : S.moonDir) * L.rays * grade.rays * (kr > 0.4 ? kr * 0.8 : 1 - kr); if (ks > 0.004) { const q = mRay.uniforms; if (kr > 0.4) q.uTint.value.copy(G.U.uRiftCol.value); else q.uTint.value.copy(G.U.uFogCol2.value).multiplyScalar(2); q.tSrc.value = scene.texture; q.uFirst.value = 1; q.uLen.value = 0.62; pass(mRay, ray[0]); q.tSrc.value = ray[0].texture; q.uFirst.value = 0; q.uLen.value = 0.085; pass(mRay, ray[1]); C.tRays.value = ray[1].texture; } }

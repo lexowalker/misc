@@ -126,7 +126,7 @@ export function lit(m, o = {}) {
       .replace('#include <lights_fragment_begin>', `${LIGHTS}
       #if defined( RE_IndirectDiffuse )
       irradiance+=PI*vwAmbientV(vwN,vwV,vwD);
-      if(uLampN>0.) irradiance+=PI*vwLamps(vWPos,vwN);
+      if(uLampN>0.){ vec3 lp=vwLamps(vWPos,vwN); lp/=1.+.50*max(lp.r,max(lp.g,lp.b)); if(vwO3.y>.99) lp=mix(vec3(dot(lp,vec3(.3,.55,.15))),lp,.55)*.62; irradiance+=PI*lp; } // close to a lamp stone keeps its colour, and the hero his: skin next to an ember is lit, not painted
       ${sea ? 'irradiance+=PI*mix(uSkyAmb,uGndAmb*1.6,.5-.5*vwN.y)*(vwC-1.)*uCaust.x*uCaust.w*vwF1.x;' : ''}
       { highp vec3 fl=uFillPos-vWPos, fp=vWPos-uPlayer-vec3(0.,1.,0.); irradiance+=PI*vwO3.y*uFillCol*(max(dot(vwN,normalize(fl)),0.)*.8+.2)*exp(-min(dot(fp,fp)*.11,30.)); }
       #endif`)

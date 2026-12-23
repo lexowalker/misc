@@ -21,7 +21,7 @@ const CORAL = /* glsl */`{ vec3 l=vL; float n=vwWarp(vWPos*vec3(1.1,.9,1.1)+vec3
  totalEmissiveRadiance=vc*vK.z*(.16+1.5*run+2.*brim)*k+tc*vK.y*vK.y*(.42+.35*sin(uTime*1.1+vX.z*9.))*k+al*vX.x*.10*k+vec3(1.9,1.0,.36)*brim*(.5+.9*smoothstep(-.1,.5,n));
  roughnessFactor=mix(.95,mix(.42,.30,vX.x),k); }`;
 const BONE = /* glsl */`{ vec3 l=lfAt(vWPos.xz); vec2 g=vwGrief(vWPos); float n=vwWarp(vWPos*vec3(.33,.27,.33)+vec3(0.,0.,1518.))*.6+vwWarp((vWPos.zxy+vec3(4600.,0.,0.))*1.1)*.4; float hh=vK.x*vT.w*.055; float c=l.z-hh-.2+n*.35; float k=l.x*smoothstep(0.,.8,c); float brim=smoothstep(.6,.95,l.x)*exp(-abs(c-.25)*3.)*step(l.z,7.9);
- vec3 al=diffuseColor.rgb; float up=vwN.y; vec3 A=ashen(al*.95,0.,up,n,vX.y); A*=.80+.35*smoothstep(-.3,.6,n); vec4 fx=texture(tT,vec3(vec2(vK.x*7.+vK.w*3.1,(vWPos.x+vWPos.z+4600.)*.11),4.)); vec3 mo=texture(tT,vec3((vWPos.xz+vec2(0.,AZ))*.33,0.)).rgb; mo*=mo;
+ vec3 al=diffuseColor.rgb; float up=vwN.y; vec3 A=ashen(al*.95,0.,up,n,vX.y); A*=.80+.35*smoothstep(-.3,.6,n); vec4 fx=texture(tS,vec3(vec2(vK.x*7.+vK.w*3.1,(vWPos.x+vWPos.z+4600.)*.11),2.)); vec3 mo=texture(tS,vec3((vWPos.xz+vec2(0.,AZ))*.33,0.)).rgb; mo*=mo;
  vec3 V=normalize(cameraPosition-vWPos); vec3 ir=ashIrid(max(dot(V,vwN),0.)*.6+vK.x*.8,.1); vec3 B=al*mix(vec3(1.25,1.10,.92),ir*1.5,.28); float turf=smoothstep(.25,.75,up+n*.45)*smoothstep(1.5,4.,l.z+n)*(1.-vK.x*.6); B=mix(B,mo*vec3(1.05,1.5,1.05)*1.7,turf); diffuseColor.rgb=mix(A,B*(.4+.6*vX.y),k)*(1.-.3*g.y*(1.-k));
  float run=pow(.5+.5*sin(vK.x*11.-uTime*1.3+vK.w*7.),6.); float script=fx.x*fx.x*vK.z; totalEmissiveRadiance+=mix(vec3(.12,1.05,.90),vec3(1.3,.72,.26),smoothstep(.2,.8,vK.x))*script*(.30+1.8*run)*k*(1.-turf)+vec3(1.8,.95,.34)*brim*(.12+1.4*fx.x);
  roughnessFactor=mix(.95,.42,k*(1.-turf)); }`;

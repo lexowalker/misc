@@ -1,11 +1,11 @@
-// One array texture for everything grey and everything alive on this land, made from the tiles chapter one has already loaded plus a cracked pavement computed here.
-// layers: 0 turf rgb (sRGB), height | 1 turf normal, sand normal | 2 rock grey, rock height, rock normal | 3 pavement: distance to the crack, plate id, normal | 4 veins, spores, distance along a vein, clouds | 5 ripple normal, caustics, web
+// Two arrays, so that the soft pictures do not pay for the sharp ones. big: 0 rock grey, rock height, rock normal | 1 pavement: distance to the crack, plate id, normal, edge 1024.
+// small, edge 512: 0 turf rgb (sRGB), height | 1 turf normal, sand normal | 2 veins, spores, distance along a vein, clouds | 3 ripple normal, caustics, web
 import * as THREE from 'three';
 import { pic } from '../../core/assets.js';
-const N = 6;
 export async function makeTextures(G, stage) {
-  const T = G.quality.name === 'low' ? 512 : 1024, px = T * T * 4; let data = null, nacre = null;
-  const tex = new THREE.DataArrayTexture(new Uint8Array(4 * N), 1, 1, N); tex.name = 'ash tiles'; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = G.quality.name === 'low' ? 2 : 4;
+  const B = G.quality.name === 'low' ? 512 : 1024; let T = B, px = T * T * 4, nacre = null;
+  const array = (name, E, n, fill) => { const tex = new THREE.DataArrayTexture(new Uint8Array(4 * n), 1, 1, n); tex.name = name; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = G.quality.name === 'low' ? 2 : 4; let data = null; const make = async () => { T = E; px = T * T * 4; cv.width = cv.height = T; const A = new Uint8Array(px * n); await fill(A); cv.width = cv.height = 1; return A; };
+    return { tex, async build() { data = await make(); }, async wake() { const A = data || await make(); data = null; tex.image = { data: A, width: E, height: E, depth: n }; tex.needsUpdate = true; G.renderer.initTexture(tex); tex.image.data = null; }, sleep() { tex.dispose(); tex.image = { data: null, width: E, height: E, depth: n }; } }; };
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
   const get = n => pic(n + '.webp').p.catch(() => null), read = (im, sx = 0, sy = 0, sw = im.width, sh = im.height) => { cx.clearRect(0, 0, T, T); cx.drawImage(im, sx, sy, sw, sh, 0, 0, T, T); return cx.getImageData(0, 0, T, T).data; };
   async function pave() { // broken plates of mother-of-pearl: jittered cells, bevelled edges, every plate tilted a little
@@ -18,13 +18,10 @@ export async function makeTextures(G, stage) {
       q[o] = Math.min(255, e * 640); q[o + 1] = best[2] * 255; q[o + 2] = 127.5 + 127.5 * (ex / l * k * 0.7 + best[3]); q[o + 3] = 127.5 + 127.5 * (ey / l * k * 0.7 + best[4]);
     } if (!(y & 15)) await stage.slice(); } return nacre = q;
   }
-  async function build() {
-    const A = new Uint8Array(px * N), [mo, mn, mr, sn, ra, rn, rr, fx] = await Promise.all(['moss_albedo', 'moss_normal', 'moss_orm', 'sand_normal', 'rock_albedo', 'rock_normal', 'rock_orm', 'fx'].map(get)); let d; cv.width = cv.height = T;
-    const put = (l, ch, im, from, fl, s) => { const o = l * px; if (im) { d = s ? read(im, ...s) : read(im); for (let i = 0; i < px; i += 4) for (let k = 0; k < ch.length; k++) A[o + i + ch[k]] = d[i + from[k]]; } else for (let i = 0; i < px; i += 4) for (let k = 0; k < ch.length; k++) A[o + i + ch[k]] = fl[k]; return stage.slice(); };
-    await put(0, [0, 1, 2], mo, [0, 1, 2], [60, 84, 40]); await put(0, [3], mr, [2], [128]); await put(1, [0, 1], mn, [0, 1], [128, 128]); await put(1, [2, 3], sn, [0, 1], [128, 128]); await put(2, [0], ra, [1], [70]); await put(2, [1], rr, [2], [128]); await put(2, [2, 3], rn, [0, 1], [128, 128]); A.set(await pave(), 3 * px);
-    if (fx) { const s = fx.width / 4, f = k => [(k & 3) * s, (k >> 2) * s, s, s]; for (let k = 0; k < 8; k++) await put(4 + (k >> 2), [k & 3], fx, [0], [0], f(k)); } else A.fill(0, 4 * px);
-    cv.width = cv.height = 1; return A;
-  }
-  data = await build();
-  return { tex, async wake() { const A = data || await build(); data = null; tex.image = { data: A, width: T, height: T, depth: N }; tex.needsUpdate = true; G.renderer.initTexture(tex); tex.image.data = null; tex.version0 = tex.version; }, sleep() { tex.dispose(); tex.image = { data: null, width: T, height: T, depth: N }; } };
+  const put = (A, l, ch, im, from, fl, s) => { const o = l * px; if (im) { const d = s ? read(im, ...s) : read(im); for (let i = 0; i < px; i += 4) for (let k = 0; k < ch.length; k++) A[o + i + ch[k]] = d[i + from[k]]; } else for (let i = 0; i < px; i += 4) for (let k = 0; k < ch.length; k++) A[o + i + ch[k]] = fl[k]; return stage.slice(); };
+  const big = array('ash tiles', B, 2, async A => { const [ra, rn, rr] = await Promise.all(['rock_albedo', 'rock_normal', 'rock_orm'].map(get)); await put(A, 0, [0], ra, [1], [70]); await put(A, 0, [1], rr, [2], [128]); await put(A, 0, [2, 3], rn, [0, 1], [128, 128]); A.set(await pave(), px); });
+  const small = array('ash tiles small', 512, 4, async A => { const [mo, mn, mr, sn, fx] = await Promise.all(['moss_albedo', 'moss_normal', 'moss_orm', 'sand_normal', 'fx'].map(get)); await put(A, 0, [0, 1, 2], mo, [0, 1, 2], [60, 84, 40]); await put(A, 0, [3], mr, [2], [128]); await put(A, 1, [0, 1], mn, [0, 1], [128, 128]); await put(A, 1, [2, 3], sn, [0, 1], [128, 128]);
+    if (fx) { const s = fx.width / 4, f = k => [(k & 3) * s, (k >> 2) * s, s, s]; for (let k = 0; k < 8; k++) await put(A, 2 + (k >> 2), [k & 3], fx, [0], [0], f(k)); } });
+  await big.build(); await small.build();
+  return { tex: big.tex, small: small.tex, async wake() { await big.wake(); await small.wake(); }, sleep() { big.sleep(); small.sleep(); } };
 }
