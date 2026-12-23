@@ -271,9 +271,9 @@ export async function init(G) {
     get dawn() { return dawn; }, set dawn(v) { v = clamp(+v || 0); if (v > 0 && !api.day) api.prepareDawn(); if (v > 0 && dawn === 0) sweep = 1; dawn = v; if (v === 0) { dropEnv('day'); envName = ''; } },
     /** fetches the morning, and at home also compiles its sky and paints its first reflection, so that nothing stops when it begins. Call it behind white or black */
     prepareDawn: () => (dayP ||= import('./dawn.js').then(m => m.createDawn(G, api, S)).then(d => { api.day = d; }).catch(e => { dayP = null; console.warn('[sky] no dawn', e); })).then(async () => {
-      const d = api.day; if (!d || d.warm || away) return; d.warm = true; const v = d.dome.visible; try { d.dome.visible = true; await r.compileAsync(d.dome, G.camera, G.scene); d.env(envs, paintEnv, Math.max(dawn, 0.01)); } catch (e) { console.warn('[sky] dawn not warmed', e); } d.dome.visible = v; }),
+      const d = api.day; if (!d || d.warm || away) return; d.warm = true; const v = d.dome.visible; try { d.dome.visible = true; await r.compileAsync(d.dome, G.camera, G.scene); ed.material = d.dome.material; await r.compileAsync(es, G.camera); d.env(envs, paintEnv, Math.max(dawn, 0.01)); } catch (e) { console.warn('[sky] dawn not warmed', e); } d.dome.visible = v; }),
     dawnCurve: t => { const K = [[0, 0], [8, 0.02], [34, 0.15], [62, 0.35], [80, 0.55], [103, 1]]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = Math.max(0, (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * u; } return 1; },
-    sunPos: (k, out = new V3()) => dirOf(18 + 16 * smooth(0.35, 1, k), -3 + 3.4 * smooth(0.1, 0.36, k) + 15 * Math.max(0, (k - 0.36) / 0.64) ** 1.25, out),
+    sunPos: (k, out = new V3()) => dirOf(18 + 16 * smooth(0.35, 1, k), -3 + 3.4 * smooth(0.1, 0.36, k) + 8 * Math.max(0, (k - 0.36) / 0.64), out),
     /** set by far/env.js: { looks, order, keys, w, weights(p, w), env(), tune(cur) } */
     setRealm(f) { for (const k of f.keys) if (!cur[k]) cur[k] = f.looks[f.order[0]][k].slice(); api.realm = f; },
     get riftAmount() { return U.uRift.value; }, set riftAmount(v) { U.uRift.value = v; }, zones: Z, riftDir: riftGlowDir,

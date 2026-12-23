@@ -7,7 +7,7 @@ const PI = Math.PI;
 // ---------- movement numbers of the new mechanics, shared by mechanics, graybox and the walk test ----------
 export const TETHER = { range: 18, speed: 24, ease: 0.16, hang: 2.4, up: 9, on: 9, cooldown: 0.25, ready: 1.2, wake: 36 }; // up / on: release speed upward and onward. wake: a pulse lights dead lanterns within this many metres
 export const ECHO = { reach: 2.6, notes: [3, 4, 5], colors: [[1.0, 0.42, 0.46], [1.0, 0.76, 0.34], [0.34, 0.92, 0.86], [0.66, 0.52, 1.0]], high: [1.3, 1.9, 2.5, 3.2], hz: [330, 392, 494, 587] }; // chime 0..3: rose, gold, turquoise, violet, low to high. echo_a..d
-export const WAVE = { period: 14, first: 9, speed: 6.4, from: [0, -4770], r0: 46, r1: 380, push: 5, shelter: 3.4, parry: 0.5 }; // front k has radius r0 + (clock - first - k * period) * speed, clock = seconds since the ash stage woke
+export const WAVE = { period: 20, first: 9, speed: 6.4, from: [0, -4770], r0: 46, r1: 380, push: 5, shelter: 3.4, parry: 0.5 }; // front k has radius r0 + (clock - first - k * period) * speed, clock = seconds since the ash stage woke
 export const LIFE = { pulse: 11, perHeart: 5, heart: 60, step: 1.1, x0: -160, z0: -4390, w: 320, h: 540 }; // radius of a pulse, what each heart adds, ring of a heart, footsteps. x0, z0 (the +Z edge), w, h: the land the life map covers
 export const TUBE = { w: 14, h: 9 }; // full width and height of the ride
 
@@ -45,7 +45,7 @@ export const OFFER = { // the plateau is layout.SANCTUM, r 28, y 62. The palm re
   ash: [ { x: -8.5, y: 62.5, z: -543.5, r: 5 }, { x: 0.5, y: 62.5, z: -545.5, r: 5 }, { x: -5, y: 64, z: -552, r: 6 } ], // where he stands to open his hand: thumb, fingers, wrist
   lift: { secs: 7, path: [[-5, 62.6, -550], [-5, 70, -560], [-2, 82, -590], [0, 90, -630], [0, 90, -668]] }, // the closing hand, then through the gate
 };
-export const DAWN = { start: { x: 0, y: 62, z: -536, yaw: PI }, edge: { x: 0, y: 62, z: -545.5, yaw: PI }, sun: [[0, 63.4, -546.6], [0, 70, -556], [30, 86, -700], [190, 90, -1150]] }; // where he lets the ember go, and the way it rises
+export const DAWN = { start: { x: 0, y: 62, z: -536, yaw: PI }, edge: { x: 0, y: 62, z: -545.5, yaw: PI }, sun: [[0.42, 63.12, -546.1], [0.68, 63.6, -546], [0.95, 63.95, -546.4], [4.2, 65.3, -551.5], [9.5, 68, -563], [21, 72.5, -590], [46, 80, -656], [96, 81, -776], [208, 56, -1004]] }; // where he lets the ember go, and the way it rises
 
 // ---------- PASSAGE: he glides down a throat of light ----------
 export const PASSAGE = { x: 0, y: 0, z0: -1000, z1: -1900, r: 17, free: 9, speed: 16, // free: how far from the axis the stick can carry him
@@ -154,7 +154,7 @@ export const railSpeed = s => speedAt(RAIL_SPEED, s);
 const S0 = z => { let j = 0; while (j < RAIL.count - 1 && RAIL.data[j * 3 + 2] > z) j++; return +(j * RAIL.step).toFixed(1); }; // metres along the rail where it first passes a z
 export const FLIGHT = { curtain: S0(-2536), canyon: [S0(-2548), S0(-3100)], dive: S0(-3110), skim: [S0(-3215), S0(-3470)], climb: S0(-3500), breach: S0(-3662), stars: [S0(-3690), S0(-4030)], grey: S0(-4040), end: RAIL.len, half: 25, top: 64 }; // metres along the rail. curtain: a fall of light he passes, the stages change behind it. half, top: inner half width and height of the canyon walls round the rail
 const onRail = (s, ox, oy, o = { x: 0, y: 0, z: 0 }) => { const t = { x: 0, y: 0, z: 0 }; RAIL.at(s, o); RAIL.tan(s, t); const l = Math.hypot(t.x, t.z) || 1; return { x: +(o.x - t.z / l * ox).toFixed(2), y: +(o.y + oy).toFixed(2), z: +(o.z + t.x / l * ox).toFixed(2), s: +s.toFixed(1), ox, oy, yaw: +Math.atan2(t.x, t.z).toFixed(3) }; }; // ox: metres to his right, oy: up
-export const RINGS = [ [250, 0, 0], [310, 4, 1], [370, -4, 2], [440, -5, -1], [505, 0, -2], [575, 5, 0], [645, 3, 2], [715, -4, 0], [850, 0, 0], [905, 0, 1], [1010, 4, 0], [1075, -4, 1], [1140, 0, 0], [1330, 0, 2], [1390, 3, 0], [1450, 0, 0], [1590, -4, 1], [1680, 4, -1], [1770, 0, 2] ].map(([s, x, y], id) => ({ id, ...onRail(s, x, y), r: 3.6 }));
+export const RINGS = [ [250, 0, 0], [310, 4, 1], [370, -4, 2], [440, -5, -1], [505, 0, -2], [575, 5, 0], [645, 3, 2], [715, -4, 0], [850, 0, 0], [905, 0, 1], [1010, 4, 0], [1075, -4, 1], [1140, 0, 0], [1330, 0, 2], [1390, 3, 0], [1450, 0, 0], [1590, -4, 1], [1680, 4, -1], [1770, 0, 2], [1893, -3, 0], [1968, 3, 1], [2036, 0, 0], [2112, -2, 1] ].map(([s, x, y], id) => ({ id, ...onRail(s, x, y), r: 3.6 }));
 export const ARCHES = [ [285, 30], [350, 34], [420, 28], [485, 36], [560, 30], [625, 34], [700, 30], [770, 40] ].map(([s, w], id) => ({ id, ...onRail(s, 0, 0), w, h: w * 0.9 })); // the rail passes through the middle of each
 
 // ---------- ASH STAGE: ash, hearts, husk ----------
@@ -209,6 +209,9 @@ export const HOMEWARD = makeRail([ [0, 1.5, -4714], [6, 12, -4690], [36, 26, -46
 export const HOMEWARD_SPEED = [[0, 3], [50, 14], [160, 20], [HOMEWARD.len - 160, 19], [HOMEWARD.len, 24]];
 export const homewardSpeed = s => speedAt(HOMEWARD_SPEED, s);
 
+// additive (story): what there is to do on the way home. Rings of light and motes along HOMEWARD: [s, x to his right, y]
+const onHome = (s, x, y) => { const p = HOMEWARD.at(s, {}), t = HOMEWARD.tan(s, {}), l = Math.hypot(t.x, t.z) || 1; return { s, ox: x, oy: y, x: +(p.x - t.z / l * x).toFixed(2), y: +(p.y + y).toFixed(2), z: +(p.z + t.x / l * x).toFixed(2), yaw: Math.atan2(t.x, t.z) }; };
+export const RINGS_HOME = [ [92, 0, 1], [150, -4, 0], [212, 4, -1], [286, 0, 2], [362, -4, 0], [446, 3, -1], [524, -3, 1], [598, 4, 0], [676, 0, -1], [752, -3, 1] ].map(([s, x, y], id) => ({ id, ...onHome(s, x, y), r: 3.8 }));
 // ---------- motes. ride: s along RAIL ----------
 const R3 = (l, stage) => l.map(([x, y, z]) => ({ stage, x, y, z }));
 export const MOTES2 = [
@@ -219,6 +222,7 @@ export const MOTES2 = [
   ...R3([[-22, 1.6, -4436], [-5, 2, -4470], [24, 1.7, -4474], [-42, 8.8, -4524], [34, 4.4, -4524], [12.5, 5.6, -4567], [-24, 4, -4584], [28, 1.6, -4640]], 'ash'),
   ...R3([[-92, 9, -4728], [-92, 15, -4739], [-96, 20, -4761], [-92, 22.6, -4773], [-90, 30, -4795], [-91, 30.5, -4805], [84, 5.6, -4734], [92, 11, -4749], [84.5, 14.8, -4757], [93.5, 22, -4781], [-19, 11.5, -4857], [-34, 11.6, -4866], [-25, 15.6, -4884], [2, 17.4, -4892], [18, 18.2, -4886], [110, 1.6, -4700], [-112, 1.6, -4708], [-52, 1.6, -4838], [66, 1.6, -4836]], 'ash'),
   ...R3([[-22, 1.5, -4770], [22, 1.5, -4774], [0, 1.5, -4798]], 'ash'),
+  ...[[120, -2, 1], [180, 0, 0], [248, 3, 1], [324, -2, 1], [402, 0, 0], [486, 1, 0], [560, 0, 1], [636, 2, 0], [714, -2, 0], [790, 0, 0], [826, 2, 1], [860, 0, 1]].map(([s, x, y]) => { const { x: X, y: Yy, z } = onHome(s, x, y); return { stage: 'ash', x: X, y: Yy, z }; }), // the way home (at the end, so that saved ids stay what they are)
 ].map((m, id) => ({ id, ...m }));
 
 // ---------- edges of the world: writes how far outside he is and the way out. d <= 0: inside ----------

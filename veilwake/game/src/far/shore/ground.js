@@ -9,16 +9,22 @@ export function makeWays(L) {
   const P = [L.SHORE_PATH, L.SHELL_PATH, L.ELDER_PATH, [[0, -2220], [30, -2220], [36, -2226]], [[50, -2284], [46, -2304], [16, -2332], [0, -2348]]];
   const dist = (x, z) => { let d = 1e9; for (const p of P) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], dx = p[i + 1][0] - ax, dz = p[i + 1][1] - az, k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); d = Math.min(d, Math.hypot(x - ax - dx * k, z - az - dz * k)); } return d; };
   const o = { d: 0, x: 0, z: 0 }, out = (x, z) => z < -2362 ? Math.hypot(x, z + 2446) - 73 : L.edgeAt('shore', x, z, o).d; // metres outside the reachable land
-  return { dist, out };
+  const smoothOut = (x, z) => { const a = Math.min(L.edgeAt('shore', x, Math.max(z, -2362), o).d, 200), b = Math.hypot(x, z + 2446) - 73, k = smooth(-2342, -2392, z); return a + (b - a) * k; }; // the same without a step where one rule hands over to the other
+  return { dist, out, smoothOut };
 }
 // banks out there: reef islands that close the picture on both sides, open where the eye should run to the horizon
 export function outer(x, z, d) {
-  if (d < 7) return 0; const k = smooth(7, 26, d), n = fbm(x * 0.028 + 3, z * 0.028, 3), m = noise2(x * 0.011 - 5, z * 0.011); let h = k * (Math.max(0, n * 0.9 + 0.36 + m * 0.5) * 7.5 + 0.2);
-  if (z < -2362) h = smooth(-1, 7, d) * (1.3 + 2.2 * n) + smooth(4, 30, d) * (3 + 7 * Math.max(0, n + 0.25)) * smooth(0, 14, Math.abs(x)); return h; }
+  const n = fbm(x * 0.028 + 3, z * 0.028, 3), m = noise2(x * 0.011 - 5, z * 0.011), q = smooth(-2342, -2392, z); let h = d < 7 ? 0 : smooth(7, 26, d) * (Math.max(0, n * 0.9 + 0.36 + m * 0.5) * 7.5 + 0.2);
+  if (q > 0) { const e = smooth(-1, 7, d) * (1.3 + 2.2 * n) + smooth(4, 30, d) * (3 + 7 * Math.max(0, n + 0.25)) * smooth(0, 14, Math.abs(x)); h += (e - h) * q; } return h; }
+// 1 inside, 0 at the edge of the mesh: every beach slopes away under the water long before the mesh ends. The coast wanders, it never follows the grid
+const coast = (x, z) => { const w = 9 * noise2(x * .024 + 8, z * .024) + 5 * noise2(x * .07, z * .07 - 3), a = GRID.X0 + 2, b = GRID.Z0 + 2; return smooth(3, 34, Math.min(x - a, -a - x, (z - b) * 1.1) + w - 6); };
+/** what is really drawn out there, from the height h of layout2: banks added, coasts sunk. d: metres outside. water2.js asks too, so that its foam and depth follow the same coast */
+export function drawn(ways, x, z, h, d = ways.out(x, z)) {
+  if (d <= -2) return h; h += outer(x, z, ways.smoothOut(x, z)) * (1 - smooth(-2152, -2142, z) * smooth(-2034, -2044, z)); if (d > 3) { const k = coast(x, z); if (k < 1) h += (-13 - h) * (1 - k); } return h; }
 export async function buildGround(G, stage, M, ways) {
   const { X0, Z0, S, NX, NZ } = GRID, H = stage.spec.height, h = new Float32Array(NX * NZ), PD = new Float32Array(NX * NZ);
   const front = z => { for (const t of stage.L.TERRACES) { if (z < t.z0 + 3 && z > t.z0 - 4) return 1; if (z > t.z1 - 3 && z < t.z1 + 4) return -1; } return 0; };
-  for (let j = 0; j < NZ; j++) { const z = Z0 + j * S; for (let i = 0; i < NX; i++) { const x = X0 + i * S, d = ways.out(x, z); h[j * NX + i] = Math.max(-24, front(z) ? Math.min(H(x, z), H(x, z + front(z) * 1.5)) - (front(z) ? 0.05 : 0) : H(x, z)) + outer(x, z, d) * (z > -2142 && z < -2044 ? 0 : 1); const w = ways.dist(x, z); PD[j * NX + i] = Math.max(0, w - 9) + Math.max(0, d) * 0.6; } if (!(j & 7)) await stage.slice(); }
+  for (let j = 0; j < NZ; j++) { const z = Z0 + j * S; for (let i = 0; i < NX; i++) { const x = X0 + i * S, d = ways.out(x, z); h[j * NX + i] = drawn(ways, x, z, Math.max(-24, front(z) ? Math.min(H(x, z), H(x, z + front(z) * 1.5)) - 0.05 : H(x, z)), d); const w = ways.dist(x, z); PD[j * NX + i] = Math.max(0, w - 9) + Math.max(0, d) * 0.6; } if (!(j & 7)) await stage.slice(); }
   const at = (i, j) => h[clamp(j, 0, NZ - 1) * NX + clamp(i, 0, NX - 1)], TS = 1024, GS = TS + 1, ox = 350, oz = 130, err = new Float32Array(GS * GS), hAt = (x, y) => at(x - ox, y - oz), inside = (x, y) => x >= ox && x < ox + NX && y >= oz && y < oz + NZ, tolK = { low: 1.9, med: 1.3 }[G.quality?.name] || 1;
   for (let i = TS * TS * 2 - 3, np = TS * TS - 2; i >= 0; i--) {
     if (!(i & 32767)) await stage.slice(); let id = i + 2, ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0; if (id & 1) bx = by = cx = TS; else ax = ay = cy = TS;

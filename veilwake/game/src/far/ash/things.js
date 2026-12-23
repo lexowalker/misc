@@ -7,12 +7,12 @@ import { roadDist } from './ground.js';
 import { noise2 } from '../../core/noise.js';
 const PI = Math.PI;
 // how a model of the library dies and lives. climb: seconds a full height of 1 takes. aT: x hue 0..1, y phase, z how broken 0..1, w unused
-export function livingMaterial(G, sh, src, { wind = 0, sway = 0, kind = 'coral', rim = 0.5 }) {
+export function livingMaterial(G, sh, src, { wind = 0, sway = 0, kind = 'coral', rim = 0.5, fade = null }) {
   const m = src; m.metalness = 0; m.metalnessMap = null; m.emissive?.setScalar(0); m.emissiveMap = null; m.side = THREE.FrontSide;
   const vhead = `attribute vec4 _mask,_aux,aT; varying vec4 vK,vX,vT; varying vec3 vL; ${sh.VERT}`, coral = kind === 'coral';
   const vert = coral ? `vK=_mask; vX=_aux; vT=aT; vL=lfAt(vwM[3].xz); float gk=vL.x*smoothstep(0.,1.6,vL.z-_mask.w*1.6); { float sz=length(vwM[1].xyz); vec2 g=vwGrief(vwM[3].xyz); float t=uTime*.8+aT.y*6.283; vec3 s=vec3(sin(t+position.y*.35),0.,cos(t*.83+position.y*.3))*_mask.x*(.10+.16*sin(t*.31+position.x))*gk; s+=vec3(.0,-.3,.55)*_mask.x*_mask.x*g.x; transformed+=s; transformed+=normal*(gk*.05*(1.+.35*sin(uTime*1.3-position.y*.7+aT.y*6.283))-.035*(1.-gk))*_mask.x; }`
     : `vK=_mask; vX=_aux; vT=aT; vL=vec3(0.);`;
-  return G.mat.lit(m, { life: 0, wet: 0.5, rim, trans: coral ? 0.35 : 0, uniforms: sh.u, vhead, vert, head: sh.HEAD + ASHEN + 'varying vec4 vK,vX,vT; varying vec3 vL;', surf: coral ? CORAL : BONE });
+  return G.mat.lit(m, { life: 0, wet: 0.5, rim, fade, trans: coral ? 0.35 : 0, uniforms: sh.u, vhead, vert, head: sh.HEAD + ASHEN + 'varying vec4 vK,vX,vT; varying vec3 vL;', surf: coral ? CORAL : BONE });
 }
 const CORAL = /* glsl */`{ vec3 l=vL; float n=vwWarp(vWPos*vec3(1.1,.9,1.1)+vec3(0.,0.,460.))*.6+vwWarp(vWPos.zxy*3.1)*.4; float c=l.z-vK.w*1.7+n*.16; float k=l.x*smoothstep(0.,.35,c); float brim=l.x*exp(-abs(c-.12)*5.)*step(l.z,7.9);
  vec3 al=diffuseColor.rgb; float h=vT.x; vec3 tint=h<.34?vec3(1.):h<.56?vec3(1.05,.95,.38):h<.78?vec3(.50,.55,1.7):vec3(.28,1.25,1.15); vec3 col=h<.34?al*vec3(1.05,.78,.86):mix(al,vec3(dot(al,vec3(.5,.3,.2))),.75)*tint*1.35; col=mix(col,vec3(.95,.82,.74),vK.y*.55);

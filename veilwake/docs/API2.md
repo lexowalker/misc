@@ -126,7 +126,7 @@ Everything follows state by itself, nobody has to call me: scallops and chimes r
 - `it.chimes.set(shell, note, k)` lights one chime, it fades by itself.
 - `it.nautilus.light(k)` light inside the nautilus and the rays from its mouth, 1 normal, 0 dark, 2 for a great moment. Eased.
 - `it.ground.height(x, z)` height of the drawn sand (differs from layout2 only behind the terrace fronts, where stone hangs, and by a few cm).
-Coral levels: coral, coral_l, coral_s, then two thinned index lists made at build time (420 and 230 triangles, for far trees and for bushes and shadows). Budget of the stage is nearly used up: before adding more than 10k triangles or 5 calls to a view, look at `node tools/perf.mjs --stage=shore`.
+Coral levels: coral, coral_l, then three lists of triangles over the vertices of coral_l (1249, 559, 246), made by `node tools/pipeline/shore_lods.mjs` into `far/shore/lods.js`: run it again when that model changes. Trees and bushes choose their level by size on the picture, so a long lens gets the fine ones. `ground.js drawn(ways, x, z, h)` is the coast as it is drawn outside the walkable land, water2.js reads it for depth and foam. Stone with `Soup.plain = FAR` is a giant of the horizon, nacre columns (`organ`) never leave a hole he could be caught in. Budget of the stage is nearly used up: before adding more than 10k triangles or 5 calls to a view, look at `node tools/perf.mjs --stage=shore`.
 Lamps I register: `shell:mouth`, `shell:up`, `scallop0`..`2` while they glow.
 Extra solids (pillars of the arch, boulders over 1 m, stems, organ pipes, low bowls, the sides of the shell floor) are stage colliders, all of them off the way.
 

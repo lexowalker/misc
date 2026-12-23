@@ -21,10 +21,10 @@ const SHORE = look({ fog: [0.0019, 0.012, 0, 0.6], mist: [0.0042, 0.6, 0, 1.2], 
 export const LOOKS = {
   passage: look({ fog: [0.0042, 0.0001, 0, 0.2], fogA: [0.026, 0.014, 0.110], fogB: [0.40, 0.25, 0.74], ambS: [0.060, 0.046, 0.150], ambG: [0.040, 0.030, 0.110], moon: [0.95, 0.80, 1.25], moonI: [2.6], env: [0.5], fill: [0.24, 0.18, 0.34], pos: [0, 0.02, -1], dir: [0.25, 0.75, -0.5], exposure: [1.12], bloom: [0.40], sat: [1.18], vig: [0.5], rays: [0], con: [0.5], halo: [0.6, 0.5, 0.9], och: [0.05, 0.03, 0.16], sh: [0.004, -0.004, 0.02], hi: [0.02, 0.0, 0.01] }),
   shore: SHORE,
-  shell: look({ ...SHORE, fogA: [0.012, 0.090, 0.122], fogB: [0.260, 0.215, 0.145], ambG: [0.060, 0.068, 0.062], moon: [1.0, 0.86, 0.66], moonI: [3.1], pos: dir(-10, 25), dir: dir(-58, 44) }),
+  shell: look({ ...SHORE, fogA: [0.012, 0.090, 0.122], fogB: [0.190, 0.170, 0.125], ambG: [0.046, 0.060, 0.058], moon: [1.0, 0.88, 0.70], moonI: [2.6], pos: dir(-10, 25), dir: dir(-58, 44) }),
   elder: look({ fog: [0.0024, 0.016, 0, 0.7], mist: [0.0070, 0.55, 0, 1.3], fogA: [0.010, 0.056, 0.078], fogB: [0.110, 0.200, 0.190], ambS: [0.024, 0.086, 0.110], ambG: [0.040, 0.052, 0.048], moon: [0.78, 1.0, 0.92], moonI: [2.6], env: [0.8], fill: [0.12, 0.13, 0.13], halo: [0.36, 0.60, 0.55], pos: dir(8, 34), dir: dir(35, 52),
     env4: [1, 0, 0, 0], oc1: [0.0004, 0.010, 0.022], oc2: [0.003, 0.070, 0.095], oc3: [0.30, 0.74, 0.66], och: [0.018, 0.085, 0.108], caust: [0.34], exposure: [1.12], bloom: [0.34], sat: [1.14], vig: [0.5], rays: [0.25], con: [0.5], sh: [-0.010, 0.006, 0.020], hi: [0.02, 0.016, -0.004] }),
-  flight: look({ ...SHORE, fog: [0.0030, 0.012, 0, 0.6], mist: [0.006, 0.4, 0, 1.2], fogA: [0.030, 0.160, 0.215], fogB: [0.52, 0.42, 0.29], oc1: [0.001, 0.026, 0.055], oc2: [0.007, 0.180, 0.235], moon: [1.0, 0.86, 0.66], moonI: [3.8], pos: dir(-10, 24), dir: dir(-62, 40), exposure: [1.0], rays: [0.25] }),
+  flight: look({ ...SHORE, fog: [0.0030, 0.012, 0, 0.6], mist: [0.006, 0.4, 0, 1.2], fogA: [0.014, 0.112, 0.158], fogB: [0.300, 0.270, 0.200], oc1: [0.001, 0.026, 0.055], oc2: [0.007, 0.180, 0.235], moon: [1.0, 0.88, 0.70], moonI: [3.5], pos: dir(-10, 24), dir: dir(-62, 40), exposure: [1.0], rays: [0.25] }),
   stars: look({ fog: [0.0002, 0.0001, 0, 0], fogA: [0.010, 0.020, 0.046], fogB: [0.05, 0.05, 0.09], ambS: [0.030, 0.040, 0.085], ambG: [0.030, 0.140, 0.150], moon: [1.0, 0.86, 0.78], moonI: [3.4], env: [0.8], fill: [0.26, 0.24, 0.30], sky: [1.5, 1, 0, 2.2], zen: [0.0012, 0.0020, 0.0075], n1: [0.02, 0.42, 0.55], n2: [0.30, 0.09, 0.62], n3: [1.5, 0.60, 0.42], halo: [0.6, 0.42, 0.36], pos: dir(24, 15), dir: dir(52, 30),
     env4: [1, 1, 0, 0], oc1: [0.0010, 0.012, 0.026], oc2: [0.010, 0.190, 0.220], oc3: [0.42, 1.0, 0.90], och: [0.030, 0.070, 0.095], caust: [0], exposure: [1.25], bloom: [0.42], sat: [1.18], vig: [0.42], rays: [0.4], con: [0.5], sh: [-0.004, 0.0, 0.020], hi: [0.04, 0.02, 0.0] }),
   ash: look({ fog: [0.0064, 0.022, 0, 0.9], mist: [0.022, 0.42, 0, 1.3], fogA: [0.046, 0.047, 0.056], fogB: [0.330, 0.135, 0.062], ambS: [0.066, 0.069, 0.082], ambG: [0.020, 0.017, 0.016], moon: [0.88, 0.92, 1.0], moonI: [1.75], env: [0.22], fill: [0.20, 0.18, 0.17], halo: [0.42, 0.20, 0.11], pos: dir(0, 5), dir: dir(-64, 40),
@@ -83,6 +83,7 @@ vec3 envAsh(vec3 d,highp vec3 eye){ float y=max(d.y,0.); highp float t=uTime; ve
  float L=uEnv4.w; if(L>.004){ float op=smoothstep(.62,.36,h+rel*.12-.12*L); vec3 blue=mix(vec3(.30,.40,.52),vec3(.035,.19,.50),smoothstep(0.,.50,y)); vec3 lit=mix(vec3(.10,.13,.24),vec3(1.30,.72,.40),smoothstep(.05,.95,rel+.25+pow(m,4.)*.55))*(.45+.7*h); vec3 l=mix(lit,blue,op*.92); l=mix(l,uFogCol*1.3+uFogCol2*.62*pow(m,6.),low*.72); l+=uHalo*(pow(m,14.)*.22+pow(m,110.)*.9)*(.35+.65*op); c=mix(c,l,L); }
  return c; }
 vec3 envSky(highp vec3 d,highp vec3 eye){ vec3 c=vec3(0.); float oc=uEnv4.x, up=smoothstep(${(SKIN - 1).toFixed(1)},${(SKIN + 1).toFixed(1)},eye.y);
+ if(oc>.5&&up<.5) d=normalize(vec3(d.x,max(d.y,.004),d.z)); // under the ocean everything below the horizon is the horizon, exactly what the far water fades to, so no edge can show
  if(oc>.004){ vec3 o; if(up<.5) o=d.y>0.?envOcean(d,eye):uOcH; else o=d.y>0.?envStars(d):envGlass(d,eye); c+=o*oc; }
  if(uEnv4.z>.004) c+=(d.y>-.02?envAsh(d,eye):uFogCol)*uEnv4.z;
  float r=1.-min(oc+uEnv4.z,1.); if(r>.004) c+=mix(uFogCol,uFogCol2,pow(max(dot(d,uMoonPos),0.),6.))*r;
@@ -107,7 +108,7 @@ export async function init(G, core) {
   const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), domeMat); dome.name = 'far-sky'; dome.frustumCulled = false; dome.renderOrder = 1000; dome.userData.reflect = true; dome.visible = false; dome.layers.enable(3); core.add(dome); if (S.stars) S.stars.layers.enable(3);
 
   // ---------- which look, how much
-  const want = { awake: 0, husk: 0, warm: 0, grief: 0, white: 0 }, is = { ...want }, W = new Float32Array(ORDER.length); let life = 0, lifeTo = 0, forced = null, forcedK = 0, breach = 0, side = 0, stage = null;
+  const want = { awake: 0, husk: 0, warm: 0, grief: 0, white: 0, dusk: 0 }, is = { ...want }, W = new Float32Array(ORDER.length); let life = 0, lifeTo = 0, forced = null, forcedK = 0, breach = 0, side = 0, stage = null;
   function weights(p) {
     W.fill(0); const z = p.z, y = p.y; if (forced && forcedK >= 1) { W[IX[forced]] = 1; return; }
     if (G.stages?.now === 'passage' || z > -1950 && G.stages?.now !== 'flight' && G.stages?.now !== 'ash' && G.stages?.now !== 'shore') { const k = Math.max(smooth(-1660, L2.PASSAGE.white + 20, z), smooth(-1010, -975, z)) ; W[IX.passage] = 1 - k; W[IX.white] = k; }
@@ -122,6 +123,11 @@ export async function init(G, core) {
     tune(cur) { // called after the blend, before the numbers go to the shaders
       SU.uEnv4.value.set(cur.env4[0], cur.env4[1], cur.env4[2], cur.env4[3]); c4(SU.uOc1.value, cur.oc1); c4(SU.uOc2.value, cur.oc2); c4(SU.uOc3.value, cur.oc3); c4(SU.uOcH.value, cur.och); c4(SU.uEmb.value, cur.emb); F.uCaust.value.x = cur.caust[0];
       const c = G.camera.position; mR.set(cur.pos[0], cur.pos[1], cur.pos[2]).normalize(); mU.copy(mR); mR.cross(up).normalize(); mU.crossVectors(mR, mU); { const h = SU.uHuskD.value; h.set(-c.x, 0, L2.HUSK.z - c.z, 0); const l = Math.hypot(h.x, h.z) || 1; h.x /= l; h.z /= l; if (l < 60) { h.x = 0; h.z = -1; } h.y = 0; h.w = 1 - 0.55 * is.warm; }
+      if (W[IX.passage] > 0.01 && c.z < -1150) { // three acts of the throat: violet, the dark stretch, the light of the shore to come (far/passage.js draws the same three)
+        const k = W[IX.passage], n = smooth(-1185, -1265, c.z) * (1 - smooth(-1420, -1500, c.z)) * k, h = smooth(-1430, -1540, c.z) * k, m = (a, b) => { for (let i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * h; };
+        m(cur.fogA, [0.006, 0.090, 0.120]); m(cur.fogB, [0.42, 0.42, 0.36]); m(cur.ambS, [0.034, 0.110, 0.130]); m(cur.ambG, [0.100, 0.055, 0.045]); m(cur.moon, [1.05, 0.86, 0.70]); m(cur.halo, [0.9, 0.7, 0.55]); m(cur.fill, [0.26, 0.20, 0.18]);
+        for (const q of [cur.fogA, cur.fogB, cur.ambS, cur.ambG]) for (let i = 0; i < 3; i++) q[i] *= 1 - (q === cur.fogB ? 0.86 : 0.72) * n; cur.moonI[0] *= 1 - 0.45 * n; cur.sat[0] += 0.08 * n; }
+      if (is.dusk > 0.002) { const k = is.dusk * Math.max(W[IX.gold], W[IX.husk]); for (let i = 0; i < 3; i++) { cur.fogB[i] *= 1 - 0.62 * k; cur.fogA[i] *= 1 - 0.45 * k; cur.ambS[i] *= 1 - 0.35 * k; cur.ambG[i] *= 1 - 0.45 * k; } cur.vig[0] += 0.12 * k; } // the sun has gone into his hands: the room sinks into amber dusk and the ember is the only bright thing in it
       const g = is.grief; if (g > 0.002) { cur.sat[0] *= 1 - 0.82 * g; cur.exposure[0] *= 1 - 0.30 * g; cur.vig[0] += 0.5 * g; for (let i = 0; i < 3; i++) cur.fogA[i] *= 1 - 0.35 * g; }
       SU.uEnvK.value.set(2.7, 2.5, 3.0, is.white); if (is.white > 0) for (let i = 0; i < 3; i++) { const v = [2.7, 2.5, 3.0][i]; cur.fogA[i] += (v - cur.fogA[i]) * is.white; cur.fogB[i] += (v - cur.fogB[i]) * is.white; }
       const wall = U.uFogWall.value; if (c.z < -1950 && c.z > -2520 && G.stages?.now === 'shore') { wall.set(-2353, -2392, 5.5 * (1 - is.awake), 92); } else wall.z = 0; },
@@ -144,15 +150,15 @@ export async function init(G, core) {
   S.setRealm(realm);
   const follow = () => { // the story and the mechanics tell where we are, nobody has to call
     const f = G.story?.far, b = G.story?.beat; if (f) { if (f.wake > 0) want.awake = Math.max(want.awake, f.wake); if (['elder', 'flight', 'ash', 'hearts', 'sun', 'homeward'].includes(b)) want.awake = 1; want.warm = b === 'homeward' ? 0 : clamp(f.gold || 0); if (f.hearts?.every?.(Boolean)) want.husk = 1; if (f.dawn !== undefined && S.dawn !== f.dawn && (f.dawn > 0 || S.dawn > 0) && !S.away) S.dawn = f.dawn; }
-    const l = G.life, p = G.player?.pos; if (l && p && p.z < -4380) { const at = l.at?.(p.x, p.z) || 0, all = l.total || 0; lifeTo = clamp(at * 0.42 + smooth(0.02, 0.75, all) * 0.75); } else lifeTo = 0;
+    const l = G.life, p = G.player?.pos; if (l && p && p.z < -4380) { const at = l.at?.(p.x, p.z) || 0, all = l.total || 0, out = b === 'homeward' || f?.ember >= 1; lifeTo = clamp(at * (out ? 0.8 : 0.42) + smooth(0.02, 0.75, all) * 0.75 + (b === 'homeward' ? 0.8 : 0)); want.dusk = f?.ember > 0 && b === 'sun' ? 1 : 0; } else { lifeTo = 0; want.dusk = 0; }
   };
   ev.on('ooma', w => { if (w === 'wake') want.awake = 1; }); ev.on('ooma-open', () => { want.awake = 1; }); ev.on('husk-open', () => { want.husk = 1; }); ev.on('wave', e => { if (e?.what === 'hit') E.grief = 1; });
   ev.on('stage', e => { stage = e.now; for (const n in BAKES) if (n !== e.now) for (const k of BAKES[n]) if (!BAKES[e.now]?.includes(k)) S.dropEnv(k); E.settle(); });
   if (S.stars) S.stars.userData.keep = true;
-  if (!S.day) setTimeout(() => S.prepareDawn?.(), 4000); // fetched quietly, long before it is needed
+  if (!S.day) setTimeout(() => import('../render/dawn.js').catch(() => {}), 4000); // only fetched. Building and painting it costs up to half a second, so that waits for the white of the way home (story/ch3.js, prepareDawn)
   return {
     update(dt) {
-      follow(); const ease = (k, r) => { const d = want[k] - is[k]; is[k] += Math.sign(d) * Math.min(Math.abs(d), dt * r); }; ease('awake', 1 / 9); ease('husk', 1 / 4); ease('warm', 1 / 2.5); want.grief = 0; ease('grief', 1 / 1.1); if (want.white !== is.white) ease('white', 1);
+      follow(); const ease = (k, r) => { const d = want[k] - is[k]; is[k] += Math.sign(d) * Math.min(Math.abs(d), dt * r); }; ease('awake', 1 / 9); ease('husk', 1 / 4); ease('warm', 1 / 2.5); ease('dusk', 1 / 2.2); want.grief = 0; ease('grief', 1 / 1.1); if (want.white !== is.white) ease('white', 1);
       life += (lifeTo - life) * (1 - Math.exp(-dt * 0.8));
       const y = G.camera.position.y, far = G.stages?.now === 'flight', s = y > SKIN ? 1 : -1; breach = far && G.camera.position.z > -4000 ? Math.max(0, 1 - Math.abs(y - SKIN) / 4) : 0; side = s; air.update(dt); mirror.update(dt);
     },

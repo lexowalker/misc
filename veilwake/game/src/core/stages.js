@@ -15,7 +15,7 @@ const HOME_MODS = /terrain|water|flora|structures|vfx\/vfx|creatures/;
 // what stays in the scene while chapter one sleeps: by the module that made it (userData.mod, written by main.js, vfx.js and creatures.js)
 const STAY = /^(render\/|core\/|actors\/(herobody|player)|creatures\/nim|vfx\/(core|pulse|wings|trails)|ui\/|audio\/|story\/dialog)/;
 const NEAR_HOME = ['gate', 'gate_l', 'isle', 'isle_l', 'sage_stand', 'sage_whirl', 'colossus', 'arch', 'manta', 'manta_l']; // what the Turning Ground shows
-const SPOTS = { home: [[0, 6, -206], [0, 6, 8], [0, 66, -500]], passage: [[0, 0, -1010], [0, 0, -1500]], shore: [[0, 4, -2012], [0, 9, -2200], [0, 30, -2380]], flight: [[0, 40, -2560], [0, 60, -3400]], ash: [[0, 4, -4410], [0, 7, -4500], [0, 8, -4640], [0, 6, -4735]] };
+const SPOTS = { home: [[0, 6, -206], [0, 6, 8], [0, 66, -500]], passage: [[0, 0, -1010], [0, 0, -1500]], shore: [[0, 4, -2012], [0, 9, -2200], [0, 30, -2380]], flight: [[0, 40, -2560], [0, 60, -3400]], ash: [[0, 4, -4410], [0, 8, -4640], [0, 6, -4735]] };
 const breath = () => new Promise(r => setTimeout(r));
 export async function init(G) {
   const ev = G.ev, R = G.renderer, all = new Map(), warmed = new Set(['home']); let core = null, coreP = null, chain = Promise.resolve(), away = null, asked = 0, dummy = null, zone = ''; const stats = {};
@@ -56,7 +56,7 @@ export async function init(G) {
         const g = await gray; if (g && !G.params.skip.includes('graybox')) try { add(s, 'graybox', await g.init(G, s)); } catch (e) { err('graybox ' + name, e); }
       } finally { if (A) A.track = was ?? null; if (G.mat) G.mat.stage = ''; }
       const real = new Set(); for (const n of s.names) if (await A?.model?.(n)) real.add(n); s.names = real; await within(A?.ahead?.(real), 25000); if (name === 'ash') A?.tilesRead?.(); await breath();
-      try { G.sky?.preRender?.(); if (G.scene.environment) await R.compileAsync(s.root, G.camera, G.scene); } catch (e) { console.warn('[stages] compile', e); }
+      try { G.sky?.preRender?.(); if (G.scene.environment) { for (const o of s.root.children.flatMap(q => q.isGroup && !q.isMesh ? [...q.children] : [q])) { R.compile(o, G.camera, G.scene); await s.slice(); } await R.compileAsync(s.root, G.camera, G.scene); } /* piece by piece: writing the source of forty programs in one go is a hitch */ } catch (e) { console.warn('[stages] compile', e); }
       s.state = 'ready'; stats[name] = Math.round(performance.now() - t0); ev.emit('stage-ready', name); return s;
     })().catch(e => { all.delete(name); s.state = 'none'; try { s.solids?.drop(); for (const d of s.owned) d.dispose?.(); } catch { /* it was half built */ } err('build ' + name, e); throw e; }); // a half built land never stays: the next prepare or go begins again
   }
@@ -74,14 +74,16 @@ export async function init(G) {
     const cols = G.phys?.list.filter(c => !c.stage) || [], lifts = G.phys?.lifts.filter(l => !l.stage) || []; for (const c of [...cols, ...lifts]) { was.set(c, c.enabled); c.enabled = false; } if (G.phys) G.phys.rev++;
     const names = new Set((G.assets?.names || []).filter(n => !['hero', 'nim'].includes(n) && ![...all.values()].some(s => s.names.has(n)))); G.assets?.need?.(new Set(['hero', 'nim']));
     const U = G.U, vol = [U.uVol.value, U.uVolDir.value, U.uVolOn.value]; if (vol[0]) { dummy ||= Object.assign(new THREE.Data3DTexture(new Uint16Array(4), 1, 1, 1), { type: THREE.HalfFloatType, format: THREE.RGBAFormat, needsUpdate: true }); U.uVol.value = U.uVolDir.value = dummy; U.uVolOn.value = 0; vol[0].dispose(); vol[1]?.dispose(); }
-    away = { objs, mods, was, vol, names, tex: release(objs, names) }; home.fetch = null;
+    away = { objs, mods, was, vol, names, tex: release(objs, names) }; home.fetch = null; rest0 = null;
   }
   async function wakeHome() {
     const a = away, U = G.U, A = G.assets; away = null; if (!a) return; if (a.vol[0]) [U.uVol.value, U.uVolDir.value, U.uVolOn.value] = a.vol; for (const m of a.mods) m.asleep = false;
     for (const [c, on] of a.was) c.enabled = on; if (G.phys) G.phys.rev++;
     await Promise.all([...a.mods.map(async m => { try { await m.wake?.(); } catch (e) { err('wake ' + m.name, e); } }), A?.warmth?.([...a.tex, ...[...a.names].flatMap(n => A.textures(n))])]); for (const o of a.objs) G.scene.add(o); // the pictures first: a thing without its texture is never drawn
-    const near = new Set(NEAR_HOME.filter(n => a.names.has(n))); await A?.need?.(null); await within(A?.order?.(near), 8000); await A?.settle?.(near, 5000); A?.order?.(new Set([...a.names, 'hero', 'nim'])); // the rest follows while he looks around
+    const near = new Set(NEAR_HOME.filter(n => a.names.has(n))); rest0 = new Set([...a.names, 'hero', 'nim']); A?.tilesRead?.(); await A?.need?.(new Set([...near, 'hero', 'nim'])); await within(A?.order?.(near), 8000); await A?.settle?.(near, 5000); A?.order?.(new Set(['hero', 'nim']));
   }
+  // The morning on the Turning Ground sees the wood and the fen only from far above: what grows there keeps its small pictures until he walks down to it, or plays chapter one again
+  let rest0 = null; function wholeHome() { const n = rest0; rest0 = null; if (!n || S.now !== 'home') return; Promise.resolve(G.assets?.need?.(null)).then(() => G.assets?.order?.(n)).catch(e => err('home', e)); }
   function rest(s) { if (!s.awake) return; s.awake = false; run(s, 'sleep'); s.solids?.awake(false); s.state = 'ready'; G.scene.remove(s.root); release([s.root], s.names); for (const d of s.owned) d.dispose?.(); }
   async function rise(s) {
     const A = G.assets, names = new Set([...s.names, 'hero', 'nim']); { const l = []; texturesOf(G, t => l.push(t), [s.root]); for (const n of s.names) l.push(...(A?.textures?.(n) || [])); await A?.warmth?.(l); } // another stage may have used, and put away, the same pictures
@@ -121,7 +123,7 @@ export async function init(G) {
   setInterval(() => { if (document.hidden) return; if (!(asked || S.busy || G.story?.waiting) || !net.ill && !net.loading) { if (wait) { wait = 0; say(''); } return; } if (++wait < 15 || tapped-- > 0) return; tapped = 0; say(net.ill ? 'The path is slow. Touch to try again.' : 'The path is long, but it is coming.'); }, 1000);
   const each = (f, a, b) => { if (core) run(core, f, a, b); const s = now(); if (s?.awake) run(s, f, a, b); };
   return {
-    update(dt, t) { const s = now(); if (s?.awake) { s.clock += dt; s.solids?.tick(s.clock); } if (core) core.clock += dt; each('update', dt, t); if (G.story?.beat === 'dev' && s && G.zone) { const z = G.zone(); if (z !== zone) { zone = z; ev.emit('zone', z); } } }, // tests without a story still hear where he is
+    update(dt, t) { if (rest0 && S.now === 'home' && !S.busy && G.player && (G.player.pos.z > -494 || G.player.pos.y < 56)) wholeHome(); const s = now(); if (s?.awake) { s.clock += dt; s.solids?.tick(s.clock); } if (core) core.clock += dt; each('update', dt, t); if (G.story?.beat === 'dev' && s && G.zone) { const z = G.zone(); if (z !== zone) { zone = z; ev.emit('zone', z); } } }, // tests without a story still hear where he is
     lateUpdate(dt, t) { each('lateUpdate', dt, t); }, endFrame() { each('endFrame'); },
     resize(w, h) { if (core) run(core, 'resize', w, h); for (const s of all.values()) run(s, 'resize', w, h); },
   };

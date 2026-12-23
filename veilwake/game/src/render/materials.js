@@ -4,6 +4,7 @@
 //         wind:amplitude in m at unit height (uses local y), trans:0..1 fake translucency (light through thin tissue), wet:0..1 gloss from the light volume,
 //         wetTop:0..1 rain film on up-facing surfaces, moss:0..1 + mossCol:[r,g,b] linear, growth on up-facing surfaces,
 //         rim:0..1 moon rim, vol:1 light volume strength, fog:1, fill:0.35 response to the hero fill light (use 1 on the hero),
+//         hero:1 marks the hero: lamps and the first sun keep his skin from turning orange,
 //         phase:true  read a per-instance float attribute 'aPhase' (0..1) instead of hashing the instance origin,
 //         fade:[in0,in1,out0,out1] metres from the camera: the instance scales up from in0 to in1 and back to nothing from out0 to out1 (LOD handover without dither),
 //         vert:'glsl, transformed is the final local pos', vhead:'glsl decl for the vertex shader',
@@ -73,7 +74,7 @@ export function lit(m, o = {}) {
   const { touch = 0, base = 1, breathe = 0, wind = 0, trans = 0, wet = 0.4, wetTop = 0, moss = 0, mossCol = [0.018, 0.034, 0.012], rim = 0, vol = 1, fog = 1, fill = 0.35, phase = false, fade = null } = o;
   m.fog = false; m.userData.vw = o;
   // numbers live in uniforms, only on/off switches are compiled in, so materials with different settings share one program
-  const V4 = THREE.Vector4, own = { vwO1: { value: new V4(touch, base, breathe, trans) }, vwO2: { value: new V4(wet * 2.4, wetTop, moss, rim) }, vwO3: { value: new V4(vol, fill, wind, Math.min(0.5, wind * 6)) }, vwO4: { value: new THREE.Vector3(...mossCol) }, vwO5: { value: new V4(...(fade || [0, 1, 1e5, 2e5])) } };
+  const V4 = THREE.Vector4, own = { vwO1: { value: new V4(touch, base, breathe, trans) }, vwO2: { value: new V4(wet * 2.4, wetTop, moss, rim) }, vwO3: { value: new V4(vol, fill, wind, Math.min(0.5, wind * 6)) }, vwO4: { value: new THREE.Vector3(...mossCol) }, vwHero: { value: o.hero ? 1 : 0 }, vwO5: { value: new V4(...(fade || [0, 1, 1e5, 2e5])) } };
   const isFar = !!(sea || life || nacre || coral || grow || mask); if (isFar) { own.vwF1 = { value: new V4(sea, life, nacre, coral) }; own.vwF2 = { value: new V4(...(coralCol || [0, 0, 0]), coralCol ? 1 : 0) }; own.vwF3 = { value: new THREE.Vector2(...(grow || [0, 1])) }; }
   const hasW = wet > 0, hasT = wetTop > 0 || moss > 0, hasS = !!(rim || trans), hasG = !!(touch || breathe);
   const prev = m.onBeforeCompile, prevKey = prev && prev !== THREE.Material.prototype.onBeforeCompile ? prev.toString() : '';
@@ -106,7 +107,7 @@ export function lit(m, o = {}) {
       ${grow && alive ? 'transformed*=smoothstep(vwF3.x,vwF3.y+1e-3,lfRaw(vwM[3].xz)+(vVwPh-.5)*.12);' : ''}
       vWPos=(vwM*vec4(transformed,1.)).xyz;
       #include <project_vertex>`);
-    s.fragmentShader = F.replace('#include <common>', `#include <common>\nvarying highp vec3 vWPos; varying float vVwPh; uniform vec4 vwO1,vwO2,vwO3; uniform vec3 vwO4; float vwMK=1.;\n${GLSL_COMMON}\n${isFar ? `${GLSL_FAR} uniform vec4 vwF1,vwF2; float vwC=1.; vec3 vwLf=vec3(1.,0.,0.); ${mask ? 'varying vec4 vMask,vAux;' : ''} ${alive ? alive.GLSL + ' uniform vec3 uAshA,uAshB;' : ''}` : ''}\n${o.head || ''}`)
+    s.fragmentShader = F.replace('#include <common>', `#include <common>\nvarying highp vec3 vWPos; varying float vVwPh; uniform vec4 vwO1,vwO2,vwO3; uniform vec3 vwO4; uniform float vwHero; float vwMK=1.;\n${GLSL_COMMON}\n${isFar ? `${GLSL_FAR} uniform vec4 vwF1,vwF2; float vwC=1.; vec3 vwLf=vec3(1.,0.,0.); ${mask ? 'varying vec4 vMask,vAux;' : ''} ${alive ? alive.GLSL + ' uniform vec3 uAshA,uAshB;' : ''}` : ''}\n${o.head || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       float vwR=vwRing(vWPos); vec3 vwN=inverseTransformDirection(normal,viewMatrix);
       ${hasT ? 'float vwTn=vwWarp(vWPos*vec3(1.9,1.3,1.9))*.6+vwWarp(vWPos.zxy*vec3(5.3,4.1,5.3))*.4;' : ''}
@@ -116,21 +117,22 @@ export function lit(m, o = {}) {
       ${o.surf || ''}
       ${o.surf ? 'vwN=inverseTransformDirection(normal,viewMatrix);' : ''}
       ${coral ? `float vwTh=clamp(${coralK},0.,1.);` : ''}
-      ${nacre ? `{ float k=clamp(${nacreK},0.,1.)*vwF1.z; vec3 v=normalize(cameraPosition-vWPos); float sd=vwWarp(vWPos*vec3(.9,1.3,.9))*.25+vwWarp(vWPos.yzx*3.7)*.06+vVwPh; vec3 t=vwNacre(vwN,v,sd); diffuseColor.rgb=mix(diffuseColor.rgb,min(mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),.35)*1.12+.05,vec3(.9))*t*t,k); roughnessFactor=mix(roughnessFactor,.20,k*.85); metalnessFactor=mix(metalnessFactor,.35,k); }` : ''}
+      ${nacre ? `{ float k=clamp(${nacreK},0.,1.)*vwF1.z; vec3 v=normalize(cameraPosition-vWPos); float sd=vwWarp(vWPos*vec3(.9,1.3,.9))*.25+vwWarp(vWPos.yzx*3.7)*.06+vVwPh; vec3 t=vwNacre(vwN,v,sd); diffuseColor.rgb=mix(diffuseColor.rgb,min(mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),.35)*1.12+.05,vec3(.9))*t*t,k); roughnessFactor=mix(roughnessFactor,.20,k*.85); metalnessFactor=mix(metalnessFactor,.35,k); float ge=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b)); totalEmissiveRadiance*=ge/(ge+.16); }` /* pearl shines by reflection: a faint even glow would only flatten it, a strong one stays */ : ''}
       ${alive ? `{ vwLf=lfAt(vWPos.xz); vwLf.z=max(vwGrief(vWPos).x,vwGrief(vWPos).y*.55); float own_=${lifeK ? `clamp(${lifeK},0.,1.)` : '0.'}; vwLf.x=max(vwLf.x,own_); float dead=(1.-vwLf.x)*vwF1.y; dead=max(dead,vwLf.z*.75*vwF1.y);
         float lum=dot(diffuseColor.rgb,vec3(.30,.59,.11)), gr=vwWarp(vWPos*vec3(2.3,1.7,2.3))*.5+vwWarp(vWPos.zxy*7.1)*.3; vec3 ash=mix(uAshB,uAshA,clamp(sqrt(lum)*.62+gr*.12+smoothstep(.25,.95,vwN.y+gr*.35)*.62-.10,0.,1.)); // dust lies on top, the undersides are charred
         diffuseColor.rgb=mix(diffuseColor.rgb,ash,dead); roughnessFactor=mix(roughnessFactor,.96,dead); metalnessFactor*=1.-dead; totalEmissiveRadiance*=1.-dead; normal=normalize(mix(normal,normalize(vNormal),dead*.25));
-        totalEmissiveRadiance+=vwLf.y*vwF1.y*(vec3(1.9,.92,.30)*.55+diffuseColor.rgb*1.4); }` : ''}
+        totalEmissiveRadiance+=vwLf.y*vwLf.y*vwF1.y*(vec3(1.9,.86,.24)*.30+diffuseColor.rgb*.85); }` : ''}
       { vec3 nx=dFdx(normal),ny=dFdy(normal); roughnessFactor=sqrt(clamp(roughnessFactor*roughnessFactor+min((dot(nx,nx)+dot(ny,ny))*.22,.16),0.,1.)); } // normal detail finer than a pixel becomes roughness, so wet things gleam instead of glittering
       vec3 vwV=vwVol(vWPos+vwN*.7).rgb*vwO3.x, vwD=vwVolD(vWPos); float vwGb=vwGobo(vWPos)*vwMK ${sea ? '*(uCaust.x>.01?mix(1.,vwC=vwCaustic(vWPos),uCaust.x*vwF1.x):1.)' : ''}, vwSF=smoothstep(.72,1.,distance(vWPos,uShadow.xyz)/uShadow.w);`)
       .replace('#include <lights_fragment_begin>', `${LIGHTS}
       #if defined( RE_IndirectDiffuse )
       irradiance+=PI*vwAmbientV(vwN,vwV,vwD);
-      if(uLampN>0.){ vec3 lp=vwLamps(vWPos,vwN); lp/=1.+.50*max(lp.r,max(lp.g,lp.b)); if(vwO3.y>.99) lp=mix(vec3(dot(lp,vec3(.3,.55,.15))),lp,.55)*.62; irradiance+=PI*lp; } // close to a lamp stone keeps its colour, and the hero his: skin next to an ember is lit, not painted
+      if(uLampN>0.){ vec3 lp=vwLamps(vWPos,vwN); lp/=1.+.50*max(lp.r,max(lp.g,lp.b)); if(vwHero>.5) lp=mix(vec3(dot(lp,vec3(.3,.55,.15))),lp,.55)*.62; irradiance+=PI*lp; } // close to a lamp stone keeps its colour, and the hero his: skin next to an ember is lit, not painted
       ${sea ? 'irradiance+=PI*mix(uSkyAmb,uGndAmb*1.6,.5-.5*vwN.y)*(vwC-1.)*uCaust.x*uCaust.w*vwF1.x;' : ''}
       { highp vec3 fl=uFillPos-vWPos, fp=vWPos-uPlayer-vec3(0.,1.,0.); irradiance+=PI*vwO3.y*uFillCol*(max(dot(vwN,normalize(fl)),0.)*.8+.2)*exp(-min(dot(fp,fp)*.11,30.)); }
       #endif`)
       .replace('#include <opaque_fragment>', `
+      if(vwHero*uDay.x>0.){ float ml=dot(uMoonCol,vec3(.3,.55,.15)); vec3 tw=mix(vec3(1.),vec3(ml)/max(uMoonCol,vec3(.02)),.45*vwHero*uDay.x); outgoingLight+=reflectedLight.directDiffuse*(tw-1.); } // the first sun is orange on stone; on his skin it is only warm
       { vec3 ds=reflectedLight.directSpecular; float dp=max(ds.r,max(ds.g,ds.b)); outgoingLight-=ds*(1.-1./(1.+.55*dp)); } // moon glints stay glints: a wet cap far away must not become a white ball once it blooms
       { vec3 vv=normalize(cameraPosition-vWPos); float nv=max(dot(vv,vwN),0.);
       #ifdef USE_AOMAP

@@ -23,6 +23,7 @@ export function buildSolids(G, stage) {
     for (const s of L.STATUES) post('statue:' + s.id, s.x, s.z, H(s.x, s.z), 2.6, 0.8); for (const s of L.SUN.shelters) post('sun:' + s.id, s.x, s.z, 0, 2.6, 0.8, { enabled: false }); for (const s of L.SUN.statues) post('sun:' + s.id, s.x, s.z, 0, 2.6, 0.8);
     L.RIBCAGES.forEach((r, i) => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw), o = r.h * 0.4, l = r.len * 0.48, y = H(r.x, r.z); for (const k of [-1, 1]) { const x = r.x + c * o * k, z = r.z - s * o * k; wall('ribs' + i, x - s * l, z - c * l, x + s * l, z + c * l, y - 2, y + r.h * 0.13, r.h * 0.045, { surface: 'bone', noLedge: false }); } });
     const K = L.HUSK, n = 36, half = Math.asin(K.door.w / 2 / K.r); for (let i = 0; i < n; i++) { const a0 = half + (Math.PI * 2 - half * 2) * i / n, a1 = half + (Math.PI * 2 - half * 2) * (i + 1) / n, R = K.r - 1.5; wall('husk', K.x + Math.sin(a0) * R, K.z + Math.cos(a0) * R, K.x + Math.sin(a1) * R, K.z + Math.cos(a1) * R, -4, 44, 1.5); }
+    for (const h of L.HEARTS) put('shrine' + h.id, { type: 'cyl', x: h.x, z: h.z, r: 3.3, camR: 3.5, y0: h.y - 1, y1: h.y + 5.5, top: 'none', noLedge: true, noSafe: true, camOnly: true, surface: 'stone' }); // the lens never goes in among the petals
     const R = K.r - 1.5; wall('huskDoor', K.x - Math.sin(half) * R, K.z + Math.cos(half) * R, K.x + Math.sin(half) * R, K.z + Math.cos(half) * R, -4, 44, 1.5);
   }
   return { by, all, lifts, stage,

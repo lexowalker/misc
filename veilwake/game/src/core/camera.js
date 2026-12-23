@@ -4,6 +4,7 @@
 //   G.cam.shot({path, look, dur, fov, ease, hold, blendIn, blendOut, breathe, roll}) -> Promise, resolves at the end of dur + hold, then glides back into follow over blendOut (1 s)
 //       path/look: arrays of [x,y,z] (centripetal-ish Catmull-Rom, constant speed) or function(t 0..1) -> Vector3. ease: 'inout' (default) | 'soft' | 'in' | 'out' | 'lin' | function
 //   G.cam.ride(fn, {blend}) / G.cam.ride(null, {blend})   someone else frames the picture (ride, passage): fn(dt, o) writes o.pos, o.look, o.fov, o.roll every step. o.yaw, o.pitch hold the thumb's small look around, already eased home
+//   Beside a heart that is filling, and under the Sun, the follow camera frames two things at once: him and it (duo). The thumb still wins.
 //   G.cam.gaze(vec3 | null, secs, strength)   gently turns the follow camera toward something worth seeing. The player's thumb always wins.
 import * as THREE from 'three';
 import { clamp, lerp } from './noise.js';
@@ -14,7 +15,7 @@ const ZONE = { gloam: [0, 0, 0], pass: [-0.5, 1, -0.02], fen: [0.2, 2, -0.03], i
   passage: [1.6, 8, 0], shore: [0.7, 3, -0.05], shell: [1.0, 4, -0.05], elder: [1.6, 6, -0.12], flight: [3, 8, 0], ash: [0.9, 3, -0.02], hearts: [1.0, 4, -0.02], husk: [1.5, 6, -0.08], dawn: [1.2, 4, -0.03] };
 export async function init(G) {
   const cam = G.camera, V = () => new THREE.Vector3(), tgt = V(), anchor = V(), d = V(), a = V(), look = V(), pos = V(), fPos = V(), fLook = V(), gazeP = V(), bPos = V(), keep = V(), m4 = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
-  let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0, slip = 0, pivK = 1, rise = 0;
+  let t = 0, lookVX = 0, lookVY = 0, baseY = 0, refY = 0, zd = 0, zf = 0, zp = 0, glideK = 0, liftK = 0, fovK = 0, blend = 0, blendT = 1, bFov = 58, assist = 0, clearT = 0, gazeK = 0, gazeT = 0, gazeS = 0, ahead = 0, aheadX = 0, aheadZ = 0, roll = 0, coverT = 0, swing = 0, slip = 0, pivK = 1, rise = 0, duoK = 0, duoSide = 0, tilt = 0, sunK = 0, turnT = 0;
   const eases = [];
   const C = G.cam = {
     yaw: Math.PI, pitch: 0.12, dist: 5.6, shake: 0, sens: 0.0047, invertY: false, assist: 1, shotState: null, idle: 9, restPitch: 0.12, height: 0, pos: fPos,
@@ -37,6 +38,17 @@ export async function init(G) {
   const spline = (p, u, L, out) => { if (typeof p === 'function') return out.copy(p(u)); if (p.length === 1) return out.fromArray(p[0]); if (L) { const N = L.length - 1; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= u) lo = m; else hi = m; } u = (lo + (u - L[lo]) / Math.max(1e-6, L[hi] - L[lo])) / N; } return at(p, u, out); };
   const nz = (f, s) => Math.sin(t * f + s) * 0.6 + Math.sin(t * f * 2.17 + s * 3.1) * 0.28 + Math.sin(t * f * 0.43 + s * 1.7) * 0.5; // slow organic drift
 
+  // --- two in one picture. Heart: from the side, five metres off, on the side that is free, him and the heart both whole. Sun: the lens goes back and low and looks up at her face ---
+  const HK = G.layout2?.HUSK || { x: 0, z: -4770 }; G.ev?.on?.('heart', e => { if (!e?.silent) turnT = 25; });
+  function duo(P, dt, hard) {
+    let h = null; const now = P.pos.z < -4380 && !C.shotState; if (now) { h = G.hold?.current; if (h && h.kind !== 'heart') h = null; }
+    duoK += ((h && C.idle > 0.5 ? 1 : 0) - duoK) * (hard ? 1 : damp(h ? 1.8 : 1.2, dt)); if (!h) duoSide = 0;
+    if (h) { const A = Math.atan2(h.x - P.pos.x, h.z - P.pos.z);
+      if (!duoSide) { let b = -1; for (const q of [1, -1]) { const y = A + q * 0.72; a.set(P.pos.x, P.pos.y + 1.6, P.pos.z); d.set(-Math.sin(y), 0.06, -Math.cos(y)); const f = (G.phys ? G.phys.camClear(a, d, 7) : 7) + Math.cos(wrap(y - C.yaw)) * 1.5 + (q > 0 ? 0.3 : 0); if (f > b) { b = f; duoSide = q; } } }
+      const k = damp(2.1 * duoK, dt); C.yaw = wrap(C.yaw + wrap(A + duoSide * 0.72 - C.yaw) * k); C.pitch += (0.03 - C.pitch) * k; }
+    let s = 0, to = 0; if (now && G.story?.beat === 'sun') { const f = G.fauna?.sun?.headPos, x = (f?.x ?? 0) - P.pos.x, z = (f?.z ?? -4767.6) - P.pos.z, q = Math.hypot(x, z); s = clamp((37 - q) / 8) * clamp((Math.cos(wrap(Math.atan2(x, z) - C.yaw)) - 0.25) / 0.45); to = -clamp(Math.atan2((f?.y || 24.5) - P.pos.y - 1.2, q + 9) - 0.38, 0, 0.42); }
+    sunK += (s - sunK) * (hard ? 1 : damp(1.3, dt)); tilt += (to * s - tilt) * (hard ? 1 : damp(1.3, dt));
+  }
   let free = 5, wall = 5;
   function follow(dt, hard) {
     const P = G.player, I = G.input, F = C.follow; if (!P) return;
@@ -51,6 +63,7 @@ export async function init(G) {
     assist += ((C.idle > 0.9 && sp > 2 && !gazeOn() ? 1 : 0) - assist) * damp(C.idle > 0.9 ? 1.6 : 12, dt);
     if (assist > 0.01 && C.assist && !hard) { const e = wrap(Math.atan2(P.vel.x, P.vel.z) - C.yaw), w = Math.abs(e) > 2.5 ? Math.max(0, (Math.PI - Math.abs(e)) / 0.64) : 1; C.yaw = wrap(C.yaw + Math.sin(e) * (Math.abs(e) > 1.571 ? 1 : 1) * w * assist * C.assist * Math.min(1, sp / 6) * (P.gliding ? 1.35 : 1.05) * dt); }
     if (C.idle > 1.6 && sp > 1.5 && !hard && !gazeOn()) { const rest = F.pitch + zp + glideK * 0.1 - liftK * 0.35 + (P.grounded && !P.ground ? clamp(-climb(P) * 0.35, -0.12, 0.2) : 0); C.pitch += (rest - C.pitch) * damp(0.75, dt); }
+    duo(P, dt, hard);
     if (gazeT > 0) gazeT -= dt; gazeK += ((gazeOn() && C.idle > 0.4 ? gazeS : 0) - gazeK) * damp(2, dt); if (gazeK > 0.01) { a.subVectors(gazeP, tgt); const h = Math.hypot(a.x, a.z); C.yaw = wrap(C.yaw + wrap(Math.atan2(a.x, a.z) - C.yaw) * damp(1.4 * gazeK, dt)); C.pitch += (clamp(-Math.atan2(a.y - 2, h) * 0.75, -0.5, 0.6) - C.pitch) * damp(1.2 * gazeK, dt); }
     // --- target: soft lag in plan, small hops do not move the horizon, real climbs and falls do ---
     const py = P.pos.y + (P.visOff || 0); if (P.grounded || P.gliding || lk) refY = py; else if (py > refY + 1.9) refY = py - 1.9; else if (py < refY) refY = py;
@@ -58,8 +71,8 @@ export async function init(G) {
     if ((tgt.x - P.pos.x) ** 2 + (tgt.z - P.pos.z) ** 2 > 36) { tgt.x = P.pos.x; tgt.z = P.pos.z; } if (tgt.y - py > 5) baseY = tgt.y = py + 5; else if (py - tgt.y > 4) baseY = tgt.y = py - 4;
     const la = 0.1 + glideK * 0.1; aheadX += (P.vel.x * la - aheadX) * damp(2.2, dt); aheadZ += (P.vel.z * la - aheadZ) * damp(2.2, dt);
     // --- framing. The pivot is above the head and right of him, so he stands low and left and the world gets the rest ---
-    const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06, side = F.side * (0.75 + 0.05 * want), h = F.height + C.height - glideK * 0.75 + (want - 5.2) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch);
-    d.set(-sy * cp, Math.sin(C.pitch), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
+    const want = F.want + zd + glideK * 2.7 + liftK * 3 + clamp(sp - 5, 0, 5) * 0.06 + sunK * 3.2, side = F.side * (0.75 + 0.05 * want) * (1 - 0.6 * duoK), h = F.height + C.height - glideK * 0.75 + (want - 5.2) * 0.12 - clamp((3 - C.dist) / 2) * 0.5, cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), bp = C.pitch - 0.20 * sunK, cp = Math.cos(bp);
+    d.set(-sy * cp, Math.sin(bp), -cy * cp); anchor.set(tgt.x + aheadX - cy * side, tgt.y + h, tgt.z + aheadZ + sy * side);
     // the pivot itself must not sit inside a wall beside or above him
     a.set(P.pos.x, tgt.y + 1.5, P.pos.z); fLook.subVectors(anchor, a); const al = fLook.length(); if (al > 0.05) { fLook.multiplyScalar(1 / al); const c = G.phys ? G.phys.camClear(a, fLook, al + 0.3) - 0.25 : al, k = clamp(c / al); pivK = hard ? k : pivK + (k - pivK) * damp(k < pivK ? 16 : 3.5, dt); if (pivK < 0.995) anchor.copy(a).addScaledVector(fLook, al * pivK); }
     // --- collision: exact ray plus two whiskers that ease the boom in before the wall arrives. Slim pillars may cross the view, the lens slides around them ---
@@ -81,6 +94,7 @@ export async function init(G) {
     if (G.phys) { a.set(P.pos.x, tgt.y + 1.5, P.pos.z); const fy = Math.max(0, G.phys.lensFloor(a, fPos.x, fPos.z) - fPos.y, C.floorAt ? C.floorAt(fPos.x, fPos.z) - fPos.y : 0); rise = hard ? fy : rise + (fy - rise) * damp(fy > rise ? 14 : 4, dt); if (rise > 0.004) fPos.y += rise; }
     // when squeezed close, look at him rather than past him
     const near = clamp((2.6 - C.dist) / 1.8); fLook.copy(fPos).addScaledVector(d, -10); if (rise > 0.004) fLook.y -= rise * 1.85; if (sx) { fLook.x += cy * sx * 0.95; fLook.z -= sy * sx * 0.95; } if (near > 0) { a.set(P.pos.x, tgt.y + 1.45, P.pos.z).sub(fPos); a.multiplyScalar(10 / Math.max(0.5, a.length())).add(fPos); fLook.lerp(a, near * 0.8); }
+    if (sunK > 0.004) { const e = clamp(C.pitch + tilt, -0.72, 1.2), c = Math.cos(e) * 10; a.set(fPos.x + sy * c, fPos.y - Math.sin(e) * 10, fPos.z + cy * c); fLook.lerp(a, Math.min(1, sunK * 1.6) * (1 - near)); }
     fovK += (clamp(sp - 5.4, 0, 6) * 0.95 + glideK * 5 + liftK * 6 + clamp(-P.vel.y - 10, 0, 14) * 0.35 - fovK) * damp(3.2, dt);
     roll += (((P.bank || 0) * -0.10 - clamp((P.turnRate || 0) * sp * 0.0009, -0.012, 0.012)) - roll) * damp(4, dt);
   }
@@ -90,12 +104,12 @@ export async function init(G) {
   function apply(p, l, f, r = 0) { cam.position.copy(p); m4.lookAt(p, l, UP); cam.quaternion.setFromRotationMatrix(m4); if (r) cam.rotateZ(r); setFov(f); }
   function lateUpdate(dt) {
     t += dt; for (let i = eases.length - 1; i >= 0; i--) { const e = eases[i]; if (e.a == null) { e.a = e.o[e.k] ?? e.b; if (e.k === 'yaw') e.b = e.a + wrap(e.b - e.a); } e.t = Math.min(1, e.t + dt / e.d); e.o[e.k] = lerp(e.a, e.b, sm(e.t)); if (e.t >= 1) { eases.splice(i, 1); e.res?.(); } }
-    const s = C.shotState;
+    const s = C.shotState; if (turnT > 0) turnT -= dt; // turnT: a heart has opened, the next pictures hand back a view toward the Sun
     if (s) {
       s.t += dt; const raw = clamp(s.t / s.dur), f = typeof s.ease === 'function' ? s.ease : EASE[s.ease] || sm, u = f(raw); s.lut ??= null; spline(s.path, u, s.lut, pos); spline(s.look, u, null, look);
       const fv = Array.isArray(s.fov) ? lerp(s.fov[0], s.fov[s.fov.length - 1], u) : s.fov || C.follow.fov, b = s.breathe ?? 1, D = clamp(pos.distanceTo(look) * 0.01, 0.01, 0.05) * b; pos.x += nz(0.62, 1) * D * 0.7; pos.y += nz(0.71, 4) * D * 0.7;
       apply(pos, look, fv, (s.roll || 0) + nz(0.4, 7) * 0.0022 * b); cam.rotateX(nz(0.53, 2) * 0.0018 * b); cam.rotateY(nz(0.47, 9) * 0.0018 * b); mix(dt); shake(dt);
-      if (s.t >= s.dur + (s.hold || 0)) { C.shotState = null; const out = s.blendOut ?? 1; if (G.player) { C.snap2(out); } s.res(); }
+      if (s.t >= s.dur + (s.hold || 0)) { C.shotState = null; if (turnT > 0 && G.player) { C.yaw = Math.atan2(HK.x - G.player.pos.x, HK.z - G.player.pos.z); C.pitch = 0.04; } const out = s.blendOut ?? 1; if (G.player) { C.snap2(out); } s.res(); }
       return;
     }
     if (rig) { // the ride keeps its own framing. The thumb may look a little to the sides, and lets go of it again

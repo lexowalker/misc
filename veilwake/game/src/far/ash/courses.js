@@ -44,7 +44,7 @@ export async function buildCourses(X) {
   stage.items.hearts = HA; X.hearts = HA; G.ev.on('heart', e => { if (stage.awake) HA.wake(typeof e === 'number' ? e : e?.id); });
   // ---------- small corals on every place he stands ----------
   const CO = await levels(stage, 'coral', [1, 3.4 * 12, 1e9]); if (CO && X.corals) { const it = [], R = rng(303); for (const [id, n, s0] of [['reefA', 5, 0.24], ['reefB', 5, 0.26], ['heart2', 9, 0.34], ['heart0', 7, 0.26], ['heart1', 8, 0.30], ['rib0', 2, 0.12], ['rib1', 2, 0.12]]) { const p = P(id); if (!p) continue; const h = L.HEARTS.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 5), back = h ? Math.atan2(h.z - h.stand.z, h.x - h.stand.x) : 0; for (let i = 0; i < n; i++) { const a = h ? back + (i / (n - 1) - 0.5) * 3.3 : R() * TAU, q = p.r * (0.90 + R() * 0.07), s = s0 * (0.6 + R() * 0.7); it.push({ m: M(p.x + Math.cos(a) * q, p.y - 0.1, p.z + Math.sin(a) * q, R() * 7, s, Math.sin(a) * 0.2, -Math.cos(a) * 0.2), a: [R(), R(), R(), 1] }); } }
-    herds.push(new Herd(G, stage, { name: 'deck', lods: CO.lods.slice(1), mat: X.corals.lods[0].o.material, items: it, far: 130, shadow: 0 })); }
+    herds.push(new Herd(G, stage, { name: 'deck', lods: CO.lods.slice(1), mat: livingMaterial(G, sh, CO.mat, { kind: 'coral', fade: [1.8, 5, 1e5, 2e5] }), items: it, far: 130, shadow: 0 })); }
   const pm = pipeMesh?.instanceMatrix.array, pa = pipeMesh?.geometry.attributes.aT, T = L.PIPES.period;
   return { hearts: HA, herds, list, bridge, get count() { return HA.count; }, masses,
     update(dt, t) {

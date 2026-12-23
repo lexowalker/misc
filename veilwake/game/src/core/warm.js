@@ -13,13 +13,13 @@ export async function upload(G, tick) { // textures one by one, giving the page 
   const l = []; texturesOf(G, t => { if (t.version > 0 && t.image) l.push(t); }); let t0 = performance.now();
   for (let i = 0; i < l.length; i++) { try { G.renderer.initTexture(l[i]); } catch (e) { console.warn('[warm] texture', l[i].name, e); } if (performance.now() - t0 > 24) { tick?.(i / l.length); await breath(); t0 = performance.now(); } } return l.length;
 }
-// Every variant of three's one depth material (plain or instanced, one or two sided), drawn into the shadow map only: the material is 'invisible' until the
+// Every variant of three's one depth material (plain or instanced, one or two sided, with a picture or without), drawn into the shadow map only: the material is 'invisible' until the
 // shadow pass has begun, so the picture itself never asks for a program. Without this a variant would link at the first caster of its kind, in play.
 function casters(G) {
-  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(0.01, 0.01), first = []; let on = false; const mats = [THREE.FrontSide, THREE.DoubleSide].map(side => { const m = new THREE.MeshBasicMaterial({ side }); Object.defineProperty(m, 'visible', { get: () => on, set() {} }); return m; });
+  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(0.01, 0.01), first = []; let on = false; const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), mats = [[0, 0], [2, 0], [0, 1], [2, 1]].map(([side, pic]) => { const m = new THREE.MeshBasicMaterial({ side, map: pic ? white : null }); Object.defineProperty(m, 'visible', { get: () => on, set() {} }); return m; });
   for (let k = 0; k < 2; k++) for (const m of mats) for (const inst of [false, true]) { const o = inst ? new THREE.InstancedMesh(geo, m, 1) : new THREE.Mesh(geo, m); if (inst) o.setMatrixAt(0, new THREE.Matrix4()); o.castShadow = true; o.frustumCulled = false; g.add(o); }
   G.scene.traverse(o => { if (o.isMesh && o.castShadow) first.push([o, Object.hasOwn(o, 'onBeforeShadow'), o.onBeforeShadow]); }); for (const [o, , f] of first) o.onBeforeShadow = function (...a) { on = true; f.apply(this, a); };
-  G.scene.add(g); return { off() { on = false; }, done() { for (const [o, own, f] of first) if (own) o.onBeforeShadow = f; else delete o.onBeforeShadow; G.scene.remove(g); geo.dispose(); for (const o of g.children) o.dispose?.(); for (const m of mats) m.dispose(); } };
+  G.scene.add(g); return { off() { on = false; }, done() { for (const [o, own, f] of first) if (own) o.onBeforeShadow = f; else delete o.onBeforeShadow; G.scene.remove(g); geo.dispose(); for (const o of g.children) o.dispose?.(); for (const m of mats) m.dispose(); white.dispose(); } };
 }
 export function rehearse(G, mods, spots, roots = [G.scene]) { // roots: a stage that has just been added, the rest has been seen before
   const R = G.renderer, post = G.post, P = G.player?.pos, cam = G.camera, s = { ...G.size }, un = [], cast = [], keep = [cam.position.clone(), cam.quaternion.clone(), P?.clone()];

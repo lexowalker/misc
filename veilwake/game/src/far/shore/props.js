@@ -1,12 +1,15 @@
 // The shaped things of the far shore: the nautilus, the singing shells and their chime corals, the anemones. They only draw: solids are layout2's, songs are G.echo's.
 import * as THREE from 'three';
 import { clamp } from '../../core/noise.js';
+import { LODS } from './lods.js';
 const TAU = Math.PI * 2, geoOf = g => { let r = null; g?.scene?.traverse(n => { if (n.isMesh && !r) r = n.geometry; }); return r; };
-/** a cheaper level that shares every vertex of g: corners that fall into one cell become one of them, only the index is new */
-export function thinner(g, target) {
-  const P = g.attributes.position, n = P.count, I = g.index, X = new Float32Array(n * 3); for (let i = 0; i < n; i++) { X[i * 3] = P.getX(i); X[i * 3 + 1] = P.getY(i); X[i * 3 + 2] = P.getZ(i); } if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, dim = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
-  let out = null; for (let res = 30; res > 4; res -= 2) { const m = new Map(), c = new Int32Array(n), s = res / dim; for (let i = 0; i < n; i++) { const k = Math.floor((X[i * 3] - b.min.x) * s) + 64 * (Math.floor((X[i * 3 + 1] - b.min.y) * s) + 64 * Math.floor((X[i * 3 + 2] - b.min.z) * s)); let q = m.get(k); if (q === undefined) m.set(k, q = i); c[i] = q; } const seen = new Set(); out = []; for (let i = 0; i < I.count; i += 3) { const x = c[I.getX(i)], y = c[I.getX(i + 1)], z = c[I.getX(i + 2)]; if (x === y || y === z || x === z) continue; const k = [x, y, z].sort((p, q) => p - q).join(); if (seen.has(k)) continue; seen.add(k); out.push(x, y, z); } if (out.length / 3 <= target) break; }
-  const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); return h;
+/** the far levels of the coral tree: triangles worked out before (tools/pipeline/shore_lods.mjs). They share every vertex of coral_l and find their corners by place, because the packs keep another order than the model.
+ *  null when that model has changed since */
+export function levels(g) {
+  const bin = s => { const b = atob(s), a = new Uint16Array(b.length / 2); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i * 2) | b.charCodeAt(i * 2 + 1) << 8; return a; }, P = g.attributes.position, S = 20, key = (x, y, z, a = 0, b = 0, c = 0) => (Math.floor(x * S) + a + 512) * 1048576 + (Math.floor(y * S) + b + 512) * 1024 + Math.floor(z * S) + c + 512, cells = new Map();
+  for (let i = 0; i < P.count; i++) { const k = key(P.getX(i), P.getY(i), P.getZ(i)), l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]); }
+  const at = bin(LODS.at), id = new Uint16Array(at.length / 3); for (let v = 0; v < id.length; v++) { const x = at[v * 3] / 1e3 - 8, y = at[v * 3 + 1] / 1e3 - 8, z = at[v * 3 + 2] / 1e3 - 8; let best = 4e-4, hit = -1; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const i of cells.get(key(x, y, z, a, b, c)) || []) { const d = (P.getX(i) - x) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - z) ** 2; if (d < best) { best = d; hit = i; } } if (hit < 0) return null; id[v] = hit; }
+  return LODS.lists.map(l => { const h = new THREE.BufferGeometry(), ix = bin(l); for (let i = 0; i < ix.length; i++) ix[i] = id[ix[i]]; for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(ix, 1)); return h; });
 }
 /** instanced copies of a shared geometry with one more vec4 per copy */
 export function copies(geo, mat, n, name, attr = 'aI') { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(attr, a); g.boundingSphere = geo.boundingSphere || (geo.computeBoundingSphere(), geo.boundingSphere); const m = new THREE.InstancedMesh(g, mat, n); m.name = name; m.castShadow = m.receiveShadow = true; m.userData.a = a; return m; }

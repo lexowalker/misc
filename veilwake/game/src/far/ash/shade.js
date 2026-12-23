@@ -12,7 +12,7 @@ vec3 ashLum(vec3 c){ return vec3(dot(c,vec3(.30,.56,.14))); }
 vec4 ashN2(highp vec2 q){ return vec4(texture(tS,vec3(q*.0131,2.)).a,texture(tS,vec3(q*.071+.37,2.)).a,0.,0.)*2.-1.; }
 // the light that pours out of the open husk over the land in front of it: a wedge that the edges of the gap cut into long rays. uDoor: strength, flash of the first seconds, ember 0 .. gold 1, half width of the gap (metres across per metre out)
 vec3 doorLit(highp vec3 P,vec3 N){ if(uDoor.x<.004) return vec3(0.); highp float d=P.z+4758.; if(d<26.) return vec3(0.); float s=P.x/d, w=uDoor.w+.05*sin(s*17.)+.03*sin(s*41.+1.3); float m=smoothstep(w+.07,w-.10,abs(s-.02))*smoothstep(26.,40.,d)*smoothstep(175.,60.,d); if(m<=0.) return vec3(0.);
- float a=s*34.+.25*sin(uTime*.23), r=sin(a+1.7*sin(a*.41))*.6+sin(a*2.7-uTime*.17)*.4; m*=.34+.95*smoothstep(-.45,.5,r); vec3 L=normalize(vec3(-P.x*.7,15.-P.y,-4752.-P.z)); m*=(.22+.95*max(dot(N,L),0.))/(1.+d*d*.00042); vec3 c=mix(vec3(1.55,.46,.10),vec3(1.5,.98,.46),uDoor.z)+uDoor.y*vec3(1.5,.95,.42); return c*(m*uDoor.x); }
+ float a=s*34.+.25*sin(uTime*.23), r=sin(a+1.7*sin(a*.41))*.6+sin(a*2.7-uTime*.17)*.4; m*=.10+1.15*smoothstep(-.35,.6,r); vec3 L=normalize(vec3(-P.x*.7,15.-P.y,-4752.-P.z)); m*=(.22+.95*max(dot(N,L),0.))/(1.+d*d*.00042); vec3 c=mix(vec3(1.75,.44,.075),vec3(1.5,.98,.46),uDoor.z)+uDoor.y*vec3(1.6,.80,.30); return c*(m*uDoor.x); }
 `;
   const VERT = life; // vertex shaders read the map too
   return { u, HEAD, VERT };

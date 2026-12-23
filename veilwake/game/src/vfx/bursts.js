@@ -10,6 +10,7 @@ export function createBursts(G, P) {
   const ballVel = (lo, hi, up = 0) => { const a = R(0, TAU), c = R(-1, 1), s = Math.sqrt(1 - c * c), v = R(lo, hi); vel(Math.cos(a) * s * v, c * v + up, Math.sin(a) * s * v); };
   const n = (x, o) => Math.max(1, Math.round(x * D * (o?.n ?? 1)));
   const gold = k => col(8 * k, 4.4 * k, 1.1 * k, 2.6 * k, .32 * k, .05 * k), teal = k => col(1.6 * k, 6 * k, 5.6 * k, .1 * k, .9 * k, 1.1 * k), white = k => col(7 * k, 7 * k, 6.4 * k, 1.2 * k, 1.7 * k, 2.4 * k);
+  const L = { d: 1e3, x: 0, z: 1 }, lens = p => { const c = G.camera?.position; if (!c) return L; const x = c.x - p.x, z = c.z - p.z, h = Math.hypot(x, z) || 1; L.d = Math.hypot(h, c.y - p.y - 1.6); L.x = x / h; L.z = z / h; return L; }; // where the lens stands, seen from the thing
   const kinds = {
     // the ring itself lives in pulse.js; these are the motes it lifts out of the ground as it passes
     attune(p) {
@@ -86,8 +87,8 @@ export function createBursts(G, P) {
       for (let i = 0, m = n(26); i < m; i++) { const a = R(0, TAU); shape(i % 3 ? T.GLOW : T.SPARK, i % 3 ? R(.02, .05) : R(.008, .016), R(.6, 1.6), 1.8, .7, .8, .3, .5, R(-2, 2), .2); at(p, Math.cos(a) * .3, R(-.8, .5), Math.sin(a) * .3); vel(Math.cos(a) * R(.4, 2.2), R(.4, 2.6), Math.sin(a) * R(.4, 2.2)); col(c[0] * 5, c[1] * 5, c[2] * 5, c[0] * 1.2, c[1] * .5, c[2] * .5); P.emit(); }
     },
     bloom(p, o) { // something great opens: petals of light in three wreaths, a fountain of seeds
-      const c = o?.color || [1, .7, .35], s = o?.r ?? 1; shape(T.FLARE, 5.5 * s, 1.5, 1, 0, 0, 0, 1.5); at(p, 0, 1.6 * s, 0); vel(0, 0, 0); col(6 * c[0], 6 * c[1], 6 * c[2], c[0], c[1] * .5, c[2] * .4); P.emit();
-      for (let k = 0; k < 3; k++) for (let i = 0, m = n(56 * (s < 1 ? .7 : 1)); i < m; i++) { const a = i / m * TAU + k * .4 + R(-.05, .05), v = (3.5 + k * 3.4) * s; shape(T.PETAL, R(.10, .22) * (s < 1 ? .7 : 1), R(2.2, 4), .8, .12, .7, .1, .5, .5, .1); at(p, Math.cos(a) * .7 * s, (.6 + k * .5) * s, Math.sin(a) * .7 * s); S.delay = k * .16; vel(Math.cos(a) * v, R(1.4, 3.6) * (1.3 - k * .3), Math.sin(a) * v); col(5.5 * c[0], 5.5 * c[1], 5.5 * c[2], 2.4 * c[0], 1.1 * c[1], .8 * c[2]); P.emit(); }
+      const c = o?.color || [1, .7, .35], s = o?.r ?? 1, e = lens(p), fl = Math.min(5.5 * s, e.d * .24), q0 = Math.min(1, Math.max(0, (e.d - 3) / 5)); if (q0 > .02) { shape(T.FLARE, fl, 1.5, 1, 0, 0, 0, 1.2); at(p, 0, 1.6 * s, 0); vel(0, 0, 0); const g = 3.4 * q0; col(g * c[0], g * c[1], g * c[2], c[0] * q0, c[1] * .5 * q0, c[2] * .4 * q0); P.emit(); } // never more than a quarter of the picture, and gone when the lens stands close
+      for (let k = 0; k < 3; k++) for (let i = 0, m = n(56 * (s < 1 ? .7 : 1)); i < m; i++) { const a = i / m * TAU + k * .4 + R(-.05, .05), v = (3.5 + k * 3.4) * s * (e.d < 16 && Math.cos(a) * e.x + Math.sin(a) * e.z > .72 ? .22 : 1); shape(T.PETAL, R(.10, .22) * (s < 1 ? .7 : 1), R(2.2, 4), .8, .12, .7, .1, .5, .5, .1); at(p, Math.cos(a) * .7 * s, (.6 + k * .5) * s, Math.sin(a) * .7 * s); S.delay = k * .16; vel(Math.cos(a) * v, R(1.4, 3.6) * (1.3 - k * .3), Math.sin(a) * v); col(5.5 * c[0], 5.5 * c[1], 5.5 * c[2], 2.4 * c[0], 1.1 * c[1], .8 * c[2]); P.emit(); }
       for (let i = 0, m = n(90); i < m; i++) { const a = R(0, TAU), q = R(.1, 1.1) * s; shape(i % 3 ? T.GLOW : T.SPARK, i % 3 ? R(.03, .08) : R(.012, .024), R(1.6, 3.6), .6, -.5, 1.1, .3, .5, R(-1, 1), .3); at(p, Math.cos(a) * q, .8, Math.sin(a) * q); vel(Math.cos(a) * R(.3, 2), R(4, 11) * s, Math.sin(a) * R(.3, 2)); i & 1 ? gold(1) : col(5 * c[0], 5 * c[1], 5 * c[2], c[0], c[1], c[2]); P.emit(); }
     },
     ashlift(p, o) { // ash lets go of what it covered and leaves as light

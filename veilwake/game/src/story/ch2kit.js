@@ -37,7 +37,7 @@ export function makeKit(X) {
       if (late() > 15 && told < 1) { told = 1; ui.waitNote?.(SLOW); }
       let hit = false; const f = () => { hit = true; }; addEventListener('pointerdown', f, { once: true, capture: true }); for (let t = 0; t < 2.5 && !hit; t += 0.1) yield nap(0.1); removeEventListener('pointerdown', f, true); if (hit) { told = 0; ui.waitNote?.(null); }
     }
-    ui.waitNote?.(null); ui.wait(false); S.waiting = false;
+    ui.waitNote?.(null); ui.wait(false); S.waiting = false; if (S.farGot && G.motes2) { try { G.motes2.restore(S.farGot); } catch (e) { console.warn('[story] motes', e); } S.farGot = null; }
   };
   // ---- behind a white or black picture into another land. The clock of the story stands while the machine works
   K.cross = function* (name, { at, yaw, colour = 'white', out = 1, into = 1.4, then } = {}) {
@@ -69,7 +69,7 @@ export function makeKit(X) {
   }
   const openHusk = K.openHusk = now => { const h = K.items('ash').husk; try { if (h?.openTo) h.openTo(1, now ? 0.01 : 4.5); const d = G.stages?.get('ash')?.solid('huskDoor'); if (d && (now || !h?.openTo)) d.enabled = false; } catch (e) { console.warn('[story] husk', e); } if (!now) ev.emit('husk-open'); };
   K.enter = function* (b, o = {}) {
-    restore(b, o); const want = b === 'flight' ? 'shore' : STAGE[b], c = L2.checkpoint(o.cp2) || L2.startOf(b); let cp = c && c.beat === b ? c : L2.startOf(b); P.lockInput = true;
+    restore(b, o); if (o.far?.motes) S.farGot = o.far.motes; const want = b === 'flight' ? 'shore' : STAGE[b], c = L2.checkpoint(o.cp2) || L2.startOf(b); let cp = c && c.beat === b ? c : L2.startOf(b); P.lockInput = true;
     if (b === 'flight' && G.stages?.now === 'flight') cp = null; const place = !cp || HOME(b) ? null : cp.id;
     if (G.stages && G.stages.now !== want && !(b === 'flight' && G.stages.now === 'flight')) yield* K.reach(want, { at: place });
     else if (place) K.stand(cp.x, cp.y, cp.z, cp.yaw);

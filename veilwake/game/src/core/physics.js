@@ -4,7 +4,7 @@
 // {type:'box', x,y,z, hx,hy,hz, yaw, surface}  oriented box (yaw only), walkable top
 // {type:'log', x,z,y, len,r,yaw, surface}      horizontal cylinder (walk over it), y = axis height
 // stage:'shore' on any collider ties it to a stage of core/stages.js: it is switched off as a whole while that stage sleeps. noSafe:true: never a place to come back to.
-// place(c, x, y, z) moves a collider (y = its walkable top) and carries whoever stands on it. noCam:true on any collider lets the camera pass through it. camR overrides the radius the camera sees (trunks: r times flare when flare is given, else 1.7 r).
+// place(c, x, y, z) moves a collider (y = its walkable top) and carries whoever stands on it. noCam:true on any collider lets the camera pass through it, camOnly:true (with top:'none') stops only the camera. camR overrides the radius the camera sees (trunks: r times flare when flare is given, else 1.7 r).
 // Contract: a body never tunnels (sub-steps of 0.25 m), is never thrown further than it moved (overlaps relax at 5 m/s), bonks its head under
 // solids instead of being shoved out sideways, and pops on top if it ever ends up deep inside something wide.
 import * as THREE from 'three';
@@ -53,7 +53,7 @@ export async function init(G) {
   // --- side contact: writes nx,nz (outward) and pen, returns true when the capsule at x,y,z overlaps the solid flank of c ---
   const sc = { nx: 0, nz: 0, pen: 0 };
   function side(c, x, y, z) {
-    if (!c.enabled || c.thin) return false;
+    if (!c.enabled || c.thin || c.camOnly) return false;
     if (c.type === 'cyl') {
       if (y >= c.y1 - STEP || y + TALL <= c.y0) return false;
       const dx = x - c.x, dz = z - c.z, m = c.r * (c.flare || 1) + RAD, d2 = dx * dx + dz * dz; if (d2 >= m * m) return false;

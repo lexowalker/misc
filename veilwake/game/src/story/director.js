@@ -217,7 +217,7 @@ export async function init(G) {
     })());
   }
   const taken = () => (G.vfx?.motes?.items || []).flatMap((m, i) => m.taken ? [i] : []);
-  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, got: taken(), light: S.light, flags: { ...S.flags }, ...(isFar(S.beat) ? { cp2: S.cp2, far: kit?.snapshot() } : {}) });
+  const snapshot = () => ({ v: 1, beat: S.beat, cp: S.cp, stones: awake.slice(), time: Math.round(S.time), motes: G.stats.motes || 0, got: taken(), light: S.light, from: S.from, flags: { ...S.flags }, ...(isFar(S.beat) ? { cp2: S.cp2, far: kit?.snapshot() } : {}) });
   const keyOf = c => SAVE + (c > 1 ? c : ''), read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* storage may be blocked */ } };
   const book = () => { const d = read(DONE); return d && Array.isArray(d.c) ? d : { c: [], last: 0 }; };
   function save() { if (G.params.dev || !BEATS.includes(S.beat) || BEATS.indexOf(S.beat) < 2 || S.beat === 'end') return; const s = JSON.stringify(snapshot()); if (s === lastSave) return; lastSave = s; const c = chapterOf(S.beat); write(keyOf(c), s); const d = book(); if (d.last !== c) write(DONE, { ...d, last: c }); }
@@ -242,10 +242,14 @@ export async function init(G) {
   }
   function giveMotes(o) { const m = G.vfx?.motes; if (o.motes == null) return; if (m?.items && Array.isArray(o.got)) { for (const i of o.got) if (m.items[i]) m.items[i].taken = true; m.count = o.motes; try { m.settle?.(); } catch { /* cosmetic */ } } G.stats.motes = o.motes; }
   function start(b, o = {}) { pending = { b, o }; }
+  // how many motes there are for somebody who began where he began: chapter one shows its own number, later chapters count from the first land he played
+  const LANDS = ['passage', 'shore', 'flight', 'ash'], FROM = { offer: 0, passage: 0, shore: 1, shell: 1, elder: 1, flight: 2, ash: 3, hearts: 3, sun: 3, homeward: 3 };
+  S.moteTotal = () => { if (!isFar(S.beat)) return null; const home = S.from === 'home' || S.beat === 'day' ? G.vfx?.motes?.items?.length || 0 : 0, k = S.from === 'home' ? 0 : FROM[S.from] ?? 4; return home + (G.layout2?.MOTES2 || []).filter(m => LANDS.indexOf(m.stage) >= k).length; };
   // ---- chapters two and three: their files are fetched behind the title, or when somebody needs them
   let kit = null, farP = null; const pull = p => G.stages?.code ? G.stages.code(p.slice(2), 'story') : import(p); /* core/code.js: waits for a bad line instead of giving up */
   function far() { return farP ||= Promise.all(['./ch2kit.js', './shots2.js', './ch2.js', './ch3.js'].map(pull)).then(([k, sh, a, b]) => { kit = S.kit = k.makeKit(X); kit.shots = sh.makeShots2(G, SH, kit); Object.assign(B, a.makeCh2(X, kit), b.makeCh3(X, kit)); return true; }).catch(e => { console.error('[story] chapters two and three', e); farP = null; return false; }); }
   function begin(b, o) {
+    S.from = o.from || (o.cont || o.far || b === 'day' || b === 'free') && (S.from || o.got?.length && 'home') || (isFar(b) ? b : 'home');
     for (const c of cos.splice(0)) c.kill(); live?.kill(); live = null; main?.kill(); D.stop(); ui.hideAll(); if (G.cam?.shotState) G.cam.cut(); if (P.mode === 'drive') P.release?.(); P.stopAnim?.(); P.lookAt?.(null); P.lockInput = false; busyRespawn = false; S.inScene = false; S.answering = false; S.waiting = false; S.route = []; S.hasTarget = false; S.objective = null; prog.t = 0; kit?.stop();
     const run = function* () { for (let i = BEATS.indexOf(b); i < BEATS.length; i++) { const n = BEATS[i]; if (isFar(n) && !kit) { S.waiting = true; const ok = yield far(); S.waiting = false; if (!ok) { yield* oldEnd(); return; } } setBeat(n); const first = i === BEATS.indexOf(b); if (first && isFar(n)) yield* kit.enter(n, o); if (isFar(n)) yield* held(n, B[n](first ? { ...o, first } : {})); else yield* B[n](first ? { ...o, first } : {}); if (n === 'finale') finished(1); else if (n === 'flight') finished(2); else if (n === 'dawn') finished(3); } };
     if (isFar(b) || b !== 'title' && G.stages && G.stages.now !== 'home') { // another land has to wake first: behind black, with the name of the chapter
@@ -287,7 +291,7 @@ export async function init(G) {
     *title() {
       const F = isFar(G.params.open) ? G.params.open : '', open = F ? chapterOf(F) : 0; P.hidden = true; P.lockInput = true; ui.controls(false); ui.fade(1, 0); if (F) { S.waiting = true; const ok = yield far(); S.waiting = false; if (ok) kit.behindTitle(F); else shotOn(SH.title); } else shotOn(SH.title); if (!F) music('title'); yield 0.2; ui.fade(0, 2.6); yield 0.7;
       const s = readSave(), d = book(), now = s ? chapterOf(s.beat) : 0; let list = CHAPTERS.map((c, i) => ({ ...c, done: d.c.includes(i + 1), now: i + 1 === now })), go = ui.title({ canContinue: !!s, open, saved: s && now ? CHAPTERS[now - 1].over : '', chapters: list }); if (!F) far(); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; ui.controls(false);
-      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, cp2: s.cp2, far: s.far, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light }); yield 9; }
+      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, cp2: s.cp2, far: s.far, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light, from: s.from }); yield 9; }
       const c = go.value === 'c2' ? 2 : go.value === 'c3' ? 3 : 1; if (c > 1) { clearSave(c); start(c === open ? F : CHAPTERS[c - 1].first); yield 9; }
       clearSave(1); if (G.stages && G.stages.now !== 'home' || F) { start('intro'); yield 9; }
     },

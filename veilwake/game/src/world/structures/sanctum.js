@@ -120,6 +120,9 @@ void main(){
   // --- gold: metal under water. Reflects moon and stars, glows when the sage turns ---
   float glint=.55+.45*vn(p*6.+V.xz*9.); vec3 gold=vec3(1.,.66,.24); float turn=.5+.5*clamp(1.-uSeqAll,0.,1.); float sweep=exp(-4.*fract(uSeq-atan(p.x,p.y)/TAU_)); vec3 lit=gold*(.050*glint+.10*turn+.42*sweep*smoothstep(28.,8.,l)*(1.-.6*uSeqAll)+.34*uSeqAll+.9*hot)+gold*vwNear(vP)*.35+gold*vwRing(vP)*.9; lit+=gold*uMoonCol*pow(mo,14.)*.5;
   vec3 col=mix(st,vec3(0.),g*.8); vec3 amb=vwAmbient(vP,vec3(0.,1.,0.)); col=col*(uMoonCol*max(uMoonDir.y,0.)*.35+amb*1.4); col=col*(1.-F*.6)+lit*g*(1.-F*.45);
+  if(uDawnF>.001){ // the morning on the floor: low gold light, a wet streak toward the sun, long soft shadows of the twelve stones and of him. Never runs before the dawn
+    vec2 ld=uMoonDir.xz; float ll=max(length(ld),1e-3),tn=max(uMoonDir.y/ll,.02),sh=1.; ld/=ll; for(int i=0;i<13;i++){ bool me=i==12; vec2 q=(me?uPlayer.xz:uMono[me?0:i].xz)-vP.xz; float t=dot(q,ld),r=me?.27:1.05,top=me?1.85+(uPlayer.y-uC.y):uMono[me?0:i].y; vec2 e=q-ld*t; float w=.05+.022*max(t,0.); sh=min(sh,1.-step(me?-.15:-.5,t)*smoothstep(r+w,max(r-w,0.),length(e))*smoothstep(top+.4+.02*t,top-.4-.02*t,t*tn)*(me?smoothstep(14.,5.,t):1.)); }
+    float az=max(dot(normalize(Rr.xz+1e-4),ld),0.); vec3 su=uMoonCol*smoothstep(.02,.12,uMoonDir.y)*uDawnF; col+=su*sh*((st*2.6+vec3(.050,.040,.032)*(.5+n))*(1.-g*.5)+gold*g*.22*glint+vec3(1.,.80,.55)*(pow(az,26.)*exp(-abs(Rr.y-uMoonPos.y)*7.)*.55+pow(az,5.)*.05)); sky*=mix(1.,.55+.45*sh,uDawnF); }
   col+=sky*F; float foot=exp(-pr*pr*7.)*nearY; col*=1.-.55*foot; col+=vec3(.25,.5,.8)*max(rr,0.)*.05*F*4.;
   float tr=F*(1.-.75*foot*0.); // how much of the mirrored geometry below shows through
   gl_FragColor=vec4(col,min(tr+.24,.95));

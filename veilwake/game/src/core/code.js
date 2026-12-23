@@ -19,14 +19,15 @@ export function codeLoader(G) {
     await Promise.all([work(), work(), work(), work()]); return { mods, bad };
   }
   async function family(fam) {
-    const F = FAMILY[fam], t0 = performance.now(); let names = F.files(await G.assets?.manifest?.()).filter(n => !/^(graybox|modules)\.js$/.test(n)); const reached = new Map(); let plain = false;
+    const F = FAMILY[fam], t0 = performance.now(); let names = F.files(await G.assets?.manifest?.()).filter(n => !/^(graybox|modules)\.js$/.test(n)); const reached = new Map(); let plain = false, off = null;
     for (let k = 0; ; k++) {
-      const dir = plain ? fam : F.spell[(k >> 1) % F.spell.length], { mods, bad } = await round(dir, names); stats.rounds++; if (!bad.size) { stats.ms = Math.round(performance.now() - t0); return mods; }
+      const dir = plain ? fam : F.spell[(k >> 1) % F.spell.length], { mods, bad } = await round(dir, names); stats.rounds++; if (!bad.size) { off?.(); stats.ms = Math.round(performance.now() - t0); return mods; }
       const [n0, e0] = [...bad][0]; console.warn(`[code] ${dir}: ${bad.size} of ${names.length} files missing, round ${k + 1}`, n0, String(e0).slice(0, 200));
       // is it the line, or the file? A plain request tells. Only a file that answers well six times and still does not run is given up
       let up = true; await Promise.all([...bad.keys()].slice(0, 6).map(async n => { try { const r = await within(patient(fetch(`./src/${dir}/${n}`, { cache: 'reload' })), 12000); if (r.ok) { reached.set(n, (reached.get(n) || 0) + 1); return; } if (r.status === 404 || r.status === 410) { if (dir !== fam) plain = true; else { console.error('[code] no file', n); names = names.filter(q => q !== n); } } else up = false; } catch { up = false; } }));
+      if ([...bad.values()].some(e => /stalled|no answer/.test(e?.message))) k |= 1; // the browser still waits for that address: go on with the next spelling at once
       const dead = [...reached].filter(([, c]) => c >= 6).map(([n]) => n); if (dead.length) { for (const n of dead) console.error('[code] does not run', n, bad.get(n)); names = names.filter(n => !dead.includes(n)); }
-      if (up && k) { await net.pause(150); continue; } const off = net.sick(); await net.pause(up ? 300 : Math.min(8000, 500 * 2 ** k)); off();
+      if (up && k) { await net.pause(150); continue; } if (!up) off ||= net.sick(); await net.pause(up ? 300 : Math.min(8000, 500 * 2 ** k));
     }
   }
   const all = fam => got[fam] ||= family(fam);

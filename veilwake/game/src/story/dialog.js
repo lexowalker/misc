@@ -120,6 +120,9 @@ L('m04', 'OOMA', 'So this is your sky. It is very loud. I like it.');
 L('m05', 'ORUN', 'They will be afraid of each other for a while. Someone will have to stand in the middle.');
 L('m06', 'CAELITH', 'I know a good spot.');
 L('m07', 'ORUN', 'There was a door at the end of the world. Now there is a morning there.');
+// written later, for the play between the scenes
+L('j01', 'OOMA', 'Sing to them, small warm one. They wake faster to a song.');
+L('j02', 'OOMA', 'Seven voices. I had forgotten how they sound together.');
 LINES.s03b = { who: 'ORUN', text: 'They are not invading. They are arriving.', clip: 's03', from: 6.4 };
 LINES.f06b = { who: 'ORUN', text: 'Falling is only flying that has not been taught. Hold on to the air.', clip: 'f06', from: 2.78 };
 // Where each subtitle page begins in the recording (seconds), measured from the pauses in the voice

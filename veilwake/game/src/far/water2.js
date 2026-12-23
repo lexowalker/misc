@@ -1,6 +1,7 @@
 // The water of the far shore, the glass floor in the husk, and the one planar mirror both of them look into. Contract: docs/API2.md, section env.
 // The mirror sees layer 3: the sky, him, Nim, what was given to G.env.reflect, and slim stand-ins of the biggest things of the stage. Every other frame, turns are caught up at once.
 import * as THREE from 'three';
+import { makeWays, drawn } from './shore/ground.js';
 import { smooth, clamp } from '../core/noise.js';
 import { tile } from '../render/ground.js';
 const LAYER = 3, NR = 12;
@@ -52,8 +53,8 @@ vec3 mirror(highp vec3 p,vec2 n,vec3 d,float dist){ vec3 r=reflect(d,normalize(v
 const RINGS = /* glsl */`uniform highp vec4 uRing[${NR}];
 vec3 rings(highp vec2 p){ vec2 n=vec2(0.); float cr=0.; for(int i=0;i<${NR};i++){ highp float t=uTime-uRing[i].z; if(t>4.5) continue; highp vec2 d=p-uRing[i].xy; float w=uRing[i].w,l=length(d),R=t*(1.05+.12*w),e=l-R; if(abs(e)>1.3) continue; float a=exp(-e*e*(11./(1.+.5*w)))*exp(-t*.95)*min(w,4.)*smoothstep(0.,.12,t); float s=sin(e*13./(1.+.25*w)); n+=d/max(l,.05)*s*a*.20; cr+=max(s,0.)*a; } return vec3(n,cr); }`;
 export async function buildShoreWater(G, stage, mir) {
-  const E = G.env, H = stage.spec.height, X0 = -128, Z0 = -2560, NX = 256, NZ = 600, D = new Uint16Array(NX * NZ), S = 1; const F = new Float32Array(NX * NZ);
-  for (let j = 0; j < NZ; j++) { for (let i = 0; i < NX; i++) { const h = H(X0 + i * S, Z0 + j * S); F[j * NX + i] = h; D[j * NX + i] = THREE.DataUtils.toHalfFloat(clamp(h, -16, 8)); } if (!(j & 7)) await stage.slice(); }
+  const ways = makeWays(stage.L), E = G.env, H = stage.spec.height, X0 = -128, Z0 = -2560, NX = 256, NZ = 600, D = new Uint16Array(NX * NZ), S = 1; const F = new Float32Array(NX * NZ);
+  for (let j = 0; j < NZ; j++) { for (let i = 0; i < NX; i++) { const h = H(X0 + i * S, Z0 + j * S); F[j * NX + i] = h; D[j * NX + i] = THREE.DataUtils.toHalfFloat(clamp(drawn(ways, X0 + i * S, Z0 + j * S, h), -16, 8)); /* shoreworld: the coast that is drawn */ } if (!(j & 7)) await stage.slice(); }
   const tD = new THREE.DataTexture(D, NX, NZ, THREE.RedFormat, THREE.HalfFloatType); tD.unpackAlignment = 2; tD.minFilter = tD.magFilter = THREE.LinearFilter; tD.needsUpdate = true; tD.name = 'shore depth';
   const depth = (x, z) => -H(x, z), geo = new THREE.PlaneGeometry(2400, 1900, 24, 24).rotateX(-Math.PI / 2);
   const m = new THREE.ShaderMaterial({ name: 'shore-water', uniforms: { ...E.skyUniforms, ...mir.u, tD: { value: tD } }, vertexShader: VS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fragmentShader: `varying highp vec3 vP; uniform highp sampler2D tD; ${G.mat.GLSL_COMMON} ${E.GLSL_SKY} ${REFL} ${RINGS}

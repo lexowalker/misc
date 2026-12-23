@@ -3,6 +3,11 @@ import * as THREE from 'three';
 import { rng, noise3, fbm3, ridge3, sm, mix, TAU, Mass, PRE, ADD, clamp } from './kit.js';
 import { tint, stand, facing } from './canyon.js';
 const V = () => new THREE.Vector3();
+// n slim swimmers, 1 m long, head at z 0. aS: four dice for each
+export function swimmers(N, r) {
+  const SP = [], SI = [], prof = [[0, 0], [0.16, 0.10], [0.42, 0.125], [0.72, 0.05], [0.86, 0.018], [1, 0.0]]; for (let j = 0; j < prof.length; j++) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; SP.push(Math.cos(a) * prof[j][1] * 0.62, Math.sin(a) * prof[j][1], -prof[j][0]); } for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < 4; i++) { const a = j * 4 + i, b = j * 4 + (i + 1) % 4; SI.push(a, b, a + 4, b, b + 4, a + 4); } { const b = SP.length / 3; SP.push(0, 0, -0.84, 0, 0.11, -1.14, 0, -0.11, -1.14, 0.05, 0.02, -0.26, 0.34, 0.07, -0.50, 0.05, 0.02, -0.44, -0.05, 0.02, -0.26, -0.34, 0.07, -0.50, -0.05, 0.02, -0.44); SI.push(b, b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 7, b + 8); }
+  const fg = new THREE.InstancedBufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(SP, 3)); fg.setIndex(SI); const sd = new Float32Array(N * 4); for (let i = 0; i < N; i++) sd.set([r(), r(), r(), r()], i * 4); fg.setAttribute('aS', new THREE.InstancedBufferAttribute(sd, 4)); fg.instanceCount = N; return fg;
+}
 export async function build(F) {
   const { G, stage, rail, fl, L } = F, u = v => ({ value: v }), HI = G.quality.name !== 'low', uBoat = u(new THREE.Vector4(0, 0, 0, -1)), uWk = u(new THREE.Vector4(0, 0, 0, 0)), M = G.env?.mirror, tR = M?.u.tMir || u(null), uRM = M?.u.uMirM || u(new THREE.Matrix4()), uHasR = u(0);
   // ---------- water: fine near the eye, coarse to the horizon, moves with him in steps
@@ -41,8 +46,7 @@ void main(){ highp vec3 Vc=cameraPosition-vP; highp float dist=length(Vc); vec3 
   { const mt = F.reef({}); F.stacks = chunks.map((c, i) => F.mesh(c.geometry(), mt, 'stacks' + i, { shadow: false })); await stage.slice(); }
 
   // ---------- the school of light: slim glowing swimmers that leap in time beside her
-  const N = HI ? 260 : 130, SP = [], SI = [], prof = [[0, 0], [0.16, 0.10], [0.42, 0.125], [0.72, 0.05], [0.86, 0.018], [1, 0.0]]; for (let j = 0; j < prof.length; j++) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; SP.push(Math.cos(a) * prof[j][1] * 0.62, Math.sin(a) * prof[j][1], -prof[j][0]); } for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < 4; i++) { const a = j * 4 + i, b = j * 4 + (i + 1) % 4; SI.push(a, b, a + 4, b, b + 4, a + 4); } { const b = SP.length / 3; SP.push(0, 0, -0.84, 0, 0.11, -1.14, 0, -0.11, -1.14, 0.05, 0.02, -0.26, 0.34, 0.07, -0.50, 0.05, 0.02, -0.44, -0.05, 0.02, -0.26, -0.34, 0.07, -0.50, -0.05, 0.02, -0.44); SI.push(b, b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 7, b + 8); }
-  const fg = new THREE.InstancedBufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(SP, 3)); fg.setIndex(SI); const sd = new Float32Array(N * 4); for (let i = 0; i < N; i++) sd.set([r(), r(), r(), r()], i * 4); fg.setAttribute('aS', new THREE.InstancedBufferAttribute(sd, 4)); fg.instanceCount = N;
+  const N = HI ? 260 : 130, fg = swimmers(N, r);
   const uA = u(V()), uT = u(V()), uN = u(V()), uK = u(new THREE.Vector4(0, 0, 0, 0)); // origin on the rail, its direction, right, (curve, metres travelled, how much of the school is up, speed)
   const fm = F.shader({ side: THREE.DoubleSide, uniforms: { uA, uT, uN, uK }, vertexShader: /* glsl */`attribute vec4 aS; uniform highp vec3 uA,uT,uN; uniform highp vec4 uK; uniform highp float uTime; varying highp vec3 vP; varying vec3 vC; varying float vZ,vH;
 void main(){ float grp=floor(aS.x*7.), side=mod(grp,2.)<.5?1.:-1.; float per=1.5+.5*aS.y; float ph=fract(uTime/per+grp*.31+aS.z*.34); float o=(aS.w-.35)*62.+6.*sin(uTime*.5+grp*2.); float lat=side*(11.5+17.*aS.y*aS.y+4.*aS.z)+2.*sin(uTime*.7+aS.x*30.);

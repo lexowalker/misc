@@ -16,7 +16,7 @@ export async function init(G) {
   const sub = el('sub', '<b></b><p></p>'), subW = sub.firstChild, subT = sub.lastChild;
   const card = el('card', '<small></small><hr><h2></h2>'), choices = el('choices'), toastE = el('toast');
   const skip = el('skip', '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><circle class="k" cx="16" cy="16" r="13" pathLength="100"/></svg><span>Hold to skip</span>'), skipK = skip.querySelector('.k'), glint = el('glint', '<i></i><b></b>'); root.insertBefore(glint, hint);
-  const black = el('black'), waiter = el('waiter', '<i></i>'); let title = null, end = null;
+  const black = el('black'), waiter = el('waiter', '<i></i><p></p>'); let title = null, end = null;
 
   // ---- small sim-time timers and the black fade
   const timers = new Map(), after = (k, s, f) => timers.set(k, { s, f });
@@ -26,9 +26,9 @@ export async function init(G) {
 
   // ---- contextual gesture hints. Each is shown until the gesture is actually performed.
   const did = new Set(), H = { kind: null, t: 0, acc: 0, look0: 0 };
-  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', jump2: 'Space', glide: 'Space', wind: 'Space', attune: 'E', tether: 'E', ride: 'W A S D', surge: 'Space', hold: 'E', ash: 'E', give: 'E' };
-  const TXT = { move: 'Move', look: 'Look around', jump: 'Tap to jump', jump2: 'Tap again in the air', glide: 'Jump, then hold to glide', wind: 'Glide into the rising wind', attune: 'Open your hand', answer: 'Hold', tether: 'Reach for the lantern', ride: 'Lean to steer', surge: 'Tap to surge', hold: 'Hold', ash: 'Open your hand', give: 'Give it', echo: 'Touch them in the order they sang', shelter: 'Get behind something', parry: 'Or open your hand as it hits' };
-  const LOOK = { jump2: 'jump two', wind: 'glide wind', tether: 'attune teth', ride: 'move ride', surge: 'jump', hold: 'attune held', ash: 'attune', give: 'attune', echo: 'note echo', shelter: 'note shelter', parry: 'attune' }; // the look a hint borrows
+  const KEYS = { move: 'W A S D', look: 'Drag', jump: 'Space', jump2: 'Space', glide: 'Space', wind: 'Space', attune: 'E', tether: 'E', ride: 'W A S D', surge: 'Space', hold: 'E', ash: 'E', give: 'E', sing: 'E', call: 'E' };
+  const TXT = { move: 'Move', look: 'Look around', jump: 'Tap to jump', jump2: 'Tap again in the air', glide: 'Jump, then hold to glide', wind: 'Glide into the rising wind', attune: 'Open your hand', answer: 'Hold', tether: 'Reach for the lantern', ride: 'Lean to steer', surge: 'Tap to surge', hold: 'Hold', ash: 'Open your hand', give: 'Give it', sing: 'Sing to them', call: 'Open your hand', echo: 'Touch them in the order they sang', shelter: 'Get behind something', parry: 'Or open your hand as it hits' };
+  const LOOK = { jump2: 'jump two', wind: 'glide wind', tether: 'attune teth', ride: 'move ride', surge: 'jump', hold: 'attune held', ash: 'attune', give: 'attune', sing: 'attune', call: 'attune', echo: 'note echo', shelter: 'note shelter', parry: 'attune' }; // the look a hint borrows
   const NOTE = { echo: '<svg viewBox="0 0 40 24"><circle cx="6" cy="17" r="3.500"/><circle cx="16" cy="12" r="3.500"/><circle cx="26" cy="15" r="3.500"/><circle cx="36" cy="6" r="3.500"/></svg>', shelter: '<svg viewBox="0 0 40 24"><path d="M15 21V9c0-4 2-6.500 5-6.500S25 5 25 9v12Z"/><path d="M4 6c3 2 5 2 8 0M4 12c3 2 5 2 8 0M4 18c3 2 5 2 8 0M28 6c3-2 5-2 8 0M28 18c3 2 5 2 8 0" class="w"/></svg>' }; // hints that are not about a button: a line of words under the top edge
   function showHint(kind) {
     if (kind === H.kind) return; if (kind && did.has(kind) && kind !== 'answer') return;
@@ -40,17 +40,19 @@ export async function init(G) {
     void hint.offsetWidth; hint.classList.add('on');
   }
   const done = kind => { did.add(kind); if (H.kind === kind) { hint.classList.add('ok'); H.kind = null; after('hint', 0.5, () => { if (!H.kind) hint.classList.remove('on', 'ok'); }); G.ev.emit('hint', kind); } };
-  G.ev.on('jump', e => { done('jump'); if ((e?.n ?? e) === 2) done('jump2'); }); G.ev.on('glide', on => { if (on) H.glide = true; else H.glide = false; }); G.ev.on('pulse', () => { done('attune'); if (H.kind === 'ash') done('ash'); });
+  G.ev.on('jump', e => { done('jump'); if ((e?.n ?? e) === 2) done('jump2'); }); G.ev.on('glide', on => { if (on) H.glide = true; else H.glide = false; }); G.ev.on('pulse', () => { done('attune'); if (H.kind === 'ash') done('ash'); if (H.kind === 'call') done('call'); }); G.ev.on('ride', e => { if (e?.what === 'sing') done('sing'); });
   const what = e => e?.what ?? e; G.ev.on('tether', e => { if (what(e) === 'grab') done('tether'); }); G.ev.on('surge', () => done('surge')); G.ev.on('echo', e => { if (what(e) === 'right') done('echo'); }); G.ev.on('wave', e => { if (what(e) === 'split') done('shelter'); if (what(e) === 'parry') { done('parry'); done('shelter'); } }); G.ev.on('tear', e => { if (what(e) === 'given') done('give'); });
 
-  G.ev.on('mote', m => { const n = m?.count ?? m ?? G.stats.motes, tot = m?.total ?? G.stats.motesTotal; moteT.textContent = tot ? `${n} / ${tot}` : n; mote.classList.remove('pop'); void mote.offsetWidth; mote.classList.add('on', 'pop'); after('mote', 3.2, () => mote.classList.remove('on')); });
+  G.ev.on('mote', m => { const n = m?.count ?? m ?? G.stats.motes, tot = G.story?.moteTotal?.() ?? m?.total ?? G.stats.motesTotal; moteT.textContent = tot ? `${n} / ${tot}` : n; mote.classList.remove('pop'); void mote.offsetWidth; mote.classList.add('on', 'pop'); after('mote', 3.2, () => mote.classList.remove('on')); });
 
   const ui = G.ui = {
     settings: set, touch: T, deferred, did,
     get attuneHeld() { return T.attuneHeld || keyE; },
     letterbox(on) { root.classList.toggle('bars', !!on); },
     // the land behind the white or black picture is still waking: after a moment the seam of the title breathes there, so nobody thinks it has stopped
-    wait(on, colour = 'black') { waiter.classList.toggle('white', colour === 'white'); waiter.classList.toggle('on', !!on); }, get black() { return fade.c === 'white' ? 0 : fade.v; }, get white() { return fade.c === 'white' ? fade.v : 0; },
+    wait(on, colour = 'black') { waiter.classList.toggle('white', colour === 'white'); waiter.classList.toggle('on', !!on); }, 
+    waitNote(text) { waiter.lastChild.textContent = text || ''; waiter.classList.toggle('note', !!text); }, // one line under the seam, when the way takes long
+    get black() { return fade.c === 'white' ? 0 : fade.v; }, get white() { return fade.c === 'white' ? fade.v : 0; },
     fade(to, secs = 0.8, colour) { if (colour || to > 0 && fade.v < 0.02) { const c = colour || 'black'; if (c !== fade.c) { fade.c = c; black.classList.toggle('white', c === 'white'); } } fade.p?.resolve(); const p = deferred(); if (secs <= 0) { fade.v = fade.to = to; fade.d = 0; p.resolve(); return p; } Object.assign(fade, { from: fade.v, to, t: 0, d: secs, p }); return p; },
     get skipOn() { return skipT > 0; },
     subtitle(who, text) { if (text == null) { sub.classList.remove('on'); return; } subW.textContent = who || ''; subW.className = who === 'Caelith' ? 'me' : /shell|Ooma/.test(who) ? 'ooma' : /ash|Quiet/.test(who) ? 'sun' : ''; subT.textContent = text; sub.classList.remove('on'); void sub.offsetWidth; sub.classList.add('on'); },
@@ -59,7 +61,7 @@ export async function init(G) {
     get goal() { return goal; },
     // the three Songstones as marks that fill while they wake. list: [bool, bool, bool] or null
     // kind 'shell' | 'heart' draws other marks in the same place: the singing shells, the hearts round the husk
-    stones(list, kind = 'stone') { marks = list; stonesE.classList.toggle('on', !!list); if (!list) return; if (kind !== markK) { markK = kind; stonesE.className = `stones on ${kind}`; for (const e of stonesE.children) e.innerHTML = MARK[kind] || ''; } list.forEach((v, i) => stonesE.children[i].classList.toggle('lit', !!v)); },
+    stones(list, kind = 'stone') { marks = list; stonesE.classList.toggle('on', !!list); if (!list) return; if (kind !== markK) { markK = kind; stonesE.className = `stones on ${kind}`; while (stonesE.children.length > Math.max(3, list.length)) stonesE.lastChild.remove(); while (stonesE.children.length < list.length) stonesE.append(document.createElement('i')); for (const e of stonesE.children) { e.classList.remove('lit'); e.innerHTML = MARK[kind] || ''; } } list.forEach((v, i) => stonesE.children[i].classList.toggle('lit', !!v)); },
     attuneMode(m) { T.attuneIcon(m); },
     get marks() { return marks; },
     // a soft light at the edge of the picture toward something out of view. x, y in stage pixels, a: angle outward
