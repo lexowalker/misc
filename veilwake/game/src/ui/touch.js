@@ -17,9 +17,10 @@ export function makeTouch(G, root, set) {
     for (const b of B) { const r = b.el.getBoundingClientRect(), p = G.toStage(r.left + r.width / 2, r.top + r.height / 2); b.x = p.x; b.y = p.y; b.r = Math.max(r.width, r.height) / 2 + 11; }
   }
   // a change of mode clears every input value but remembers the fingers still down: a thumb that rested on the stick through a scene steers again the moment play returns
-  T.setMode = m => { if (m === T.mode) return; T.mode = m; for (const p of ptr.values()) { end(p, true); p.role = 'idle'; p.b = null; p.held = 9; } clear(); layer.dataset.mode = m; measure(); if (m === 'play') for (const p of ptr.values()) if (p.s && !T.stickOn) adopt(p); };
+  T.setMode = m => { if (m === T.mode) return; T.mode = m; for (const p of ptr.values()) { end(p, true); p.role = 'idle'; p.b = null; p.held = 9; } clear(); layer.dataset.mode = m; measure(); if (m === 'play') for (const p of ptr.values()) if (p.s ? !T.stickOn : buttonAt(p)) adopt(p); };
   function adopt(p) { // a finger that was already down: the stick keeps its old base, anything else starts where it is
-    if (T.mode === 'answer') { p.role = 'btn'; p.b = B[1]; press(B[1], true); return; } if (T.mode !== 'play' || buttonAt(p)) return;
+    if (T.mode === 'answer') { p.role = 'btn'; p.b = B[1]; press(B[1], true); return; } if (T.mode !== 'play') return;
+    const on = buttonAt(p); if (on) { if (on.role === 'attune') { p.role = 'btn'; p.b = on; on.el.classList.add('down'); T.attuneHeld = true; } return; } // a hand still held open goes on holding, without a new pulse. A resting jump thumb does not jump
     if (p.s || leftSide(p)) { if (T.stickOn) return; if (!p.s) base(p); plant(p); } else p.role = 'look';
   }
   const leftSide = p => set.swap ? p.x > G.size.w * 0.54 : p.x < G.size.w * 0.46, base = p => { const m = STICK_R + 6; p.s = { x: Math.max(m, Math.min(G.size.w - m, p.x)), y: Math.min(G.size.h - m * 0.7, p.y) }; };
@@ -47,7 +48,8 @@ export function makeTouch(G, root, set) {
     ptr.set(e.pointerId, p);
   }
   function move(e) {
-    const p = ptr.get(e.pointerId); if (!p) return; const q = G.toStage(e.clientX, e.clientY), dx = q.x - p.x, dy = q.y - p.y, dt = Math.max(4, e.timeStamp - p.t); p.x = q.x; p.y = q.y; p.t = e.timeStamp; p.far = Math.max(p.far, Math.hypot(p.x - p.x0, p.y - p.y0));
+    let p = ptr.get(e.pointerId); if (!p) { if (e.pointerType !== 'touch' || T.mode !== 'play') return; const c = G.toStage(e.clientX, e.clientY); p = { x: c.x, y: c.y, x0: c.x, y0: c.y, t: e.timeStamp, role: 'idle', b: null, turn: false, held: 9, far: 0, s: null }; ptr.set(e.pointerId, p); } // a finger the page lost track of (a banner, a blur) and that never left the glass
+    const q = G.toStage(e.clientX, e.clientY), dx = q.x - p.x, dy = q.y - p.y, dt = Math.max(4, e.timeStamp - p.t); p.x = q.x; p.y = q.y; p.t = e.timeStamp; p.far = Math.max(p.far, Math.hypot(p.x - p.x0, p.y - p.y0));
     if (p.role === 'idle') return adopt(p);
     if (p.role === 'stick') return setStick(p);
     if (p.role === 'cine' || T.mode === 'answer') return;
