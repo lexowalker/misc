@@ -66,7 +66,7 @@ export async function createOrun(G, glow) {
         vwGold=smoothstep(.014,.055,l-lb)*smoothstep(.0,.022,warm)*dk*step(${whirl ? '.5' : '.35'},vOP.y+.4)*smoothstep(.0,.03,length(vOP-${v3(E[0])})-.03); 
         vec3 navy=vec3(.012,.020,.062)*(.45+9.*l)+diffuseColor.rgb*vec3(.35,.45,.9); float iv=smoothstep(.10,.30,lb)*smoothstep(.5,.25,warm/max(l,.02)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.12,1.04,.92)*l*1.18,iv*.65); diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.05,1.02,.98),navy,dk*(1.-vwGold)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.66,.27),vwGold); metalnessFactor=mix(metalnessFactor,.85,vwGold); roughnessFactor=mix(mix(roughnessFactor,.62,dk*.6),.30,vwGold); }`,
       frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float n=texture(uNoi,vOP*1.35).r*.75+texture(uNoi,vOP*4.1).g*.25; float e=n-uDis*1.15+.075; if(uDis>.001?e<0.:!gl_FrontFacing) discard; // the sculpt is closed: its inside only shows while he turns to dust
-        float nd=max(dot(v2,vwN),0.),fr=pow(1.-nd,3.); vec3 alb=diffuseColor.rgb;
+        float nd=clamp(dot(v2,vwN),0.,1.),fr=pow(1.-nd,3.); vec3 alb=diffuseColor.rgb;
         outgoingLight*=${whirl ? '1.15' : '1.1'};
         // gold thread: catches the light as he moves, and a slow shimmer walks through the pattern
         float gl=pow(max(0.,sin(dot(vOP,vec3(31.,47.,29.))+dot(v2,vec3(9.,5.,9.))*2.+uTime*.35)),6.); float sw=pow(.5+.5*sin(vOP.y*5.-uTime*.8+vOP.x*3.),8.); outgoingLight+=vec3(1.,.62,.22)*vwGold*(.16+1.5*gl+.7*sw)*uWarm;

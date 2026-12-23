@@ -15,7 +15,7 @@ export async function init(G, stage) {
   const HEAD = `varying highp vec3 vP; varying vec2 vA; uniform sampler2D tNoise; uniform highp float uRun; uniform float uHush; ${C} const vec3 VI=vec3(.40,.20,1.05),RO=vec3(1.15,.50,.95),PA=vec3(1.10,.98,1.35),TE=vec3(.16,.62,1.05);
 float night(highp float z){ return smoothstep(-1185.,-1265.,z)*smoothstep(-1500.,-1420.,z); } float shore(highp float z){ return smoothstep(-1430.,-1530.,z); }
 // once round without a seam: the angle jumps on the left side, so the mip level is taken from whichever of two coordinates does not
-float turn(){ return atan(vA.y,vA.x)*.15915494; } vec2 gx,gy; void grads(float u){ float a=u,b=fract(u+.5); vec2 da=vec2(dFdx(a),dFdy(a)),db=vec2(dFdx(b),dFdy(b)); vec2 d=dot(da,da)<dot(db,db)?da:db; gx=vec2(d.x,dFdx(vP.z)); gy=vec2(d.y,dFdy(vP.z)); }
+float turn(){ return atan(vA.y,vA.x)*.15915494; } vec2 gx,gy; void grads(float u){ float a=u,b=fract(u); vec2 da=vec2(dFdx(a),dFdy(a)),db=vec2(dFdx(b),dFdy(b)); vec2 d=dot(da,da)<dot(db,db)?da:db; gx=vec2(d.x,dFdx(vP.z)); gy=vec2(d.y,dFdy(vP.z)); }
 #define TX(ku,kw,uv) textureGrad(tNoise,uv,vec2((gx.x+gx.y*.002)*(ku),gx.y*(kw)),vec2((gy.x+gy.y*.002)*(ku),gy.y*(kw)))
 `;
   const OUT = `${HEAD} void main(){ highp float u=turn(),s=vP.z+1450.; grads(u); highp float w=s*.0042-uRun*.0010; float tw=s*.0016; float n=TX(1.,.0042,vec2(u+tw,w)).r,m=TX(2.,.0097,vec2(u*2.-tw*1.5+n*.12,w*2.3+uRun*.001)).g,b=TX(3.,.0029,vec2(u*3.+n*.2,w*.7)).b; float K=night(vP.z),Sh=shore(vP.z);

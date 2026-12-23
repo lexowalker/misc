@@ -262,7 +262,7 @@ function heroMat(G, m, H, fx) {
       l=uWingPos-vWPos; d2=dot(l,l); l*=inversesqrt(d2+1e-4); n1=dot(N,l); outgoingLight+=uWingCol/(1.+d2*5.)*sh*(A*max(n1*.75+.25,0.)+pow(1.-nv,2.)*max(n1,0.)*.12);
       if(uFar>.5){ float fs=skM*smoothstep(1.47,1.56,vBindP.y); outgoingLight+=A*uBnc*4.*max(.45-.75*N.y,0.)*sh*skM; // light of the ground from below
         float wt=smoothstep(.05,.09,vBindP.z)*fs; outgoingLight+=wt*sh*F0*(key*pow(max(dot(N,Hk),0.),30.)*k0*2.6+uBnc*pow(1.-nv,3.)*6.); // wet: nose, lip, cheekbone
-        float r=outgoingLight.r; outgoingLight.g=mix(outgoingLight.g,max(outgoingLight.g,r*.50),fs); outgoingLight.b=mix(outgoingLight.b,max(outgoingLight.b,r*.29),fs); float m=max(r,outgoingLight.g); outgoingLight*=mix(1.,m>.42?(.42+(m-.42)/(1.+(m-.42)*2.6))/m:1.,fs); } }`,
+        float r=outgoingLight.r; outgoingLight.g=mix(outgoingLight.g,max(outgoingLight.g,r*.50),fs); outgoingLight.b=mix(outgoingLight.b,max(outgoingLight.b,r*.29),fs); float m=max(r,outgoingLight.g); outgoingLight*=mix(1.,m>.42?(.42+(m-.42)/(1.+(m-.42)*3.8))/m:1.,fs); } }`,
   });
   // three turns its five shadow taps by per-pixel noise. That is film grain on a wall and a halftone print on a face, so on him the taps stand still
   const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'const float phi = 0.6;').replace('vec2 radius = shadowRadius * texelSize;', 'vec2 radius = shadowRadius * 1.25 * texelSize;')); };

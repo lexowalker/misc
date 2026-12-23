@@ -24,7 +24,7 @@ export function makeShots2(G, SH, K) {
     // along the great fingers to the small figure they were laid down for
     hand: () => ({ path: [[1.8, Y + 6.4, -561], [2.4, Y + 4.4, -554], [2.6, Y + 2.7, -546.5]], look: [[-3.5, Y + 1.4, -548], [-1.6, Y + 1.6, -541], [-0.2, Y + 1.5, -535]], dur: 6, fov: [48, 40], ease: 'inout' }),
     hurt: () => portrait({ az: [0.62, 0.48], d: [1.9, 1.6], up: [-0.1, -0.14], fov: [34, 30], low: 0.14, dur: 3.2 }),
-    small: () => portrait({ yaw: () => PI, az: [-0.55, -0.4], d: [2.1, 1.7], up: [-0.3, -0.26], fov: [38, 33], low: 0.1, dur: 3.6 }),
+    small: () => portrait({ yaw: () => PI, az: [0.62, 0.46], d: [2.1, 1.7], up: [-0.3, -0.26], fov: [38, 33], low: 0.1, dur: 3.6 }),
     // while the last words are said: the old man turning, the healed wrist and the open hand, the face that listens
     turning: () => { const o = orun()?.headPos || V().set(0, Y + 1.6, -522); return { path: [[o.x + 5.2, Y + 0.9, o.z - 4.6], [o.x + 4.2, Y + 1.2, o.z - 5]], look: [[o.x, Y + 1.5, o.z], [o.x, Y + 1.6, o.z]], dur: 7, fov: [40, 34], ease: 'lin' }; },
     wrist: () => { const a = L2.OFFER.ash[2], p = L2.OFFER.palm; return { path: [[p.x + 9, Y + 6.4, p.z + 7], [p.x + 7, Y + 5.2, p.z + 8]], look: [[p.x, Y + 1.2, p.z - 1], [mix(p.x, a.x, 0.4), Y + 1.6, mix(p.z, a.z, 0.4)]], dur: 7, fov: [52, 46], ease: 'lin' }; },
@@ -70,7 +70,7 @@ export function makeShots2(G, SH, K) {
     // from behind and low: he stands in the lower left third, waist up over the words, the great ring above him, the right side free for the answers and the thumb
     answer: (dur = 8) => { const at = V(); let e = null; return { path: live((v, t) => at.copy(sway(v.set(P.pos.x + 3 - t * 0.2, P.pos.y + 0.5, P.pos.z + 5 - t * 0.3), 0.04))), look: live(v => { const h = sunFace(), lo = Math.atan2(P.pos.y + 1.05 - at.y, Math.hypot(at.x - P.pos.x, at.z - P.pos.z)), hi = Math.atan2(h.y - at.y, Math.hypot(at.x - h.x, at.z - h.z)), m = lo + (hi - lo) * 0.47; e = e == null ? m : e + (m - e) * 0.05; return v.set(at.x - 0.6, at.y + Math.tan(e) * 20, at.z - 20); }), dur, fov: [75, 73] }; },
     // from the side, both in profile: he is small, and the great head comes down to him until the hands almost touch
-    bow: () => { const l = V().copy(sunFace()); return { path: live((v, t) => sway(v.set(P.pos.x + mix(17, 10.5, t), P.pos.y + mix(3.2, 1.9, t), P.pos.z + mix(-6, -2.6, t)), 0.05)), look: live((v, t) => { l.lerp(sunFace(), 0.06); return v.set(P.pos.x, mix(P.pos.y + 1.6, l.y, mix(0.36, 0.27, t)), P.pos.z - mix(4.4, 2.7, t)); }), dur: 7.5, fov: [64, 52], ease: 'inout' }; },
+    bow: () => { const l = V().copy(sunFace()); return { path: live((v, t) => sway(v.set(P.pos.x + mix(19, 13, t), P.pos.y + mix(3, 1.9, t), P.pos.z + mix(-6, -3.4, t)), 0.05)), look: live((v, t) => { l.lerp(sunFace(), 0.06); return v.set(P.pos.x, mix(P.pos.y + 1.6, l.y, mix(0.5, 0.46, t)), P.pos.z - mix(5, 3.6, t)); }), dur: 7.5, fov: [65, 61], ease: 'inout' }; },
     gather: () => portrait({ yaw: () => P.facing, az: [1.3, 1.12], d: [3.1, 2.7], up: [-0.26, -0.22], fov: [38, 34], low: 0.2, side: 0.3, dur: 5.6 }), // from the side: the light comes to his hands and does not cross his face
     ember: () => portrait({ yaw: () => P.facing, az: [0.62, 0.5], d: [2.9, 2.4], up: [-0.3, -0.26], fov: [36, 32], low: 0.2, dur: 5 }),
     // out of the crack behind him, into the grey, and up, just ahead of the colour that runs out from his feet

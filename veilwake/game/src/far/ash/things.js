@@ -1,6 +1,6 @@
 // What stands about on the grey land: the dead coral forest, the ribs of leviathans, the shelters, steps and rims.
 import * as THREE from 'three';
-import { Herd, levels, indoors } from './herd.js';
+import { Herd, levels, indoors, castNear } from './herd.js';
 import { Mass, slab, hood, massMaterial, M, noise3, rng, sm } from './mass.js';
 import { ASHEN } from './shade.js';
 import { roadDist } from './ground.js';
@@ -48,5 +48,5 @@ export async function buildThings(X) {
     const lx = s.x + Math.sin(yaw) * 0.9, lz = s.z + Math.cos(yaw) * 0.9; G.life?.bloom?.(lx, lz, 2.4, { power: 0.9, secs: 0.05, quiet: true, kind: 'step' }); }); stage.item('rocks');
   for (const p of L.PLATFORMS) { if (p.stage !== 'ash' || !(p.kind === 'rim' || p.kind === 'rock')) continue; const s = Math.abs(p.x * 1.3 + p.z * 0.7) % 9; of(p.z, p.x).add(slab(p.r * 1.02, p.kind === 'rim' ? 9 : 5 + p.y * 0.4, s, { keel: p.kind === 'rim' ? 0.35 : 0.1, nu: 44, nv: 16 }), M(p.x, p.y, p.z, s), top(p.r, s), { roots: -4 }); stage.item(p.id); }
   await stage.slice(); const mat = X.mass = massMaterial(G, sh); X.massMeshes = []; for (const [n, g] of [['near', near], ['hub', hub], ['west', west], ['east', east]]) { if (!g.i.length) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'ash:' + n; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; stage.add(m); X.massMeshes.push(m); }
-  return { herds, endFrame() { const deep = indoors(G.camera); for (const m of X.massMeshes) { m.visible = !deep || m.name === 'ash:hub'; if (m.name === 'ash:west' || m.name === 'ash:east') m.castShadow = Math.abs(G.camera.position.x) > 30; } for (let i = 0; i < herds.length; i++) herds[i].frame(G.camera); }, wake() { for (const h of herds) { h.dirty = true; } }, update() { if (!this.seeded && stage.clock > 0.2) this.seeded = true; } };
+  return { herds, endFrame() { const deep = indoors(G.camera); for (const m of X.massMeshes) { m.visible = !deep || m.name === 'ash:hub'; castNear(m, G.camera.position); } for (let i = 0; i < herds.length; i++) herds[i].frame(G.camera); }, wake() { for (const h of herds) { h.dirty = true; } }, update() { if (!this.seeded && stage.clock > 0.2) this.seeded = true; } };
 }

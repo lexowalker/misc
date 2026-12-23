@@ -17,6 +17,7 @@ export async function init(G) {
   function add(c) {
     c.enabled ??= true; list.push(c); G.phys && G.phys.rev++;
     const R = c.type === 'cyl' ? c.r : c.type === 'box' ? Math.hypot(c.hx, c.hz) : c.len / 2 + c.r; c.R = R + 1.2; if (c.type === 'cyl' && c.surface === 'wood' && c.top === 'none') { c.camR ??= c.flare ? c.r * c.flare + 0.3 : c.r * 1.7 + 0.15; c.flare ??= 1.4; c.R = R * c.flare + 1.2; } // tree trunks: the drawn buttresses are wider than the trunk radius handed in
+    if (c.type === 'cyl' && c.surface === 'coral' && c.top === 'none' && c.z < -950) { c.camR ??= c.r * 1.9 + 0.15; c.slip = true; c.R = Math.max(c.R, c.camR + 1.2); } // great corals beyond the gate: the drawn foot is almost twice the solid, and the lens steps round it
     if (c.type !== 'cyl') { c.sn = Math.sin(c.yaw || 0); c.cs = Math.cos(c.yaw || 0); }
     for (let i = Math.floor((c.x - c.R) / CELL); i <= Math.floor((c.x + c.R) / CELL); i++) for (let j = Math.floor((c.z - c.R) / CELL); j <= Math.floor((c.z + c.R) / CELL); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     return c;
@@ -155,7 +156,7 @@ export async function init(G) {
   const _r = new THREE.Vector3(); function lensSlip(p, fx, fz, gap) {
     let lo = 0, hi = 0; slipN++; const l = near(p.x, p.z);
     for (let i = 0; i < l.length; i++) {
-      const c = l[i]; if (c.type !== 'cyl' || !c.enabled || c.thin || c.r >= 1 || c.y1 < p.y - 0.7 || c.y0 > p.y + 0.6) continue; const x = c.x - p.x, z = c.z - p.z, al = x * fx + z * fz; if (al < -c.r - 0.8 || al > 5.5) continue;
+      const c = l[i]; if (c.type !== 'cyl' || !c.enabled || c.thin || c.r >= 1 && !c.slip || c.y1 < p.y - 0.7 || c.y0 > p.y + 0.6) continue; const x = c.x - p.x, z = c.z - p.z, al = x * fx + z * fz; if (al < -c.r - 0.8 || al > 5.5) continue;
       const lat = -x * fz + z * fx, m = Math.max(c.r * 1.25, c.camR || 0) + gap + c.r * 0.6, a = Math.abs(lat); if (a >= m + 0.5) { slipSide.delete(c); continue; } let q = slipSide.get(c); if (!q) slipSide.set(c, q = { s: 0, n: 0 }); if (!q.s || slipN - q.n > 20 || (lat * q.s > 0.35 && al > 1.8)) { // the near side, unless a wall or a trunk stands there and the other side is open
         const s = lat > 0 ? -1 : 1, n1 = m - a + 0.3, n2 = m + a + 0.3; _r.set(-fz * s, 0, fx * s); q.s = s; if (camClear(p, _r, n1, 0) < n1 - 0.15) { _r.multiplyScalar(-1); if (camClear(p, _r, n2, 0) >= n2 - 0.15) q.s = -s; } } q.n = slipN;
       let k = al > 0 ? Math.min(1, (5.5 - al) / 4) : Math.max(0, 1 + (al + Math.min(0.2, c.r)) / 0.8); k = Math.min(1, k); k = k * k * (3 - 2 * k); const need = (m + lat * q.s) * k; // lat * s < 0 when it already lies on the far side

@@ -9,14 +9,14 @@ export function makeCh2(X, K) {
     *offer(o) {
       const f = F(), O3 = OF.ash, palm = () => G.structures?.offer?.palm; f.lift = 0; S.cp2 = 'offer'; setRift1(); music('offer'); P.lockInput = false; ui.controls(true); K.prepare('passage'); tryDo(() => { palm()?.k?.(0); palm()?.enable?.(true); });
       try { col()?.setStage?.('kneel'); col()?.setStage?.('offer', !!o.first); orun()?.setState?.('stand'); } catch (e) { console.warn('[story] offer', e); }
-      const home = pt(OF.palm.x + 1.4, OF.palm.z + 4.6, Y, 3.2), left = () => f.ash.filter(k => !k).length; let told = 0;
+      const home = pt(OF.palm.x + 1.4, OF.palm.z + 4.6, Y, 3.2), left = () => f.ash.filter(k => !k).length; let told = 0; const said = [], talk = id => { const h = say(id); said.push([id, h]); return h; };
       if (!o.cont) yield* scene(function* () { ui.chapterCard('The Far Shore', 'Chapter Two', 4.6); yield* rail(SH().hand, ['p01'], { lead: 2.2, tail: 0.4 }); }, () => { if (P.pos.z < -541 || !o.first) K.stand(0, Y, -535, PI); if (G.cam) { G.cam.yaw = PI + 0.06; G.cam.pitch = -0.04; } nimState('follow'); }, { quiet: true }); else D.say('p01', { prio: 2 });
       ev.emit('chapter', 2); save(); setRoute([home]); objective('Go to the open hand'); say('p02'); gaze(2.6, 0.6, v.set(OF.palm.x, Y + 2, OF.palm.z));
       yield* until(() => P.pos.z < -540.5 || near(home, 6), 60);
       // ---- three wounds. He opens his hand over each
       if (left() && once('hurt')) { say('o01'); P.lookAt?.(new V3(OF.palm.x, Y + 1.5, OF.palm.z)); gaze(2.4, 0.8, v.set(OF.palm.x, Y + 1.4, OF.palm.z)); spawn(function* () { yield 4; P.lookAt?.(null); }()); }
       const reach = i => i === 2 ? 6.4 : 4.4, spot = i => G.structures?.offer?.spots?.[i]?.pos || O3[i]; let cur = -1, idle = 0, tt = 0;
-      const clean = i => { if (f.ash[i]) return; f.ash[i] = true; ev.emit('far-ash', i); burst('ashlift', v.set(O3[i].x, O3[i].y + 0.6, O3[i].z)); burst('bloom', v); sound('life_bloom', { pos: v }); if (left() < 2) sound('colossus_voice_2', { vol: 0.5, rate: 0.9 }); ui.touch?.buzz?.(24); ui.hint(null); told++; save(); if (told === 1) say('p03'); if (told === 2) { say('p04'); say('o02'); } };
+      const clean = i => { if (f.ash[i]) return; f.ash[i] = true; ev.emit('far-ash', i); burst('ashlift', v.set(O3[i].x, O3[i].y + 0.6, O3[i].z)); burst('bloom', v); sound('life_bloom', { pos: v }); if (left() < 2) sound('colossus_voice_2', { vol: 0.5, rate: 0.9 }); ui.touch?.buzz?.(24); ui.hint(null); told++; save(); if (told === 1) talk('p03'); if (told === 2) { talk('p04'); talk('o02'); } };
       if (G.cam) G.cam.floorAt = (x, z) => S.beat === 'offer' && z < -546 && Math.abs(x - OF.palm.x) < 12 ? Y + 0.6 + 4.4 * Math.min(1, (-546 - z) / 2.6) : -1e3; // the lens passes over the great hand, never through it
       const off = ev.on('pulse', () => { if (S.inScene) return; let b = -1, bd = 1e9; for (let i = 0; i < 3; i++) if (!f.ash[i]) { const d = flat(spot(i), P.pos); if (d < reach(i) && d < bd) { bd = d; b = i; } } if (b >= 0) clean(b); });
       try {
@@ -26,16 +26,16 @@ export function makeCh2(X, K) {
         }
       } finally { off(); S.calls.length = 0; ui.hint(null); }
       // ---- goodbye. He may walk back to the old man, or not: the words reach him anyway
-      setRoute([home]); objective('Step into the open hand'); orun()?.setState?.('gesture'); say('p05'); let bye = 0; const step = () => near(OF.palm, OF.palm.r + 0.9) || P.pos.z < -546.8 && near(OF.palm, 6.6);
+      setRoute([home]); objective('Step into the open hand'); orun()?.setState?.('gesture'); talk('p05'); let bye = 0; const step = () => near(OF.palm, OF.palm.r + 0.9) || P.pos.z < -546.8 && near(OF.palm, 6.6);
       while (!step()) { const op = orun()?.pos; if (op && flat(op, P.pos) < 6 && bye < 1) { bye = 1; P.lookAt?.(orun()?.headPos || null); gaze(3, 0.7, orun()?.headPos); } else if (bye === 1 && flat(op, P.pos) > 9) { bye = 2; P.lookAt?.(null); } tt += G.dt; if (tt > 190 && P.grounded) { yield* until(() => !P.lockInput, 2); P.lockInput = true; yield P.walkTo?.(-2.4, -546.4, 3); P.lockInput = false; break; } yield; }
       if (G.cam) G.cam.floorAt = null;
       P.lookAt?.(null); setRoute([]); objective(null);
       // ---- it closes, gently, and lifts
-      let c = null, t = 0; const pa = OF.lift.path, len = OF.lift.secs, pose = () => { const k = Math.min(1, t / len), u = k * k * (3 - 2 * k), x = u * (pa.length - 1), i = Math.min(pa.length - 2, Math.floor(x)), w = x - i, a = pa[i], b = pa[i + 1]; return v.set(a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w); };
+      const rest = said.filter(([id, h]) => h && !h.done && D.speaking !== id).map(q => q[0]); let c = null, t = 0; const pa = OF.lift.path, len = OF.lift.secs, pose = () => { const k = Math.min(1, t / len), u = k * k * (3 - 2 * k), x = u * (pa.length - 1), i = Math.min(pa.length - 2, Math.floor(x)), w = x - i, a = pa[i], b = pa[i + 1]; return v.set(a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w); };
       yield* scene(function* () {
         P.walkTo?.(OF.palm.x + 0.4, OF.palm.z + 0.9, 2.4);
         // whatever the old man still has to say is heard over what he says it about. It does not close before he has said goodbye
-        const see = [SH().turning, SH().wrist, SH().listens]; for (let i = 0, t = 9; D.busy && i < 9; ) { if (t > 4.6) { X.shotOn(see[i++ % 3]); t = 0; if (i % 3 === 0) P.lookAt?.(SH().giant()); } yield; t += G.dt; } orun()?.setState?.('stand');
+        const see = { p03: SH().wrist, p04: SH().turning, o02: SH().listens, p05: SH().turning }; for (const id of rest) { if (id === 'o02') P.lookAt?.(orun()?.headPos || null); yield* rail(() => ({ ...see[id](), dur: 1 }), [id], { lead: 0.3, tail: 0.35 }); } orun()?.setState?.('stand');
         yield* rail(SH().small, ['o03'], { lead: 1.3, tail: 0.5, during: () => P.lookAt?.(SH().giant()) }); try { col()?.setStage?.('close'); } catch { /* none */ } sound('colossus_voice_1', { vol: 0.8 }); tremor(0.15); yield 0.9; try { col()?.setStage?.('lift'); } catch { /* none */ }
         orun()?.setState?.('whirl'); X.M.vfx?.orunTrails?.(true); P.playAnim?.('look', { hold: true, fade: 0.6 }); act('fear'); const x0 = P.pos.x - OF.palm.x, z0 = P.pos.z - OF.palm.z;
         P.drive((dt, p) => { t = Math.min(len + 6, t + dt); const u = Math.min(1, t / len); f.lift = u * u * (3 - 2 * u); const pk = palm(); tryDo(() => pk?.k?.(f.lift)); const s = pk?.collider; if (s && s.y1 != null) p.pos.set(s.x + x0 * 0.6, s.y1 + 0.02, s.z + z0 * 0.6); else { pose(); p.pos.set(v.x + x0 * 0.6, v.y, v.z + z0 * 0.6); } p.vel.set(0, 0, 0); p.facing = PI; }, { pose: 'stand' });

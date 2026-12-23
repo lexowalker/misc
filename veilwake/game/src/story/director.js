@@ -290,8 +290,9 @@ export async function init(G) {
   const B = {
     *title() {
       const F = isFar(G.params.open) ? G.params.open : '', open = F ? chapterOf(F) : 0; P.hidden = true; P.lockInput = true; ui.controls(false); ui.fade(1, 0); if (F) { S.waiting = true; const ok = yield far(); S.waiting = false; if (ok) kit.behindTitle(F); else shotOn(SH.title); } else shotOn(SH.title); if (!F) music('title'); yield 0.2; ui.fade(0, 2.6); yield 0.7;
-      const s = readSave(), d = book(), now = s ? chapterOf(s.beat) : 0; let list = CHAPTERS.map((c, i) => ({ ...c, done: d.c.includes(i + 1), now: i + 1 === now })), go = ui.title({ canContinue: !!s, open, saved: s && now ? CHAPTERS[now - 1].over : '', chapters: list }); if (!F) far(); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; ui.controls(false);
-      if (s && go.value === 'continue') { start(s.beat, { cont: true, cp: s.cp, cp2: s.cp2, far: s.far, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light, from: s.from }); yield 9; }
+      const s = readSave(), d = book(), now = s ? chapterOf(s.beat) : 0; let kept = CHAPTERS.map((_, i) => i + 1 === now ? s : good(read(keyOf(i + 1)))), list = CHAPTERS.map((c, i) => ({ ...c, done: d.c.includes(i + 1), now: i + 1 === now, save: !!kept[i] })), go = ui.title({ canContinue: !!s, open, saved: s && now ? CHAPTERS[now - 1].over : '', chapters: list }); if (!F) far(); yield go; yield 0.5; yield ui.fade(1, 1.1); P.lockInput = false; ui.controls(false);
+      const k = go.value === 'continue' ? s : go.value?.[0] === 'k' ? kept[go.value[1] - 1] : null;
+      if (k) { const s = k; start(s.beat, { cont: true, cp: s.cp, cp2: s.cp2, far: s.far, stones: s.stones, time: s.time, flags: s.flags, motes: s.motes, got: s.got, light: s.light, from: s.from }); yield 9; }
       const c = go.value === 'c2' ? 2 : go.value === 'c3' ? 3 : 1; if (c > 1) { clearSave(c); start(c === open ? F : CHAPTERS[c - 1].first); yield 9; }
       clearSave(1); if (G.stages && G.stages.now !== 'home' || F) { start('intro'); yield 9; }
     },

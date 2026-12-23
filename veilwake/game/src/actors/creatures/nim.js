@@ -50,7 +50,7 @@ export async function createNim(G, glow) {
         vec3 fleck(highp vec3 p,float f){ highp vec3 c=floor(p*f),q=fract(p*f); highp vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); float d=length(q-.25-.5*h); return vec3(step(.62,h.x)*smoothstep(.13,.02,d)*(.35+.65*pow(.5+.5*sin(uTime*(1.+h.y*3.)+h.z*40.),3.)),h.yz); }`,
       surf: `{ float e=min(eyeD(uEyeA),eyeD(uEyeB)); float lit=dot(diffuseColor.rgb,vec3(.33)); vwEy=smoothstep(.0145,.0105,e)*smoothstep(.45,.75,lit); float ey=vOb.y-uEyeA.y; vwLid=smoothstep(-.003,.003,ey-mix(.017,-.016,uBlink)); 
         diffuseColor.rgb*=mix(vec3(.62,.50,.92),vec3(1.,.95,1.),smoothstep(.30,.90,lit)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.19,.36),vwEy*vwLid*.9); roughnessFactor=mix(roughnessFactor*1.1,.06,vwEy*(1.-vwLid)); }`,
-      frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=abs(dot(v2,vwN)),fr=1.-nd,s=vB.x,fd=vB.y; vec3 alb=diffuseColor.rgb; float n=texture(uNoi,vOb*2.3+vec3(0.,0.,-uTime*.03)).r;
+      frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=min(1.,abs(dot(v2,vwN))),fr=1.-nd,s=vB.x,fd=vB.y; vec3 alb=diffuseColor.rgb; float n=texture(uNoi,vOb*2.3+vec3(0.,0.,-uTime*.03)).r;
         vec3 vio=mix(vec3(.50,.34,1.10),uMood.rgb,.45); float A=uMood.a;
         outgoingLight*=mix(1.,.8,max(fd,smoothstep(.7,1.,s)));
         vec3 tone=mix(vec3(1.10,.80,1.02),vec3(.70,.80,1.32),smoothstep(-.5,.7,vwN.y+(n-.5)*.9)); outgoingLight+=alb*mix(vio,tone,.72)*A*(.34+.95*fr*fr+.55*smoothstep(.40,.70,n)); // light carried inside thin flesh
@@ -62,7 +62,7 @@ export async function createNim(G, glow) {
         outgoingLight*=uHue; outgoingLight=mix(outgoingLight,vec3(3.4,2.75,1.75)*(.75+.35*A),vwEy*(1.-vwLid)*(.55+.45*nd)); outgoingLight+=vec3(.9,.62,.3)*A*.5*(1.-uBlink)*exp(-pow(min(eyeD(uEyeA),eyeD(uEyeB))*55.,2.))*(1.-vwEy); }` }); G.mat.lit(mat, dress(U));
   } else G.mat.lit(mat, { uniforms: U, wet: .9, trans: .25, head: 'uniform vec4 uMood; uniform float uBlink; varying vec3 vNo;', vhead: 'uniform vec4 uTail; uniform float uShiver; varying vec3 vNo;',
     vert: 'vNo=position; { float t=max(smoothstep(.03,-.27,transformed.y),smoothstep(-.08,-.34,transformed.z)),s=t*t; transformed.x+=sin(uTail.x+transformed.y*12.-transformed.z*7.)*uTail.y*s; transformed.xz+=uTail.zw*s; }',
-    frag: '{ vec3 v2=normalize(cameraPosition-vWPos); float fr=pow(1.-abs(dot(v2,vwN)),2.4); outgoingLight+=uMood.rgb*uMood.a*(fr*1.5+.16); vec2 q=vec2(abs(vNo.x)-.05,vNo.y-.092); q.y/=max(.08,1.-uBlink); if(vNo.z>.05) outgoingLight=mix(outgoingLight,vec3(4.,3.2,2.),smoothstep(.03,.022,length(q))); }' });
+    frag: '{ vec3 v2=normalize(cameraPosition-vWPos); float fr=pow(max(0.,1.-abs(dot(v2,vwN))),2.4); outgoingLight+=uMood.rgb*uMood.a*(fr*1.5+.16); vec2 q=vec2(abs(vNo.x)-.05,vNo.y-.092); q.y/=max(.08,1.-uBlink); if(vNo.z>.05) outgoingLight=mix(outgoingLight,vec3(4.,3.2,2.),smoothstep(.03,.022,length(q))); }' });
   const chainEase = i => 26 - 17 * i / (NODES - 1);
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'nim'; mesh.frustumCulled = false; mesh.castShadow = false; const root = new THREE.Object3D(); root.rotation.order = 'YXZ'; root.add(mesh); root.visible = false; G.scene.add(root);
   const prop = rootProp(G), halo = glow.alloc(3), sparks = sparkPool(glow, 84), R = Math.random;

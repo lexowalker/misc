@@ -106,7 +106,7 @@ export function makeKit(X) {
     const r = { far: -1, falls: 0, t: 0, carries: 0, R: null, f0: falls }, plain = q => !(q.hang || q.bounce || q.wind);
     r.tick = () => {
       const R = S.route; if (R !== r.R) { r.R = R; r.far = -1; r.falls = r.t = r.carries = 0; } if (!R.length) return; if (S.routeI > r.far) { r.far = S.routeI; r.falls = 0; r.t = 0; } if (falls !== r.f0) { r.falls += falls - r.f0; r.f0 = falls; } if (S.inScene || S.waiting || P.mode === 'drive') return; r.t += G.dt;
-      const T = G.tether, q = R[S.routeI], n = R[S.routeI + 1]; if (r.falls >= 3 && T?.target && !T.flying && !P.grounded && P.vel.y < 4 && [q?.hang, n?.hang, R[r.far]?.hang].includes(T.target.id)) for (const g of P.onAttune || []) if (g()) break;
+      const T = G.tether, q = R[S.routeI], n = R[S.routeI + 1]; if ((r.falls >= 3 || r.t > 40) && T?.target && !T.flying && !P.grounded && P.vel.y < 4 && [q?.hang, n?.hang, R[r.far]?.hang].includes(T.target.id)) for (const g of P.onAttune || []) if (g()) break;
       if (!P.grounded || P.lockInput || P.recovering || !(r.falls >= max || r.falls >= 2 && r.t > secs || r.t > long)) return;
       let i = r.far; while (i < R.length - 1 && !plain(R[i])) i++; if (last && ++r.carries > 3) i = R.length - 1; r.t = secs - 25; r.falls = Math.max(0, max - 2); S.routeI = i; ev.emit('rescue', { i, far: r.far }); K.carry(R[i]);
     }; return r; };

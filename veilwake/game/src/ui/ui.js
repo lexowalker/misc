@@ -77,14 +77,18 @@ export async function init(G) {
     clearChoice() { choices.classList.remove('on'); choices.innerHTML = ''; },
     toast(text, secs = 3) { toastE.textContent = text; toastE.classList.add('on'); after('toast', secs, () => toastE.classList.remove('on')); },
     get prompt() { return H.kind; },
-    // resolves synchronously inside the tap, so audio can unlock: 'continue', 'new', or 'c1' | 'c2' | 'c3' (a chapter from its start).
+    // resolves synchronously inside the tap, so audio can unlock: 'continue', 'new', 'c1' | 'c2' | 'c3' (a chapter from its start) or 'k1' | 'k2' | 'k3' (a chapter from its save).
+    // a chapter with a save (chapters[i].save) asks first: one touch offers to go on or to begin again, only a second touch on it within five seconds begins again
     // open: the chapter the address asks for (0 = none), first: what a tap anywhere does, saved: words under Continue, chapters: [{id, over, name}]
     title({ canContinue = false, open = 0, saved = '', chapters = [] } = {}) {
       const p = deferred(); title?.remove(); const L = (w, o) => [...w].map((c, i) => `<i style="--i:${o + i}">${c}</i>`).join(''), ch = chapters[open - 1], first = canContinue ? 'continue' : ch ? 'c' + open : 'new';
       const row = chapters.length ? `<nav class="chapters" aria-label="Chapters">${chapters.map((c, i) => `<button data-g="c${i + 1}" class="${(canContinue ? c.now : i + 1 === (open || 1)) ? 'now' : ''}${c.done ? ' done' : ''}"><b>${['I', 'II', 'III'][i]}</b><span>${c.name}</span></button>`).join('')}</nav>` : '';
       title = el(`title${row ? ' rich' : ''}`, `<div class="name" role="heading" aria-label="Veilwake"><span class="l">${L('VEIL', 0)}</span><u></u><span class="r">${L('WAKE', 4)}</span></div><div class="go">${canContinue ? `<button data-g="continue">${saved ? `<small>${saved}</small>` : ''}Touch to continue</button>` : `<button data-g="${first}">${ch ? `<small>${ch.over}</small>` : ''}Touch to begin</button>`}${canContinue && !row ? '<button data-g="new" class="quiet">Begin anew</button>' : ''}</div>${row}`);
       const go = v => { if (p.done) return; G.input.touch = true; try { G.audio?.unlock?.(); } catch { /* audio is optional */ } T.buzz(12); title.classList.add('open'); const t = title; after('title', 2.6, () => { t.remove(); if (title === t) title = null; }); p.resolve(v); };
-      title.addEventListener('click', e => go(e.target.closest?.('button')?.dataset.g || first));
+      const btn = title.querySelector('.go button'), was = btn.innerHTML; let asked = 0;
+      const calm = () => { if (!asked) return; const b = title?.querySelector(`[data-g="c${asked}"]`); if (b) { b.classList.remove('ask'); b.lastElementChild.textContent = chapters[asked - 1].name; } asked = 0; btn.dataset.g = first; btn.innerHTML = was; };
+      const ask = i => { calm(); asked = i; const b = title.querySelector(`[data-g="c${i}"]`); b.classList.add('ask'); b.lastElementChild.textContent = 'Begin again?'; btn.dataset.g = chapters[i - 1].now ? 'continue' : 'k' + i; btn.innerHTML = `<small>${chapters[i - 1].over}</small>Touch to continue`; T.buzz(8); after('ask', 5, calm); };
+      title.addEventListener('click', e => { const g = e.target.closest?.('button')?.dataset.g, i = /^c\d$/.test(g || '') ? +g[1] : 0; if (i && chapters[i - 1].save && asked !== i) return ask(i); go(g || (asked ? btn.dataset.g : first)); });
       ui._go = go; void title.offsetWidth; title.classList.add('on'); return p;
     },
     // resolves 'again' | 'free'

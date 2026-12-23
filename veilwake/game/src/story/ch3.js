@@ -39,7 +39,7 @@ export function makeCh3(X, K) {
       try { while (!(last2() && P.grounded)) {
         yield; waveHints(); lost.tick(); embrace(); const by = P.pos.z < -4546 && P.pos.z > -4566; if (by && !chasm) { chasm = true; objective('Bring the bridge back to life'); } else if (chasm && P.pos.z < -4574 && S.objective !== EMBER) objective(EMBER);
         // the nearest one who still sleeps: the eye finds him once, the hand is asked when he is close
-        if (S.inScene || P.mode === 'drive') continue; let s = null, d = 19; for (const q of SEVEN) if (!up(q.id) && !q.hug && q.id !== 's2') { const k = flat(q, P.pos); if (k < d) { d = k; s = q; } } if (s && !lit[s.id] && d < 15 && !D.speaking) { lit[s.id] = 1; gaze(1.8, 0.6, v.set(s.x, K.ground(s.x, s.z) + 1.8, s.z)); tryDo(() => nim()?.chirp?.('curious')); } if (s && d < 4.9) { asked += G.dt; if (asked > 0.5 && !ui.prompt) { ui.did.delete('call'); ui.hint('call'); } } else if (ui.prompt === 'call') { ui.hint(null); asked = 0; }
+        if (S.inScene || P.mode === 'drive') continue; let s = null, d = 28; for (const q of SEVEN) if (!up(q.id) && !q.hug && q.id !== 's2') { const k = flat(q, P.pos); if (k < d) { d = k; s = q; } } if (s && !lit[s.id] && d < 26 && !D.speaking) { lit[s.id] = 1; gaze(1.8, 0.6, v.set(s.x, K.ground(s.x, s.z) + 1.8, s.z)); tryDo(() => nim()?.chirp?.('curious')); } if (s && d < 4.9) { asked += G.dt; if (asked > 0.5 && !ui.prompt) { ui.did.delete('call'); ui.hint('call'); } } else if (ui.prompt === 'call') { ui.hint(null); asked = 0; }
       } } finally { off(); if (hug) hug.h.cancel?.(); if (ST()) ST().auto = true; ui.hint(null); }
       yield* until(() => !D.busy, 12); objective(null); ui.stones(null);
     },
@@ -52,7 +52,7 @@ export function makeCh3(X, K) {
         () => [pt(-88, -4719, null, 4), K.up('u0', 'rib0'), K.up('u1', 'rib1'), K.up('u2', 'heart0')],
         () => [pt(79, -4722, null, 4), ...L2.PIPES.list.map((p, i) => ({ ...pt(p.x, p.z, p.hi, 2.4, { air: true, pipe: i }) })), K.plat('heart1', 0.6)],
         () => [pt(0, -4841, 0.5, 3.2), K.lamp('t8'), K.lamp('t9'), K.plat('reefA'), K.lamp('t10'), K.lamp('t11'), K.plat('reefB'), K.lamp('t12'), K.plat('heart2', 0.6)] ];
-      const route = i => { const h = L2.HEARTS[i], c = course[i](), inside = P.pos.y > 7 && flat(h, P.pos) < 70 && flat(h.start, P.pos) < 75; const list = inside ? c : [...(flat(h.start, P.pos) > 26 ? ring(h.start) : []), ...c]; return [...list, pt(h.stand.x, h.stand.z, h.stand.y, 2.2)]; };
+      const route = i => { const h = L2.HEARTS[i], c = course[i](), inside = P.pos.y > 7 && flat(h, P.pos) < 70 && flat(h.start, P.pos) < 75; const list = inside ? c : [...(flat(h.start, P.pos) > 26 ? ring(h.start) : []), ...c]; return [...(P.pos.z > -4664 && Math.abs(P.pos.x) > 6 ? [pt(Math.sign(P.pos.x) * 3, -4660, null, 4)] : []), ...list, pt(h.stand.x, h.stand.z, h.stand.y, 2.2)]; }; // the first leg: round the rock that stands beside the end of the way
       const pend = [], get = e => { const i = e?.id ?? e; if (!(i >= 0) || f.hearts[i]) return; f.hearts[i] = true; pend.push(i); }, off = ev.on('heart', get); let cur = -1, by = 0, tt = 0; const lost = K.rescue({ long: 85, last: true });
       const words = ['Wake the last heart', 'Two hearts are still cold', 'Wake the three hearts'], place = ['Rise through the great ribs', 'Climb the pipes as they rise', 'Wake the lanterns and cross the reef'];
       try {
@@ -148,7 +148,18 @@ export function makeCh3(X, K) {
       S.waiting = true; yield Promise.race([Promise.resolve(tryDo(() => G.sky?.prepareDawn?.())).catch(() => {}), new Promise(r => setTimeout(r, 9000))]); S.waiting = false; save();
       tryDo(() => { m('ember').carry(true); DW?.show?.(true); G.fauna?.kin?.setState?.('watch'); }); P.act?.('carry'); try { orun()?.setState?.('whirl'); col()?.setStage?.('gate', true); } catch { /* another day */ }
       yield* scene(function* () { shotOn(SH().carryHome); ui.fade(0, 2.6); yield* rail(SH().carryHome, [], { lead: 0, tail: 0.6 }); }, () => { ui.fade(0, 0.8); if (G.cam) { G.cam.yaw = PI; G.cam.pitch = 0; } }, { quiet: true, wait: 0.1 });
-      setRoute([pt(E.x, E.z, Y, 2.4)]); objective('Carry it to the edge'); let t = 0; while (!near(E, 2.6)) { yield; t += G.dt; if (t > 90 && P.grounded) { P.lockInput = true; yield P.walkTo?.(E.x, E.z, 6); break; } }
+      // the ring of stones has been dark for ninety years. He may carry the light past them, and each one answers. Whoever goes straight to the edge and stands there is not kept
+      const C = X.L.SANCTUM, SQ = G.structures?.sanctum, mono = i => { const a = (i + 0.5) / 12 * PI * 2, q = SQ?.monoliths?.[i]; return v.set(q?.x ?? C.x + Math.sin(a) * 25.6, Y + 2.6, q?.z ?? C.z + Math.cos(a) * 25.6); }; let t = 0;
+      if (!f.seen.ring) {
+        const on = Array(12).fill(false), six = () => ui.stones([0, 2, 4, 6, 8, 10].map(i => on[i]), 'ember'), at = i => { mono(i); return pt(C.x + (v.x - C.x) * 0.86, C.z + (v.z - C.z) * 0.86, Y, 3); }; let cur = -1, n = 0, rest = 0; six(); objective('Carry the light past the stones');
+        while (n < 6 && t < 75) {
+          yield; t += G.dt; for (let i = 0; i < 12; i++) if (!on[i] && flat(mono(i), P.pos) < 5.4) { on[i] = true; burst('stone', v); sound('stone_wake_' + (1 + i % 3), { vol: 0.6, rate: 0.84 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14][n] / 12), pos: v }); ui.touch?.buzz?.(18); if (i % 2 === 0) { n++; six(); cur = -1; if (n === 3) act('joy'); } }
+          if (cur < 0 && n < 6) { let bd = 1e9; for (let i = 0; i < 12; i += 2) if (!on[i]) { const d = flat(mono(i), P.pos); if (d < bd) { bd = d; cur = i; } } setRoute([at(cur)]); }
+          rest = near(E, 2.4) && P.speed < 0.6 && t > 5 ? rest + G.dt : 0; if (rest > 1.6) break;
+        }
+        f.seen.ring = true; ui.stones(null); if (n === 6) { tryDo(() => SQ?.setAll?.(1)); sound('stone_wake_3', { vol: 1 }); G.vfx?.wave?.(v.set(C.x, Y + 0.3, C.z), { radius: 28, grow: 2.2, life: 3, amp: 0.7 }); }
+      }
+      setRoute([pt(E.x, E.z, Y, 2.4)]); objective('Carry it to the edge'); t = 0; while (!near(E, 2.6)) { yield; t += G.dt; if (t > 90 && P.grounded) { P.lockInput = true; yield P.walkTo?.(E.x, E.z, 6); break; } }
       // ---- let go
       P.lockInput = true; setRoute([]); P.walkTo?.(E.x, E.z, 2); yield 0.5; objective('Hold, and let it go'); shotOn(SH().letgo); ui.did.delete('hold'); ui.hint('hold'); const h = tryDo(() => m('hold').start({ x: E.x, y: Y, z: E.z, r: 8, secs: 3.4, kind: 'hold', always: true, color: [1, 0.66, 0.28] })); t = 0; while (h && !h.done && t < 45) { yield; t += G.dt; }
       const song = (from, fade) => X.M.audio?.music?.('dawn', { fade, from, restart: from > 0 }); ui.hint(null); objective(null); song(0, 4); sound('sunrise', { vol: 0.5 }); ev.emit('ember', 'release'); P.act?.(null); f.ember = 0; tryDo(() => m('ember').release(16)); act('home'); tryDo(() => fauna().kin?.setState?.('hide'));
@@ -156,7 +167,7 @@ export function makeCh3(X, K) {
       let c = 0, to = 0.04, rate = 0.01; const clock = spawn(function* () { while (S.beat === 'dawn' || f.dawn < 1 && S.beat === 'end') { c += G.dt; if (f.dawn < to) sky(Math.min(to, f.dawn + rate * G.dt)); else if (!f.dawn) sky(0.0001); yield; } }()); void clock;
       yield* scene(function* () { yield* rail(SH().release, []); yield* rail(SH().follow, []); }, () => { P.lockInput = false; if (G.cam) { G.cam.yaw = PI - 0.25; G.cam.pitch = 0.02; } }, { quiet: true, wait: 0 });
       // he lifts the light with his own hand: as far as he holds, the night goes back, and one stone after another round the circle answers. Left alone, it rises by itself
-      setRoute([]); objective('Hold up the light'); ui.did.delete('hold'); ui.hint('hold'); const lift = tryDo(() => m('hold').start({ x: E.x, y: Y, z: E.z, r: 60, secs: 15, kind: 'hold', always: true, idle: 14, act: null, drain: 0, color: [1, 0.7, 0.4] })), C = X.L.SANCTUM, mono = i => { const a = (i + 0.5) / 12 * PI * 2, q = G.structures?.sanctum?.monoliths?.[i]; return v.set(q?.x ?? C.x + Math.sin(a) * 25.6, Y + 2.6, q?.z ?? C.z + Math.cos(a) * 25.6); }; let lit = 0, fal = false, up = false; t = 0;
+      setRoute([]); objective('Hold up the light'); ui.did.delete('hold'); ui.hint('hold'); const lift = tryDo(() => m('hold').start({ x: E.x, y: Y, z: E.z, r: 60, secs: 15, kind: 'hold', always: true, idle: 14, act: null, drain: 0, color: [1, 0.7, 0.4] })); let lit = 0, fal = false, up = false; t = 0;
       while (lift && !lift.done && t < 60) { yield; t += G.dt; const k = lift.k; to = Math.max(to, 0.04 + 0.16 * k); rate = 0.03; const on = G.input.attuneHeld; if (on !== up) { up = on; P.act?.(on ? 'reach' : null); if (on && ui.prompt === 'hold') ui.hint(null); } if (lit < 12 && k > (lit + 0.6) / 12.5) { const i = [6, 5, 7, 4, 8, 3, 9, 2, 10, 1, 11, 0][lit++]; burst('stone', mono(i)); sound('stone_wake_' + (1 + lit % 3), { vol: 0.34, rate: 0.9 + lit * 0.03, pos: v }); } if (!fal && k > 0.55) { fal = true; orun()?.setState?.('falter'); } }
       lift?.cancel?.(); P.act?.(null); ui.hint(null); objective(null); if (!fal) orun()?.setState?.('falter'); if (Math.abs(c - 58) > 5) { song(58, 1.6); c = 58; }
       yield* scene(function* () {
@@ -167,7 +178,7 @@ export function makeCh3(X, K) {
       }, () => { to = 1; rate = 0.028; if (f.dawn < 0.5) sky(0.5); c = Math.max(c, 84); P.lookAt?.(null); try { orun()?.setState?.('sit'); fauna().kin?.setState?.('watch'); } catch { /* fine */ } if (G.cam) { G.cam.yaw = PI - 0.3; G.cam.pitch = 0; } }, { quiet: true, wait: 0 });
       // the last words belong to somebody who is walking about in the first sunlight there ever was
       yield 1.6; say('m05'); const l6 = say('m06'); yield* until(() => l6.done, 26); yield 3.4;
-      yield* scene(function* () { shotOn(SH().middle); K.stand(0.4, Y, -541.4, PI); yield* rail(SH().middle, ['m07'], { lead: 1.6, tail: 2.6 }); }, () => { rate = 0.2; D.stop?.(); }, { quiet: true, wait: 0.6 });
+      yield* scene(function* () { shotOn(SH().middle); K.stand(0.4, Y, -541.4, PI); yield* rail(SH().middle, ['m07'], { lead: 1.6, tail: 2.6 }); }, () => { rate = 0.2; D.stop?.(); tryDo(() => SQ?.setAll?.(null)); }, { quiet: true, wait: 0.6 });
     },
     // ------------------------------------------------------------ the end of the whole game
     *end() {
