@@ -62,12 +62,12 @@ void main(){ float az=(vUv.x-.5)*6.2831853,el=(vUv.y-.5)*3.1415927; vec3 d=vec3(
 // The ringed moon as an impostor, premultiplied alpha. Square covers +-2.6 radii
 const MOON_FS = `varying vec2 vUv; uniform float uPix; ${NOISE}
 const vec3 L=vec3(-.72,.50,.36); const vec3 NR=vec3(-.335,.872,.357);
-float crat(vec3 p,float f,float sz){ vec3 id; float c=cell(p*f,id); float r=sz*(.35+.65*id.z)*step(id.x,.8); float x=c/max(r,.01); return x<1.6?(smoothstep(1.,.55,x)*-1.+exp(-pow((x-1.05)*5.,2.))*.7)*r:0.; }
+float crat(vec3 p,float f,float sz){ vec3 id; float c=cell(p*f,id); float r=sz*(.35+.65*id.z)*step(id.x,.8); float x=c/max(r,.01); return x<1.6?(smoothstep(1.,.55,x)*-1.+exp(-(((x-1.05)*5.)*((x-1.05)*5.)))*.7)*r:0.; }
 float hgt(vec3 p){ float q=smoothstep(-.12,.2,fbm(p*1.1+23.,3)); return fbm(p*2.6,7)*.30+(crat(p,1.7,.34)*.34+crat(p+3.,4.2,.32)*.18+crat(p+9.,11.,.34)*.085+crat(p+17.,25.,.36)*.045)*(.25+.75*q); }
 vec2 ring(float r){ float a=smoothstep(1.42,1.5,r)*smoothstep(2.46,2.38,r); float b=gn(vec3(r*9.,3.,1.),0)*.7+gn(vec3(r*31.,7.,2.),0)*.5+gn(vec3(r*90.,1.,5.),0)*.35; float gap=smoothstep(.0,.03,abs(r-2.03)-.028)*smoothstep(0.,.02,abs(r-1.71)-.010); return vec2(a*gap*clamp(.52+b*.9,.05,1.),.7+b*.5); }
 void main(){ vec2 p=(vUv*2.-1.)*2.6; float r=length(p); vec3 l=normalize(L),nr=normalize(NR); vec4 o=vec4(0.);
  float z=-(dot(p,nr.xy))/nr.z; vec3 Q=vec3(p,z); float rr=length(Q); vec2 rg=ring(rr); float ql=dot(Q,l); float sh=ql<0.?smoothstep(.96,1.03,length(Q-l*ql)):1.;
- float fwd=pow(.5+.5*dot(normalize(Q+1e-4),normalize(vec3(l.xy,0.))),2.);
+ float fwd=pow(max(.5+.5*dot(normalize(Q+1e-4),normalize(vec3(l.xy,0.))),0.),2.);
  vec4 R=vec4(mix(vec3(.80,.72,.66),vec3(.72,.86,1.),smoothstep(1.5,2.4,rr))*rg.y*(.35+.75*fwd)*(sh*.95+.05),1.)*rg.x*.92;
  if(r<1.02){ float a=smoothstep(1.+uPix,1.-uPix,r); vec3 N=vec3(p,sqrt(max(0.,1.-min(r*r,1.)))); float ca=.4,cb=.3; vec3 P=vec3(N.x*cos(ca)-N.z*sin(ca),N.y,N.x*sin(ca)+N.z*cos(ca)); P=vec3(P.x,P.y*cos(cb)-P.z*sin(cb),P.y*sin(cb)+P.z*cos(cb))+vec3(2.7,5.1,1.3);
   float h=hgt(P); vec3 e=vec3(.012,0.,0.); vec3 g=vec3(hgt(P+e.xyy)-h,hgt(P+e.yxy)-h,hgt(P+e.yyx)-h)/.012; vec3 gb=g; gb=vec3(g.x,g.y*cos(cb)+g.z*sin(cb),-g.y*sin(cb)+g.z*cos(cb)); gb=vec3(gb.x*cos(ca)+gb.z*sin(ca),gb.y,-gb.x*sin(ca)+gb.z*cos(ca)); vec3 n=normalize(N-(gb-N*dot(gb,N))*.62);
@@ -75,7 +75,7 @@ void main(){ vec2 p=(vUv*2.-1.)*2.6; float r=length(p); vec3 l=normalize(L),nr=n
   float nl=dot(n,l), day=smoothstep(-.05,.35,dot(N,l)); float df=max(nl,0.)*.92+.05*day;
   vec3 alb=mix(vec3(.96,.93,.88),vec3(.33,.39,.54),mare*.9)*(.82+.5*fbm(P*9.,4)); alb=mix(alb,vec3(.55,.85,.95),vein*.35);
   float t=-dot(N,nr)/dot(l,nr); vec3 S=N+l*t; float rs=t>0.?ring(length(S)).x:0.;
-  vec3 c=alb*df*(1.-rs*.72)*1.25; float fr=pow(1.-N.z,3.); c+=vec3(.13,.30,.46)*(1.-day)*(.045+.05*mare)+vec3(.45,.68,1.)*fr*(.10+.75*max(dot(N,l),0.)); // earthshine, thin air on the limb
+  vec3 c=alb*df*(1.-rs*.72)*1.25; float fr=pow(max(1.-N.z,0.),3.); c+=vec3(.13,.30,.46)*(1.-day)*(.045+.05*mare)+vec3(.45,.68,1.)*fr*(.10+.75*max(dot(N,l),0.)); // earthshine, thin air on the limb
   vec4 B=vec4(c,1.)*a; o=R*(z>0.?0.:1.); o=B+o*(1.-B.a); if(z>0.) o=R+o*(1.-R.a);
  } else o=R;
  gl_FragColor=vec4(o.rgb*.5,o.a); }`;
@@ -116,7 +116,7 @@ void main(){ highp vec3 d=normalize(vD); float up=max(d.y,0.);
  float m=max(dot(d,uMoonPos),0.);
  vec3 haze=vwHaze(d), c=mix(haze,uZen*(1.6-1.1*up)+vwNebula(d),smoothstep(0.,.21,d.y)); float bruise=1.-vwRiftDark(d); c*=bruise; haze*=bruise;
  // small companion moon: a thin crescent
- float m2=dot(d,uM2); if(m2>.985){ vec2 p=vec2(dot(d,uM2R),dot(d,uM2U))/(m2*.043); float r=length(p); if(r<1.06){ float a=smoothstep(1.03,.97,r); vec3 N=vec3(p,sqrt(max(0.,1.-r*r))); float l=max(dot(N,normalize(vec3(-.80,.30,.18))),0.); float t=textureLod(tNoise,N.xy*.33+.2,0.).r; c=mix(c,(vec3(1.05,.78,.70)*l*(.55+.8*t)*1.3+vec3(.03,.04,.07)*(.5+t)+vec3(.5,.4,.55)*pow(1.-N.z,3.)*l)*uSkyP.y,a); } }
+ float m2=dot(d,uM2); if(m2>.985){ vec2 p=vec2(dot(d,uM2R),dot(d,uM2U))/(m2*.043); float r=length(p); if(r<1.06){ float a=smoothstep(1.03,.97,r); vec3 N=vec3(p,sqrt(max(0.,1.-r*r))); float l=max(dot(N,normalize(vec3(-.80,.30,.18))),0.); float t=textureLod(tNoise,N.xy*.33+.2,0.).r; c=mix(c,(vec3(1.05,.78,.70)*l*(.55+.8*t)*1.3+vec3(.03,.04,.07)*(.5+t)+vec3(.5,.4,.55)*pow(max(1.-N.z,0.),3.)*l)*uSkyP.y,a); } }
  c=vwMoonDisc(c,d)*bruise;
  c+=uHalo*(pow(m,260.)*.20+pow(m,60.)*.17+pow(m,11.)*.07)*uSkyP.y;
  // high cloud streaks, silver near the moon
@@ -188,7 +188,7 @@ export async function init(G) {
        float ex=exp(-min(vwFogOD(cameraPosition+d*1300.,cameraPosition),20.)); vA=vec4(s,position.y,c,ex*smoothstep(0.,.14,s)*smoothstep(1.,.86,s)*(1.-c*.35)); vX=s*3.2; }`,
       fragmentShader: `uniform sampler2D tNoise; uniform vec3 uA1,uA2; uniform highp float uTime; varying vec4 vA; varying float vX;
       void main(){ float y=vA.y; float k=texture(tNoise,vec2(vX*1.9+uTime*.006,vA.z*.37+uTime*.010)).b, k2=texture(tNoise,vec2(vX*.55-uTime*.004,.71+vA.z*.3)).r; float str=smoothstep(.22,.9,k*.6+k2*.55); float top=.35+.65*k;
-       float prof=smoothstep(0.,.13,y)*exp(-y*(2.2+2.6*(1.-k)))*smoothstep(1.,.55,y); vec3 c=mix(uA1,uA2,smoothstep(.04,.62,y)); c+=uA1*exp(-pow((y-.11)*11.,2.))*.35; gl_FragColor=vec4(c*prof*str*top*vA.w*1.15*smoothstep(.25,.6,k2),0.); }` }));
+       float prof=smoothstep(0.,.13,y)*exp(-y*(2.2+2.6*(1.-k)))*smoothstep(1.,.55,y); vec3 c=mix(uA1,uA2,smoothstep(.04,.62,y)); c+=uA1*exp(-(((y-.11)*11.)*((y-.11)*11.)))*.35; gl_FragColor=vec4(c*prof*str*top*vA.w*1.15*smoothstep(.25,.6,k2),0.); }` }));
     aurora.frustumCulled = false; aurora.renderOrder = -999; G.scene.add(aurora);
   }
   // ---- far silhouettes: one merged mesh, world static, real parallax
@@ -197,8 +197,8 @@ export async function init(G) {
     fragmentShader: `varying highp vec3 vP; varying vec3 vN; varying vec3 vK; varying vec4 vG; uniform float uSil; ${common} ${SKY_U}
     void main(){ highp vec3 r=vP-cameraPosition; highp float d=length(r); vec3 v=r/d; vec3 n=normalize(vN); if(dot(n,v)>0.) n=-n; vec2 uv=vec2(atan(vN.z,vN.x)*.6+vP.x*.004,vP.y*.0065); float t=texture(tNoise,uv*vec2(1.6,.45)).g, st=texture(tNoise,uv*vec2(.3,2.1)+.37).g, t2=texture(tNoise,vec2(vP.x-vP.z,vP.y)*.021).a;
      n=normalize(n+vec3(t-.5,(st-.45)*.7,t2-.5)*.75); float cav=mix(1.,smoothstep(.1,.7,t),.6);
-     vec3 c=(mix(uGndAmb,uSkyAmb,n.y*.5+.5)*.12+uMoonCol*(max(dot(n,uMoonDir),0.)*.085+pow(1.-max(dot(n,-v),0.),4.)*max(0.,.2+dot(v,uMoonPos))*.16))*cav*.8;
-     float ev=.45+.8*t; if(vK.z>0.){ highp vec2 q=(vP.xz-vK.xy)*vK.z; float rr=length(q), a=atan(q.y,q.x)*mix(44.,88.,step(.5,rr))+t2*2.+sin(rr*9.+vK.x)*.8, ax=clamp(1.4-fwidth(a)*.7,0.,1.)*smoothstep(.99,.80,rr); float gill=mix(.5,pow(.5+.5*sin(a),1.6),ax); // gills run out from the stem, the light gathers at the heart and along the lip
+     vec3 c=(mix(uGndAmb,uSkyAmb,n.y*.5+.5)*.12+uMoonCol*(max(dot(n,uMoonDir),0.)*.085+pow(max(1.-max(dot(n,-v),0.),0.),4.)*max(0.,.2+dot(v,uMoonPos))*.16))*cav*.8;
+     float ev=.45+.8*t; if(vK.z>0.){ highp vec2 q=(vP.xz-vK.xy)*vK.z; float rr=length(q), a=atan(q.y,q.x)*mix(44.,88.,step(.5,rr))+t2*2.+sin(rr*9.+vK.x)*.8, ax=clamp(1.4-fwidth(a)*.7,0.,1.)*smoothstep(.99,.80,rr); float gill=mix(.5,pow(max(.5+.5*sin(a),0.),1.6),ax); // gills run out from the stem, the light gathers at the heart and along the lip
       ev=mix(ev,(.16+1.5*exp(-rr*3.4)+.85*smoothstep(.72,1.02,rr))*(.30+1.25*gill)*(.55+.9*st),smoothstep(.15,-.25,vN.y)); }
      float tw=.75+.25*sin(uTime*.7+vP.x*.05+vP.y*.09), sp=texture(tNoise,vec2(vP.x+vP.z,vP.y*1.2)*.0105).a; c+=vG.rgb*uGlow*(vG.a*ev+(1.-vG.a)*(smoothstep(.71,.82,sp)*4.*smoothstep(.45,.7,t2)+.05*smoothstep(.3,.7,st)*max(vN.y,0.)))*tw; c+=uRiftCol*uRift*pow(max(0.,dot(n,normalize(vec3(0.,150.,-660.)-vP))),1.5)*.10*cav;
      float f=1.-exp(-min(vwFogOD(vP,cameraPosition)*uSil,9.)); f=max(max(f,1.-exp(-d*.0023)),.8*smoothstep(26.,-40.,vP.y)); gl_FragColor=vec4(c*(1.-f)+mix(vwFogColor(v),vwHaze(v)*(1.-vwRiftDark(v)),.6*uSeaP.y)*f,smoothstep(-42.,2.,vP.y+(texture(tNoise,(vP.xz+vP.yy*.4)*.006+uTime*.0006).r-.5)*40.)); }`, transparent: true });

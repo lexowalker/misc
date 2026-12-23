@@ -140,8 +140,8 @@ export function lit(m, o = {}) {
       #else
       float vwAo=1.;
       #endif
-      ${hasW ? `{ float dl=length(vwD), gl=1.-roughnessFactor; gl*=gl; float e=mix(4.,90.,gl)*(.35+.65*dl); float ss=pow(max(dot(reflect(-vv,vwN),vwD/max(dl,.05)),0.),e)*(e+8.)*.05*min(dl*1.6,1.); vec3 f0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor); outgoingLight+=vwV*(f0+(1.-f0)*pow(1.-nv,5.)*gl)*ss*vwO2.x*vwAo; }` : ''}
-      ${hasS ? `outgoingLight+=uMoonCol*vwO2.w*pow(1.-nv,3.)*max(0.,.3+.7*dot(vwN,uMoonDir))*vwAo;` : ''}
+      ${hasW ? `{ float dl=length(vwD), gl=1.-roughnessFactor; gl*=gl; float e=mix(4.,90.,gl)*(.35+.65*dl); float ss=pow(max(dot(reflect(-vv,vwN),vwD/max(dl,.05)),0.),e)*(e+8.)*.05*min(dl*1.6,1.); vec3 f0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor); outgoingLight+=vwV*(f0+(1.-f0)*pow(max(1.-nv,0.),5.)*gl)*ss*vwO2.x*vwAo; }` : ''}
+      ${hasS ? `outgoingLight+=uMoonCol*vwO2.w*pow(max(1.-nv,0.),3.)*max(0.,.3+.7*dot(vwN,uMoonDir))*vwAo;` : ''}
       ${hasS ? `outgoingLight+=diffuseColor.rgb*vwO1.w*(uMoonCol*pow(max(dot(-vv,uMoonPos),0.),3.)*vwGb*.6+vwV*.6);` : ''}
       ${coral ? `{ vec3 cc=vwF2.w>.5?vwF2.rgb:diffuseColor.rgb*diffuseColor.rgb/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.05)*1.5; float wrap=max(0.,.45-.55*dot(vwN,uMoonDir)), thru=pow(max(dot(-vv,uMoonPos),0.),2.); outgoingLight+=cc*vwF1.w*${alive ? '(1.-(1.-vwLf.x)*vwF1.y)*' : ''}(uMoonCol*(wrap*.10+thru*.55)*vwTh*vwGb+(uSkyAmb+uGndAmb)*(.18+.75*vwTh)+cc*vwTh*vwTh*.05*uGlow); }` : ''}
       outgoingLight+=(diffuseColor.rgb*1.4+.03)*vec3(.32,1.,.92)*vwR; }

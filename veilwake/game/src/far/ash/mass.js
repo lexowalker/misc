@@ -53,7 +53,7 @@ const SURF = /* glsl */`{
  vec3 V=normalize(cameraPosition-vWPos); float nv=max(dot(V,N0),0.); vec3 ir=ashIrid(nv*.55+line*.10+vS.w,.15+vS.w*.3); vec3 mo=texture(tS,vec3(P.xz*.4,0.)).rgb; mo*=mo;
  vec3 pearl=mix(vec3(.50,.44,.39),ir*vec3(.72,.62,.70),.46)*(.66+.25*line+.4*(a.r-.3)); vec3 liv=mix(rock*vec3(.8,1.,1.05),pearl,na); liv*=1.-.7*crack; float turf=smoothstep(.55,.85,N0.y+n*.3)*(1.-pave*smoothstep(-.35,.25,n))*smoothstep(1.5,4.,l.z+n); liv=mix(liv,mo*vec3(1.,1.45,1.1)*1.6+vec3(.002,.005,.004),turf);
  float dust=top+.0; vec3 A=ashen(raw*2.1,climb,N0.y,n,ao*a.g); vec3 B=liv; diffuseColor.rgb=mix(A,B,climb)*(.30+.70*ao)*(1.-.3*gr.y*(1.-climb));
- vec4 fx=texture(tS,vec3((P.xz*w.y+vec2(P.x+P.z,P.y)*(1.-w.y))*.21,2.)); float run=pow(.5+.5*sin(fx.z*12.566-uTime*1.4),4.); vec3 seamC=mix(vec3(.10,1.,.85),vec3(1.25,.66,.22),smoothstep(-.3,.5,n+vS.w-.5));
+ vec4 fx=texture(tS,vec3((P.xz*w.y+vec2(P.x+P.z,P.y)*(1.-w.y))*.21,2.)); float run=pow(max(.5+.5*sin(fx.z*12.566-uTime*1.4),0.),4.); vec3 seamC=mix(vec3(.10,1.,.85),vec3(1.25,.66,.22),smoothstep(-.3,.5,n+vS.w-.5));
  vec3 em=seamC*climb*(fx.x*fx.x*(.10+.7*run)*(1.-turf)*(.4+.6*(1.-na))+crack*(.25+.35*run)); em+=vec3(1.8,.95,.34)*brim*(.25+1.2*a.g*fx.x+.3*a.r);
  float s=vS.z*(.75+.25*sin(uTime*1.7+vS.w*20.)); s*=s*(.25+1.5*smoothstep(.55,.2,a.g)); em+=mix(vec3(1.5,.36,.07)*.22,mix(vec3(1.2,.72,.3),seamC,.5)*.9,climb)*s+vec3(1.9,1.15,.45)*warn*s*2.2;
  totalEmissiveRadiance+=em; roughnessFactor=mix(.95,mix(.75,.20+.25*a.g,na*(1.-turf)),climb); vec3 N=normalize(N0+dn*mix(1.25,.7,na)*smoothstep(90.,14.,dist)+vec3(pv.b-.5,0.,.5-pv.a)*pave*1.1); totalEmissiveRadiance+=doorLit(vWPos,N)*diffuseColor.rgb*1.4; normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;

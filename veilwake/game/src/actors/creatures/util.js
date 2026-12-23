@@ -98,7 +98,7 @@ export function glowBatch(G, max = 384) {
         float d=distance(p,cameraPosition); if(vK<.5){ float k=min(s*.45,d*2.); p+=(p-cameraPosition)/max(d,.01)*k; q*=1.+k/max(d,.01); } /* halos stand behind the body, never cut through it */ vec3 w=p+R*q.x+U*q.y; vC=iB.rgb*vwTrans(p,cameraPosition)*smoothstep(.35,1.3,d);
         gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     fragmentShader: `precision highp float; varying vec2 vQ; varying vec3 vC; varying float vK; void main(){ float r=length(vQ),k=0.; if(r>1.&&vK<4.5) discard;
-        if(vK<.5){ k=1.-r; k=k*k*k; } else if(vK<1.5){ k=exp(-r*r*26.)*1.6+pow(1.-r,4.)*.25; } else if(vK<2.5){ k=1.-r*r; k=k*k*k; } else if(vK<3.5){ k=pow(1.-r,2.6)+exp(-vQ.x*vQ.x*60.)*pow(1.-abs(vQ.y),3.)*.6; }
+        if(vK<.5){ k=1.-r; k=k*k*k; } else if(vK<1.5){ k=exp(-r*r*26.)*1.6+pow(max(1.-r,0.),4.)*.25; } else if(vK<2.5){ k=1.-r*r; k=k*k*k; } else if(vK<3.5){ k=pow(max(1.-r,0.),2.6)+exp(-vQ.x*vQ.x*60.)*pow(max(1.-abs(vQ.y),0.),3.)*.6; }
         else if(vK<4.5){ vec2 e=vQ*vec2(1.,1.9); float d=length(e); k=smoothstep(.62,.4,d)*(.35+.65*smoothstep(.05,.3,abs(vQ.x)+.12*abs(vQ.y)))+.18*pow(max(0.,1.-r),2.); }
         else { float a=exp(-abs(vQ.x)*38.)*pow(max(0.,1.-abs(vQ.y)),3.)+exp(-abs(vQ.y)*38.)*pow(max(0.,1.-abs(vQ.x)),3.); k=exp(-r*r*40.)*1.5+a*.5+pow(max(0.,1.-r),4.)*.2; }
         gl_FragColor=vec4(vC*k,0.); }` });

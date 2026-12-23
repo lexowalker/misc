@@ -79,7 +79,7 @@ export async function createColossus(G, glow) {
         vwPale*=1.-hk.x; vwL*=1.-.8*hk.x; }
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.10,.10,.18)+vec3(.002,.002,.006),diffuseColor.rgb*vec3(.55,.55,.80),vwPale); roughnessFactor=mix(.17+.25*roughnessFactor,.62,vwPale); roughnessFactor=mix(roughnessFactor,mix(.40+.25*(1.-vwHa.x),.12,vwHa.z),vwHa.w); metalnessFactor=0.; }`,
     frag: `{ bool beh=vWPos.z<uGateZ; if(beh){ vec2 e=(vWPos.xy-cameraPosition.xy)*((uGateZ-cameraPosition.z)/(vWPos.z-cameraPosition.z))+cameraPosition.xy; e=(e-uOpenE.xy)/uOpenE.zw; if(dot(e,e)>1.) discard; }
-      vec3 vv2=normalize(cameraPosition-vWPos); float nb=dot(vv2,vwN),nd=mix(clamp(-nb*.6+.45,0.,1.),clamp(nb,0.,1.),smoothstep(-.30,-.08,nb)); float fr=pow(1.-nd,4.); // where the wrist twists, normals can point away from us: no rim light there
+      vec3 vv2=normalize(cameraPosition-vWPos); float nb=dot(vv2,vwN),nd=mix(clamp(-nb*.6+.45,0.,1.),clamp(nb,0.,1.),smoothstep(-.30,-.08,nb)); float fr=pow(max(1.-nd,0.),4.); // where the wrist twists, normals can point away from us: no rim light there
       highp vec3 p=vOb; highp float px=length(fwidth(p)); highp vec3 pd=p-(vv2-vwN*nd)*.018; vec3 q=p-uFace.xyz;
       float ant=vwPale*smoothstep(uFace.y+.0,uFace.y+.05,p.y+max(0.,abs(p.x)-.10)*.6), gauze=vwPale*(1.-ant), skin=(1.-vwPale);
       // the long sleeve of the reaching arm comes apart into light as the hand opens (its hem is bound to the hips and cannot follow)
@@ -92,23 +92,23 @@ export async function createColossus(G, glow) {
       vec3 st=starLod(pd,px)*1.5+star(pd+.013,15.,.0,.05)*4.*smoothstep(.022,.008,px); vec2 ln=lines(pd+.013,15.); float up=.5+.5*n0.g;
       vec3 S=(depth*1.25+tex*(.5+.8*neb)+st*(.35+.9*up)+vec3(.30,.42,1.05)*ln.x*.42+vec3(.8,.95,1.6)*ln.y*1.3)*breathe*(1.+ring*4.); S*=.35+.65*nd; // sinks away at the rim, like looking into deep glass
       float hm=max(vwHa.w,vwAr*.8); vec3 col=outgoingLight*mix(mix(1.25,.8,vwPale),.42,hm)*mix(.12,1.,smoothstep(-.30,-.08,nb))+S*skin; col+=vec3(1.,.8,.5)*ring*.35*(.3+skin); col+=vec3(1.6,1.4,2.6)*smoothstep(.10,.0,shed)*(1.-hm);
-      vec3 rd=reflect(-vv2,vwN); col+=skin*(1.-.6*hm)*(vec3(.42,.32,1.10)*pow(max(0.,dot(rd,vec3(0.,.25,-.968))),3.)*.55+vec3(.55,.80,1.25)*pow(max(0.,rd.y),6.)*.10)*(.06+.94*pow(1.-nd,3.))*(.5+.7*uPortal);
-      col+=(vec3(.30,.26,1.0)*pow(1.-nd,2.6)*.22+vec3(.95,.85,1.35)*fr*fr*.9)*(.45+.6*uPortal)*(1.-.6*hm);
-      if(vwHa.w>0.){ float run=pow(.5+.5*sin(length(p-uHW)*60.-uTime*1.7),5.); float up2=smoothstep(.05,.19,dot(p-uHW,uHF)); col*=mix(1.,smoothstep(.02,.46,vwHa.x)*(.8+.5*vwHa.x),min(vwHa.w*1.4,1.));
+      vec3 rd=reflect(-vv2,vwN); col+=skin*(1.-.6*hm)*(vec3(.42,.32,1.10)*pow(max(0.,dot(rd,vec3(0.,.25,-.968))),3.)*.55+vec3(.55,.80,1.25)*pow(max(0.,rd.y),6.)*.10)*(.06+.94*pow(max(1.-nd,0.),3.))*(.5+.7*uPortal);
+      col+=(vec3(.30,.26,1.0)*pow(max(1.-nd,0.),2.6)*.22+vec3(.95,.85,1.35)*fr*fr*.9)*(.45+.6*uPortal)*(1.-.6*hm);
+      if(vwHa.w>0.){ float run=pow(max(.5+.5*sin(length(p-uHW)*60.-uTime*1.7),0.),5.); float up2=smoothstep(.05,.19,dot(p-uHW,uHF)); col*=mix(1.,smoothstep(.02,.46,vwHa.x)*(.8+.5*vwHa.x),min(vwHa.w*1.4,1.));
         vec3 hc=mix(vec3(.62,.66,1.5),vec3(1.7,1.12,.62),smoothstep(.09,.19,dot(p-uHW,uHF))); col+=hc*vwHa.y*(.75+1.5*run)*(.5+.9*uShed); col+=vec3(.75,.7,1.05)*vwHa.z*(.10+.5*fr); col+=vec3(.20,.12,.36)*smoothstep(.0,.5,vwHa.w)*(.25+.6*vwHa.x)*(.35+.65*nd)*.30; }
       if(uNim.w>.001){ highp vec3 nl=uNim.xyz-vWPos; float d2=dot(nl,nl),ndl=max(0.,dot(vwN,nl)/sqrt(d2)); col+=vec3(1.5,.86,.40)*uNim.w*(ndl*.85+.06)*mix(.6,.25+.75*vwHa.x,step(.001,vwHa.w))/(1.+d2*.11); } // the small one is a lamp in the great palm
       if(uAshK.w>0.){ float a=0.,hot=0.; float n1a=texture(uNoi,p*9.).r*.62+texture(uNoi,p*31.).g*.38; for(int i=0;i<3;i++){ float k=i==0?uAshK.x:i==1?uAshK.y:uAshK.z; float l=distance(vWPos,uAshP[i].xyz)/uAshP[i].w; float e=smoothstep(1.02,.62,l+(n1a-.5)*.9); float gone=smoothstep(k*1.5-.42,k*1.5,n1a*.7+l*.45); a=max(a,e*(1.-gone)); hot+=(1.-abs(gone*2.-1.))*e*step(k,.995)*step(.004,k); }
         vec3 ac2=mix(vec3(.05,.05,.053),vec3(.30,.29,.285),smoothstep(.30,.72,n1a))*(.45+.75*max(0.,vwN.y))*(.55+.6*vwHa.x); float crk=smoothstep(.035,.0,abs(texture(uNoi,p*6.+.3).b-.5))*.5; col=mix(col,ac2*(1.-crk),clamp(a,0.,1.)*.96); col+=vec3(1.5,1.02,.5)*hot*1.3; } // grey where nobody has touched it for a thousand years
       // antlers: light rises through them from the skull and gathers in the tips
-      float tip=clamp((length(p-uFace.xyz-vec3(0.,.07,-.03))-.06)/.30,0.,1.); float flow=pow(.5+.5*sin(tip*13.-uTime*1.5+n1.r*4.),4.); vec3 ac=mix(vec3(.46,.36,1.15),vec3(1.15,.92,.86),smoothstep(.15,.95,tip)); col+=ant*ac*(vwL*1.35)*(.35+1.7*tip*tip+.9*flow*(.35+tip)+1.1*fr)*(1.+ring*2.5);
+      float tip=clamp((length(p-uFace.xyz-vec3(0.,.07,-.03))-.06)/.30,0.,1.); float flow=pow(max(.5+.5*sin(tip*13.-uTime*1.5+n1.r*4.),0.),4.); vec3 ac=mix(vec3(.46,.36,1.15),vec3(1.15,.92,.86),smoothstep(.15,.95,tip)); col+=ant*ac*(vwL*1.35)*(.35+1.7*tip*tip+.9*flow*(.35+tip)+1.1*fr)*(1.+ring*2.5);
       // the veil he wears: thin, so the light behind comes through
-      float thin=.25+.75*pow(1.-nd,1.5); col+=gauze*(vec3(.34,.33,.78)*vwL*(.35+thin)+vec3(.8,.75,1.3)*fr*.5+starLod(p+.5,px)*.5*vec3(.8,.8,1.2));
+      float thin=.25+.75*pow(max(1.-nd,0.),1.5); col+=gauze*(vec3(.34,.33,.78)*vwL*(.35+thin)+vec3(.8,.75,1.3)*fr*.5+starLod(p+.5,px)*.5*vec3(.8,.8,1.2));
       // the slit
       float yy=q.y/uSlit.w; float w=uSlit.y*sqrt(max(0.,1.-yy*yy)); float ax=abs(q.x+.0025*sin(q.y*40.+uTime*.8)); float fz=smoothstep(-.06,-.02,q.z); float core=smoothstep(w,w*.35,ax)*step(abs(yy),1.)*fz; float ha=exp(-max(ax-w,0.)*72.)*exp(-yy*yy*1.6)*fz; float ts=vwSl*smoothstep(.10,.42,vwL)*smoothstep(w*2.2+.001,w*1.1,ax);
       col*=1.-.55*exp(-dot(q.xy*vec2(1.6,1.),q.xy)*130.)*fz*(1.-ant); col+=(vec3(9.5,8.6,7.6)*core+vec3(1.0,.74,.92)*ha*.42)*uSlit.x; outgoingLight=col;
       float hz=smoothstep(56.,14.,vWPos.y); outgoingLight=mix(outgoingLight,uFogCol2*.45+uRiftCol*.02*uRift,hz*.8); outgoingLight=mix(outgoingLight,vwFogApply(outgoingLight,vWPos,cameraPosition),mix(.15,.30,smoothstep(-6.,8.,vWPos.z-uGateZ)));
-      float dz=vWPos.z-uGateZ; float th=exp(-abs(dz)*.075); th*=.65+.7*n0.r; outgoingLight+=vec3(.42,.32,1.)*th*th*(.07+.50*pow(1.-nd,2.))*uPortal; // where he crosses, the light of the gate runs along him on both sides: no edge, only a glow
-      if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.018,.014,.075)*(.4+.9*n0.r); outgoingLight=mix(vl+vec3(.30,.26,.75)*pow(1.-nd,2.5)*.30,outgoingLight*uDim+vl*.35,clamp(dp*.85,0.,1.)); } }` });
+      float dz=vWPos.z-uGateZ; float th=exp(-abs(dz)*.075); th*=.65+.7*n0.r; outgoingLight+=vec3(.42,.32,1.)*th*th*(.07+.50*pow(max(1.-nd,0.),2.))*uPortal; // where he crosses, the light of the gate runs along him on both sides: no edge, only a glow
+      if(beh){ float dp=exp((vWPos.z-uGateZ)*.022); vec3 vl=vec3(.018,.014,.075)*(.4+.9*n0.r); outgoingLight=mix(vl+vec3(.30,.26,.75)*pow(max(1.-nd,0.),2.5)*.30,outgoingLight*uDim+vl*.35,clamp(dp*.85,0.,1.)); } }` });
   mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; mesh.name = 'colossus'; root.visible = false; G.scene.add(root);
   const uAnc = { value: Array.from({ length: 7 }, V) }, veil = veils(G, uAnc, UB), fl = glow.alloc(4), dust = sparkPool(glow, 70); dust.grav = -.5; dust.drag = .15;
   // ---- rest data ----

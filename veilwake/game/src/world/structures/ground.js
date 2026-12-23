@@ -186,7 +186,7 @@ export async function build(G, tex, out) {
     const kI = new Float32Array(kids.length * 4), KL = kids.length ? new Lods(G, { geo: lStone.geo, mat, items: kids, aI: kI, far: 48, zMax: -100, name: 'choir' }) : null; if (KL) lods.push(KL); for (let q = 0; q < kids.length; q++) kI[q * 4 + 1] = kidOf[q * 2];
     sh.setAttribute('aP', new THREE.InstancedBufferAttribute(aP, 3)); sh.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 3)); sh.setAttribute('aK', new THREE.InstancedBufferAttribute(aK, 1).setUsage(THREE.DynamicDrawUsage)); sh.instanceCount = n; sh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 30, -285), 110);
     const sm2 = shader(G, { ...ADD, side: THREE.DoubleSide, vertexShader: 'attribute vec3 aP,aC; attribute float aK; varying vec3 vN,vW,vC; varying vec2 vU; varying float vK; void main(){ vK=aK; vC=aC; vU=uv; vec3 q=position; q.xz*=1.25+1.4*q.y; q.y*=56.*smoothstep(0.,1.,aK); vW=q+aP; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }',
-      fragmentShader: 'varying vec3 vN,vW,vC; varying vec2 vU; varying float vK; void main(){ vec3 V=normalize(cameraPosition-vW); float f=abs(dot(normalize(V*vec3(1.,.0,1.)+1e-5),normalize(vN))); float h=vU.y; float st=.55+.6*vn(vec2(vU.x*22.+uTime*.05,h*2.5-uTime*.22))+.35*vn(vec2(vU.x*60.,h*7.-uTime*.5)); float a=pow(f,2.4)*st*pow(1.-h,1.6)*smoothstep(0.,.03,h)*vK; gl_FragColor=vec4(vC*a*.42,0.); }' });
+      fragmentShader: 'varying vec3 vN,vW,vC; varying vec2 vU; varying float vK; void main(){ vec3 V=normalize(cameraPosition-vW); float f=abs(dot(normalize(V*vec3(1.,.0,1.)+1e-5),normalize(vN))); float h=vU.y; float st=.55+.6*vn(vec2(vU.x*22.+uTime*.05,h*2.5-uTime*.22))+.35*vn(vec2(vU.x*60.,h*7.-uTime*.5)); float a=pow(f,2.4)*st*pow(max(1.-h,0.),1.6)*smoothstep(0.,.03,h)*vK; gl_FragColor=vec4(vC*a*.42,0.); }' });
     const shaft = mesh(sh, sm2, scene, { recv: false, order: 5 }); shaft.visible = false;
     const flash = G.ev.on('pulse', p => { const q = p?.isVector3 ? p : p?.pos || G.player?.pos; if (!q) return; for (const s of stones) if (!s.awake && s.pos.distanceToSquared(q) < 121) s.wake(false); });
     ups.push((dt) => { let any = false, dirty = false, c = 0; stones.forEach((s, i) => { if (s.awake) { c++; any = true; if (s.k < 1) { s.k = Math.min(1, s.k + dt / 3.0); } } if (aK[i] !== s.k) { aK[i] = s.k; aI[i * 4] = s.k; dirty = true; } }); shaft.visible = any && (G.player ? G.player.pos.z < -165 : true); if (dirty) { sh.attributes.aK.needsUpdate = true; SL.touch(); }
@@ -201,9 +201,9 @@ export async function build(G, tex, out) {
 // Songstone light. The emissive map holds the real carving (gold and cyan filaments) and the ember in the eye. Asleep: a slow breath runs outward from the ember.
 // Waking (vI.x 0..1): the ember flares, then light runs out through the spirals to the crown and the root, and stays.
 const IGNITE = /* glsl */`{ vec3 e=totalEmissiveRadiance; float ms=max(e.r,max(e.g,e.b)), em=smoothstep(.42,.62,e.r-e.b), base=smoothstep(.55,.95,vLP.y); ms*=max(base,em);
-  float s=length((vLP-EC)*vec3(1.,.8,1.))/2.9+.03*sin(vLP.y*9.+vLP.x*7.), fr=vI.x*1.5-.18; float on=smoothstep(fr,fr-.16,s)*step(.001,vI.x), edge=exp(-pow((s-fr)*9.,2.))*step(.001,vI.x)*step(vI.x,.999);
+  float s=length((vLP-EC)*vec3(1.,.8,1.))/2.9+.03*sin(vLP.y*9.+vLP.x*7.), fr=vI.x*1.5-.18; float on=smoothstep(fr,fr-.16,s)*step(.001,vI.x), edge=exp(-(((s-fr)*9.)*((s-fr)*9.)))*step(.001,vI.x)*step(vI.x,.999);
   vec3 cc=vI.y<.5?vec3(.20,.90,1.):vI.y<1.5?vec3(.80,.38,1.):vec3(1.,.70,.26); float line=pow(ms,1.3)*(1.-em);
-  float breath=pow(.5+.5*sin(uTime*1.1-s*5.),3.), idle=.10+.34*breath+.9*vwNear(vWPos)+.5*vwRing(vWPos);
+  float breath=pow(max(.5+.5*sin(uTime*1.1-s*5.),0.),3.), idle=.10+.34*breath+.9*vwNear(vWPos)+.5*vwRing(vWPos);
   vec3 col=mix(e,cc*ms,.35+.65*on)*(1.-em)*idle*.9+cc*line*on*(3.1+.7*sin(uTime*1.3-s*8.))+mix(cc,vec3(1.),.5)*line*edge*7.;
   float beat=.75+.25*sin(uTime*1.1+1.2); col+=e*em*(1.1*beat+.8*vwNear(vWPos))*(1.-smoothstep(0.,.12,vI.x)); col+=mix(cc,vec3(1.),.35)*ms*em*5.*smoothstep(0.,.12,vI.x)*(.9+.1*sin(uTime*2.1));
   col+=cc*(.05*on+.35*edge)*exp(-6.*max(0.,1.-ms))*.4; totalEmissiveRadiance=col; }`;
@@ -211,11 +211,11 @@ const IGNITE = /* glsl */`{ vec3 e=totalEmissiveRadiance; float ms=max(e.r,max(e
 const BOUNCE = /* glsl */`{ highp vec3 hp=uPlayer+vec3(0.,1.05,0.)-cameraPosition, hf=vWPos-cameraPosition; highp float hl=length(hp), ha=dot(hf,hp)/hl; // a cap between the lens and the hero opens a window around him; never the one he stands on
   float hk=smoothstep(1.75,.95,length(hf-hp*(ha/hl))*hl/max(ha,.2))*smoothstep(hl-.15,hl-.6,ha)*smoothstep(.3,.6,vWPos.y-uPlayer.y); if(hk>.004&&hk>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }
 { vec3 dc=diffuseColor.rgb; float dl=clamp(dot(dc,vec3(.42,.42,.16))*1.9,0.,1.), r=length(vLP.xz), un=smoothstep(.12,-.30,vwN.y)*smoothstep(.30,.42,r)*step(.3,vLP.y), stem=smoothstep(.46,.36,r)*step(vLP.y,.62), up=(1.-un)*(1.-stem);
-  highp float an=atan(vLP.z,vLP.x), wp=vwWarp(vLP*vec3(4.1,3.,4.1)+vI.w*9.), w2=vwWarp(vLP.zxy*vec3(11.,7.,11.)+3.); float rib=pow(.5+.5*cos(an*30.+wp*1.6),2.5)*smoothstep(.30,.92,r), lip=smoothstep(.62,1.0,r), spot=smoothstep(.55,.80,vwWarp(vLP*vec3(7.3,2.,7.3)+vI.w*5.)+.25*w2)*smoothstep(1.,.5,r);
-  float tw=fract(uTime*.42+vI.w), ring=exp(-pow((r-tw*1.08)*9.,2.))*sin(3.1416*tw)*up;
+  highp float an=atan(vLP.z,vLP.x), wp=vwWarp(vLP*vec3(4.1,3.,4.1)+vI.w*9.), w2=vwWarp(vLP.zxy*vec3(11.,7.,11.)+3.); float rib=pow(max(.5+.5*cos(an*30.+wp*1.6),0.),2.5)*smoothstep(.30,.92,r), lip=smoothstep(.62,1.0,r), spot=smoothstep(.55,.80,vwWarp(vLP*vec3(7.3,2.,7.3)+vI.w*5.)+.25*w2)*smoothstep(1.,.5,r);
+  float tw=fract(uTime*.42+vI.w), ring=exp(-(((r-tw*1.08)*9.)*((r-tw*1.08)*9.)))*sin(3.1416*tw)*up;
   diffuseColor.rgb=mix(mix(vec3(.095,.026,.045),vec3(.24,.062,.050),lip)*(.7+.45*wp*wp+.3*dl)*(1.-.35*rib),vec3(.30,.13,.06)*(.5+dl),max(un,stem*.6)); roughnessFactor=clamp(.36+.22*w2,.2,.6);
   vec3 em=vec3(1.,.44,.12)*un*(.22+1.9*dl*dl)*smoothstep(1.12,.45,r) + (vec3(1.,.25,.14)*(rib*(.07+.55*lip*lip)+.10*lip*lip) + vec3(1.,.46,.20)*spot*.38 + vec3(.80,.14,.22)*.018 + vec3(1.,.42,.20)*ring*(.10+.40*rib+.5*spot))*up + vec3(1.,.40,.14)*stem*.10*smoothstep(.1,.6,vLP.y);
-  em*=1.+2.4*vI.z+.9*vwNear(vWPos)+1.5*vwR; em+=vec3(1.,.60,.35)*vI.z*1.2*exp(-pow((r-.25-vI.z*.5)*6.,2.))*up; totalEmissiveRadiance=em*uGlow*(.93+.07*sin(uTime*1.7+vI.w*6.)); }`;
+  em*=1.+2.4*vI.z+.9*vwNear(vWPos)+1.5*vwR; em+=vec3(1.,.60,.35)*vI.z*1.2*exp(-(((r-.25-vI.z*.5)*6.)*((r-.25-vI.z*.5)*6.)))*up; totalEmissiveRadiance=em*uGlow*(.93+.07*sin(uTime*1.7+vI.w*6.)); }`;
 // Middle of the ember: vertices whose emissive texel is saturated orange
 function emberCentre(p, def) {
   try { const img = p.mat.emissiveMap.image, S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, S, S); const d = x.getImageData(0, 0, S, S).data, U = p.geo.attributes.uv, P = p.geo.attributes.position, o = new THREE.Vector3(); let n = 0;

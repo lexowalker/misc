@@ -96,7 +96,7 @@ const SURF = /* glsl */`{
  if(dep>.01){ A.rgb*=exp(-dep*vec3(1.5,.62,.52)); ro=.6; highp vec2 cq=P.xz*.21; float k1=texture(tB,vec3(cq+uTime*vec2(.017,.011),5.)).z, k2=texture(tB,vec3(cq*1.31-uTime*vec2(.013,.019),5.)).z; cau=vec3(.35,1.,.95)*min(k1,k2)*smoothstep(0.,.3,dep)*exp(-dep*.7); }
  // ---- living light
  vec3 ft=vwFeet(P); float nr=vwNear(P), rk=step(.5,wr); highp vec2 fu=P.xz*.205; highp vec2 fx1=dFdx(fu),fy1=dFdy(fu); if(rk>.5){ fu=ruv*1.15; fx1=vec2(dFdx(P.x+P.z),-dFdx(P.y))*.19; fy1=vec2(dFdy(P.x+P.z),-dFdy(P.y))*.19; }
- vec4 fx=textureGrad(tB,vec3(fu,4.),fx1,fy1); float edgeK=smoothstep(0.,.16,abs(wr-.5)); float ph=fx.z*6.283, run=pow(.5+.5*sin(ph*2.-uTime*1.7+lo*9.),5.);
+ vec4 fx=textureGrad(tB,vec3(fu,4.),fx1,fy1); float edgeK=smoothstep(0.,.16,abs(wr-.5)); float ph=fx.z*6.283, run=pow(max(.5+.5*sin(ph*2.-uTime*1.7+lo*9.),0.),5.);
  float colony=smoothstep(-.05,.45,mi+lo*.7+fen*.28+pas*.10); float far=exp(-dist*.02);
  float rest=(.018+.055*run)*colony*mix(1.,1.7+3.2*uWake,fen)*(1.-pud)+uRift*.05*colony*run;       // what glows when nobody is near
  float wak=ft.x*1.6+nr*.34+vwR*1.1, tide=ft.y*2.1;
@@ -115,9 +115,9 @@ const SURF = /* glsl */`{
  normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;
 
 // puddles: the planar mirror shared with the fen (water.js renders it for the wood path as well)
-const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.07+.93*pow(1.-max(dot(vv,twN),0.),3.2);
+const FRAG = /* glsl */`if(twPud>.01&&uMir.y>.5){ highp vec4 q=uRM*vec4(vWPos.x,uMir.x,vWPos.z,1.); highp vec2 uv=q.xy/q.w+twN.xz*vec2(.5,.9); vec3 vv=normalize(cameraPosition-vWPos); float F=.07+.93*pow(max(1.-max(dot(vv,twN),0.),0.),3.2);
  vec3 r=texture(tR,uv).rgb*.6+texture(tR,uv+vec2(0.,.012)).rgb*.4; outgoingLight=mix(outgoingLight,totalEmissiveRadiance*.8+outgoingLight*.22+r*F*mix(1.45,2.6,smoothstep(-166.,-188.,vWPos.z)),twPud); }
- else if(twPud>.01){ vec3 vv=normalize(cameraPosition-vWPos),R=reflect(-vv,twN); float F=.10+.90*pow(1.-max(dot(vv,twN),0.),3.); highp vec3 q=vWPos+R*6.+vec3(0.,1.,0.); outgoingLight+=(vwFogColor(R)*.55+vwVol(q).rgb*.34)*F*twPud; }`; // no mirror on this tier: the puddle still holds the colour of the air and of the lights around it
+ else if(twPud>.01){ vec3 vv=normalize(cameraPosition-vWPos),R=reflect(-vv,twN); float F=.10+.90*pow(max(1.-max(dot(vv,twN),0.),0.),3.); highp vec3 q=vWPos+R*6.+vec3(0.,1.,0.); outgoingLight+=(vwFogColor(R)*.55+vwVol(q).rgb*.34)*F*twPud; }`; // no mirror on this tier: the puddle still holds the colour of the air and of the lights around it
 // ---------------------------------------------------------------- textures
 const loadImg = n => pic(n + '.webp').p.catch(() => { console.warn('[terrain] missing texture', n); return null; }); // core/assets.js: already on its way since the page opened, asked again when a connection hangs
 async function buildArrays(G, again) { // again: the two textures of the first time, filled once more

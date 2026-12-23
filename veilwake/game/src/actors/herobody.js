@@ -43,7 +43,7 @@ export async function createBody(G, P) {
   const B = {}, all = []; model.traverse(o => { if (o.isBone || /mixamorig/i.test(o.name)) { all.push(o); const n = o.name.replace(/^.*mixamorig\d*[:_]?/i, ''); if (BONES.includes(n) && !B[n]) B[n] = o; } });
   const rigged = !!(B.Hips && B.Spine && B.LeftUpLeg && B.RightUpLeg && B.LeftFoot && B.RightFoot); Object.assign(P.bones, { head: B.Head || null, handL: B.LeftHand || null, handR: B.RightHand || null, spine: B.Spine2 || B.Spine1 || B.Spine || null, hips: B.Hips || null });
   // --- material ---
-  const V3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), H = { uEye: { value: 1 }, uSideK: { value: 1 }, uHairB: V3(), uHairF: V3(), uTailB: V3(), uTailF: V3(), uFlut: { value: new THREE.Vector4(0, 0, 0, 1) }, uKeyDir: V3(0, 1, 0), uKeyCol: V3(), uRimDir: V3(0, 1, 0), uRimCol: V3(), uLanPos: V3(), uLanCol: V3(), uWingPos: V3(), uWingCol: V3(), uFar: { value: 0 }, uBnc: V3() }, meshes = []; let tris = 0;
+  const V3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), H = { uEye: { value: 1 }, uSideK: { value: 1 }, uHairB: V3(), uHairF: V3(), uTailB: V3(), uTailF: V3(), uFlut: { value: new THREE.Vector4(0, 0, 0, 1) }, uKeyDir: V3(0, 1, 0), uKeyCol: V3(), uRimDir: V3(0, 1, 0), uRimCol: V3(), uLanPos: V3(), uLanCol: V3(), uWingPos: V3(), uWingCol: V3(), uFar: { value: 0 }, uSkD: { value: 0 }, uBnc: V3() }, meshes = []; let tris = 0;
   model.traverse(o => { if (!o.isMesh) return; meshes.push(o); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; if (!o.material.userData.vw) heroMat(G, o.material, H, !!o.geometry.attributes._fx); });
   // the shadow map cannot show more than 4 cm, so he casts it from a coarse index over the same vertices, appended behind the full one: 24 k triangles less in every shadow pass
   for (const o of meshes) { const g = o.geometry, ix = g.index, n = ix?.count || 0; if (n < 30000 || g.groups.length) continue; const P = g.attributes.position, c = .032, seen = new Map(), rep = new Uint32Array(P.count), tri = new Set(), low = [];
@@ -179,7 +179,7 @@ export async function createBody(G, P) {
   let sideK = 1, lanK = 0, envT = null; const cr = new THREE.Vector3(), cf = new THREE.Vector3(), col = new THREE.Color();
   function light(dt) {
     // beyond the gate the lens comes much closer to his face, and the lights are warmer: the shader evens his skin out there (uFar) and gives it the colour of the ground from below (uBnc). Chapter one keeps uFar 0
-    const far = P.pos.z < -950 || !!G.story?.isFar?.(G.story.beat); H.uFar.value = far ? 1 : 0; if (far) { const z = P.pos.z; z < -4380 ? H.uBnc.value.set(0.05, 0.055, 0.07) : z < -950 ? H.uBnc.value.set(0.02, 0.085, 0.095) : H.uBnc.value.set(0.035, 0.06, 0.095); }
+    const far = P.pos.z < -950 || !!G.story?.isFar?.(G.story.beat); H.uFar.value = far ? 1 : 0; { const d = far && P.pos.z > -950 ? G.sky?.dawn || 0 : 0, k = Math.max(0, Math.min(1, (d - 0.3) / 0.16)); H.uSkD.value = k * k * (3 - 2 * k); } /* the sun at home is so strong that the soft shoulder below would press eyes, nose and lips into one flat tone */ if (far) { const z = P.pos.z; z < -4380 ? H.uBnc.value.set(0.05, 0.055, 0.07) : z < -950 ? H.uBnc.value.set(0.02, 0.085, 0.095) : H.uBnc.value.set(0.035, 0.06, 0.095); }
     const c = G.camera, mp = G.U.uMoonPos.value, mc = G.U.uMoonCol.value, e = c.matrixWorld.elements; cr.set(e[0], e[1], e[2]); cf.set(-e[8], -e[9], -e[10]);
     const s = cr.dot(mp); if (Math.abs(s) > 0.12 && Math.sign(s) !== Math.sign(sideK)) sideT = Math.sign(s); sideK += (sideT - sideK) * damp(2.2, dt); // the rim comes from the moon's side, and crosses over slowly when the view turns past it
     const k = sideK; H.uRimDir.value.copy(cf).multiplyScalar(0.72).addScaledVector(cr, 0.72 * k); H.uRimDir.value.y += 0.5; H.uRimDir.value.normalize(); H.uKeyDir.value.copy(cf).multiplyScalar(-0.42).addScaledVector(cr, -0.78 * k); H.uKeyDir.value.y += 0.62; H.uKeyDir.value.normalize();
@@ -231,7 +231,7 @@ function heroMat(G, m, H, fx) {
       float h=smoothstep(1.64,1.27,position.y); h*=mix(h,1.,.35)*smoothstep(.35,.8,vFx.y); float ph=uFlut.x+position.x*11.-position.y*9.;
       vec3 o=mix(uHairF,uHairB,bk)*h+uFlut.y*h*vec3(sin(ph),.35*sin(ph*1.7+1.),.8*sin(ph*.83+2.)); o.y+=dot(o,o)*1.3;
       float c=vFx.z, pc=uFlut.x*.9+position.x*7.*uFlut.w+position.y*7.+bk*1.7; vec3 t=mix(uTailF,uTailB,bk)*c+uFlut.z*c*vec3(.45*sin(pc),.2*sin(pc*1.6),sin(pc*1.13+.6)); t.y+=dot(t,t)*1.1; transformed+=o+t; }`,
-    head: `varying vec4 vFx; varying highp vec3 vBindP; uniform float uEye,uSideK,uFar; uniform vec3 uBnc,uKeyDir,uKeyCol,uRimDir,uRimCol,uLanCol,uWingCol; uniform highp vec3 uLanPos,uWingPos; float hrM,skM,gdM,crM;
+    head: `varying vec4 vFx; varying highp vec3 vBindP; uniform float uEye,uSideK,uFar,uSkD; uniform vec3 uBnc,uKeyDir,uKeyCol,uRimDir,uRimCol,uLanCol,uWingCol; uniform highp vec3 uLanPos,uWingPos; float hrM,skM,gdM,crM;
       vec3 hSpec(vec3 N,vec3 T,vec3 V,vec3 L,float e){ vec3 Hv=normalize(L+V); float th=dot(T,Hv); return vec3(pow(sqrt(max(1.-th*th,0.)),e))*clamp(dot(N,L)*.7+.35,0.,1.); }`,
     surf: `{ vec3 c=diffuseColor.rgb; float mx=max(c.r,max(c.g,c.b)), ao=vFx.x*vFx.x; hrM=smoothstep(.35,.7,vFx.y); skM=smoothstep(.35,.65,vFx.w)*smoothstep(.10,.22,c.g); gdM=smoothstep(.22,.55,metalnessFactor)*(1.-hrM)*(1.-skM);
       crM=smoothstep(.5,.8,(c.r-max(c.g,c.b))/max(c.r,.004))*(1.-gdM);
@@ -247,22 +247,22 @@ function heroMat(G, m, H, fx) {
       float g1=vwV.r+vwV.g+vwV.b; vec3 near=vwV/(1.+.9*g1)*(1.-uFar*mix(.35,.62,skM)), key=uKeyCol+near*.55, rimc=uRimCol+near*3.4;
       // a soft shoulder for moonlight on the face: a bowed forehead square to the moon went chalk white
       if(uFar>.5){ key=mix(key,vec3(dot(key,vec3(.3,.6,.1))),.5*skM); rimc=mix(rimc,vec3(dot(rimc,vec3(.3,.6,.1))),.4*skM); } vec3 lanC=mix(uLanCol,vec3(dot(uLanCol,vec3(.3,.6,.1))),.55*skM*uFar)*(1.-uFar*max(.5*crM,.5*skM));
-      float fc=skM*smoothstep(1.50,1.58,vBindP.y), fl=max(dot(outgoingLight,vec3(.3,.6,.1))-.16,0.); outgoingLight*=mix(vec3(1.),vec3(1.05,.97,.90)/(1.+fl*3.2),fc*smoothstep(0.,.12,fl));
+      float fc=skM*smoothstep(1.50,1.58,vBindP.y); if(uSkD>0.) { outgoingLight*=1.-.56*uSkD*fc; key*=1.-.7*uSkD*fc; } float fl=max(dot(outgoingLight,vec3(.3,.6,.1))-.16,0.); outgoingLight*=mix(vec3(1.),vec3(1.05,.97,.90)/(1.+fl*3.2*(1.-uSkD)),fc*smoothstep(0.,.12,fl));
       // key, wrapped on skin so the terminator stays warm
       float kl=dot(N,uKeyDir), k0=max(kl,0.); vec3 kd=vec3(k0); kd=mix(kd,vec3(max((kl+.45)/1.45,0.),max((kl+.16)/1.16,0.),max((kl+.08)/1.08,0.)),skM); kd=mix(kd,vec3(max((kl+.3)/1.3,0.)),hrM*.7); outgoingLight+=A*key*kd*sh;
       float e=mix(9.,120.,(1.-roughnessFactor)*(1.-roughnessFactor)); vec3 Hk=normalize(uKeyDir+V), Hr=normalize(uRimDir+V); float sw=(1.-hrM)*sh*(e+8.)*.04;
       outgoingLight+=sw*(key*pow(max(dot(N,Hk),0.),e)*k0+rimc*.8*pow(max(dot(N,Hr),0.),e)*max(dot(N,uRimDir),0.))*F0*2.2;
       // rim: grazing light from behind, tinted a little by the surface so it belongs to him. Tight on the face: at the width that suits armour it floods the whole side of the forehead
-      float rf=pow(1.-nv,2.4+3.6*fc)*smoothstep(-.25,.65,dot(N,uRimDir))*sh*(1.-.6*fc); outgoingLight+=rimc*rf*(mix(vec3(.18),A*4.+.03,.7)+F0*.4);
+      float rf=pow(max(1.-nv,0.),2.4+3.6*fc)*smoothstep(-.25,.65,dot(N,uRimDir))*sh*(1.-.6*fc); outgoingLight+=rimc*rf*(mix(vec3(.18),A*4.+.03,.7)+F0*.4);
       // light through the ears and the edge of the hair
-      outgoingLight+=rimc*pow(max(dot(-V,uRimDir),0.),2.)*(skM*smoothstep(.085,.11,abs(vBindP.x))*step(1.6,vBindP.y)*mix(vec3(.75,.16,.07),vec3(.22,.085,.05),uFar)+hrM*pow(1.-nv,1.5)*vec3(.34,.24,.12));
+      outgoingLight+=rimc*pow(max(dot(-V,uRimDir),0.),2.)*(skM*smoothstep(.085,.11,abs(vBindP.x))*step(1.6,vBindP.y)*mix(vec3(.75,.16,.07),vec3(.22,.085,.05),uFar)+hrM*pow(max(1.-nv,0.),1.5)*vec3(.34,.24,.12));
       if(hrM>.01){ vec3 T=normalize(vec3(0.,1.,0.)-N*N.y+N*(dot(diffuseColor.rgb,vec3(1.1))-.42)*.9+vec3(1e-4)); outgoingLight+=hrM*sh*(hSpec(N,T,V,uKeyDir,46.)*key*vec3(.34,.28,.18)+hSpec(N,T,V,uRimDir,20.)*rimc*vec3(.30,.23,.13)); }
       // lantern and wings: two warm points close to him
       highp vec3 l=uLanPos-vWPos; highp float d2=dot(l,l); l*=inversesqrt(d2+1e-4); float n1=dot(N,l); outgoingLight+=lanC*(1.-.38*skM)/(1.+d2*.55)*sh*(A*max(n1*.8+.2,0.)+F0*pow(max(dot(N,normalize(l+V)),0.),e)*(e+8.)*.05*max(n1,0.));
-      l=uWingPos-vWPos; d2=dot(l,l); l*=inversesqrt(d2+1e-4); n1=dot(N,l); outgoingLight+=uWingCol/(1.+d2*5.)*sh*(A*max(n1*.75+.25,0.)+pow(1.-nv,2.)*max(n1,0.)*.12);
+      l=uWingPos-vWPos; d2=dot(l,l); l*=inversesqrt(d2+1e-4); n1=dot(N,l); outgoingLight+=uWingCol/(1.+d2*5.)*sh*(A*max(n1*.75+.25,0.)+pow(max(1.-nv,0.),2.)*max(n1,0.)*.12);
       if(uFar>.5){ float fs=skM*smoothstep(1.47,1.56,vBindP.y); outgoingLight+=A*uBnc*4.*max(.45-.75*N.y,0.)*sh*skM; // light of the ground from below
-        float wt=smoothstep(.05,.09,vBindP.z)*fs; outgoingLight+=wt*sh*F0*(key*pow(max(dot(N,Hk),0.),30.)*k0*2.6+uBnc*pow(1.-nv,3.)*6.); // wet: nose, lip, cheekbone
-        float r=outgoingLight.r; outgoingLight.g=mix(outgoingLight.g,max(outgoingLight.g,r*.50),fs); outgoingLight.b=mix(outgoingLight.b,max(outgoingLight.b,r*.29),fs); float m=max(r,outgoingLight.g); outgoingLight*=mix(1.,m>.42?(.42+(m-.42)/(1.+(m-.42)*3.8))/m:1.,fs); } }`,
+        float wt=smoothstep(.05,.09,vBindP.z)*fs; outgoingLight+=wt*sh*F0*(key*pow(max(dot(N,Hk),0.),30.)*k0*2.6+uBnc*pow(max(1.-nv,0.),3.)*6.); // wet: nose, lip, cheekbone
+        float r=outgoingLight.r; outgoingLight.g=mix(outgoingLight.g,max(outgoingLight.g,r*(.50-.05*uSkD)),fs); outgoingLight.b=mix(outgoingLight.b,max(outgoingLight.b,r*(.29-.04*uSkD)),fs); float m=max(r,outgoingLight.g); outgoingLight*=mix(1.,m>.42?(.42+(m-.42)/(1.+(m-.42)*(3.8-2.8*uSkD)))/m:1.,fs); } }`,
   });
   // three turns its five shadow taps by per-pixel noise. That is film grain on a wall and a halftone print on a face, so on him the taps stand still
   const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'const float phi = 0.6;').replace('vec2 radius = shadowRadius * texelSize;', 'vec2 radius = shadowRadius * 1.25 * texelSize;')); };

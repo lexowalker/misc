@@ -62,14 +62,14 @@ const SURF = /* glsl */`{
  vec3 A=mix(ash,pl,plate); float pour=tx(vec2((q.x+q.y*.7)*.31,P.y*.035+uTime*.055),0.).r*tx(vec2((q.x+q.y*.7)*.11+.3,P.y*.02+uTime*.03),0.).g; A=mix(A,mix(rkA,ash*1.25,smoothstep(.16,.42,pour)*smoothstep(-26.,-1.,P.y)*.85),rk); // ash keeps pouring over every edge
  // ---- alive: turf, wet pearl, glowing seams
  highp vec2 mu=q*.36; vec4 mo=ts(mu,0.), mb=ts(q.yx*.13+.31,0.); vec3 tf=mo.rgb*mo.rgb*(.55+1.1*mb.a); tf*=mix(vec3(.55,1.25,1.05),vec3(1.5,1.12,.62),smoothstep(-.35,.45,lo)); tf=mix(tf,tf.brg*vec3(1.5,.8,1.3)+vec3(.010,.002,.008),smoothstep(.16,.46,mi+lo*.4)*.55); tf=tf*1.7+vec3(.002,.006,.005);
- vec3 V=normalize(cameraPosition-P); float nv=max(dot(V,N0),0.); vec3 ir=ashIrid(nv*1.1+pv.g*.16+lo*.5+mi*.12,.08); vec3 pe=mix(vec3(.40,.36,.33),ir*vec3(.50,.46,.52),.16+.42*pow(1.-nv,2.))*(.42+.35*pv.g+.55*ro2.r)*(.90+.10*sin(pv.r*46.)*smoothstep(16.,5.,dist)); pe*=1.-.75*crack; pe=mix(pe,tf,smoothstep(.0,.5,drift+mo.a*.5-.1)*.92);
+ vec3 V=normalize(cameraPosition-P); float nv=max(dot(V,N0),0.); vec3 ir=ashIrid(nv*1.1+pv.g*.16+lo*.5+mi*.12,.08); vec3 pe=mix(vec3(.40,.36,.33),ir*vec3(.50,.46,.52),.16+.42*pow(max(1.-nv,0.),2.))*(.42+.35*pv.g+.55*ro2.r)*(.90+.10*sin(pv.r*46.)*smoothstep(16.,5.,dist)); pe*=1.-.75*crack; pe=mix(pe,tf,smoothstep(.0,.5,drift+mo.a*.5-.1)*.92);
  vec3 rL=mix(rkA*vec3(.75,.95,1.0),tf,smoothstep(.5,.85,N0.y+mo.a*.35));
  vec3 B=mix(tf,pe,plate); B=mix(B,rL,rk);
  // ---- water finds its way back into the hollows, some seconds after the colour
  float hol=(ct.w-.5)*2.; float pool=smoothstep(-.03,.12,hol*1.1+mi*.42+lo*.22-.12-mo.a*.10-slope*3.)*smoothstep(1.2,4.5,l.z)*k*(1.-rk)*(1.-outer); pool*=step(-3.,P.y); gPool=pool; B*=mix(1.,.42,smoothstep(0.,.35,pool)); B=mix(B,vec3(.004,.020,.022),pool*.85);
  diffuseColor.rgb=mix(A,B,k)*(1.-.25*gr.y*(1.-k));
  // ---- the running front: ash lifts as sparks, gold in every seam
- vec4 fx=ts(q*.205,2.); float run=pow(.5+.5*sin(fx.z*12.566-uTime*1.5+lo*9.),4.); float fresh=exp(-l.z*.55)*k; float cl=smoothstep(-.1,.4,mi+lo*.6);
+ vec4 fx=ts(q*.205,2.); float run=pow(max(.5+.5*sin(fx.z*12.566-uTime*1.5+lo*9.),0.),4.); float fresh=exp(-l.z*.55)*k; float cl=smoothstep(-.1,.4,mi+lo*.6);
  vec3 gold=vec3(1.25,.62,.16), teal=vec3(.08,1.,.82), rose=vec3(1.1,.24,.46); vec3 seam=mix(teal,mix(gold,rose,smoothstep(.0,.5,mi)),smoothstep(-.1,.5,lo+pv.g*.4-.2));
  float vein=fx.x*fx.x*(1.-plate)*(1.-rk); vec3 em=seam*(vein*(.22+1.1*run+2.2*fresh)*(.35+.65*cl)+crack*plate*(.16+.3*run+1.6*fresh))*k*(1.-pool*.8); em+=mix(vec3(1.,.8,.45),seam,.4)*fx.y*fx.y*k*(.35+.65*sin(uTime*(1.+2.*fx.w)+fx.w*50.))*.8*near;
  float fr=l.y*(.35+1.5*smoothstep(.35,.75,ro2.g+mi*.3)); em+=vec3(1.7,.92,.34)*fr*(.45+2.2*fx.x+1.2*crack*plate)+vec3(.05,.42,.36)*fresh*.12;
@@ -81,4 +81,4 @@ const SURF = /* glsl */`{
  float ra=mix(.96,.55,plate*(1.-smoothstep(.1,.7,drift+.28))), rb=mix(.82,.16+.3*ro2.g,plate); roughnessFactor=mix(mix(ra,rb,k),.05,smoothstep(.3,.8,pool)); gN=N; vwMK=mix(1.,.8,k);
  { vec3 dl=doorLit(P,normalize(mix(N0,N,.8))); if(dl.x>.002){ diffuseColor.rgb*=mix(vec3(1.),vec3(.92,.66,.46),min(dl.x*1.1,1.)); vec3 H=normalize(normalize(vec3(-P.x*.7,15.-P.y,-4752.-P.z))+V); totalEmissiveRadiance+=dl*(diffuseColor.rgb*1.5+pow(max(dot(N,H),0.),40.)*mix(.03,.55,plate)); } }
  normal=normalize((viewMatrix*vec4(N,0.)).xyz); }`;
-const FRAG = /* glsl */`if(gPool>.02){ vec3 V=normalize(cameraPosition-vWPos),R=reflect(-V,gN); float F=.05+.75*pow(1.-max(dot(V,gN),0.),3.6); vec3 s=vwFogColor(R)*1.25+vec3(.05,.13,.14)*max(R.y,0.)+vec3(.9,.42,.2)*pow(max(dot(R,normalize(vec3(0.,.12,-1.))),0.),12.)*.25; outgoingLight=mix(outgoingLight,outgoingLight*.25+s*F,smoothstep(.1,.6,gPool)); }`;
+const FRAG = /* glsl */`if(gPool>.02){ vec3 V=normalize(cameraPosition-vWPos),R=reflect(-V,gN); float F=.05+.75*pow(max(1.-max(dot(V,gN),0.),0.),3.6); vec3 s=vwFogColor(R)*1.25+vec3(.05,.13,.14)*max(R.y,0.)+vec3(.9,.42,.2)*pow(max(dot(R,normalize(vec3(0.,.12,-1.))),0.),12.)*.25; outgoingLight=mix(outgoingLight,outgoingLight*.25+s*F,smoothstep(.1,.6,gPool)); }`;

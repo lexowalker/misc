@@ -16,7 +16,7 @@ export function makeBeacons(G, max = 20) {
     vert: /* glsl */`attribute vec2 aK; attribute vec4 aP,aC; attribute vec3 aH; uniform float uTime,uPx; varying vec2 vQ; varying vec3 vC; varying vec4 vI; ${FOG_GLSL}
       void main(){ float k=aK.x,ty=aH.y; vQ=position.xy; vI=vec4(k,ty,fract(aP.x*.137+aP.z*.071),aH.z); vec3 b=aP.xyz,p; float a=aC.w; bool off=a<.004||(k<.5&&ty>1.5)||(k>.5&&k<1.5&&ty>1.5)||(k>1.5&&k<2.5&&ty>.5&&ty<2.5)||(k>2.5&&(ty<1.5||ty>2.5));
         vec3 to=cameraPosition-b; float dh=length(to.xz); vec3 X=normalize(vec3(to.z,0.,-to.x)+1e-4);
-        if(k<.5){ float y=position.y*position.y; float w=max(aP.w*(1.+.35*y),2.2*dh/uPx); p=b+X*position.x*w+vec3(0.,y*aH.x,0.); a*=pow(1.-y,1.4)*(ty>.5?1.:smoothstep(3.5,11.,dh)); }
+        if(k<.5){ float y=position.y*position.y; float w=max(aP.w*(1.+.35*y),2.2*dh/uPx); p=b+X*position.x*w+vec3(0.,y*aH.x,0.); a*=pow(max(1.-y,0.),1.4)*(ty>.5?1.:smoothstep(3.5,11.,dh)); }
         else if(k<1.5){ float R=aP.w*(ty>.5?1.:3.4); p=b+vec3(position.x*R,.06,position.y*R); a*=ty>.5?1.:.55; }
         else if(k<2.5){ bool st=ty>2.5; p=b+vec3(0.,st?0.:min(3.4,aH.x*.1),0.); vec3 F=normalize(cameraPosition-p),U=normalize(cross(F,X)); float s=st?aP.w:max(2.6,dh*.045); p+=(X*position.x+U*position.y)*s+F*(st?.3:1.6); a*=st?1.:smoothstep(4.,13.,dh); }
         else { float y=fract(aK.y+uTime*.15); p=b+vec3(position.x*aP.w,y*aH.x,position.y*aP.w); a*=smoothstep(0.,.12,y)*smoothstep(1.,.7,y); vI.z=y; }
@@ -26,7 +26,7 @@ export function makeBeacons(G, max = 20) {
         if(k<.5){ float v=abs(vQ.x); float s=vn(vec2(vQ.x*2.2+vI.z*9.,vQ.y*5.-uTime*.35)),f=vn(vec2(vQ.x*9.+vI.z*31.,vQ.y*2.-uTime*.22)); m=(exp(-v*v*7.)*(.16+.34*s)+exp(-v*v*70.)*.75*(.6+.6*f)+pow(max(1.-v,0.),2.)*.07)*smoothstep(0.,.02,vQ.y+.02)*smoothstep(1.,.75,v); }
         else if(k<1.5){ float r=length(vQ); if(vI.y>.5){ float rg=exp(-abs(r-.80)*26.)*1.1+exp(-abs(r-.58)*40.)*.4; float in2=smoothstep(.55,.0,r)*vI.w; m=rg*(.35+.65*vI.w)+in2*1.3; } else { float a=atan(vQ.y,vQ.x),ray=pow(vn(vec2(cos(a),sin(a))*4.+uTime*.12),2.); m=exp(-r*4.6)*.5+ray*exp(-r*2.6)*.5+exp(-abs(r-.42-.02*sin(uTime*.9))*38.)*.28; } m*=smoothstep(1.,.82,r); }
         else if(k<2.5){ float r=length(vQ); vec2 q=abs(vQ); m=exp(-r*r*26.)*.9+exp(-r*4.5)*.32+(exp(-q.x*52.)*exp(-q.y*4.2)+exp(-q.y*52.)*exp(-q.x*6.))*.75; m*=smoothstep(1.,.55,r); }
-        else { float r=length(vQ),a=atan(vQ.y,vQ.x)+uTime*1.1+vI.z*5.; float arc=.30+.70*pow(.5+.5*cos(a*3.),2.); m=(exp(-abs(r-.80)*30.)*1.1+exp(-max(.80-r,0.)*7.)*step(r,.8)*.16)*arc*smoothstep(1.,.86,r); }
+        else { float r=length(vQ),a=atan(vQ.y,vQ.x)+uTime*1.1+vI.z*5.; float arc=.30+.70*pow(max(.5+.5*cos(a*3.),0.),2.); m=(exp(-abs(r-.80)*30.)*1.1+exp(-max(.80-r,0.)*7.)*step(r,.8)*.16)*arc*smoothstep(1.,.86,r); }
         gl_FragColor=vec4(vC*m*br,0.); }`,
   }), 20); mesh.name = 'beacons'; mesh.visible = false; G.scene.add(mesh);
   const it = []; let dirty = false;

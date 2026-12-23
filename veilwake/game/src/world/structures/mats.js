@@ -87,14 +87,14 @@ export function stone(G, tex, o = {}) {
       vec2 mn=sgNrm(tp.xz*1.15,0.); sgG=mix(sgG,vec3(mn.x,0.,mn.y)*.55,sgMoss);
       vec3 mc=mix(vec3(.016,.056,.044),vec3(.058,.112,.046),clamp(.42+.55*wa+.35*(m2-1.)+.22*(ml-1.),0.,1.))*(.55+.25*ml+.20*m2);
       // the fen leaves its mark: soaked black below, a pale tide line, a breath of algae light
-      sgWet=0.; float tide=vWPos.y-(-6.)-.10*sin(vWPos.x*1.7+vWPos.z*1.3)-.16*(lum-1.); if(vWPos.z<-168.&&vWPos.z>-384.&&tide<1.4){ sgWet=smoothstep(.62,.30,tide); sgMoss*=1.-.8*sgWet; rc*=mix(vec3(1.),vec3(.30,.36,.36),sgWet); rc+=vec3(.035,.05,.045)*exp(-pow((tide-.66)*7.,2.))*(.4+.6*lum); sgAlg=exp(-pow((tide-.20)*4.5,2.))*(.25+.75*smoothstep(.75,1.35,lum*.4+macro.g*.7)); }
+      sgWet=0.; float tide=vWPos.y-(-6.)-.10*sin(vWPos.x*1.7+vWPos.z*1.3)-.16*(lum-1.); if(vWPos.z<-168.&&vWPos.z>-384.&&tide<1.4){ sgWet=smoothstep(.62,.30,tide); sgMoss*=1.-.8*sgWet; rc*=mix(vec3(1.),vec3(.30,.36,.36),sgWet); rc+=vec3(.035,.05,.045)*exp(-(((tide-.66)*7.)*((tide-.66)*7.)))*(.4+.6*lum); sgAlg=exp(-(((tide-.20)*4.5)*((tide-.20)*4.5)))*(.25+.75*smoothstep(.75,1.35,lum*.4+macro.g*.7)); }
       diffuseColor.rgb*=mix(rc,mc,sgMoss);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(mix(mix(.42,.8,clamp(sgH1-.35,0.,1.)),.92,sgMoss)+vSf.y-.34*sgWet,.08,1.);`)
       .replace('#include <normal_fragment_maps>', `normal=normalize(normal+${o.inst ? 'vO2V' : 'mat3(viewMatrix)'}*sgG*${(o.bump ?? 0.6).toFixed(2)}*(1.-.6*sgCarve));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float sgP=vSf.w; float sgA=uGlow*(1.+.10*sin(uTime*.8+sgP*6.28)+1.1*vwNear(vWPos)+1.8*vwRing(vWPos));
         ${o.seq ? 'float sd=fract(uSeq-sgP); sgA*=mix(.14+2.6*exp(-sd*7.)*(1.-exp(-sd*60.)),1.25,uSeqAll);' : ''}
-        float sgS=mix(1.,sgCarve+.10*sm2.y,step(.01,vSf.z)); if(vSf.y<-.4){ float nv=abs(dot(normal,normalize(vViewPosition))); sgS*=.22+1.5*pow(1.-nv,1.7)+.35*step(.965,nv); } // crystals: bright edges, dark hearts
+        float sgS=mix(1.,sgCarve+.10*sm2.y,step(.01,vSf.z)); if(vSf.y<-.4){ float nv=abs(dot(normal,normalize(vViewPosition))); sgS*=.22+1.5*pow(max(1.-nv,0.),1.7)+.35*step(.965,nv); } // crystals: bright edges, dark hearts
         totalEmissiveRadiance+=vGl*sgS*sgA*(1.-sgMoss);
         totalEmissiveRadiance+=vec3(.03,.26,.22)*sgAlg*(.35+1.4*vwNear(vWPos)+2.*vwRing(vWPos));
         totalEmissiveRadiance+=vec3(.02,.13,.11)*sgMoss*smoothstep(1.7,2.9,ml)*smoothstep(1.0,1.4,m2)*smoothstep(.5,.85,tN.y)*(.35+1.6*vwNear(vWPos)+2.5*vwRing(vWPos)); }`);

@@ -30,7 +30,7 @@ export async function createSkyLife(G) {
       surf: '{ float l=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=mix(vec3(.010,.022,.085),vec3(.05,.20,.34),smoothstep(.02,.34,l))*(.6+1.2*l); roughnessFactor=mix(roughnessFactor,.24,.6); }',
       frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=min(1.,abs(dot(v2,vwN))),fr=1.-nd,ax=abs(vOb.x),a=vW.x; vec3 o=vOb; float n=texture(uNoi,o*1.7).r,n2=texture(uNoi,o*4.3+.3).g;
         vec3 cy=vec3(.08,.85,1.),mg=vec3(1.05,.22,.95),vi=vec3(.34,.28,1.25);
-        float beat=.40+.60*pow(.5+.5*sin(o.z*7.+a*5.+uTime*1.35+vPh*.12),3.); // light travels nose to tail and out along the wings
+        float beat=.40+.60*pow(max(.5+.5*sin(o.z*7.+a*5.+uTime*1.35+vPh*.12),0.),3.); // light travels nose to tail and out along the wings
         // wings: veins fan out from the shoulder, dots ride between them
         vec2 q=vec2(ax-.055,o.z-.10); float rho=length(q),th=atan(-q.y,q.x)+(n-.5)*.22; float vk=th*9.5; float vl=abs(fract(vk)-.5)*rho/9.5*2.2; float wing=smoothstep(.02,.16,a); float vein=smoothstep(.0040,.0004,vl)*(.25+1.1*n2)*wing*smoothstep(.0,.06,rho); 
         float br=smoothstep(.06,.0,abs(n2-.5))*wing*.35; vec2 g=vec2(rho*30.,vk+.5); float id=floor(g.x)+floor(g.y)*7.; float h=fract(sin(id*12.9898)*43758.54); float wd=step(.30,h)*dotAt((fract(g)-.5)*vec2(1.,max(rho*3.2,.35)),.16+.16*h)*wing;
@@ -77,11 +77,11 @@ export async function createSkyLife(G) {
     surf: 'diffuseColor.rgb*=mix(vec3(.50,.40,.62),vec3(.62,.46,.80),vLg.y); roughnessFactor=mix(roughnessFactor,.18,.5*vLg.y+.2);',
     frag: `{ vec3 v2=normalize(cameraPosition-vWPos); float nd=clamp(dot(v2,vwN),0.,1.),fr=1.-nd; vec3 o=vOb,alb=diffuseColor.rgb; float y=o.y,r=length(o.xz),bell=vLg.y; float n=texture(uNoi,o*1.9+vec3(0.,-uTime*.015,0.)).r,n2=texture(uNoi,o*4.7).g; float K=(.62+.5*uWake)*uGlow; float beat=.62+.38*sin(uTime*.9+vPh*.35);
       vec3 vi=vec3(.40,.24,1.25),ro=vec3(1.05,.34,.66),mg=vec3(1.25,.20,.86),cy=vec3(.25,.85,1.1);
-      float dn=smoothstep(1.,.66,y); vec3 inner=mix(vi,ro,smoothstep(.25,1.,dn+(n-.5)*.5)); float az=atan(o.x,o.z),rib=pow(.5+.5*cos(az*13.+(n-.5)*2.),2.); float up=smoothstep(-.35,.1,vwN.y);
+      float dn=smoothstep(1.,.66,y); vec3 inner=mix(vi,ro,smoothstep(.25,1.,dn+(n-.5)*.5)); float az=atan(o.x,o.z),rib=pow(max(.5+.5*cos(az*13.+(n-.5)*2.),0.),2.); float up=smoothstep(-.35,.1,vwN.y);
       vec3 L=vec3(0.); L+=bell*up*inner*(.10+.50*nd*nd+.34*smoothstep(.35,.7,n2))*(.15+1.6*alb.r)*beat*(1.-.45*rib*dn); // a lamp inside the bell
-      vec2 c=vec2(az*3.5014,(1.-y)*23.); c.x+=mod(floor(c.y),2.)*.5; vec2 id=floor(c); float h=fract(sin(dot(id,vec2(41.3,289.1)))*4758.54); vec2 f=(fract(c)-.5-.18*vec2(h-.5,fract(h*7.)-.5))*vec2(max(r*6.6,.6),1.); float ds=length(f),rs=.07+.20*h*h; float sp=smoothstep(rs,rs*.3,ds)+.22*exp(-ds*ds*22.); L+=mg*sp*step(.42,h)*bell*up*smoothstep(.985,.93,y)*(.75+1.25*pow(.5+.5*sin(uTime*1.1+h*30.),2.));
+      vec2 c=vec2(az*3.5014,(1.-y)*23.); c.x+=mod(floor(c.y),2.)*.5; vec2 id=floor(c); float h=fract(sin(dot(id,vec2(41.3,289.1)))*4758.54); vec2 f=(fract(c)-.5-.18*vec2(h-.5,fract(h*7.)-.5))*vec2(max(r*6.6,.6),1.); float ds=length(f),rs=.07+.20*h*h; float sp=smoothstep(rs,rs*.3,ds)+.22*exp(-ds*ds*22.); L+=mg*sp*step(.42,h)*bell*up*smoothstep(.985,.93,y)*(.75+1.25*pow(max(.5+.5*sin(uTime*1.1+h*30.),0.),2.));
       float rim=bell*smoothstep(.235,.262,r)*smoothstep(.78,.70,y); L+=mix(ro,mg,.5)*rim*(.5+.9*beat); L+=bell*vec3(.55,.45,1.3)*pow(fr,3.)*.5; L+=(1.-up)*bell*inner*.40*(.2+1.3*alb.r);
-      float t=vLg.z,run=pow(.5+.5*sin(y*46.+uTime*2.6+o.x*30.),4.); L+=t*mix(mix(ro,vi,.4),cy,smoothstep(.60,.44,y))*(.10+.30*alb.r+.8*run);
+      float t=vLg.z,run=pow(max(.5+.5*sin(y*46.+uTime*2.6+o.x*30.),0.),4.); L+=t*mix(mix(ro,vi,.4),cy,smoothstep(.60,.44,y))*(.10+.30*alb.r+.8*run);
       float lg=vLg.x; float kq=(y-.385)*26.,aq=(y-.075)*34.,kn=exp(-kq*kq),ank=exp(-aq*aq); L+=lg*(mix(mg,vi,.35)*(kn*.34+ank*.26)*(.5+.5*beat)*(.3+2.*alb.r)+mix(vi,ro,.35)*alb*(.35+.6*fr)+mix(vi,cy,.4)*.5*smoothstep(.05,.0,abs(n2-.5))*smoothstep(.08,.3,y)); float in_=(1.-bell)*(1.-lg)*(1.-t)*smoothstep(.5,.62,y); L+=in_*alb*mix(ro,vi,.4)*(.35+.9*fr)*beat; L+=lg*ro*alb*.8*smoothstep(.45,.66,y);
       outgoingLight+=L*K; }` });
   const smk = (g, n) => { const sg = inst(g, n), at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); at.setUsage(THREE.DynamicDrawUsage); sg.setAttribute('aPh', at); const x = new THREE.InstancedMesh(sg, sm4, n); x.frustumCulled = false; x.count = 0; x.name = 'striders'; x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); G.scene.add(x); return { x, at }; }, sFar = smk(slo, 4), sNear = smk(shi, 1);

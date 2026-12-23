@@ -92,7 +92,7 @@ float ring(float l,float r,float w){ return ln(l-r,w); }
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
 vec3 stars(vec3 d){ // reflected sky, own starfield so it never depends on the sky module
   vec3 c=vec3(0.); float m=max(d.y,.03); vec2 u=d.xz/(m+.55)*1.0; for(int i=0;i<3;i++){ float s=i==0?26.:i==1?47.:88.; vec2 q=u*s+float(i)*17.3,g=floor(q),f=fract(q)-.5; vec2 h=h22(g); float r=length(f-(h-.5)*.7),b=pow(h21(g+3.3),i==0?18.:14.); float tw=.7+.3*sin(uTime*(1.+3.*h.x)+h.y*40.); float px=max(fwidth(q.x),fwidth(q.y)); c+=clamp(1.5-px*2.2,0.,1.)*mix(vec3(.6,.8,1.),vec3(1.,.82,.6),h.x)*b*tw*exp(-r*r*(i==0?110.:70.))*(i==0?3.4:1.7); }
-  float n=fb(u*2.3+4.),n2=fb(u*4.1+n*1.5); float band=exp(-pow((u.x*.8+u.y*.35+.25*n-.2)*1.6,2.)); c+=vec3(.06,.04,.18)*pow(n2,3.)*1.2+vec3(.16,.12,.32)*band*n2*n*1.5+vec3(.008,.03,.05)*n*n; return c; }
+  float n=fb(u*2.3+4.),n2=fb(u*4.1+n*1.5); float band=exp(-(((u.x*.8+u.y*.35+.25*n-.2)*1.6)*((u.x*.8+u.y*.35+.25*n-.2)*1.6))); c+=vec3(.06,.04,.18)*pow(n2,3.)*1.2+vec3(.16,.12,.32)*band*n2*n*1.5+vec3(.008,.03,.05)*n*n; return c; }
 void main(){
   vec2 p=vP.xz-uC.xz; float l=length(p); vec3 V=normalize(vP-cameraPosition); float dist=distance(vP,cameraPosition); aw=max(fwidth(p.x),fwidth(p.y))*.75+.002;
   // --- gold geometry, five counter-turning bands ---
@@ -110,7 +110,7 @@ void main(){
   vec2 w=vec2(vn(p*1.3+uTime*.22),vn(p*1.3+9.-uTime*.19))-.5; w+=.5*(vec2(vn(p*3.7-uTime*.35),vn(p*3.7+5.+uTime*.3))-.5); vec2 rp=vec2(0.); vec2 pd=vP.xz-uPlayer.xz; float pr=length(pd)+1e-3; float nearY=exp(-abs(uPlayer.y-uC.y)*3.); float rr=sin(pr*9.-uTime*7.)*exp(-pr*1.1)*nearY; rp+=pd/pr*rr*1.6;
   for(int i=0;i<3;i++){ vec2 q=vP.xz-uPulse[i].xz; float d=length(q)+1e-3,k=d-uPulse[i].w; rp+=q/d*sin(k*4.)*exp(-k*k*.5)*uPulseAmp[i]*5.; }
   vec2 sw=vec2(-p.y,p.x)/max(l,1.); rp+=sw*sin(l*1.4-uSpin*1.1)*.10*smoothstep(1.,6.,l); // the turning drags the water with it
-  float calm=1./(1.+dist*.03); vec3 N=normalize(vec3((w.x*.012+rp.x*.03)*calm,1.,(w.y*.012+rp.y*.03)*calm)); vec3 Rr=reflect(V,N); Rr.y=abs(Rr.y); float F=.05+.95*pow(1.-clamp(dot(-V,N),0.,1.),4.); F=clamp(F*1.0+.12,0.,.96);
+  float calm=1./(1.+dist*.03); vec3 N=normalize(vec3((w.x*.012+rp.x*.03)*calm,1.,(w.y*.012+rp.y*.03)*calm)); vec3 Rr=reflect(V,N); Rr.y=abs(Rr.y); float F=.05+.95*pow(max(1.-clamp(dot(-V,N),0.,1.),0.),4.); F=clamp(F*1.0+.12,0.,.96);
   // monoliths occlude the reflected sky
   float occ=0.; vec2 rd=Rr.xz/max(length(Rr.xz),1e-4); float up=Rr.y/max(length(Rr.xz),1e-4); for(int i=0;i<12;i++){ vec2 q=uMono[i].xz-vP.xz; float t=dot(q,rd); vec2 e=q-rd*t; occ=max(occ,step(0.,t)*smoothstep(1.15,.85,length(e))*smoothstep(uMono[i].y+.3,uMono[i].y-.3,t*up)); }
   vec3 sky=stars(Rr)*1.5+uFogCol2*.30*exp(-Rr.y*5.)+uFogCol*.12; float mo=max(dot(Rr,uMoonDir),0.); sky+=uMoonCol*(smoothstep(.99935,.99960,mo)*1.1+pow(mo,1400.)*.7+pow(mo,60.)*.06+pow(mo,8.)*.006);

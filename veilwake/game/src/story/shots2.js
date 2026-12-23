@@ -41,9 +41,9 @@ export function makeShots2(G, SH, K) {
     grief: () => portrait({ az: [0.5, 0.36], d: [1.7, 1.42], up: [-0.04, -0.08], fov: [32, 28], low: 0.14, dur: 3.6 }),
 
     // --- shell and Ooma
-    nautilus: () => ({ path: [[4, 2.4, -2206], [2, 4.6, -2211], [-3, 9.5, -2217]], look: [[4, 14, -2275], [0, 24, -2275], [0, 30, -2275]], dur: 6, fov: [50, 58] }),
+    nautilus: () => ({ path: [[4, 2.4, -2206], [-18, 9, -2207], [-46, 17, -2216]], look: [[4, 14, -2275], [1, 23, -2275], [2, 27, -2276]], dur: 8, fov: [50, 54], ease: 'inout' }),
     // the ground hums, the mist opens: she has been the mountain behind the shell all the time
-    rise1: () => ({ path: [[19, 7, -2356], [13, 9, -2349]], look: [[0, 10, -2436], [0, 30, -2440], [0, 48, -2434]], dur: 7.5, fov: [54, 60], ease: 'inout' }),
+    rise1: () => ({ path: [[7, 9, -2352], [-2, 12, -2352]], look: [[0, 10, -2436], [0, 30, -2440], [0, 48, -2434]], dur: 7.5, fov: [54, 60], ease: 'inout' }),
     rise2: () => { const l = V().copy(face()); return { path: live((v, t) => { l.lerp(face(), 0.05); return sway(v.set(l.x + 15 - t * 6, l.y - 9 + t * 4, l.z + 38 - t * 13), 0.1); }), look: live(v => v.set(l.x, l.y - 1, l.z)), dur: 5, fov: [40, 34], ease: 'soft' }; },
     hands: () => ({ path: [[P.pos.x + 3.2, 1.7, P.pos.z + 6.5], [P.pos.x + 4.4, 3.1, P.pos.z + 7.6]], look: [[-2, 0.8, -2388], [0, 10, -2406]], dur: 6.4, fov: [52, 62] }),
     // carried up her: he looks at the face that comes nearer
@@ -61,7 +61,7 @@ export function makeShots2(G, SH, K) {
     breath: () => { const s = L2.STATUES[0], a = Math.atan2(P.pos.x - s.x, P.pos.z - s.z), y = K.ground(s.x, s.z), b = a + 1.0; return { path: [[s.x + Math.sin(b) * 5, y + 1.2, s.z + Math.cos(b) * 5], [s.x + Math.sin(b - 0.25) * 4.1, y + 1.7, s.z + Math.cos(b - 0.25) * 4.1]], look: [[mix(s.x, P.pos.x, 0.5), y + 1.6, mix(s.z, P.pos.z, 0.5)], [mix(s.x, P.pos.x, 0.42), y + 1.8, mix(s.z, P.pos.z, 0.42)]], dur: 5, fov: [50, 46] }; },
     glad: () => portrait({ az: [-0.95, -0.8], d: [2.3, 2.05], up: [-0.12, -0.14], fov: [33, 30], low: 0.13, dur: 3.6 }),
     // --- hearts: the ring of colour rolls over the land. From beyond the heart, back toward the husk
-    ring: i => { const h = L2.HEARTS[i], a = Math.atan2(h.x - L2.HUSK.x, h.z - L2.HUSK.z), s = Math.sin(a), c = Math.cos(a), q = 0.5; return { path: [[h.x + (s + c * q) * 13, h.y + 5, h.z + (c - s * q) * 13], [h.x + (s + c * q) * 31, h.y + 20, h.z + (c - s * q) * 31]], look: [[h.x, h.y + 1.5, h.z], [h.x - s * 24, h.y - 6, h.z - c * 24]], dur: 5.4, fov: [50, 64], ease: 'out' }; },
+    ring: i => { const h = L2.HEARTS[i], a = Math.atan2(h.x - L2.HUSK.x, h.z - L2.HUSK.z), s = Math.sin(a), c = Math.cos(a), q = i === 0 ? -1 : 0.5; /* the ribs: from the open end, or they stand in the lens */ return { path: [[h.x + (s + c * q) * 13, h.y + 5, h.z + (c - s * q) * 13], [h.x + (s + c * q) * 31, h.y + 20, h.z + (c - s * q) * 31]], look: [[h.x, h.y + 1.5, h.z], [h.x - s * 24, h.y - 6, h.z - c * 24]], dur: 5.4, fov: [50, 64], ease: 'out' }; },
     husk: () => ({ path: [[-9, 2.2, -4668], [-3, 4, -4680]], look: [[0, 11, -4730], [0, 14, -4740]], dur: 6, fov: [54, 60] }),
     // --- sun
     sun1: () => ({ path: [[7, 1.3, -4731], [3.5, 1.2, -4735]], look: [[0, 3, -4760], [0, 13, -4768], [0, 20, -4768]], dur: 6.5, fov: [56, 66], ease: 'inout' }),

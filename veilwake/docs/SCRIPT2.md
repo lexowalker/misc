@@ -89,6 +89,9 @@ a9 | SUN | I did not know that was allowed.
 b08 | SUN | I have only a little left.
 b09 | CAELITH | A little is how every morning starts.
 b10 | ORUN | Bring it home, Caelith. I will open the door as wide as it goes. I should have done it ninety years ago.
+## homeward (the ride, no lock on the thumbs)
+j01 | OOMA | Sing to them, small warm one. They wake faster to a song.
+j02 | OOMA | Seven voices. I had forgotten how they sound together. (only when all seven statues of the ash were woken)
 ## dawn (home again, the Turning Ground)
 m01 | ORUN | Oh. I had forgotten. It comes from the side.
 m02 | CAELITH | You can stop turning now.

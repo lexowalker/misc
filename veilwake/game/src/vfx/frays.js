@@ -29,7 +29,7 @@ export function createFrays(G, bursts) {
         vec3 c=vec3(0.); float al=0.;
         // aura: the air darkens and is dragged in
         al=.62*exp(-max(d,0.)*3.6)*reach*K*(1.-D);
-        float sp=an*3.+log(r)*6.5+t*2.1; float th=pow(.5+.5*sin(sp+2.6*vn(p*2.1+vec2(0.,t*.35))),14.); float th2=pow(.5+.5*sin(an*5.+log(r)*9.+t*3.1+sd),26.);
+        float sp=an*3.+log(r)*6.5+t*2.1; float th=pow(max(.5+.5*sin(sp+2.6*vn(p*2.1+vec2(0.,t*.35))),0.),14.); float th2=pow(max(.5+.5*sin(an*5.+log(r)*9.+t*3.1+sd),0.),26.);
         float out1=smoothstep(.0,.12,d); c+=(vec3(.42,.08,1.15)*th*.95+vec3(1.25,.18,.85)*th2*.9)*reach*reach*out1*K*(1.-.6*D);
         // cracked glass around the wound
         vec3 v=voro(p*3.1+sd+vec2(0.,floor(t*.8)*.0)); float band=smoothstep(.62,.02,d)*out1*ends; float facet=(v.z-.5); c+=band*(vec3(.16,.10,.42)*(.25+.9*max(facet,0.))+mix(vec3(.5,.7,2.2),vec3(1.9,.5,1.7),v.z)*smoothstep(.055,0.,v.y)*.55*smoothstep(.5,.05,d)); al=max(al,band*.35*step(facet,0.));

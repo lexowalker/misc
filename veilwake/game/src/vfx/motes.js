@@ -52,7 +52,7 @@ export function createMotes(G, bursts) {
       void main(){ vec3 c; float al=0.;
         if(vA.x<.5){ float nv=max(dot(normalize(vN),normalize(vV)),0.); float ve=vn(vec2(vA.z*9.+vA.y*4.,vA.y*7.-uTime*1.1)); c=mix(vec3(2.6,.55,.06),vec3(9.,5.4,1.8),pow(nv,1.4))*(.55+.8*ve); al=1.; }
         else if(vA.x<1.5){ float u=vA.y,v=abs(vA.z); float e=smoothstep(1.,.55,v); c=vec3(3.6,1.5,.22)*(.22*e+1.1*smoothstep(.72,1.,v)*e*2.2+.8*exp(-v*9.))*smoothstep(0.,.15,u)*smoothstep(1.,.55,u); c*=.7+.6*vn(vec2(u*6.-uTime*2.,vA.w*30.)); e*=smoothstep(.06,.5,abs(dot(normalize(vN.xz),normalize(vV.xz)))); c*=e; al=.25*e*smoothstep(1.,.6,u); }
-        else { vec2 q=vA.yz; float r=length(q); if(r>1.) discard; float f=1.-r; float a=atan(q.y,q.x)+uTime*.25; float ray=pow(.5+.5*sin(a*6.+sin(uTime*.7+vA.w*9.)*1.5),6.); c=vec3(2.4,1.05,.20)*(f*f*f*.55+pow(f,9.)*1.8+ray*f*f*f*f*.55); }
+        else { vec2 q=vA.yz; float r=length(q); if(r>1.) discard; float f=1.-r; float a=atan(q.y,q.x)+uTime*.25; float ray=pow(max(.5+.5*sin(a*6.+sin(uTime*.7+vA.w*9.)*1.5),0.),6.); c=vec3(2.4,1.05,.20)*(f*f*f*.55+pow(f,9.)*1.8+ray*f*f*f*f*.55); }
         gl_FragColor=vec4(c*vT*uGain,al*min(vT*vT,1.)); }`
   }), 20); G.scene.add(mesh);
   const put = i => { const m = M[i]; inst.setXYZW(i, m.pos.x, m.pos.y, m.pos.z, m.taken ? 0 : m.k); };

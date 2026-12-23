@@ -65,7 +65,7 @@ export async function buildShoreWater(G, stage, mir) {
    float hz=1.-g.y*0.; highp vec2 a=L*.021+t*vec2(.0045,.0060),b=L.yx*.057+t*vec2(-.0085,.0050),c=L*.173+t*vec2(.021,-.017); float nr=exp(-dist*.022), md=exp(-dist*.006);
    float ea=texture(tNoise,a).r,eb=texture(tNoise,b).r,ec=texture(tNoise,c).r; vec2 n=(vec2(texture(tNoise,a+vec2(.006,0.)).r,texture(tNoise,a+vec2(0.,.006)).r)-ea)*2.6+(vec2(texture(tNoise,b+vec2(.007,0.)).r,texture(tNoise,b+vec2(0.,.007)).r)-eb).yx*1.7*md+(vec2(texture(tNoise,c+vec2(.009,0.)).r,texture(tNoise,c+vec2(0.,.009)).r)-ec)*1.7*nr;
    float calm=mix(.75+.25*smoothstep(.05,2.5,dep),.14,lag); n*=calm*.55; vec3 rg=rings(P.xz); n+=rg.xy*exp(-dist*.02);
-   vec3 N=normalize(vec3(-n.x,1.,-n.y)); float nv=max(dot(N,-d),0.), F=.022+.978*pow(1.-nv,5.); F=mix(F,.42+.58*pow(1.-nv,1.7),lag);
+   vec3 N=normalize(vec3(-n.x,1.,-n.y)); float nv=max(dot(N,-d),0.), F=.022+.978*pow(max(1.-nv,0.),5.); F=mix(F,.42+.58*pow(max(1.-nv,0.),1.7),lag);
    vec3 R=mirror(P,-n,d,dist);
    // the body of the water: clear over the sand, turquoise where it deepens, black where it has no floor
    float path=max(dep,0.)/max(-d.y,.16); float al=1.-exp(-path*.30); al=mix(al,1.,smoothstep(3.,8.,dep)); float ca=vwCaustic(P*vec3(1.,0.,1.));
@@ -86,7 +86,7 @@ export async function buildGlassFloor(G, stage, mir) {
   const m = new THREE.ShaderMaterial({ name: 'glass-floor', uniforms: { ...E.skyUniforms, ...mir.u, tGl: { value: tex }, uWarm: warm, uHk: { value: new THREE.Vector4(H.x, 0, H.z, 37.5) } }, vertexShader: VS, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fragmentShader: `varying highp vec3 vP; uniform sampler2D tGl; uniform float uWarm; uniform highp vec4 uHk; ${G.mat.GLSL_COMMON} ${E.GLSL_SKY} ${REFL}
   void main(){ highp vec3 P=vP; highp vec2 L=P.xz-uHk.xz; float rr=length(L); highp vec3 r=P-cameraPosition; highp float dist=length(r); vec3 d=r/dist; float nr=exp(-dist*.05);
    vec3 A=texture(tGl,L*.115).rgb,B=texture(tGl,L.yx*vec2(-.041,.041)+.3).rgb; vec2 n=(A.xy-.5)*.55*nr+(B.yx-.5)*vec2(.5,-.5); float cr=smoothstep(.42,.94,A.z)*.75+smoothstep(.45,.95,B.z); float deep=texture(tNoise,L*.013+vec2(uTime*.0016,0.)).r;
-   vec3 N=normalize(vec3(-n.x,1.,-n.y)); float nv=max(dot(N,-d),0.),F=.24+.76*pow(1.-nv,2.6); vec3 R=mirror(P,n*.34,d,dist);
+   vec3 N=normalize(vec3(-n.x,1.,-n.y)); float nv=max(dot(N,-d),0.),F=.24+.76*pow(max(1.-nv,0.),2.6); vec3 R=mirror(P,n*.34,d,dist);
    float pulse=.72+.28*sin(uTime*.55-rr*.23+deep*5.); vec3 hot=mix(vec3(1.,.21,.035),vec3(1.05,.60,.20),uWarm); vec3 c=mix(vec3(.0055,.0042,.0048),vec3(.030,.017,.008),uWarm)*(1.+2.*deep)+hot*(cr*cr*(.20+1.25*smoothstep(26.,3.,rr)+uWarm*.9)*pulse*(.35+deep)+smoothstep(.45,.8,deep)*.018*(1.+3.*uWarm));
    c+=vwLamps(P,N)*(.018+.05*(1.-A.z)); vec3 h=normalize(uMoonDir-d); c+=uMoonCol*pow(max(dot(N,h),0.),220.)*1.2; c=c*(1.-F)+min(R,vec3(6.))*F*.92; float rg=vwRing(P); c+=hot*rg*(.3+2.*cr);
    c=vwFogApply(c,P,cameraPosition); float al=smoothstep(uHk.w,uHk.w-1.6,rr+(A.z-.5)*1.2); gl_FragColor=vec4(min(c,vec3(16.))*al,al); }` });

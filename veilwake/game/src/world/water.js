@@ -32,9 +32,9 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=cameraPosition-P; float dist=length(
  vec2 nf=(texture(tB,vec3(P.xz*.31+t*vec2(-.021,.017),5.)).xy-.5); n+=nf*.9*exp(-dist*.035); n*=mix(.020,.085,gust)*(.35+.65*exp(-dist*.016))*smoothstep(0.,.35,dep)*(1.+lip*2.);
  // ---- rings from feet, landings, stones
  float rg=0.,rl=0.; for(int i=0;i<${NR};i++){ highp float a=t-uRip[i].z; float pw=uRip[i].w; if(pw<.01||a<0.||a>7.) continue; highp vec2 e=P.xz-uRip[i].xy; highp float d=length(e); float big=step(2.5,pw), c=mix(1.35,4.6,big), wl=mix(.30,1.15,big), x=float(d-c*a); if(x>wl*3.) continue;
-  float env=exp(-abs(x)/(wl*(x>0.?.8:2.6)))*exp(-a*mix(.95,.5,big))/(1.+d*mix(.35,.05,big))*smoothstep(0.,.12,a)*min(pw,2.5); n+=vec2(e/max(d,.05))*sin(x/wl*6.283)*env*.20; rg+=env; rl+=env*pow(.5+.5*cos(x/wl*6.283),5.); }
+  float env=exp(-abs(x)/(wl*(x>0.?.8:2.6)))*exp(-a*mix(.95,.5,big))/(1.+d*mix(.35,.05,big))*smoothstep(0.,.12,a)*min(pw,2.5); n+=vec2(e/max(d,.05))*sin(x/wl*6.283)*env*.20; rg+=env; rl+=env*pow(max(.5+.5*cos(x/wl*6.283),0.),5.); }
  float pr=vwRing(P); n+=normalize(P.xz-uPulse[0].xz+.01)*pr*.05*sin(dist*5.-t*9.);
- vec3 N=normalize(vec3(n.x,1.,n.y)); float nv=max(dot(N,V),.0); float F=.05+.95*pow(1.-nv,3.6);  // a little more mirror than real water: doubled lights are the picture here
+ vec3 N=normalize(vec3(n.x,1.,n.y)); float nv=max(dot(N,V),.0); float F=.05+.95*pow(max(1.-nv,0.),3.6);  // a little more mirror than real water: doubled lights are the picture here
  // ---- mirror
  vec3 R=reflect(-V,N); R.y=abs(R.y); float od=vwFogOD(P+R*140.,P); vec3 refl=mix(vec3(.004,.010,.020),vwFogColor(R),1.-exp(-min(od,8.)));
  if(uHasR>.5){ highp vec4 q=uRM*vec4(P,1.); highp vec2 uv=q.xy/q.w; float s=1./(1.+dist*.045); vec2 off=vec2(n.x*.55,n.y*1.0)*(.35+.65*s); float sp=.006+.05*length(n);
@@ -47,7 +47,7 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=cameraPosition-P; float dist=length(
  // ---- plankton: dust that sparks when touched, a silk veil between the sparks
  vec3 ft=vwFeet(vec3(P.x,h0,P.z)); highp vec2 dq=P.xz+n*1.2; float d1=texture(tB,vec3(dq*.24+t*vec2(.002,.003),4.)).y, d2=texture(tB,vec3(dq.yx*.73-t*vec2(.004,.002),4.)).y; vec4 vl=texture(tB,vec3(dq*.115+t*vec2(.005,-.004),5.));
  float tw=.6+.4*sin(t*2.6+P.x*3.1+P.z*2.3+m.a*30.), veil=vl.w*(.42+.50*vl.w)+.30*vl.z*vl.z, bloomP=smoothstep(.42,.72,texture(tB,vec3(P.xz*.021-t*.0012,4.)).a);
- float sh=smoothstep(.62,.02,dep), lap=pow(.5+.5*sin(dep*26.-t*1.15+m.a*22.+vl.w*3.),6.)*smoothstep(.42,.05,dep)*smoothstep(0.,.03,dep);
+ float sh=smoothstep(.62,.02,dep), lap=pow(max(.5+.5*sin(dep*26.-t*1.15+m.a*22.+vl.w*3.),0.),6.)*smoothstep(.42,.05,dep)*smoothstep(0.,.03,dep);
  float st=ft.x*.80+ft.y*1.0+rg*.55+pr*1.0+vwNear(P)*.18, rest=(.03+uWake*(.20+.45*bloomP))*bloomP*bloomP+.05*sh+uWake*.035+lip*.35;
  float dust=(d1*d1*1.6+d2*d2*1.1*exp(-dist*.03))*tw; vec3 cP=mix(vec3(.03,.42,1.25),vec3(.05,1.05,.95),clamp(st*.42+sh*.6+m.a*.5-.22,0.,1.)); cP=mix(cP,vec3(.50,.22,1.3),smoothstep(.52,.75,m.a)*.6*uWake+.45*smoothstep(.25,.02,abs(st-.22)));
  st=1.6*st/(1.+.55*st); vec3 glow=cP*(dust*(rest*2.8+st*4.2)+veil*veil*(rest*.6+st*.85)+ft.z*.028+rl*(.35+1.2*vl.w*vl.w))+mix(vec3(.10,.85,.80),vec3(.3,1.,.95),uWake)*lap*(.16+.5*uWake+st*1.4)*(.3+vl.w);
@@ -113,7 +113,7 @@ void main(){ highp vec3 P=vP; highp vec3 Vc=P-cameraPosition; float dist=length(
  vec3 vio=vec3(.62,.42,1.30); float thin=1.-top*.9;                                                                 // light from inside shows through the thin folds first
  for(int i=0;i<2;i++){ highp vec2 e=P.xz-uBolt[i].xy; c+=vio*uBolt[i].w*exp(-min(dot(e,e)*uBolt[i].z,30.))*(.25+1.4*thin+.5*h); }
  { highp vec2 e=P.xz-uNearB.xy; float g=exp(-min(dot(e,e)*uNearB.z,30.)); c+=mix(vio,vec3(.9,.6,1.2),g)*uNearB.w*g*(.2+2.*thin*thin+.5*h); }
- highp vec2 ge=(P.xz-vec2(0.,-640.))*vec2(1.,.8); float gd=length(ge); float vein=pow(1.-abs(texture(tB,vec3(p*.006+uTime*.0012,4.),2.).a*2.-1.),6.);
+ highp vec2 ge=(P.xz-vec2(0.,-640.))*vec2(1.,.8); float gd=length(ge); float vein=pow(max(1.-abs(texture(tB,vec3(p*.006+uTime*.0012,4.),2.).a*2.-1.),0.),6.);
  c+=uRiftCol*(uRift*uRift*1.5+uRift*.15)*exp(-gd*.0065)*(.18+1.5*thin+1.6*vein*thin)*(.8+.2*sin(gd*.05-uTime*2.3)); c+=vec3(.07,.04,.15)*vein*thin*.35;
  c+=vwVol(P+vec3(0.,8.,0.)).rgb*.5*top;
  float al=smoothstep(860.,480.,dist); highp vec2 gu=(P.xz-uGrid.xy)*uGrid.zw; if(gu.y>0.&&gu.x>0.&&gu.x<1.) al*=smoothstep(0.,9.,P.y-texture(tH,gu).r+(h-.5)*6.); /* breaks softly on the cliffs */ c=vwFogApply(c,P,cameraPosition); gl_FragColor=vec4(min(c,vec3(12.))*al,al); }` }));

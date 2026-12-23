@@ -14,7 +14,7 @@ export async function build(G, tex, out) {
   const pc = new THREE.Vector3(g.x, g.y + 44, g.z), uPortal = { value: pc }, uPSize = { value: new THREE.Vector4(16, 40, 0, 0) };
   // light from the opening falls on the frame and the island: injected before the haze
   const PLIGHT = `{ vec3 pl=uPortal-vWPos; pl.z+=6.; pl.y=clamp(-(vWPos.y-uPortal.y),-uPSize.y*.8,uPSize.y*.8)+pl.y-(uPortal.y-vWPos.y); pl.y*=.35; float pd=length(pl); vec3 pn=normalize(cross(dFdx(vWPos),dFdy(vWPos))); float nl=max(0.,dot(vwN,pl/pd)*.75+.25); vec3 pcx=mix(vec3(.50,.35,1.15),vec3(.55,.85,1.5),uOpenG); outgoingLight+=diffuseColor.rgb*pcx*nl*(1.6*uWake*.35+4.5*uOpenG)*exp(-max(0.,pd-uPSize.x)*.045);
-    vec3 vv2=normalize(cameraPosition-vWPos); float rim=pow(1.-max(dot(vv2,vwN),0.),3.5); outgoingLight+=(uFogCol2*.9+uRiftCol*uRift*.35)*rim*(.7+.5*max(vwN.y,0.))*(1.-.85*smoothstep(.55,.95,vwN.y));
+    vec3 vv2=normalize(cameraPosition-vWPos); float rim=pow(max(1.-max(dot(vv2,vwN),0.),0.),3.5); outgoingLight+=(uFogCol2*.9+uRiftCol*uRift*.35)*rim*(.7+.5*max(vwN.y,0.))*(1.-.85*smoothstep(.55,.95,vwN.y));
     // braziers at the feet of the guardians, and a cold key from the open sky before them, so hoods, hands and blades read from the turning ground
     float sd=sign(vWPos.x-uPortal.x); vec3 bl=vec3(uPortal.x+sd*33.5,uBraz.x,uBraz.y)-vWPos; float bd=length(bl*vec3(1.,.55,1.)); outgoingLight+=diffuseColor.rgb*vec3(1.6,.62,.16)*uBraz.z*(.9+.1*sin(uTime*7.+sd*2.)*sin(uTime*4.3))*(max(0.,dot(vwN,normalize(bl)))*.85+.15)*exp(-bd*.052);
     outgoingLight+=diffuseColor.rgb*vec3(.50,.66,1.15)*uBraz.w*max(0.,dot(vwN,normalize(vec3(-.42,.50,.76)))); }`;
@@ -114,7 +114,7 @@ void main(){
 const RAYS = /* glsl */`
 varying vec4 vW; varying vec3 vP; uniform float uOpen,uSurge; uniform vec3 uPortal; uniform vec4 uPSize;
 void main(){ float k=uOpen*uOpen*(1.+.8*uSurge); vec3 c;
-  if(vW.w<.5){ float t=vW.y,u=vW.x*6.2831853; vec2 e=vec2(cos(u),sin(u)); float s=vn(e*5.+vW.z*7.+uTime*.05)*vn(e*13.-uTime*.07+vW.z)*2.6; s=smoothstep(.35,1.5,s+.2); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); float f=pow(abs(dot(n,normalize(cameraPosition-vP))),1.5); float a=s*pow(1.-t,1.7)*smoothstep(0.,.05,t)*f*k; c=mix(vec3(.75,.85,1.5),vec3(.70,.35,1.3),t)*a*.30; }
+  if(vW.w<.5){ float t=vW.y,u=vW.x*6.2831853; vec2 e=vec2(cos(u),sin(u)); float s=vn(e*5.+vW.z*7.+uTime*.05)*vn(e*13.-uTime*.07+vW.z)*2.6; s=smoothstep(.35,1.5,s+.2); vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); float f=pow(abs(dot(n,normalize(cameraPosition-vP))),1.5); float a=s*pow(max(1.-t,0.),1.7)*smoothstep(0.,.05,t)*f*k; c=mix(vec3(.75,.85,1.5),vec3(.70,.35,1.3),t)*a*.30; }
   else if(vW.w>3.5){ // rags of cloud drifting across the guardians: nothing says size like weather
     vec2 q=vW.xy; float sd=vW.z; vec2 u=vec2(vP.x*.022+uTime*(.010+.004*sd)+sd*7.,vP.y*.075+sd*3.); float n=fb(u+.6*fb(u*1.9-uTime*.012)); float a=smoothstep(.36,.80,n)*pow(max(0.,1.-q.x*q.x),1.5)*pow(max(0.,1.-q.y*q.y),1.6); c=(uFogCol2*1.25+uRiftCol*uRift*.10+vec3(.35,.42,.9)*.22*k+vec3(1.,.5,.2)*.05*exp(-(abs(vP.x-uPortal.x)-33.)*(abs(vP.x-uPortal.x)-33.)*.0081))*a*.8; }
   else if(vW.w>2.5){ // fire bowl

@@ -46,7 +46,7 @@ export function createPulse(G, P, bursts) {
         if(H<.001||H<.02){
           c+=hot*(ln(s,.085)*7.+exp(-s*s*9.)*.9)+teal*exp(s*1.5)*.34;                    // lip and its wash
           c+=mix(teal,gold,.35)*ln(sg+.62,.035)*1.5+teal*ln(sg+2.6,.03)*.8;               // echo rings
-          float n1=vn(pw*1.15+vec2(uTime*.5,-uTime*.3)), n2=vn(pw*1.9-vec2(uTime*.4,uTime*.6)+9.); float ca=pow(1.-abs(n1-n2),14.); // caustic net left in the wake
+          float n1=vn(pw*1.15+vec2(uTime*.5,-uTime*.3)), n2=vn(pw*1.9-vec2(uTime*.4,uTime*.6)+9.); float ca=pow(max(1.-abs(n1-n2),0.),14.); // caustic net left in the wake
           c+=mix(teal,vio,smoothstep(-1.,-6.,s))*ca*1.25*exp(s*.36)*smoothstep(0.,-.5,s);
           float cells=72.; float u=vS.z/6.28318*cells; float gy=(-sg-.86)/1.35; if(gy>0.&&gy<1.){ float g=vxGlyph(vec2(fract(u),gy),floor(u)+3.,.13); c+=mix(gold,hot,.25)*g*1.7*smoothstep(0.,.2,gy)*smoothstep(1.,.75,gy)*(.4+.6*vn(vec2(u*.35,uTime*2.)))*smoothstep(1.5,5.,R); }
           c+=gold*exp(-abs(s+.2)*5.)*pow(vn(vec2(vS.z*22.,uTime*1.5)),4.)*3.;
@@ -57,7 +57,7 @@ export function createPulse(G, P, bursts) {
   const shell = fxMesh(new THREE.SphereGeometry(1, 48, 28), fxMaterial({
     uniforms: base({ uC: { value: new THREE.Vector4() }, uK: { value: 0 } }),
     vert: /* glsl */`uniform vec4 uC; varying vec3 vN,vP; ${FOG_GLSL} void main(){ vN=position; vP=uC.xyz+position*uC.w; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
-    frag: /* glsl */`varying vec3 vN,vP; uniform float uTime,uK; ${NOISE_GLSL} void main(){ vec3 v=cameraPosition-vP; float d=length(v); float nv=abs(dot(normalize(vN),v/d)); float f=pow(1.-nv,5.); float rim=smoothstep(.26,.0,nv)*smoothstep(0.,.035,nv);
+    frag: /* glsl */`varying vec3 vN,vP; uniform float uTime,uK; ${NOISE_GLSL} void main(){ vec3 v=cameraPosition-vP; float d=length(v); float nv=abs(dot(normalize(vN),v/d)); float f=pow(max(1.-nv,0.),5.); float rim=smoothstep(.26,.0,nv)*smoothstep(0.,.035,nv);
       float n=vn(vN.xy*7.+uTime*1.4)*vn(vN.zy*9.-uTime); vec3 ir=.5+.5*cos(6.283*(nv*1.6+vec3(.0,.33,.62)+n*.5+uTime*.2)); vec3 c=mix(vec3(.12,.9,.95),ir,.45)*(f*1.1+rim*.55*(.4+1.6*n))+vec3(1.,.8,.4)*pow(n,3.)*2.*f;
       gl_FragColor=vec4(c*uK*smoothstep(.4,2.6,d)*smoothstep(-.75,-.1,vN.y),0.); }`
   }), 13); shell.visible = false; G.scene.add(shell);

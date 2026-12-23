@@ -27,23 +27,23 @@ export function createAmbient(G) {
       vec3 w=vec3(sin(t*(.35+.5*s)+s2*40.)+.5*sin(t*1.7*s3+s*70.),sin(t*(.5+.4*s3)+s*50.)*.6,cos(t*(.3+.5*s2)+s3*40.)+.5*cos(t*1.3*s+s4*70.)); p+=w*dot(uZ,vec4(1.1,.55,.4,.3));
       float a=0.,size=.05,shape=0.,spin=s*6.28; vec3 c=vec3(0.);
       { // Gloamwood: fireflies near the ground, slow double blink. warm, with a few cold ones
-        float on=step(s4,.36)*uZ.x; float b=pow(.5+.5*sin(t*(.7+.9*s)+s3*60.),5.)*(.72+.28*sin(t*9.+s*90.)); float low=smoothstep(7.,-1.,p.y-cameraPosition.y);
+        float on=step(s4,.36)*uZ.x; float b=pow(max(.5+.5*sin(t*(.7+.9*s)+s3*60.),0.),5.)*(.72+.28*sin(t*9.+s*90.)); float low=smoothstep(7.,-1.,p.y-cameraPosition.y);
         vec3 fc=s3<.78?vec3(5.2,3.1,.55):vec3(1.1,4.8,3.6); a+=on*b*low; c+=fc*on*b*low; size=mix(size,mix(.13,.24,s),uZ.x); }
       { // Fen: rising spores, gold and cyan, some magenta. more of them as the stones wake
-        float on=smoothstep(s4-.06,s4,.42+.45*uWake)*uZ.y; float b=.35+.65*pow(.5+.5*sin(t*(.4+.5*s)+s2*60.),2.); vec3 fc=s3<.42?vec3(4.6,2.9,.7):s3<.84?vec3(.7,4.1,4.):vec3(3.7,.7,3.3);
+        float on=smoothstep(s4-.06,s4,.42+.45*uWake)*uZ.y; float b=.35+.65*pow(max(.5+.5*sin(t*(.4+.5*s)+s2*60.),0.),2.); vec3 fc=s3<.42?vec3(4.6,2.9,.7):s3<.84?vec3(.7,4.1,4.):vec3(3.7,.7,3.3);
         c+=fc*on*b*.8; a+=on*b; size=mix(size,mix(.09,.27,s*s*s),uZ.y); }
       { // Isles: embers going up and slivers of light that glint as they tumble
         float on=step(s4,.55)*uZ.z; float sh=step(s3,.34); float gl=pow(abs(sin(t*(1.1+2.*s)+s2*30.)),9.); float b=mix(.55+.45*sin(t*7.*s+s2*50.),.10+1.7*gl,sh); vec3 fc=sh>.5?mix(vec3(3.4,2.2,4.8),vec3(5.,2.2,2.6),s):vec3(5.6,1.9,.35);
         c+=fc*on*b; a+=on*b; size=mix(size,sh>.5?.20:.13,uZ.z); shape=max(shape,sh*step(.5,uZ.z)); spin+=t*(s-.5)*3.*sh; }
       { // Sanctum: star dust that falls slowly and twinkles
-        float on=step(s4,.62)*uZ.w; float tw=.22+.78*pow(.5+.5*sin(t*(1.5+2.5*s)+s2*70.),6.); vec3 fc=s3<.6?vec3(3.2,3.7,5.2):vec3(5.,3.8,1.9); c+=fc*on*tw; a+=on*tw; size=mix(size,mix(.07,.17,s*s),uZ.w); shape=max(shape,2.*step(.93,s)*step(.5,uZ.w)); if(s>.93) size*=2.2; }
+        float on=step(s4,.62)*uZ.w; float tw=.22+.78*pow(max(.5+.5*sin(t*(1.5+2.5*s)+s2*70.),0.),6.); vec3 fc=s3<.6?vec3(3.2,3.7,5.2):vec3(5.,3.8,1.9); c+=fc*on*tw; a+=on*tw; size=mix(size,mix(.07,.17,s*s),uZ.w); shape=max(shape,2.*step(.93,s)*step(.5,uZ.w)); if(s>.93) size*=2.2; }
       float r=vxRing(p); c*=1.+2.4*r; c+=vec3(.3,2.4,2.2)*r*.35*step(s4,.5); a=max(a,r*step(s4,.5));
       c+=vec3(1.6,.9,3.2)*uRift*uZ.w*step(s4,.7); a=step(.001,a)*edge*.62;
       ${TAIL} }`, /* glsl */`varying vec4 vC; varying vec2 vK; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q),m; if(r>1.) discard; float big=smoothstep(2.,7.,vK.y);
       if(vC.a<.5){ float f=1.-r; m=mix(1.2*f,f*f*f*.34+pow(f,mix(6.,15.,smoothstep(7.,40.,vK.y)))*3.6,big); }
       else { float cs=cos(vK.x),sn=sin(vK.x); vec2 p=vec2(q.x*cs-q.y*sn,q.x*sn+q.y*cs);
-        if(vC.a<1.5){ float d=abs(p.x)*3.4+abs(p.y); m=smoothstep(.95,.55,d)*1.1+smoothstep(.14,0.,abs(p.x))*(1.-abs(p.y))*.9+pow(1.-r,3.)*.12; }
-        else { vec2 a=abs(q); float f=1.-r; m=exp(-a.y*16.)*pow(1.-a.x,3.)+exp(-a.x*16.)*pow(1.-a.y,3.)+pow(f,8.)*3.+f*f*.12; } }
+        if(vC.a<1.5){ float d=abs(p.x)*3.4+abs(p.y); m=smoothstep(.95,.55,d)*1.1+smoothstep(.14,0.,abs(p.x))*(1.-abs(p.y))*.9+pow(max(1.-r,0.),3.)*.12; }
+        else { vec2 a=abs(q); float f=1.-r; m=exp(-a.y*16.)*pow(max(1.-a.x,0.),3.)+exp(-a.x*16.)*pow(max(1.-a.y,0.),3.)+pow(f,8.)*3.+f*f*.12; } }
       gl_FragColor=vec4(vC.rgb*m,0.); }`, 28);
   const dust = layer(AMBIENT.dust, [18, 9, 18], 'uniform mediump sampler3D uVol; uniform vec3 uVolMin,uVolSize,uMoonCol; uniform float uVolOn;' + HEAD + /* glsl */`
     void main(){ float s=aS.w,s2=hh(s+1.),s3=hh(s+2.),edge; vec3 p=wrapBox(aS.xyz,uDrift*(.4+.9*s2),edge); float t=uTime;
@@ -74,7 +74,7 @@ export function createFarAir(G, core) {
   const m = fxMesh(g, fxMaterial({ uniforms: u, vert: 'uniform vec3 uMoonCol,uSkyAmb; uniform float uLow,uHeat;' + HEAD + /* glsl */`
     void main(){ float s=aS.w,s2=hh(s+1.),s3=hh(s+2.),s4=hh(s+3.),edge; float kind=hh(s+5.); vec3 dr=uDrift*(.55+.9*s2); if(uZ.z>.01&&s4<.13*uHeat) dr.y=-dr.y*.8; vec3 p=wrapBox(aS.xyz,dr,edge); float t=uTime;
       p+=vec3(sin(t*(.4+.5*s)+s2*40.)+.4*sin(t*1.9*s3+s*70.),.4*sin(t*(.6+.4*s3)+s*50.),cos(t*(.35+.5*s2)+s3*40.))*(.35+.35*uZ.z);
-      float A=0.,size=.03,shape=0.,spin=s*6.28+t*(s-.5)*2.; vec3 c=vec3(0.); float tw=.4+.6*pow(.5+.5*sin(t*(.8+1.6*s)+s2*60.),2.);
+      float A=0.,size=.03,shape=0.,spin=s*6.28+t*(s-.5)*2.; vec3 c=vec3(0.); float tw=.4+.6*pow(max(.5+.5*sin(t*(.8+1.6*s)+s2*60.),0.),2.);
       { float on=step(s4,.62)*uZ.x; float bub=step(.80,kind); vec3 q=mix(uMoonCol*(.30+.5*tw)+uSkyAmb*2.,vec3(.9,1.25,1.2)*1.3,bub); c+=q*on; A+=on; size=mix(size,mix(mix(.018,.045,s*s),mix(.05,.12,s3),bub),uZ.x); shape=max(shape,3.*bub*step(.5,uZ.x)); }
       { float on=step(s4,.55)*uZ.y; vec3 q=s3<.55?vec3(.5,2.6,2.3):s3<.85?vec3(2.6,1.9,1.):vec3(2.4,.9,1.5); c+=q*on*tw*.75; A+=on*tw; size=mix(size,mix(.05,.15,s*s*s),uZ.y); }
       { float em=step(s4,.13*uHeat); vec3 q=mix((uMoonCol*.35+uSkyAmb*3.6)*(.55+.45*s),vec3(5.2,1.5,.28)*(.5+.5*sin(t*(5.+6.*s)+s2*50.)*tw+.4),em); c+=q*uZ.z; A+=uZ.z; size=mix(size,mix(mix(.028,.085,s*s),mix(.035,.08,s3),em),uZ.z); shape=max(shape,(1.-em)*step(.5,uZ.z)); }
@@ -88,7 +88,7 @@ export function createFarAir(G, core) {
   const NB = 14, bg = new THREE.InstancedBufferGeometry(), pl = new THREE.PlaneGeometry(1, 1, 1, 6); bg.index = pl.index; bg.setAttribute('position', pl.attributes.position); const bs = new Float32Array(NB * 4); for (let i = 0; i < NB * 4; i++) bs[i] = (Math.sin(i * 91.7 + 3) * 4375.5) % 1; for (let i = 0; i < NB * 4; i++) bs[i] = Math.abs(bs[i]); bg.setAttribute('aS', new THREE.InstancedBufferAttribute(bs, 4)); bg.instanceCount = NB;
   const bu = base({ uDir: G.U.uMoonPos, uMoonCol: G.U.uMoonCol, uAmt: { value: 0 }, uB: { value: new THREE.Vector4(70, 95, 0, 0) } });
   const beams = fxMesh(bg, fxMaterial({ uniforms: bu, vert: /* glsl */`attribute vec4 aS; uniform highp float uTime; uniform highp vec3 uDir; uniform highp vec4 uB; varying vec2 vQ; varying float vF; void main(){ highp vec2 W=vec2(uB.x*2.,uB.y*2.); highp vec2 h=(fract(aS.xy-cameraPosition.xz/W)-.5)*W; float r=length(h); vec3 ax=normalize(vec3(uDir.x*.55,1.,uDir.z*.55)); highp vec3 b=vec3(cameraPosition.x+h.x,0.,cameraPosition.z+h.y); float H=(position.y+.5)*95.; highp vec3 p=b+ax*H; vec3 v=normalize(cameraPosition-p), sd=normalize(cross(ax,v)); float wd=(2.2+7.*aS.z*aS.z)*(1.-.35*(position.y+.5)); p+=sd*position.x*wd; vQ=vec2(position.x*2.,position.y+.5);
-      vec2 e=smoothstep(vec2(.5),vec2(.36),abs(h/W)); vF=e.x*e.y*smoothstep(12.,34.,r)*(.30+.70*pow(.5+.5*sin(uTime*(.10+.12*aS.w)+aS.z*40.),2.))*(.45+.55*aS.w); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, frag: 'varying vec2 vQ; varying float vF; uniform vec3 uMoonCol; uniform float uAmt; uniform highp float uTime; void main(){ float x=1.-vQ.x*vQ.x; float st=.65+.35*sin(vQ.x*7.+uTime*.3+vF*9.)*sin(vQ.x*13.-uTime*.21); float a=x*x*st*smoothstep(0.,.10,vQ.y)*(.35+.65*vQ.y)*smoothstep(1.,.75,vQ.y); gl_FragColor=vec4(uMoonCol*vec3(.72,1.,.96)*a*vF*uAmt,0.); }' }), 20); beams.name = 'light-shafts'; core.add(beams);
+      vec2 e=smoothstep(vec2(.5),vec2(.36),abs(h/W)); vF=e.x*e.y*smoothstep(12.,34.,r)*(.30+.70*pow(max(.5+.5*sin(uTime*(.10+.12*aS.w)+aS.z*40.),0.),2.))*(.45+.55*aS.w); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, frag: 'varying vec2 vQ; varying float vF; uniform vec3 uMoonCol; uniform float uAmt; uniform highp float uTime; void main(){ float x=1.-vQ.x*vQ.x; float st=.65+.35*sin(vQ.x*7.+uTime*.3+vF*9.)*sin(vQ.x*13.-uTime*.21); float a=x*x*st*smoothstep(0.,.10,vQ.y)*(.35+.65*vQ.y)*smoothstep(1.,.75,vQ.y); gl_FragColor=vec4(uMoonCol*vec3(.72,1.,.96)*a*vF*uAmt,0.); }' }), 20); beams.name = 'light-shafts'; core.add(beams);
   const DR = [[.10, .16, .05], [.05, .22, .03], [.42, -.62, .12], [.16, .10, .08]]; let first = true;
   m.visible = beams.visible = false;
   return { mesh: m, beams, zone: Z, hide() { m.visible = beams.visible = false; first = true; }, update(dt) { if (G.stages?.now === 'home') return;

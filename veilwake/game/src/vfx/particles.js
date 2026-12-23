@@ -20,7 +20,7 @@ void main(){
   p+=cu*am*.42;
   vec3 vel=vv*exp(-drag*t)+vec3(0.,a4.z*q,0.)+cu.zxy*a4.w*.35;
   float inK=smoothstep(0.,type>5.5?.04:.10,k), outK=1.-smoothstep(type==1.?.35:.45,1.,k);
-  float size=a2.w*mix(1.,a5.z,1.-pow(1.-k,2.2));
+  float size=a2.w*mix(1.,a5.z,1.-pow(max(1.-k,0.),2.2));
   if(type!=2.&&type!=7.&&type!=5.) size*=mix(.35,1.,outK);
   float fl=1.-a3.w*(.5+.5*sin(uTime*(17.+seed*19.)+seed*60.));
   vec4 mv=viewMatrix*vec4(p,1.); float z=-mv.z; if(z<.12) return;
@@ -44,8 +44,8 @@ void main(){
   else if(t<2.5){ float d=abs(r-.86); m=smoothstep(.10,0.,d)*.8+smoothstep(.02,0.,d)*1.6; m+=.10*smoothstep(.2,.86,r)*step(r,.86); }
   else if(t<3.5){ float y=vUv.y; float w=.46*pow(max(1.-y*y,0.),.8)*(1.-.35*y); float x=abs(vUv.x); m=smoothstep(w,w*.35,x)*.55+smoothstep(.07,0.,x)*(1.-abs(y))*1.4; m+=smoothstep(.10,0.,abs(x-w*.8))*.5*step(abs(y),.95); }
   else if(t<4.5){ float x=abs(vUv.x), y=abs(vUv.y); m=smoothstep(1.,0.,length(vec2(x*2.,y)))*1.6; }
-  else if(t<5.5){ float n=fbm2(vUv*1.7+vK.y*40.+vec2(0.,-k*1.3)); m=pow(1.-r,1.4)*smoothstep(.25+.45*k,.95,n+.22*(1.-r))*1.3*smoothstep(-.75,.25,vUv.y); }
-  else if(t<6.5){ vec2 a=abs(vUv); float s=exp(-a.y*34.)*pow(1.-a.x,3.)+.55*exp(-a.x*34.)*pow(1.-a.y,4.); float f=1.-r; m=s*1.3+f*f*f*.5+pow(f,16.)*5.; }
+  else if(t<5.5){ float n=fbm2(vUv*1.7+vK.y*40.+vec2(0.,-k*1.3)); m=pow(max(1.-r,0.),1.4)*smoothstep(.25+.45*k,.95,n+.22*(1.-r))*1.3*smoothstep(-.75,.25,vUv.y); }
+  else if(t<6.5){ vec2 a=abs(vUv); float s=exp(-a.y*34.)*pow(max(1.-a.x,0.),3.)+.55*exp(-a.x*34.)*pow(max(1.-a.y,0.),4.); float f=1.-r; m=s*1.3+f*f*f*.5+pow(f,16.)*5.; }
   else { float an=atan(vUv.y,vUv.x); r+=.035*sin(an*3.+vK.y*40.+k*5.)+.018*sin(an*7.-vK.y*70.-k*9.); float d=abs(r-.86); float br=.65+.35*sin(an*9.+vK.y*20.)*sin(an*23.-vK.y*50.); float in1=smoothstep(.30,0.,.86-r)*step(r,.86); m=(smoothstep(.05,0.,d)*.30+smoothstep(max(.012,fwidth(r)*1.3),0.,d)*1.5)*br+in1*in1*.10*br; }
   gl_FragColor=vec4(c*max(m,0.),0.);
 }`;
